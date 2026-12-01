@@ -1,5 +1,8 @@
 using Test
 using EcologicalCaseStudies
+using EcosystemEnergetics: EcosystemEnergetics
+using EffectivePopulationSize: EffectivePopulationSize
+using LandscapeDisturbance: LandscapeDisturbance
 
 function _load_bib_keys()
     bib_path = normpath(joinpath(@__DIR__, "..", "vignettes", "references.bib"))
@@ -100,6 +103,11 @@ end
 
         # Hydrological invariants (Puttock2017/2021; Brazier2020/2021)
         hyd = res.stages.hydrology
+        @test hyd.nash_uh isa LandscapeDisturbance.NashUnitHydrograph
+        @test hyd.dam_cascade isa LandscapeDisturbance.DamCascadeSpec
+        @test hyd.storm_small_beaver.peak_attenuated_m3s <
+              hyd.storm_small_base.peak_natural_m3s
+        @test hyd.storm_extreme_beaver.overtopped === true
         @test hyd.peak_flow_beaver_small < hyd.peak_flow_base_small
         @test hyd.peak_attenuation_small > 0.25
         @test hyd.peak_attenuation_small > hyd.peak_attenuation_extreme
@@ -172,6 +180,8 @@ end
 
         # Demography & constitutive vs primed_max growth-defence trade-off (VanHulten2006)
         dem = res.stages.demography
+        @test dem.env_mast.state_names == [:mast_year, :moderate_year, :lean_year]
+        @test dem.net_repro_rate > 1.0
         @test dem.lambda_primed_max > dem.lambda_untreated
         @test dem.lambda_primed_max > dem.lambda_constitutive
         @test dem.stochastic_lambda_primed_max > dem.stochastic_lambda_untreated
@@ -243,6 +253,9 @@ end
 
         # Clymo (1984) & Evans (2021) peatland GHG + Weitzman declining discounting
         en = res.stages.energetics
+        @test en.peatland_model_native isa EcosystemEnergetics.PeatlandWaterTableModel
+        @test en.peatland_balance_rewetted.net_ghg_tCO2e_ha_yr <
+              en.peatland_balance_degraded.net_ghg_tCO2e_ha_yr
         @test isapprox(en.clymo_asymptotic_mass_kg_m2, 500.0; atol=1e-6)
         @test en.ghg_rewetted_tco2e_ha_yr < en.ghg_degraded_tco2e_ha_yr
         @test en.ghg_futuremoss_tco2e_ha_yr < en.ghg_rewetted_tco2e_ha_yr
@@ -331,6 +344,9 @@ end
         gp = res.stages.genetics_pva
         @test gp.fst_distant > gp.fst_regional
         @test gp.gp_accuracy_distant < gp.gp_accuracy_regional
+        @test gp.gp_accuracy_distant ≈
+              EffectivePopulationSize.gp_transfer_accuracy(0.65, gp.fst_distant;
+                                                           decay_rate=5.5)
         @test 0.0 <= gp.pva_persistence_local <= 1.0
         @test 0.0 <= gp.pva_persistence_selected <= 1.0
 

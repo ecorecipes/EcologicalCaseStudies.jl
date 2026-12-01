@@ -220,6 +220,8 @@ end
               res.metrics[:paratransgenesis_nontarget_pollinator_eq]
 
         # ExpertElicitation & Credal ambiguity: genuine expert disagreement & credal overlap
+        @test res.stages.decision.credal_problem.belief isa DecisionAnalysis.CredalSet
+        @test length(res.stages.decision.credal_problem.belief.states) == 16
         @test res.metrics[:expert_disagreement_fraction] > 0.30
         @test res.metrics[:expert_mean_js_divergence] > 0.10
         @test res.metrics[:n_eadmissible_actions] >= 2.0
@@ -313,6 +315,7 @@ end
         @test res.metrics[:cvar10_inlet_combined] > res.metrics[:cvar10_adult_trapping]
 
         # CellularAutomataCore: brackish lagoonal refuge shields crabs; inlet reefs beat offshore reefs
+        @test res.stages.spatial_ca.inlet_reefs.zone_summary[:lagoon].cell_count == 18 * 12
         @test res.metrics[:ca_lagoon_crab_frac_inlet] >
               res.metrics[:ca_coast_crab_frac_inlet]
         @test res.metrics[:ca_lagoon_crab_frac_inlet] > 0.70
@@ -322,6 +325,7 @@ end
               res.metrics[:ca_total_crab_frac_offshore]
 
         # EcologicalMonitoring + DecisionAnalysis: MI-vs-EVSI rank reversal!
+        @test any(r -> r.rank_reversal, res.stages.monitoring.mi_evsi_comparison)
         @test res.metrics[:mi_plankton_tow_bits] > res.metrics[:mi_trap_ratio_bits]
         @test res.metrics[:evsi_trap_ratio] > res.metrics[:evsi_plankton_tow]
         @test res.metrics[:evsi_trap_ratio] > 1.0
@@ -433,7 +437,9 @@ end
         @test res.metrics[:stackelberg_rancher_payoff] ≈ 76.0
         sse_p = res.stages.governance.sse_pure
         @test sse_p.is_pure
-        @test argmax(sse_p.leader_strategy) == 2  # :nonlethal_coexistence_subsidy
+        @test sse_p.leader_action == 2
+        @test sse_p.leader_action_name === :nonlethal_coexistence_subsidy
+        @test res.stages.governance.leader_action_name === :nonlethal_coexistence_subsidy
         @test sse_p.follower_action_name === :cooperate_tolerance
 
         # DecisionAnalysis: EVMI & EVSI favour hydrological BDA pilot over winter wolf census

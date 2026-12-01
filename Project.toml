@@ -1,6 +1,6 @@
 name = "EcologicalCaseStudies"
 uuid = "c37dfd7a-a6da-4943-915d-b88b3aeaedd1"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Simon Frost"]
 
 [deps]

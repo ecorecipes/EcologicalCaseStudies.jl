@@ -511,25 +511,23 @@ function run_yellowstone_wolves(; seed::Integer=2026, kwargs...)
     # Stage 4: DynamicalResilience — Competing Linear Cascade vs Hydrological Hysteresis (Hobbs 2024)
     # 4A. Bistable Hobbs (2024) / Marshall (2013) incised-stream willow potential under wolf reintroduction alone
     p_wolf_incised = (; b_rel=0.55, hyst=scen.riparian_hysteresis_barrier, bda_lift=0.0)
-    prob_hyst_wolf = DynamicalResilience.ODEProblem(_case08_willow_hysteresis_rhs, [0.35],
-                                                    (0.0, 50.0), p_wolf_incised)
-    pot_wolf_incised = DynamicalResilience.potential_1d(prob_hyst_wolf, (0.02, 3.25); n=400,
-                                                        sigma=0.14)
+    pot_wolf_incised = DynamicalResilience.potential_1d(_case08_willow_hysteresis_rhs,
+                                                        [0.35], (0.0, 50.0), p_wolf_incised,
+                                                        (0.02, 3.25); n=400, sigma=0.14)
 
     # 4B. Same bistable model with concurrent BDA hydrological restoration (water-table lift = 0.80)
     p_wolf_bda = (; b_rel=0.55, hyst=scen.riparian_hysteresis_barrier, bda_lift=0.80)
-    prob_hyst_bda = DynamicalResilience.ODEProblem(_case08_willow_hysteresis_rhs, [0.35],
-                                                   (0.0, 50.0), p_wolf_bda)
-    pot_wolf_bda = DynamicalResilience.potential_1d(prob_hyst_bda, (0.02, 3.25); n=400,
-                                                    sigma=0.14)
+    pot_wolf_bda = DynamicalResilience.potential_1d(_case08_willow_hysteresis_rhs, [0.35],
+                                                    (0.0, 50.0), p_wolf_bda, (0.02, 3.25);
+                                                    n=400, sigma=0.14)
 
     # 4C. Natural-parameter continuation along BDA hydrological restoration (0.0 -> 1.0)
     # tracking the incised-grassland lower branch until the fold bifurcation destroys it!
     bda_grid = collect(range(0.0, 1.0; length=41))
-    cont_bda = DynamicalResilience.resilience_along(prob_hyst_wolf,
+    cont_bda = DynamicalResilience.resilience_along(_case08_willow_hysteresis_rhs, [0.30],
+                                                    (0.0, 50.0), p_wolf_incised,
                                                     (p, v) -> (; p.b_rel, p.hyst,
-                                                               bda_lift=v), bda_grid;
-                                                    u0=[0.30])
+                                                               bda_lift=v), bda_grid)
     fold_bda_est = cont_bda.transition === nothing ? NaN : cont_bda.transition.estimate
 
     # 4D. 25-year willow recovery comparison from incised grassland W0 = 0.35 m:
@@ -722,6 +720,8 @@ function run_yellowstone_wolves(; seed::Integer=2026, kwargs...)
                           discrete_low_stable=fp_low_stable, w_linear_wolf, w_hyst_wolf,
                           w_hyst_bda),
               governance=(; stackelberg_game=stack_game, sse=sse_sol, sse_pure=sse_pure,
+                          leader_action_name=sse_pure.leader_action_name,
+                          follower_action_name=sse_pure.follower_action_name,
                           bimatrix=bimat, pure_nash=pure_nash),
               decision=(; problem=dp, meu=meu_res, minimax_regret=mmr_res,
                         evmi_cascade=evmi_cascade,

@@ -406,7 +406,10 @@ function run_oak_woodlands(; seed::Integer=2026, kwargs...)::CaseStudyResult
     P_mast = [0.05 0.30 0.65;
               0.35 0.35 0.30;
               0.55 0.35 0.10]
-    env_mast = MatrixProjectionModels.MarkovEnvironment(P_mast)
+    env_mast = MatrixProjectionModels.MarkovEnvironment(P_mast;
+                                                        state_names=[:mast_year,
+                                                                     :moderate_year,
+                                                                     :lean_year])
 
     # Untreated oak cohort depressed by mildew overwinter mortality (Barres2024)
     mpm_base_mast = _case10_oak_mpm(18.0, 0.34, 0.055)
@@ -452,15 +455,18 @@ function run_oak_woodlands(; seed::Integer=2026, kwargs...)::CaseStudyResult
     lam_const_mod = MatrixProjectionModels.lambda(mpm_const_mod)
     elast_base = MatrixProjectionModels.elasticity(mpm_base_mod)
     damping_base = MatrixProjectionModels.damping_ratio(mpm_base_mod)
-    # Exact analytical cohort generation time from fundamental matrix (Caswell 2011; via MPM extension)
-    # (note: MatrixProjectionModels.gen_time(method=:R0) is affected by low-horizon net_repro_rate)
+    # Exact fundamental-matrix net reproductive rate and generation times (Caswell 2011)
     stand_ne = EffectivePopulationSize.demographic_ne_from_mpm(mpm_base_mod; N=500.0)
-    gen_time_oak = stand_ne.T_cohort
+    net_repro_rate_oak = MatrixProjectionModels.net_repro_rate(mpm_base_mod)
+    gen_time_oak = MatrixProjectionModels.gen_time(mpm_base_mod.U,
+                                                   mpm_base_mod.F;
+                                                   method=:R0)
     gen_time_mpm_cohort = MatrixProjectionModels.gen_time(mpm_base_mod.U,
                                                           mpm_base_mod.F;
                                                           method=:cohort)
 
-    demography_stage = (lambda_untreated=lam_base_mod,
+    demography_stage = (env_mast=env_mast,
+                        lambda_untreated=lam_base_mod,
                         lambda_primed_max=lam_primed_mod,
                         lambda_constitutive=lam_const_mod,
                         stochastic_log_lambda_untreated=sgr_base,
@@ -471,6 +477,7 @@ function run_oak_woodlands(; seed::Integer=2026, kwargs...)::CaseStudyResult
                         stochastic_lambda_constitutive=exp(sgr_const),
                         elasticity_untreated=elast_base,
                         damping_ratio=damping_base,
+                        net_repro_rate=net_repro_rate_oak,
                         generation_time_yr=gen_time_oak,
                         generation_time_mpm_cohort_yr=gen_time_mpm_cohort)
 

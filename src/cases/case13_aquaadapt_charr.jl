@@ -210,16 +210,6 @@ end
 
 _register_case_study!(:aquaadapt_charr, aquaadapt_charr_spec)
 
-# Exact Ryman-Laikre (1991) combined effective size under supportive breeding.
-function _ryman_laikre_ne(x::Real, ne_captive::Real, ne_wild::Real)
-    xf = clamp(Float64(x), 0.0, 1.0)
-    nc = Float64(ne_captive)
-    nw = Float64(ne_wild)
-    (nc > 0.0 && nw > 0.0) ||
-        throw(ArgumentError("effective sizes must be strictly positive"))
-    return 1.0 / ((xf * xf) / nc + ((1.0 - xf)^2) / nw)
-end
-
 # Build 9-age-class Windermere/Scottish loch Arctic charr Leslie MPM.
 # Female maturity starts at age 6 (Frost1965), relative fecundity 485 eggs / 100 g.
 function _build_charr_leslie(warming_c::Real, hypoxia_severity::Real,
@@ -419,14 +409,20 @@ function run_aquaadapt_charr(; seed::Integer=2026, n_pva_reps::Integer=120,
     # Stage 2: Ryman-Laikre supportive breeding & evolutionary rescue
     # ------------------------------------------------------------------
     stocking_grid = collect(0.0:0.05:0.80)
-    rl_ne_curve = Float64[_ryman_laikre_ne(x, scen.donor_ne, scen.wild_ne)
+    rl_ne_curve = Float64[EffectivePopulationSize.ryman_laikre_ne(x, scen.donor_ne,
+                                                                  scen.wild_ne).value
                           for x in stocking_grid]
-    rl_ne_baseline = _ryman_laikre_ne(scen.stocking_prop, scen.donor_ne, scen.wild_ne)
-    rl_ne_heavy = _ryman_laikre_ne(0.55, scen.donor_ne, scen.wild_ne)
+    rl_est_baseline = EffectivePopulationSize.ryman_laikre_ne(scen.stocking_prop,
+                                                              scen.donor_ne, scen.wild_ne)
+    rl_est_heavy = EffectivePopulationSize.ryman_laikre_ne(0.55, scen.donor_ne,
+                                                           scen.wild_ne)
+    rl_ne_baseline = rl_est_baseline.value
+    rl_ne_heavy = rl_est_heavy.value
     rl_reduction_baseline = 1.0 - rl_ne_baseline / scen.wild_ne
     rl_reduction_heavy = 1.0 - rl_ne_heavy / scen.wild_ne
     # Exact Ryman-Laikre threshold above which combined N_e < N_{e,w}: x > 2*Nc / (Nc + Nw)
-    rl_neutral_x = (2.0 * scen.donor_ne) / (scen.donor_ne + scen.wild_ne)
+    rl_neutral_x = EffectivePopulationSize.ryman_laikre_neutral_fraction(scen.donor_ne,
+                                                                         scen.wild_ne)
 
     # Multi-generation N_e trajectories across 6 charr generations (~40 yr)
     ne_traj_status_quo = Float64[scen.wild_ne * (0.82^(g - 1)) for g in 1:6]
@@ -767,10 +763,10 @@ function run_aquaadapt_charr(; seed::Integer=2026, n_pva_reps::Integer=120,
                                                                      name=:CVaR25))
     res_gmm = DecisionAnalysis.decide(dp_credal, DecisionAnalysis.GammaMaximin())
 
-    evpi_val = max(0.0, Float64(DecisionAnalysis.evpi(dp)))
-    evppi_h2 = max(0.0, Float64(DecisionAnalysis.evppi(dp, h2_part)))
-    evppi_outb = max(0.0, Float64(DecisionAnalysis.evppi(dp, outb_part)))
-    evppi_hyp = max(0.0, Float64(DecisionAnalysis.evppi(dp, stressor_part)))
+    evpi_val = Float64(DecisionAnalysis.evpi(dp))
+    evppi_h2 = Float64(DecisionAnalysis.evppi(dp, h2_part))
+    evppi_outb = Float64(DecisionAnalysis.evppi(dp, outb_part))
+    evppi_hyp = Float64(DecisionAnalysis.evppi(dp, stressor_part))
 
     # Realistic noisy screening Experiments for EVSI
     # 1) Common-garden thermal-assay donor screening (85% accuracy on h2 regime)
@@ -783,7 +779,7 @@ function run_aquaadapt_charr(; seed::Integer=2026, n_pva_reps::Integer=120,
                                                     signals=[:high_h2_signal,
                                                              :low_h2_signal],
                                                     states=states, cost=1.5)
-    evsi_h2 = max(0.0, Float64(DecisionAnalysis.evsi(dp, exp_thermal_assay)))
+    evsi_h2 = Float64(DecisionAnalysis.evsi(dp, exp_thermal_assay))
 
     # 2) Contained F1/F2 cross-compatibility trial (88% accuracy on outbreeding regime)
     L_f2 = Matrix{Float64}(undef, 2, length(states))
@@ -795,7 +791,7 @@ function run_aquaadapt_charr(; seed::Integer=2026, n_pva_reps::Integer=120,
                                                signals=[:compatible_cross,
                                                         :outbreeding_breakdown],
                                                states=states, cost=2.0)
-    evsi_f2 = max(0.0, Float64(DecisionAnalysis.evsi(dp, exp_f2_trial)))
+    evsi_f2 = Float64(DecisionAnalysis.evsi(dp, exp_f2_trial))
 
     # 3) Synoptic late-summer temperature-DO-eDNA loch profile (90% accuracy on binding stressor)
     L_do = Matrix{Float64}(undef, 2, length(states))
@@ -807,7 +803,7 @@ function run_aquaadapt_charr(; seed::Integer=2026, n_pva_reps::Integer=120,
                                                 signals=[:thermal_dominant,
                                                          :hypoxia_dominant],
                                                 states=states, cost=0.8)
-    evsi_do = max(0.0, Float64(DecisionAnalysis.evsi(dp, exp_do_survey)))
+    evsi_do = Float64(DecisionAnalysis.evsi(dp, exp_do_survey))
 
     info_gap = DecisionAnalysis.info_gap_robustness(dp, 50.0)
 

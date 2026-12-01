@@ -464,29 +464,18 @@ function run_marram_dunes(; seed::Integer=2026, kwargs...)::CaseStudyResult
 
     # 1D potential landscape at moderate-high burial (b = 0.55 m/yr) demonstrating bistable
     # tall-dune vs eroded-foredune attractors separated by a potential barrier
-    prob_local = DynamicalResilience.SciMLBase.ODEProblem((u, p, t) -> [_case12_marram_rhs(u[1],
-                                                                                           p[1];
-                                                                                           p_max=sc.pathogen_pmax,
-                                                                                           path_mod=sc.pathogen_feedback_modifier,
-                                                                                           b_opt=sc.burial_opt,
-                                                                                           b_lethal=sc.burial_lethal,
-                                                                                           vigour_boost=p[2])],
-                                                          [0.75],
-                                                          (0.0, 50.0),
-                                                          (0.45, 1.0))
-    prob_hybrid = DynamicalResilience.SciMLBase.ODEProblem((u, p, t) -> [_case12_marram_rhs(u[1],
-                                                                                            p[1];
-                                                                                            p_max=sc.pathogen_pmax,
-                                                                                            path_mod=sc.pathogen_feedback_modifier,
-                                                                                            b_opt=sc.burial_opt,
-                                                                                            b_lethal=sc.burial_lethal,
-                                                                                            vigour_boost=p[2])],
-                                                           [0.82],
-                                                           (0.0, 50.0),
-                                                           (0.45, 1.22))
-    pot_local = DynamicalResilience.potential_1d(prob_local, (0.0, 1.0); n=400, sigma=0.06)
-    pot_hybrid = DynamicalResilience.potential_1d(prob_hybrid, (0.0, 1.0); n=400,
-                                                  sigma=0.06)
+    marram_rhs = (u, p, t) -> [_case12_marram_rhs(u[1], p[1];
+                                                  p_max=sc.pathogen_pmax,
+                                                  path_mod=sc.pathogen_feedback_modifier,
+                                                  b_opt=sc.burial_opt,
+                                                  b_lethal=sc.burial_lethal,
+                                                  vigour_boost=p[2])]
+    pot_local = DynamicalResilience.potential_1d(marram_rhs, [0.75], (0.0, 50.0),
+                                                 (0.45, 1.0), (0.0, 1.0);
+                                                 n=400, sigma=0.06)
+    pot_hybrid = DynamicalResilience.potential_1d(marram_rhs, [0.82], (0.0, 50.0),
+                                                  (0.45, 1.22), (0.0, 1.0);
+                                                  n=400, sigma=0.06)
 
     bar_local_vec = filter(b -> b.direction === :left && b.attractor > 0.35,
                            pot_local.barriers)
@@ -617,8 +606,10 @@ function run_marram_dunes(; seed::Integer=2026, kwargs...)::CaseStudyResult
     # Cross-population genomic prediction accuracy decays exponentially with F_ST (Aase2025)
     r_within = 0.65
     gp_decay_rate = 5.5
-    gp_acc_near = r_within * exp(-gp_decay_rate * ne_near.fst)
-    gp_acc_far = r_within * exp(-gp_decay_rate * ne_far.fst)
+    gp_acc_near = EffectivePopulationSize.gp_transfer_accuracy(r_within, ne_near;
+                                                               decay_rate=gp_decay_rate)
+    gp_acc_far = EffectivePopulationSize.gp_transfer_accuracy(r_within, ne_far;
+                                                              decay_rate=gp_decay_rate)
 
     # Outbreeding depression vs genetic rescue trade-off (AitkenWhitlock2013)
     rescue_regional = PopulationViability.genetic_rescue_effect(0.12,

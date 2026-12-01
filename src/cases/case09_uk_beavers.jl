@@ -424,8 +424,7 @@ function run_uk_beavers(; seed::Integer=2026, n_pva_reps::Integer=250, kwargs...
     dem_cond = LandscapeDisturbance.fill_depressions(dem; epsilon=1e-4)
     fdir = LandscapeDisturbance.flow_direction_d8(dem_cond)
     acc = LandscapeDisturbance.flow_accumulation(fdir)
-    terrain = LandscapeDisturbance.terrain_slope_aspect(dem_cond)
-    twi = LandscapeDisturbance.topographic_wetness_index(acc, terrain.slope; dx=dem_cond.dx)
+    twi = LandscapeDisturbance.topographic_wetness_index(dem_cond, acc)
     stream_net = LandscapeDisturbance.delineate_streams(fdir, acc; threshold=12.0)
 
     # Spatially distributed SCS Curve Numbers: upland pasture (CN=74), lowland arable (CN=82)
@@ -464,18 +463,47 @@ function run_uk_beavers(; seed::Integer=2026, n_pva_reps::Integer=250, kwargs...
     sim_ext_base = EcologicalInterfaces.simulate(prob_ext_base; rng=rng)
     sim_ext_buf = EcologicalInterfaces.simulate(prob_ext_buf; rng=rng)
 
-    # Combine distributed SCS-CN runoff with empirical Puttock (2017, 2021) dam-cascade attenuation
-    # (small/medium storms) and saturating extreme-flood attenuation (knowledge gap).
-    peak_flow_base_small = sim_small_base.total_runoff_m3 / 3600.0
-    peak_flow_beaver_small = (sim_small_buf.total_runoff_m3 / 3600.0) *
-                             (1.0 - sc.peak_attenuation_small)
+    # Mechanistic Nash IUH + leaky-dam cascade storm hydrograph routing (Puttock 2017, 2021):
+    # strong peak attenuation on small/moderate storms and nonlinear saturation on 1-in-100yr extremes.
+    catchment_area_km2 = (ny * nx * dem_cond.dx * dem_cond.dy) / 1.0e6
+    mean_cn_base = mean(base_cn)
+    mean_cn_buf = mean(prob_small_buf.target.curve_number)
+    hyet_weights = [0.02, 0.04, 0.07, 0.11, 0.16, 0.20, 0.16, 0.11, 0.06, 0.04, 0.02, 0.01]
+    storm_hyet_small = sc.storm_rain_small_mm .* hyet_weights
+    storm_hyet_extreme = sc.storm_rain_extreme_mm .* hyet_weights
+    nash_uh = LandscapeDisturbance.NashUnitHydrograph(3.0, 1.5, 0.5)
+    dam_cascade = LandscapeDisturbance.DamCascadeSpec(13, 3600.0, 0.85;
+                                                      initial_fill_fraction=0.20,
+                                                      sediment_trap_efficiency=0.55,
+                                                      phosphorus_retention=0.45,
+                                                      nitrogen_retention=0.35)
+    storm_small_base = LandscapeDisturbance.simulate_storm_hydrograph(storm_hyet_small,
+                                                                      mean_cn_base,
+                                                                      catchment_area_km2,
+                                                                      nash_uh)
+    storm_small_beaver = LandscapeDisturbance.simulate_storm_hydrograph(storm_hyet_small,
+                                                                        mean_cn_buf,
+                                                                        catchment_area_km2,
+                                                                        nash_uh;
+                                                                        dams=dam_cascade)
+    storm_extreme_base = LandscapeDisturbance.simulate_storm_hydrograph(storm_hyet_extreme,
+                                                                        mean_cn_base,
+                                                                        catchment_area_km2,
+                                                                        nash_uh)
+    storm_extreme_beaver = LandscapeDisturbance.simulate_storm_hydrograph(storm_hyet_extreme,
+                                                                          mean_cn_buf,
+                                                                          catchment_area_km2,
+                                                                          nash_uh;
+                                                                          dams=dam_cascade)
+
+    peak_flow_base_small = storm_small_base.peak_natural_m3s
+    peak_flow_beaver_small = storm_small_beaver.peak_attenuated_m3s
     peak_attenuation_realized_small = 1.0 -
                                       peak_flow_beaver_small /
                                       max(peak_flow_base_small, 1e-9)
 
-    peak_flow_base_extreme = sim_ext_base.total_runoff_m3 / 3600.0
-    peak_flow_beaver_extreme = (sim_ext_buf.total_runoff_m3 / 3600.0) *
-                               (1.0 - sc.extreme_attenuation_100yr)
+    peak_flow_base_extreme = storm_extreme_base.peak_natural_m3s
+    peak_flow_beaver_extreme = storm_extreme_beaver.peak_attenuated_m3s
     peak_attenuation_realized_extreme = 1.0 -
                                         peak_flow_beaver_extreme /
                                         max(peak_flow_base_extreme, 1e-9)
@@ -498,6 +526,12 @@ function run_uk_beavers(; seed::Integer=2026, n_pva_reps::Integer=250, kwargs...
                        sim_small_buffered=sim_small_buf,
                        sim_extreme_base=sim_ext_base,
                        sim_extreme_buffered=sim_ext_buf,
+                       nash_uh=nash_uh,
+                       dam_cascade=dam_cascade,
+                       storm_small_base=storm_small_base,
+                       storm_small_beaver=storm_small_beaver,
+                       storm_extreme_base=storm_extreme_base,
+                       storm_extreme_beaver=storm_extreme_beaver,
                        peak_flow_base_small=peak_flow_base_small,
                        peak_flow_beaver_small=peak_flow_beaver_small,
                        peak_attenuation_small=peak_attenuation_realized_small,

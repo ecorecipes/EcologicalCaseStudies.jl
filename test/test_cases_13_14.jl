@@ -1,6 +1,7 @@
 using Test
 using EcologicalCaseStudies
 using DecisionAnalysis: DecisionAnalysis
+using EffectivePopulationSize: EffectivePopulationSize
 
 @testset "Cases 13-14: AquaAdapt Arctic Charr & Portfolio Governance" begin
     @testset "Case 13: aquaadapt_charr provenance & scenario" begin
@@ -64,6 +65,9 @@ using DecisionAnalysis: DecisionAnalysis
               res.stages.scenario.wild_ne
         @test gen.ryman_laikre_reduction_heavy > 0.50
         @test 0.0 < gen.ryman_laikre_neutral_x < 0.5
+        @test gen.ryman_laikre_neutral_x ≈
+              EffectivePopulationSize.ryman_laikre_neutral_fraction(res.stages.scenario.donor_ne,
+                                                                    res.stages.scenario.wild_ne)
         @test gen.bottleneck_split_refuge.exact_estimate.value >
               gen.bottleneck_single_extant.exact_estimate.value
         @test gen.critical_speed_proxy.value > gen.critical_speed_wild.value >
@@ -194,6 +198,11 @@ using DecisionAnalysis: DecisionAnalysis
         @test ver.ppv_prereg_ta4 > ver.ppv_underpowered_qrp
         @test ver.ppv_underpowered_qrp < 0.50
         @test ver.auto_is_garbling_of_deep == true
+        @test DecisionAnalysis.is_garbling(ver.exp_automated_screen,
+                                           ver.exp_deep_reanalysis) === true
+        @test ver.garbling_witness !== nothing
+        @test DecisionAnalysis.garbling_witness(ver.exp_automated_screen,
+                                                ver.exp_deep_reanalysis) !== nothing
         @test ver.evpi_triage >= ver.evsi_deep_reanalysis - 1e-10
         @test ver.evsi_deep_reanalysis >= ver.evsi_automated_cycle1 - 1e-10
         # Goodhart gaming monotonically erodes automated screen EVSI over review cycles

@@ -32,6 +32,18 @@ using EcologicalCaseStudies
         @test_throws ArgumentError case_study_spec(:nonexistent_case_study)
     end
 
+    @testset "Wave 6 Upstream API Hygiene" begin
+        src_dir = normpath(joinpath(@__DIR__, "..", "src"))
+        for (root, _, files) in walkdir(src_dir)
+            for f in files
+                endswith(f, ".jl") || continue
+                content = read(joinpath(root, f), String)
+                @test !occursin("DynamicalResilience.SciMLBase", content)
+                @test !occursin("DynamicalResilience.ODEProblem", content)
+            end
+        end
+    end
+
     include("test_cases_01_04.jl")
     include("test_cases_05_08.jl")
     include("test_cases_09_12.jl")

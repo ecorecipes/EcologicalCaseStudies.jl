@@ -1,4 +1,5 @@
 using Test
+using LinearAlgebra
 using EcologicalCaseStudies
 using Aeolis
 using AshDieback
@@ -32,6 +33,9 @@ end
     gov_res = run_portfolio_governance(; seed=2026)
 
     @testset "1. CategoricalEcologyExt: exact rational certificates & laws" begin
+        # Zero ⋅ clash when both LinearAlgebra and CategoricalEcology are loaded
+        @test ([1.0, 2.0] ⋅ [3.0, 4.0]) == 11.0
+
         # Live Case 13 (bottleneck-ne-bound/1 + Loewner drift)
         c13 = certify_case_study(charr_res)
         @test c13.case_id === :aquaadapt_charr
@@ -39,8 +43,10 @@ end
         @test CategoricalEcology.BOTTLENECK_NE_CERTIFICATE_SCHEMA in c13.schemas
         @test c13.compositional_checks.bottleneck_checks.monoid_homomorphism_exact
         @test c13.compositional_checks.bottleneck_checks.retention_bound_holds
+        @test c13.compositional_checks.bottleneck_checks.all_pass
         @test c13.compositional_checks.loewner_psd
         @test c13.compositional_checks.adaptive_monotone
+        @test c13.compositional_checks.loewner_all_pass
 
         # Live Case 14 (blackwell-monitoring-certificate/1 + pooling-bayesianity-certificate/1)
         c14 = certify_case_study(gov_res)
@@ -80,6 +86,8 @@ end
             @test CategoricalEcology.FAITH_PD_CERTIFICATE_SCHEMA in c_pd.schemas
             @test CategoricalEcology.BOTTLENECK_NE_CERTIFICATE_SCHEMA in c_pd.schemas
             @test c_pd.compositional_checks.polymatroid_submodular
+            @test c_pd.compositional_checks.submodularity_all_pass
+            @test c_pd.compositional_checks.bottleneck_checks.all_pass
         end
 
         # Dedicated conservation-genetics IDs & general fallback
@@ -125,6 +133,10 @@ end
         @test aeo_out.optimal_final_rooted_depth_m > aeo_out.static_final_rooted_depth_m
         @test aeo_out.optimal_integrated_resistance_kn_m >
               aeo_out.static_integrated_resistance_kn_m
+        @test aeo_out.optimal_integrated_resistance_kn_m ≈
+              Aeolis.integrated_shear_resistance(aeo_out.optimal_final_cell, aeo_out.traits)
+        @test aeo_out.static_integrated_resistance_kn_m ≈
+              Aeolis.integrated_shear_resistance(aeo_out.static_final_cell, aeo_out.traits)
 
         aeo_custom = couple_aeolis_dune_simulator((; optimal_burial_rate=0.33,
                                                    max_shoot_density=500.0); days=365)

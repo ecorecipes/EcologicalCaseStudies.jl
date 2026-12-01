@@ -652,25 +652,29 @@ function run_bumblebee_microbiome(; seed::Integer=2026, kwargs...)
         end
     end
 
-    # Construct 3 expert-grounded joint priors using clearance_credal_1d probabilities!
-    pts_1d = DecisionAnalysis.extreme_points(clearance_credal_1d)
+    # Construct 3 expert-grounded 16-state joint CredalSet directly via the multivariate
+    # ExpertElicitation.experts_to_credal_set(marginals, grids) bridge.
+    # Column-major Cartesian product matches state_labels (spillover varies fastest,
+    # clearance varies slowest):
     # Expert 1: synthetic biologist (optimistic on clearance, stability, containment)
     # Expert 2: bee microbiologist (moderate; credits Lariviere2024 chromosomal stability)
     # Expert 3: regulatory ecotoxicologist (cautious on midgut bypass, metabolite toxicity, spillover)
-    expert_marginals = [(pts_1d[1][2], 0.88, 0.90, 0.90),
-                        (pts_1d[2][2], 0.66, 0.78, 0.72),
-                        (pts_1d[3][2], 0.30, 0.55, 0.42)]
-    joint_priors = Vector{Vector{Float64}}(undef, 3)
-    for (k, (p_hi_clr, p_hi_ret, p_benign_met, p_cont_spl)) in enumerate(expert_marginals)
-        pr = Float64[(part_clr[j] === :hindgut_clearance ? p_hi_clr : (1.0 - p_hi_clr)) *
-                     (part_ret[j] === :chromosomal_stable ? p_hi_ret : (1.0 - p_hi_ret)) *
-                     (part_met[j] === :benign_metabolite ? p_benign_met :
-                      (1.0 - p_benign_met)) *
-                     (part_spl[j] === :contained_spillover ? p_cont_spl :
-                      (1.0 - p_cont_spl)) for j in 1:n_st]
-        pr ./= sum(pr)
-        joint_priors[k] = pr
-    end
+    credal_marginals = (;
+                        spillover=[Distributions.Bernoulli(0.10),
+                                   Distributions.Bernoulli(0.28),
+                                   Distributions.Bernoulli(0.58)],
+                        metabolite=[Distributions.Bernoulli(0.10),
+                                    Distributions.Bernoulli(0.22),
+                                    Distributions.Bernoulli(0.45)],
+                        retention=[Distributions.Bernoulli(0.88),
+                                   Distributions.Bernoulli(0.66),
+                                   Distributions.Bernoulli(0.30)],
+                        clearance=[fit_synbio, fit_micro, fit_toxicol])
+    credal_grids = (; spillover=[-0.5, 0.5, 1.5], metabolite=[-0.5, 0.5, 1.5],
+                    retention=[-0.5, 0.5, 1.5], clearance=[0.0, 0.35, 0.85])
+    credal = ExpertElicitation.experts_to_credal_set(credal_marginals, credal_grids;
+                                                     state_labels=state_labels)
+    joint_priors = DecisionAnalysis.extreme_points(credal)
     pooled_prior = 0.30 .* joint_priors[1] .+ 0.35 .* joint_priors[2] .+
                    0.35 .* joint_priors[3]
     pooled_prior ./= sum(pooled_prior)
@@ -680,7 +684,6 @@ function run_bumblebee_microbiome(; seed::Integer=2026, kwargs...)
                                           DecisionAnalysis.FiniteBelief(state_labels,
                                                                         pooled_prior);
                                           baseline=:no_intervention)
-    credal = DecisionAnalysis.CredalSet(state_labels, joint_priors)
     dp_credal = DecisionAnalysis.DecisionProblem(pt, credal; baseline=:no_intervention)
 
     meu_res = DecisionAnalysis.decide(dp, DecisionAnalysis.MaxExpectedUtility())

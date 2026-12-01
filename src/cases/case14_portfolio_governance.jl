@@ -739,11 +739,11 @@ function run_portfolio_governance(; seed::Integer=2026, kwargs...)
                                             signals=[:sig_pos, :sig_null, :sig_neg],
                                             states=trial_states, cost=0.8)
 
-    evpi_trial = max(0.0, Float64(DecisionAnalysis.evpi(dp_trial)))
-    evsi_baci = max(0.0, Float64(DecisionAnalysis.evsi(dp_trial, exp_baci)))
-    evsi_rct = max(0.0, Float64(DecisionAnalysis.evsi(dp_trial, exp_rct)))
-    evsi_ci = max(0.0, Float64(DecisionAnalysis.evsi(dp_trial, exp_ci)))
-    evsi_after = max(0.0, Float64(DecisionAnalysis.evsi(dp_trial, exp_after)))
+    evpi_trial = Float64(DecisionAnalysis.evpi(dp_trial))
+    evsi_baci = Float64(DecisionAnalysis.evsi(dp_trial, exp_baci))
+    evsi_rct = Float64(DecisionAnalysis.evsi(dp_trial, exp_rct))
+    evsi_ci = Float64(DecisionAnalysis.evsi(dp_trial, exp_ci))
+    evsi_after = Float64(DecisionAnalysis.evsi(dp_trial, exp_after))
 
     # 4B. Ioannidis PPV & TA4 Verification Triage EVSI under Goodhart Decay
     ppv_underpowered_qrp = _ioannidis_ppv(0.5, scen.median_power_proxy, scen.alpha_type1,
@@ -784,11 +784,11 @@ function run_portfolio_governance(; seed::Integer=2026, kwargs...)
                                                        :fail_unsound],
                                               states=triage_states, cost=0.3)
 
-    evpi_triage = max(0.0, Float64(DecisionAnalysis.evpi(dp_triage)))
-    evsi_deep = max(0.0, Float64(DecisionAnalysis.evsi(dp_triage, exp_deep)))
-    evsi_auto_c1 = max(0.0, Float64(DecisionAnalysis.evsi(dp_triage, exp_auto_c1)))
-    garbling_witness = DecisionAnalysis.is_garbling_of(exp_auto_c1, exp_deep)
-    auto_is_garbling = garbling_witness !== nothing
+    evpi_triage = Float64(DecisionAnalysis.evpi(dp_triage))
+    evsi_deep = Float64(DecisionAnalysis.evsi(dp_triage, exp_deep))
+    evsi_auto_c1 = Float64(DecisionAnalysis.evsi(dp_triage, exp_auto_c1))
+    auto_is_garbling = DecisionAnalysis.is_garbling(exp_auto_c1, exp_deep)
+    garbling_witness = DecisionAnalysis.garbling_witness(exp_auto_c1, exp_deep)
 
     # Goodhart gaming decay of automated screen across review cycles 1..5
     uninformative = fill(1.0 / 3.0, 3, 3)
@@ -801,8 +801,7 @@ function run_portfolio_governance(; seed::Integer=2026, kwargs...)
                                             signals=[:pass_sound, :flag_fragile,
                                                      :fail_unsound],
                                             states=triage_states, cost=0.3)
-        push!(evsi_auto_by_cycle,
-              max(0.0, Float64(DecisionAnalysis.evsi(dp_triage, exp_c))))
+        push!(evsi_auto_by_cycle, Float64(DecisionAnalysis.evsi(dp_triage, exp_c)))
     end
 
     stage_verification = (;
@@ -881,9 +880,9 @@ function run_portfolio_governance(; seed::Integer=2026, kwargs...)
                                                                      name=:CVaR25))
     gov_infogap = DecisionAnalysis.info_gap_robustness(dp_gov, 60.0)
 
-    evpi_gov = max(0.0, Float64(DecisionAnalysis.evpi(dp_gov)))
-    evppi_corr = max(0.0, Float64(DecisionAnalysis.evppi(dp_gov, corr_part)))
-    evppi_prec = max(0.0, Float64(DecisionAnalysis.evppi(dp_gov, prec_part)))
+    evpi_gov = Float64(DecisionAnalysis.evpi(dp_gov))
+    evppi_corr = Float64(DecisionAnalysis.evppi(dp_gov, corr_part))
+    evppi_prec = Float64(DecisionAnalysis.evppi(dp_gov, prec_part))
 
     stage_governance = (;
                         payoff=gov_payoff,

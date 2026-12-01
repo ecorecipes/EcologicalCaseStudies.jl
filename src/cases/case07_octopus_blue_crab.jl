@@ -520,13 +520,14 @@ function _case07_run_spatial_ca(mode::Symbol, scen; seed::Integer=2026)
     uf = CellularAutomataCore.final_state(sol)
     counts = CellularAutomataCore.state_counts(uf)
 
-    lagoon_slice = @view uf[:, 1:12]
-    inlet_slice = @view uf[:, 13:14]
-    coast_slice = @view uf[:, 15:24]
-
-    lagoon_crab_frac = count(==(Int8(1)), lagoon_slice) / length(lagoon_slice)
-    inlet_crab_frac = count(==(Int8(1)), inlet_slice) / length(inlet_slice)
-    coast_crab_frac = count(==(Int8(1)), coast_slice) / length(coast_slice)
+    zones = Matrix{Symbol}(undef, nrows, ncols)
+    for r in 1:nrows, c in 1:ncols
+        zones[r, c] = c <= 12 ? :lagoon : (c <= 14 ? :inlet : :coast)
+    end
+    zsum = CellularAutomataCore.zone_summary(uf, zones)
+    lagoon_crab_frac = get(zsum[:lagoon].fractions, Int8(1), 0.0)
+    inlet_crab_frac = get(zsum[:inlet].fractions, Int8(1), 0.0)
+    coast_crab_frac = get(zsum[:coast].fractions, Int8(1), 0.0)
     total_crab_frac = get(counts, Int8(1), 0) / length(uf)
     octo_frac = get(counts, Int8(2), 0) / length(uf)
 
@@ -534,8 +535,8 @@ function _case07_run_spatial_ca(mode::Symbol, scen; seed::Integer=2026)
     moran = std(crab_indicator) > 0.0 ?
             CellularAutomataCore.morans_i(crab_indicator; space=space) : 0.0
 
-    return (; mode, final_state=uf, counts, lagoon_crab_frac, inlet_crab_frac,
-            coast_crab_frac, total_crab_frac, octo_frac, morans_i=moran)
+    return (; mode, final_state=uf, counts, zone_summary=zsum, lagoon_crab_frac,
+            inlet_crab_frac, coast_crab_frac, total_crab_frac, octo_frac, morans_i=moran)
 end
 
 """
@@ -716,20 +717,23 @@ function run_octopus_blue_crab(; seed::Integer=2026, kwargs...)
                                                       state_name=:adriatic_state,
                                                       obs_name=:uncorrected_d15n)
 
-    mi_trap = EcologicalMonitoring.shannon_mutual_information(prior_probs, ch_trap;
-                                                              base=2.0)
-    mi_plankt = EcologicalMonitoring.shannon_mutual_information(prior_probs, ch_plankt;
-                                                                base=2.0)
-    mi_d15n = EcologicalMonitoring.shannon_mutual_information(prior_probs, ch_d15n;
-                                                              base=2.0)
+    channels_nt = (; trap_ratio=ch_trap, plankton_tow=ch_plankt,
+                   uncorrected_d15n=ch_d15n)
+    channel_costs = (; trap_ratio=2.0, plankton_tow=3.5, uncorrected_d15n=1.5)
+    mi_evsi_comparison = EcologicalMonitoring.compare_channels_mi_evsi(dp, channels_nt;
+                                                                       costs=channel_costs,
+                                                                       base=2.0)
+    comp_by_channel = Dict(row.channel => row for row in mi_evsi_comparison)
+    mi_trap = comp_by_channel[:trap_ratio].mi
+    mi_plankt = comp_by_channel[:plankton_tow].mi
+    mi_d15n = comp_by_channel[:uncorrected_d15n].mi
+    evsi_trap = comp_by_channel[:trap_ratio].evsi
+    evsi_plankt = comp_by_channel[:plankton_tow].evsi
+    evsi_d15n = comp_by_channel[:uncorrected_d15n].evsi
 
     exp_trap = EcologicalMonitoring.to_experiment(ch_trap; cost=2.0)
     exp_plankt = EcologicalMonitoring.to_experiment(ch_plankt; cost=3.5)
     exp_d15n = EcologicalMonitoring.to_experiment(ch_d15n; cost=1.5)
-
-    evsi_trap = DecisionAnalysis.evsi(dp, exp_trap)
-    evsi_plankt = DecisionAnalysis.evsi(dp, exp_plankt)
-    evsi_d15n = DecisionAnalysis.evsi(dp, exp_d15n)
 
     # Stage 4: AdaptiveManagement 4-season adaptive harvest/protection MDP
     # States represent seasonal invasion pressure & migration regime across the 4 seasons
@@ -847,7 +851,8 @@ function run_octopus_blue_crab(; seed::Integer=2026, kwargs...)
                           mi_bits=(; trap_ratio=mi_trap, plankton_tow=mi_plankt,
                                    uncorrected_d15n=mi_d15n),
                           experiments=(; trap_ratio=exp_trap, plankton_tow=exp_plankt,
-                                       uncorrected_d15n=exp_d15n)),
+                                       uncorrected_d15n=exp_d15n),
+                          mi_evsi_comparison=mi_evsi_comparison),
               adaptive=(; mdp, optimal_policy=mdp_opt, finite_horizon=mdp_fh,
                         static_none_values=v_static_none,
                         static_closure_values=v_static_closure,

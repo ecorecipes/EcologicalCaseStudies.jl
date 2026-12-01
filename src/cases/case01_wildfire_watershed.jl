@@ -346,8 +346,7 @@ function run_wildfire_watershed(; seed::Integer=2026, kwargs...)
     terrain = LandscapeDisturbance.terrain_slope_aspect(sc.dem; units=:radians)
     fdir = LandscapeDisturbance.flow_direction_d8(sc.dem)
     acc = LandscapeDisturbance.flow_accumulation(fdir)
-    twi = LandscapeDisturbance.topographic_wetness_index(acc, terrain.slope;
-                                                         dx=sc.cell_size)
+    twi = LandscapeDisturbance.topographic_wetness_index(sc.dem, acc)
     stream_thr = max(4.0, 0.04 * ny * nx)
     streams = LandscapeDisturbance.delineate_streams(fdir, acc; threshold=stream_thr)
     river_net = LandscapeDisturbance.hydrology_to_river_network(streams)
@@ -497,15 +496,11 @@ function run_wildfire_watershed(; seed::Integer=2026, kwargs...)
     # ==========================================================================
     # Stage 3: LandscapeConnectivity — Circuit Resistance, IIC, PC & dPC
     # ==========================================================================
-    # Also exercise the direct resistance_from_sdm bridge (on South-up grid) and align to North-up
-    res_from_sdm_south = LandscapeConnectivity.resistance_from_sdm(sdm_pred;
-                                                                   method=:neg_exp, c=2.5,
-                                                                   min_res=1.0,
-                                                                   max_res=35.0)
-    res_prefire = LandscapeConnectivity.ResistanceSurface(reverse(res_from_sdm_south.resistance;
-                                                                  dims=1);
-                                                          cell_size=sc.cell_size,
-                                                          crs=sc.dem.crs)
+    # Direct resistance_from_sdm bridge reoriented to :north_up to match DEM & fire rasters
+    res_prefire = LandscapeConnectivity.resistance_from_sdm(sdm_pred; method=:neg_exp,
+                                                            c=2.5, min_res=1.0,
+                                                            max_res=35.0,
+                                                            orientation=:north_up)
     res_post_base = LandscapeDisturbance.post_fire_resistance(res_prefire, fire_base;
                                                               penalty_factor=res_mult_base -
                                                                              1.0,

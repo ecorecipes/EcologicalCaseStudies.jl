@@ -229,23 +229,6 @@ end
 
 _register_case_study!(:futuremoss_peatlands, futuremoss_peatlands_spec)
 
-# Internal helper: Evans et al. (2021) net GHG emission (t CO2e ha^-1 yr^-1; positive = net source)
-# as a function of effective water table depth WTD_e (cm below surface) and Sphagnum carpet integrity
-function _case11_net_ghg_flux(wtd_cm::Float64,
-                              carpet_cover::Float64;
-                              slope_per_10cm::Float64=3.0,
-                              wtd_opt_cm::Float64=10.0)
-    # CO2 oxidation increases linearly with WTD drawdown (Evans2021: >=3 t CO2e/ha/yr per 10 cm)
-    # plus modest enzymic-latch acceleration beyond 30 cm WTD when peat aerates (FennerFreeman2011)
-    co2_term = slope_per_10cm * ((wtd_cm - wtd_opt_cm) / 10.0)
-    latch_extra = wtd_cm > 30.0 ? 0.08 * (wtd_cm - 30.0) * (1.15 - 0.5 * carpet_cover) : 0.0
-    # Methane rises when water table is flooded shallower than ~10 cm (Evans2021)
-    ch4_penalty = wtd_cm < wtd_opt_cm ? 0.35 * (wtd_opt_cm - wtd_cm) : 0.0
-    # Intact Sphagnum carpet drives net C uptake (~ -2.2 t CO2e ha^-1 yr^-1 at WTD = 10 cm)
-    sink_offset = -2.2 * clamp(carpet_cover, 0.0, 1.0)
-    return sink_offset + max(0.0, co2_term) + latch_extra + ch4_penalty
-end
-
 # Internal helper: bistable Sphagnum carpet-moisture dynamics f(M; D, Km)
 # M in [0, 1] maps to water content ~ 4 + 18*M g H2O / g DM (M=0.44 -> 12 g/g threshold; Keane2025b)
 function _case11_carpet_rhs(M::Real, D::Real, Km::Real)
@@ -474,18 +457,31 @@ function run_futuremoss_peatlands(; seed::Integer=2026, kwargs...)::CaseStudyRes
     clymo_1000yr_mass_kg_m2 = clymo_asymptotic_mass_kg_m2 *
                               (1.0 - exp(-sc.catotelm_alpha_c * 1000.0))
 
-    ghg_degraded = _case11_net_ghg_flux(sc.degraded_wtd_cm,
-                                        0.15;
-                                        slope_per_10cm=sc.wtd_ghg_slope,
-                                        wtd_opt_cm=sc.wtd_opt_cm)
-    ghg_rewetted_native = _case11_net_ghg_flux(sc.rewetted_wtd_cm,
-                                               0.72;
-                                               slope_per_10cm=sc.wtd_ghg_slope,
-                                               wtd_opt_cm=sc.wtd_opt_cm)
-    ghg_futuremoss = _case11_net_ghg_flux(sc.rewetted_wtd_cm,
-                                          0.92;
-                                          slope_per_10cm=sc.wtd_ghg_slope,
-                                          wtd_opt_cm=sc.wtd_opt_cm)
+    # Evans (2021) + Clymo (1984) water-table GHG and carbon balance via EcosystemEnergetics
+    peatland_model_native = EcosystemEnergetics.PeatlandWaterTableModel(;
+                                                                        co2_slope_t_per_ha_yr_per_cm=sc.wtd_ghg_slope /
+                                                                                                     10.0,
+                                                                        co2_intercept_t_per_ha_yr=-4.5,
+                                                                        ch4_max_kg_per_ha_yr=120.0,
+                                                                        ch4_decay_per_cm=0.10,
+                                                                        catotelm_decay_yr=sc.catotelm_alpha_c)
+    peatland_model_futuremoss = EcosystemEnergetics.PeatlandWaterTableModel(;
+                                                                            co2_slope_t_per_ha_yr_per_cm=sc.wtd_ghg_slope /
+                                                                                                         10.0,
+                                                                            co2_intercept_t_per_ha_yr=-5.4,
+                                                                            ch4_max_kg_per_ha_yr=100.0,
+                                                                            ch4_decay_per_cm=0.10,
+                                                                            acrotelm_npp_tC_per_ha_yr=3.0,
+                                                                            catotelm_decay_yr=sc.catotelm_alpha_c)
+    peatland_balance_degraded = EcosystemEnergetics.peatland_carbon_balance(peatland_model_native,
+                                                                            sc.degraded_wtd_cm)
+    peatland_balance_rewetted = EcosystemEnergetics.peatland_carbon_balance(peatland_model_native,
+                                                                            sc.rewetted_wtd_cm)
+    peatland_balance_futuremoss = EcosystemEnergetics.peatland_carbon_balance(peatland_model_futuremoss,
+                                                                              sc.rewetted_wtd_cm)
+    ghg_degraded = peatland_balance_degraded.net_ghg_tCO2e_ha_yr
+    ghg_rewetted_native = peatland_balance_rewetted.net_ghg_tCO2e_ha_yr
+    ghg_futuremoss = peatland_balance_futuremoss.net_ghg_tCO2e_ha_yr
 
     # 4-compartment peatland carbon FlowNetwork (g C m^-2 yr^-1):
     # [:sphagnum_carpet, :vascular_shrubs, :acrotelm_peat, :catotelm_peat]
@@ -577,6 +573,11 @@ function run_futuremoss_peatlands(; seed::Integer=2026, kwargs...)::CaseStudyRes
 
     energetics_stage = (clymo_asymptotic_mass_kg_m2=clymo_asymptotic_mass_kg_m2,
                         clymo_1000yr_mass_kg_m2=clymo_1000yr_mass_kg_m2,
+                        peatland_model_native=peatland_model_native,
+                        peatland_model_futuremoss=peatland_model_futuremoss,
+                        peatland_balance_degraded=peatland_balance_degraded,
+                        peatland_balance_rewetted=peatland_balance_rewetted,
+                        peatland_balance_futuremoss=peatland_balance_futuremoss,
                         ghg_degraded_tco2e_ha_yr=ghg_degraded,
                         ghg_rewetted_tco2e_ha_yr=ghg_rewetted_native,
                         ghg_futuremoss_tco2e_ha_yr=ghg_futuremoss,
@@ -606,26 +607,13 @@ function run_futuremoss_peatlands(; seed::Integer=2026, kwargs...)::CaseStudyRes
                                                                            km_native)],
                                                   fp_native.u)
 
-    prob_native = DynamicalResilience.SciMLBase.ODEProblem((u, p, t) -> [_case11_carpet_rhs(u[1],
-                                                                                            p[1],
-                                                                                            p[2])],
-                                                           [0.75],
-                                                           (0.0, 50.0),
-                                                           (D_curr, km_native))
-    prob_tolerant = DynamicalResilience.SciMLBase.ODEProblem((u, p, t) -> [_case11_carpet_rhs(u[1],
-                                                                                              p[1],
-                                                                                              p[2])],
-                                                             [0.80],
-                                                             (0.0, 50.0),
-                                                             (D_curr, km_tolerant))
-    pot_native = DynamicalResilience.potential_1d(prob_native,
-                                                  (0.0, 1.0);
-                                                  n=400,
-                                                  sigma=0.055)
-    pot_tolerant = DynamicalResilience.potential_1d(prob_tolerant,
-                                                    (0.0, 1.0);
-                                                    n=400,
-                                                    sigma=0.055)
+    carpet_rhs = (u, p, t) -> [_case11_carpet_rhs(u[1], p[1], p[2])]
+    pot_native = DynamicalResilience.potential_1d(carpet_rhs, [0.75], (0.0, 50.0),
+                                                  (D_curr, km_native), (0.0, 1.0);
+                                                  n=400, sigma=0.055)
+    pot_tolerant = DynamicalResilience.potential_1d(carpet_rhs, [0.80], (0.0, 50.0),
+                                                    (D_curr, km_tolerant), (0.0, 1.0);
+                                                    n=400, sigma=0.055)
 
     # Extract escape barrier from the high Sphagnum-carpet attractor toward degraded bare peat
     high_bar_native = filter(b -> b.direction === :left && b.attractor > 0.4,

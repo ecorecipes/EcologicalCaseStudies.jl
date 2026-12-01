@@ -21,6 +21,12 @@ function _extract_opt(src, key::Symbol, default)
     return default
 end
 
+function _final_marram_cell(sol)
+    return Aeolis.MarramCell(;
+                             (k => getproperty(sol, k)[end]
+                              for k in fieldnames(Aeolis.MarramCell))...)
+end
+
 """
     couple_aeolis_dune_simulator(scenario=nothing; kwargs...) -> NamedTuple
 
@@ -103,10 +109,17 @@ function EcologicalCaseStudies.couple_aeolis_dune_simulator(scenario=nothing;
     zb_tr = Aeolis.transect(sol_aeo, :zb)
     max_bed_change = maximum(abs.(zb_tr[:, end] .- zb_tr[:, 1]))
 
+    static_final_cell = _final_marram_cell(sol_static)
+    optimal_final_cell = _final_marram_cell(sol_optimal)
+    storm_final_cell = _final_marram_cell(sol_storm)
+
     return (;
             traits=tr,
             initial_rates=rates_opt,
             stepped_cell=cell_after_step,
+            static_final_cell=static_final_cell,
+            optimal_final_cell=optimal_final_cell,
+            storm_final_cell=storm_final_cell,
             static_final_shoots=sol_static.N[end],
             optimal_final_shoots=sol_optimal.N[end],
             storm_final_shoots=sol_storm.N[end],
@@ -117,9 +130,12 @@ function EcologicalCaseStudies.couple_aeolis_dune_simulator(scenario=nothing;
             static_final_reinforcement_kpa=sol_static.cr[end],
             optimal_final_reinforcement_kpa=sol_optimal.cr[end],
             storm_final_reinforcement_kpa=sol_storm.cr[end],
-            static_integrated_resistance_kn_m=sol_static.cr[end] * sol_static.zr[end],
-            optimal_integrated_resistance_kn_m=sol_optimal.cr[end] * sol_optimal.zr[end],
-            storm_integrated_resistance_kn_m=sol_storm.cr[end] * sol_storm.zr[end],
+            static_integrated_resistance_kn_m=Aeolis.integrated_shear_resistance(static_final_cell,
+                                                                                 tr),
+            optimal_integrated_resistance_kn_m=Aeolis.integrated_shear_resistance(optimal_final_cell,
+                                                                                  tr),
+            storm_integrated_resistance_kn_m=Aeolis.integrated_shear_resistance(storm_final_cell,
+                                                                                tr),
             aeolis_retcode=sol_aeo.retcode,
             aeolis_total_pickup=sum(sol_aeo[:pickup]),
             aeolis_max_bed_change_m=max_bed_change,

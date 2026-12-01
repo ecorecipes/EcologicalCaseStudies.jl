@@ -388,7 +388,8 @@ Execute the full Case Study 02 (`02_wildlife_disease_shield`) multi-package pipe
    helveticus*) plus encysted environmental spore-pool (`env_decay = 1/31 day^-1`)
    `MultiHostEnvModel`, exact Next-Generation Matrix (`multihost_ngm`), outbreak simulation
    across four interventions, and Brière thermal-performance coupling (`BriereTPC`,
-   `GaussianTPC`, `thermal_r0_curve`) quantifying the cool-pond *Bsal* vs probiotic mismatch.
+   `GaussianTPC`, `thermal_mismatch`, `thermal_mismatch_curve`, `thermal_r0_curve`)
+   quantifying the cool-pond *Bsal* vs probiotic mismatch.
 4. `EcologicalMonitoring`: Royle–Link / Miller false-positive skin-swab occupancy fitting
    (correcting low-load naive prevalence bias), MacKenzie multi-season dynamic occupancy,
    and multi-scale water eDNA (`4` samples × `3` qPCR replicates) vs swab
@@ -525,9 +526,11 @@ function run_wildlife_disease_shield(; seed::Integer=2026, kwargs...)
     # Mesophilic probiotic TPC (Muletz-Wolz 2017 J. lividum peaking near 20 degC)
     probiotic_tpc = WildlifeEpidemiology.GaussianTPC(1.0, 20.0, 5.2)
 
-    temp_scale_pond = WildlifeEpidemiology.evaluate_tpc(bsal_tpc_raw, sc.pond_temp_c) /
-                      max(bsal_tpc_norm, 1e-9)
-    probiotic_perf_pond = WildlifeEpidemiology.evaluate_tpc(probiotic_tpc, sc.pond_temp_c)
+    thermal_mismatch_pond = WildlifeEpidemiology.thermal_mismatch(bsal_tpc_raw,
+                                                                  probiotic_tpc,
+                                                                  sc.pond_temp_c)
+    temp_scale_pond = thermal_mismatch_pond.relative_pathogen
+    probiotic_perf_pond = thermal_mismatch_pond.probiotic_performance
     thermal_eff_mult = clamp(1.0 - therm_loss_base * (1.0 - probiotic_perf_pond), 0.15, 1.0)
 
     epi_none = _build_bsal_multihost_model(; n_triturus=sc.n_triturus,
@@ -586,6 +589,9 @@ function run_wildlife_disease_shield(; seed::Integer=2026, kwargs...)
         return WildlifeEpidemiology.multihost_ngm(m_t).r0
     end
     thermal_curve = WildlifeEpidemiology.thermal_r0_curve(r0_temp_fn, temps_grid)
+    thermal_mismatch_profile = WildlifeEpidemiology.thermal_mismatch_curve(bsal_tpc_raw,
+                                                                           probiotic_tpc,
+                                                                           temps_grid)
 
     # Surviving T. cristatus fraction at day 180 (MultiHostSimulation matrices are n_times x n_species)
     _trit_surv(sim) = sim.total_population[end, 1] / sc.n_triturus
@@ -923,6 +929,10 @@ function run_wildlife_disease_shield(; seed::Integer=2026, kwargs...)
                                    :bsal_thermal_topt_c => thermal_curve.Topt,
                                    :bsal_thermal_r0_max => thermal_curve.r0_max,
                                    :probiotic_thermal_perf_at_pond => probiotic_perf_pond,
+                                   :probiotic_thermal_mismatch_index =>
+                                       thermal_mismatch_pond.mismatch_index,
+                                   :bsal_cold_refuge_fraction =>
+                                       thermal_mismatch_profile.refuge_fraction,
                                    :triturus_survival_180d_no_action => surv_trit_none,
                                    :triturus_survival_180d_biosecurity => surv_trit_biosec,
                                    :triturus_survival_180d_native => surv_trit_native,
@@ -969,6 +979,7 @@ function run_wildlife_disease_shield(; seed::Integer=2026, kwargs...)
               epidemiology=(; epi_none, epi_biosec, epi_native, epi_shield, ngm_none,
                             ngm_biosec, ngm_native, ngm_shield, sim_none, sim_biosec,
                             sim_native, sim_shield, bsal_tpc_raw, probiotic_tpc,
+                            thermal_mismatch_pond, thermal_mismatch_profile,
                             thermal_curve),
               monitoring=(; fp_sim, fp_fit, dyn_sim, dyn_fit, edna_ch, swab_ch, edna_exp),
               pva=(; pva_none, pva_biosec, pva_shield, pva_res_none, pva_res_biosec,

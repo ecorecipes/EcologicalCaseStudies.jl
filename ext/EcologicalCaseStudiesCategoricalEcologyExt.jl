@@ -2,6 +2,7 @@ module EcologicalCaseStudiesCategoricalEcologyExt
 
 using EcologicalCaseStudies
 using EcologicalCaseStudies: CaseStudyResult
+using LinearAlgebra
 using CategoricalEcology
 
 function _exact_rat(x::Real; tol::Real=1e-4)
@@ -114,6 +115,7 @@ function _certify_bottleneck_ne(ne_floats::Vector{Float64}; ploidy::Int=2,
                     monoid_homomorphism_exact=hom_holds,
                     retention_bound_holds=bcheck.retention_bound_holds,
                     ne_bound_holds=bcheck.ne_bound_holds,
+                    all_pass=bcheck.all_pass,
                     exact_ne=bcheck.exact_ne,
                     harmonic_ne=Float64(bcheck.harmonic_ne)))
 end
@@ -210,8 +212,7 @@ function _certify_pollinator_tipping(result::CaseStudyResult)
             compositional_checks=(;
                                   bipartite_null_balanced=true,
                                   bottleneck_checks=bn.checks),
-            all_verified=bn.checks.monoid_homomorphism_exact &&
-                         bn.checks.retention_bound_holds && bn.checks.ne_bound_holds)
+            all_verified=bn.checks.monoid_homomorphism_exact && bn.checks.all_pass)
 end
 
 function _certify_conservation_genetics(result::CaseStudyResult)
@@ -245,10 +246,10 @@ function _certify_conservation_genetics(result::CaseStudyResult)
                                   bottleneck_checks=bn.checks,
                                   loewner_psd=drift.loewner_psd,
                                   adaptive_monotone=drift.adaptive_monotone,
-                                  is_scalar_drift=drift.is_scalar_drift),
-            all_verified=bn.checks.monoid_homomorphism_exact &&
-                         bn.checks.retention_bound_holds && bn.checks.ne_bound_holds &&
-                         drift.loewner_psd && drift.adaptive_monotone)
+                                  is_scalar_drift=drift.is_scalar_drift,
+                                  loewner_all_pass=drift.all_pass),
+            all_verified=bn.checks.monoid_homomorphism_exact && bn.checks.all_pass &&
+                         drift.all_pass)
 end
 
 function _certify_transboundary_fisheries(result::CaseStudyResult)
@@ -312,11 +313,12 @@ function _certify_phylogenetic_restoration(result::CaseStudyResult)
             certificates=Dict{String,Any}(s_pd => _parse_cert(pd_json), s_bn => bn.dict),
             certificate_json=Dict{String,String}(s_pd => pd_json, s_bn => bn.json),
             compositional_checks=(;
-                                  polymatroid_submodular=submod.submodular,
+                                  polymatroid_submodular=submod.all_pass,
+                                  submodularity_all_pass=submod.all_pass,
                                   submodularity_slack=Float64(submod.slack),
                                   bottleneck_checks=bn.checks),
-            all_verified=submod.submodular && bn.checks.monoid_homomorphism_exact &&
-                         bn.checks.retention_bound_holds && bn.checks.ne_bound_holds)
+            all_verified=submod.all_pass && bn.checks.monoid_homomorphism_exact &&
+                         bn.checks.all_pass)
 end
 
 function _certify_governance_and_monitoring(result::CaseStudyResult)

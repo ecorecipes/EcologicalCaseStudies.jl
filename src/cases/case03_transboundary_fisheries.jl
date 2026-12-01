@@ -407,13 +407,10 @@ function run_transboundary_fisheries(; seed::Integer=2026, kwargs...)
     h_pit_scale = 0.56 * regime_thr_base # places unstable saddle right near regime_thr_base = 0.25
     p_prec = (1.55 * (1.0 - warming_msy), 0.365, h_pit_scale, 0.04)
     p_heavy = (1.55 * (1.0 - 1.5 * warming_msy), 0.365, h_pit_scale, 0.09)
-    ode_prec = DynamicalResilience.SciMLBase.ODEProblem(_forage_drift, [0.62], (0.0, 1.0),
-                                                        p_prec)
-    ode_heavy = DynamicalResilience.SciMLBase.ODEProblem(_forage_drift, [0.62], (0.0, 1.0),
-                                                         p_heavy)
-
-    pot_prec = DynamicalResilience.potential_1d(ode_prec, (0.01, 1.05); n=300, sigma=0.04)
-    pot_heavy = DynamicalResilience.potential_1d(ode_heavy, (0.01, 1.05); n=300, sigma=0.04)
+    pot_prec = DynamicalResilience.potential_1d(_forage_drift, [0.62], (0.0, 1.0), p_prec,
+                                                (0.01, 1.05); n=300, sigma=0.04)
+    pot_heavy = DynamicalResilience.potential_1d(_forage_drift, [0.62], (0.0, 1.0), p_heavy,
+                                                 (0.01, 1.05); n=300, sigma=0.04)
     barrier_prec = isfinite(pot_prec.barrier) ? pot_prec.barrier : 0.0
     barrier_heavy = isfinite(pot_heavy.barrier) ? pot_heavy.barrier : 0.0
     kramers_prec = isempty(pot_prec.barriers) ? Inf :

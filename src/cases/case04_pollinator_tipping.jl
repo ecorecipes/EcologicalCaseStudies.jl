@@ -195,52 +195,6 @@ function pollinator_tipping_scenario(; n_queens::Real=26.0, n_males::Real=52.0,
             seed=Int(seed))
 end
 
-# Exact haplodiploid effective population size (Wright 1933; Zayed & Packer 2005):
-# N_e = 9 N_f N_m / (4 N_f + 2 N_m)
-_haplodiploid_ne(nf::Float64, nm::Float64) = (9.0 * nf * nm) / (4.0 * nf + 2.0 * nm)
-
-# Add behavioural link rewiring redundancy to a mutualistic network's weight matrix
-function _rewire_mutualistic_model(model::BipartiteEcologicalNetworks.MutualisticModel,
-                                   rewire_frac::Float64)
-    rewire_frac <= 0.0 && return model
-    p = model.params
-    gP = copy(p.gamma_P)
-    gA = copy(p.gamma_A)
-    R, C = size(gP)
-    mean_gP = mean(gP[gP .> 0.0])
-    mean_gA = mean(gA[gA .> 0.0])
-    # Specialist pollinators/plants (lowest degree) gain modest fallback visitation links to top generalists
-    plant_deg = vec(sum(gP .> 0.0; dims=2))
-    anim_deg = vec(sum(gA .> 0.0; dims=2))
-    top_plants = sortperm(plant_deg; rev=true)[1:min(3, R)]
-    top_anims = sortperm(anim_deg; rev=true)[1:min(3, C)]
-    for j in 1:C
-        for i in top_plants
-            if gP[i, j] == 0.0
-                gP[i, j] = 0.35 * rewire_frac * mean_gP
-                gA[j, i] = 0.35 * rewire_frac * mean_gA
-            end
-        end
-    end
-    for i in 1:R
-        for j in top_anims
-            if gP[i, j] == 0.0
-                gP[i, j] = 0.25 * rewire_frac * mean_gP
-                gA[j, i] = 0.25 * rewire_frac * mean_gA
-            end
-        end
-    end
-    p_new = BipartiteEcologicalNetworks.MutualisticODEParams(copy(p.alpha_P),
-                                                             copy(p.alpha_A),
-                                                             copy(p.beta_P),
-                                                             copy(p.beta_A), gP, gA,
-                                                             copy(p.h_P), copy(p.h_A))
-    return BipartiteEcologicalNetworks.MutualisticModel(model.network, p_new;
-                                                        u0=copy(model.u0),
-                                                        tspan=model.tspan,
-                                                        extinction_threshold=model.extinction_threshold)
-end
-
 """
     run_pollinator_tipping(; seed=2026, kwargs...) -> CaseStudyResult
 
@@ -327,7 +281,11 @@ function run_pollinator_tipping(; seed::Integer=2026, kwargs...)
                                                    BipartiteEcologicalNetworks.PesticideReduction(;
                                                                                                   decay_reduction=0.26,
                                                                                                   handling_scale=0.88))
-    model_rewire = _rewire_mutualistic_model(model_base, rewire_base)
+    rewire_action = BipartiteEcologicalNetworks.BehaviouralRewiring(rewire_base;
+                                                                    rule=:degree_weighted,
+                                                                    target_guild=:both)
+    model_rewire = BipartiteEcologicalNetworks.rewire_mutualistic_model(model_base,
+                                                                        rewire_action)
 
     eq_base = BipartiteEcologicalNetworks.mutualistic_equilibrium(model_base)
     eq_hab = BipartiteEcologicalNetworks.mutualistic_equilibrium(model_hab)
@@ -485,7 +443,8 @@ function run_pollinator_tipping(; seed::Integer=2026, kwargs...)
     # Stage 3: EffectivePopulationSize & PopulationViability — Haplodiploid CSD & HLA
     # ==========================================================================
     ne_diploid = EffectivePopulationSize.sex_ratio_ne(sc.n_queens, sc.n_males; ploidy=2)
-    ne_haplodiploid_val = _haplodiploid_ne(sc.n_queens, sc.n_males)
+    ne_haplodiploid = EffectivePopulationSize.haplodiploid_ne(sc.n_queens, sc.n_males)
+    ne_haplodiploid_val = ne_haplodiploid.value
     # Ratio of haplodiploid N_e to diploid census N = N_f + N_m (Zayed & Packer 2005)
     haplo_ne_ratio = clamp(ne_haplodiploid_val / (sc.n_queens + sc.n_males), 0.15, 0.85)
     # 6-generation bottleneck N_e following pesticide + DWV stressor pulse
@@ -500,7 +459,8 @@ function run_pollinator_tipping(; seed::Integer=2026, kwargs...)
     # Single-locus CSD sterile diploid-male production at fragmented N_e (Zayed & Packer 2005):
     # Effective allelic richness k_eff scales down as N_e drops below Ellis (2006) reference 45
     k_csd_eff = max(3.0, sc.csd_alleles * (bn_bombus.exact_estimate.value / bombus_ne_ref))
-    diploid_male_frac = 1.0 / k_csd_eff # matched-mating probability -> 50% diploid eggs sterile males
+    csd_load = PopulationViability.csd_diploid_male_load(k_csd_eff; sex_ratio_female=0.5)
+    diploid_male_frac = csd_load.diploid_male_fraction
     # Propagate diploid-male worker load + neonicotinoid initiation loss into MovingOptimumPVAModel
     ne_def_haplo = EcologicalInterfaces.ProportionalEffectiveSize(haplo_ne_ratio)
 
@@ -686,12 +646,16 @@ function run_pollinator_tipping(; seed::Integer=2026, kwargs...)
     end
 
     # Precompute network collapse thresholds for low vs high rewiring
-    tip_rw_low = BipartiteEcologicalNetworks.pollinator_decline_tipping(_rewire_mutualistic_model(model_base,
-                                                                                                  0.05);
+    tip_rw_low = BipartiteEcologicalNetworks.pollinator_decline_tipping(BipartiteEcologicalNetworks.rewire_mutualistic_model(model_base,
+                                                                                                                             BipartiteEcologicalNetworks.BehaviouralRewiring(0.05;
+                                                                                                                                                                             rule=:degree_weighted,
+                                                                                                                                                                             target_guild=:both));
                                                                         driver_values=driver_grid,
                                                                         tspan=(0.0, 100.0))
-    tip_rw_high = BipartiteEcologicalNetworks.pollinator_decline_tipping(_rewire_mutualistic_model(model_base,
-                                                                                                   0.50);
+    tip_rw_high = BipartiteEcologicalNetworks.pollinator_decline_tipping(BipartiteEcologicalNetworks.rewire_mutualistic_model(model_base,
+                                                                                                                              BipartiteEcologicalNetworks.BehaviouralRewiring(0.50;
+                                                                                                                                                                              rule=:degree_weighted,
+                                                                                                                                                                              target_guild=:both));
                                                                          driver_values=driver_grid,
                                                                          tspan=(0.0, 100.0))
     cthr_base = isfinite(tip_base.collapse_threshold) ? tip_base.collapse_threshold : 1.0
@@ -900,13 +864,14 @@ function run_pollinator_tipping(; seed::Integer=2026, kwargs...)
 
     stages = (;
               network=(; net, nodf_res, wnodf_res, h2_res, mod_res, model_base, model_hab,
-                       model_pest, model_rewire, eq_base, eq_hab, eq_pest, tip_base,
-                       tip_hab, tip_pest, tip_rewire, res_struct_base, res_struct_hab,
-                       res_asym_base, res_react_base, res_debt_base, cjac_base, jprof_net),
+                       model_pest, rewire_action, model_rewire, eq_base, eq_hab, eq_pest,
+                       tip_base, tip_hab, tip_pest, tip_rewire, res_struct_base,
+                       res_struct_hab, res_asym_base, res_react_base, res_debt_base,
+                       cjac_base, jprof_net),
               epidemiology=(; dwv_floral, dwv_direct, ngm_dwv_floral, ngm_dwv_direct,
                             sim_dwv_floral, sim_dwv_direct, dip_base, sim_dwv_only),
-              genetics_pva=(; ne_diploid, ne_haplodiploid_val, bn_bombus,
-                            diploid_male_frac, mo_wild, mo_hab_pest, mo_hla_base,
+              genetics_pva=(; ne_diploid, ne_haplodiploid, ne_haplodiploid_val, bn_bombus,
+                            csd_load, diploid_male_frac, mo_wild, mo_hab_pest, mo_hla_base,
                             sim_mo_wild, sim_mo_hab, sim_mo_hla, sim_hla_low, sim_hla_high,
                             crit_speed_wild, crit_speed_hla, evo_rescue_hla),
               ews=(; t_ews, poll_series, ews_poll),

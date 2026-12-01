@@ -1,6 +1,8 @@
 using Test
 using EcologicalCaseStudies
+using BipartiteEcologicalNetworks: BipartiteEcologicalNetworks
 using DecisionAnalysis: DecisionAnalysis
+using EcologicalInterfaces: EcologicalInterfaces
 
 const _BIB_PATH = normpath(joinpath(@__DIR__, "..", "vignettes", "references.bib"))
 
@@ -85,6 +87,8 @@ end
         @test m[:river_dci_prefire] > 0.0
 
         # Connectivity & genetic viability invariants
+        @test EcologicalInterfaces.spatial_orientation(res.stages.connectivity.res_prefire) ===
+              :north_up
         @test m[:effective_resistance_prefire] < m[:effective_resistance_postfire_no_action]
         @test m[:effective_resistance_postfire_fuel_break] <
               m[:effective_resistance_postfire_no_action]
@@ -151,6 +155,9 @@ end
               m[:triturus_survival_180d_biosecurity] <
               m[:triturus_survival_180d_shield]
         @test 0.0 < m[:probiotic_thermal_perf_at_pond] < 1.0
+        @test res.stages.epidemiology.thermal_mismatch_pond.pathogen_refuge === true
+        @test res.stages.epidemiology.thermal_mismatch_profile.topt_shift > 0.0
+        @test m[:bsal_cold_refuge_fraction] > 0.0
 
         # Monitoring, PVA & POMDP invariants
         @test 0.0 < m[:swab_corrected_occupancy] < 1.0
@@ -271,6 +278,11 @@ end
         @test m[:dip_suppressed_dwv_prev] < m[:dwv_only_prev_end]
 
         # Haplodiploid N_e, CSD load & HLA moving-optimum rescue invariants
+        @test res.stages.network.rewire_action isa
+              BipartiteEcologicalNetworks.BehaviouralRewiring
+        @test res.stages.genetics_pva.ne_haplodiploid.value ≈ m[:ne_haplodiploid]
+        @test res.stages.genetics_pva.csd_load.diploid_male_fraction ≈
+              m[:csd_diploid_male_fraction]
         @test m[:ne_haplodiploid] < m[:ne_diploid_wright]
         @test m[:ne_bottleneck_exact] < m[:ne_haplodiploid]
         @test 0.0 < m[:csd_diploid_male_fraction] < 1.0
