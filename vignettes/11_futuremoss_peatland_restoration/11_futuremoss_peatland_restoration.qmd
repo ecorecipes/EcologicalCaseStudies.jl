@@ -1,0 +1,225 @@
+---
+title: "ARIA FutureMoss: UK Peatland Sphagnum Restoration Under Warming, Drying Thresholds, and Unmeasured Intraspecific Variance"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+Peatlands store Britain's largest terrestrial organic carbon stock, built over millennia by keystone peat-forming *Sphagnum* mosses whose acidic, recalcitrant litter suppresses aerobic decomposition in the shallow acrotelm so that roughly $p_c \approx 50\text{ g m}^{-2}\text{ yr}^{-1}$ enters the anaerobic catotelm where slow decay ($\alpha_c \approx 10^{-4}\text{ yr}^{-1}$) bounds asymptotic bog depth [@Clymo1984; @RydinJeglum2013]. Across the United Kingdom, historical drainage, peat extraction, and burning have converted degraded peatlands into a net greenhouse-gas source exceeding $20\text{ Mt CO}_2\text{e yr}^{-1}$ [@Artz2019a], with broadscale condition tracked via satellite reflectance [@Artz2019b]. A landmark eddy-covariance synthesis established that effective water-table depth ($\text{WTD}_e$) overrides other management levers: every $10\text{ cm}$ rise in $\text{WTD}_e$ cuts net $\text{CO}_2 + \text{CH}_4$ warming impact by at least $3\text{ t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}$, with net climate cooling maximised near $\text{WTD}_e \approx 10\text{ cm}$ below the peat surface [@Evans2021].
+
+Climate warming, however, threatens to undermine conventional rewetting alone. Bioclimatic envelope modelling projects an $\approx 84\%$ contraction of Great Britain's blanket-peat climatic space by 2071--2100 under high-emissions trajectories, echoing global blanket-bog endangerment [@GallegoSala2010; @GallegoSala2013]. Extreme summer heatwaves trigger abrupt *Sphagnum* die-off [@Bragazza2008], oxygenate surface peat to unlock phenolic "enzymic-latch" carbon losses [@Freeman2001; @FennerFreeman2011], and promote persistent transitions to vascular shrub and sedge dominance [@Dieleman2015]. Ecophysiological experiments show that irreversible photosynthetic damage sets in once tissue moisture drops below $12\text{ g H}_2\text{O g}^{-1}$ dry mass in *S. palustre* and $18\text{ g g}^{-1}$ in *S. squarrosum*, tracked non-destructively by hyperspectral reflectance and drought-induced biogenic volatile organic compound (VOC) emissions [@Keane2025a; @Keane2025b; @Lees2019; @Mannisto2024]. Hummock-forming species tolerate deeper desiccation than hollow species via stiffer cell walls (elastic modulus $\varepsilon \approx 355\text{ MPa}$ vs $\approx 193\text{ MPa}$) and reversible physiological hardening [@HajekBeckett2008; @Hajek2014; @Bengtsson2020]. On UK degraded bogs, micropropagated *Sphagnum* plugs achieve $\approx 99\%$ short-term establishment survival — dramatically outperforming bare-peat beads (0--12%) — with *Sphagnum* farming supplying scalable biomass [@Caporn2018; @Gaudig2018].
+
+ARIA's TA1 **FutureMoss** programme (*Future-proofing peat moss for a changing climate*, James Hutton Institute, UHI, and UKCEH) seeks to identify drought-tolerant *Sphagnum* populations across the UK, build metabolomic/VOC and genomic triage markers, and deploy resilient planting stock via wild donor selection, controlled sexual crossing, or mutagenesis. Yet FutureMoss confronts a **central empirical blind spot** highlighted by @Turetsky2025: virtually all published *Sphagnum* drought-tolerance, growth, and decomposition datasets compare **between species** rather than **populations within a species** [@Bengtsson2016; @Bengtsson2021; @Keane2025a]. Moreover, routine controlled sexual crosses are not yet established in *Sphagnum* [@Turetsky2025], and field sporophyte maturation aborts during dry summers [@Sundberg2002]. If within-species genetic variance ($h^2$) for drought tolerance is narrow, UK-wide population screening yields little gain over local stock — directly bounding the Value of Information of FutureMoss's phenotyping pipeline.
+
+This vignette executes the six-stage workflow of Case Study 11 (`run_futuremoss_peatlands`) across `EcologicalDistributionModels`, `EcosystemEnergetics`, `DynamicalResilience`, `EffectivePopulationSize`, `ConservationPlanning` (`HiGHS`), and `DecisionAnalysis`, explicitly quantifying how unmeasured intraspecific genetic variance bounds phenotyping Value of Information.
+
+```{julia}
+#| echo: true
+#| output: false
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots, Statistics
+
+spec = futuremoss_peatlands_spec()
+prov = verify_provenance(spec)
+res = run_futuremoss_peatlands(seed=2026)
+```
+
+## Evidence Base and Parameter Provenance
+
+All 13 parameters in `futuremoss_peatlands_spec()` pass `verify_provenance(spec)`: six derive from primary empirical peatland studies (`:empirical`), three from UK/global meta-analyses (`:meta_analysis`), and four are explicitly registered `:knowledge_gap` parameters anchored by `KnowledgeGap` entries below.
+
+```{julia}
+#| echo: false
+#| output: asis
+println(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+### Stages 1 and 2: Blanket-Bog Bioclimatic Shift, Carbon Energetics, and Natural Capital NPV
+
+In Stage 1 (`EcologicalDistributionModels`), a logistic-quadratic presence--absence species distribution model fitted across a synthetic UK west--east oceanic and south--north thermal gradient captures the cool, wet blanket-bog envelope (72 baseline occupied cells above the $0.5$ suitability threshold, mean suitability $0.380$). Under $+3.5\,^\circ\text{C}$ late-century warming, suitable area above $0.5$ collapses to zero (`bioclimate_loss_fraction = 1.0`, echoing the $\approx 84\%$ envelope contraction of @GallegoSala2010), mean suitability drops to $0.0017$ (Schoener's niche overlap $D = 0.450$), and **58.3%** of UK grid cells enter novel multivariate extrapolation space (`mess_fraction_novel = 0.583`).
+
+In Stage 2 (`EcosystemEnergetics`), Clymo's analytical catotelm balance ($p_c / \alpha_c$) sets an asymptotic dry-mass limit of $500.0\text{ kg m}^{-2}$ ($47.58\text{ kg m}^{-2}$ over 1,000 years; @Clymo1984). Under the @Evans2021 water-table-depth response function, degraded drained peatland ($\text{WTD}_e = 45\text{ cm}$, carpet cover $0.15$) emits **$+11.46\text{ t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}$**, whereas rewetting to $\text{WTD}_e = 10\text{ cm}$ flips the system to a net sink of **$-1.584\text{ t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}$** under native *Sphagnum* recovery (cover $0.72$) and **$-2.024\text{ t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}$** under dense FutureMoss carpet establishment (cover $0.92$). Four-compartment peatland Ecological Network Analysis (`FlowNetwork`) shows total carbon throughflow expanding from $364.0$ to $505.0\text{ g C m}^{-2}\text{ yr}^{-1}$ (ascendency $1128.9$, Finn cycling index $0.0045$). Valuing avoided carbon emissions at £80 $\text{t CO}_2\text{e}^{-1}$ alongside drinking-water DOC and flood-regulation co-benefits over 50 years swings natural capital NPV from **$-£20,582\text{ ha}^{-1}$** (degraded) to **$+£2,439\text{ ha}^{-1}$** (rewetted native) and **$+£5,286\text{ ha}^{-1}$** (FutureMoss) under constant 3.5% UK Green Book discounting — rising to **$+£7,551\text{ ha}^{-1}$** under Weitzman declining discounting.
+
+```{julia}
+#| echo: true
+#| label: fig-peat-ghg-npv
+#| fig-cap: "Evans et al. (2021) net peatland GHG flux across effective water-table depth showing the 10 cm net-cooling optimum and 30 cm enzymic-latch acceleration (left), and 50-year per-hectare natural capital NPV under UK Green Book constant 3.5% versus Weitzman declining discounting (right)."
+function ghg_curve(wtd, cover)
+    co2 = 3.0 * ((wtd - 10.0) / 10.0)
+    latch = wtd > 30.0 ? 0.08 * (wtd - 30.0) * (1.15 - 0.5 * cover) : 0.0
+    ch4 = wtd < 10.0 ? 0.35 * (10.0 - wtd) : 0.0
+    return -2.2 * cover + max(0.0, co2) + latch + ch4
+end
+
+wtds = collect(0.0:1.0:55.0)
+p1 = plot(wtds, [ghg_curve(w, 0.92) for w in wtds]; label="FutureMoss carpet (92%)", color=:seagreen, lw=2.4,
+          xlabel="Effective water-table depth WTD_e (cm)",
+          ylabel="Net GHG flux (t CO2e / ha / yr)",
+          title="Water-Table Control on Peatland GHG", legend=:topleft)
+plot!(p1, wtds, [ghg_curve(w, 0.72) for w in wtds]; label="Rewetted native (72%)", color=:steelblue, lw=2.1, ls=:dash)
+plot!(p1, wtds, [ghg_curve(w, 0.15) for w in wtds]; label="Degraded drained (15%)", color=:firebrick, lw=2.1, ls=:dot)
+hline!(p1, [0.0]; color=:black, lw=1.0, label="")
+vline!(p1, [10.0]; color=:grey40, ls=:dashdot, lw=1.3, label="10 cm cooling optimum")
+
+en = res.stages.energetics
+npv_lbls = ["Degraded\n(3.5%)", "Rewetted\nnative (3.5%)", "FutureMoss\n(3.5%)", "FutureMoss\n(Weitzman)"]
+npv_vals = [en.npv_degraded_const_gbp_ha, en.npv_rewetted_const_gbp_ha,
+            en.npv_futuremoss_const_gbp_ha, en.npv_futuremoss_weitzman_gbp_ha] ./ 1000.0
+p2 = bar(1:4, npv_vals; xticks=(1:4, npv_lbls),
+         color=[:firebrick, :steelblue, :seagreen, :navy], alpha=0.88,
+         bar_width=0.55, legend=false,
+         ylabel="50-yr Natural Capital NPV (GBP k / ha)",
+         title="Peatland Natural Capital Valuation",
+         ylim=(-24, 11))
+hline!(p2, [0.0]; color=:black, lw=1.0)
+for (i, v) in enumerate(npv_vals)
+    yoff = v >= 0 ? v + 1.1 : v - 1.5
+    annotate!(p2, i, yoff, text(string(round(v; digits=1), "k"), 8, :center))
+end
+
+fig1 = plot(p1, p2; layout=(1, 2), size=(840, 365),
+            bottom_margin=6Plots.mm, left_margin=5Plots.mm, right_margin=4Plots.mm)
+png_figure(fig1)
+```
+
+### Stages 3 to 5: Drying Tipping Points, Intraspecific Tracking Speed, and Spatial Peatland Triage
+
+In Stage 3 (`DynamicalResilience`), bistable *Sphagnum* carpet-moisture dynamics around the $12\text{ g H}_2\text{O g}^{-1}$ photosynthetic damage threshold [@Keane2025b] exhibit two alternative attractors (intact moist carpet versus degraded bare peat) separated by a fold barrier. Selecting hummock-like stiffer cell-wall elasticity ($K_m = 0.38$ vs $0.45$; @HajekBeckett2008) deepens the potential escape barrier by **65%** ($0.0224$ to $0.0369$) and extends Kramers noise-induced escape time by four orders of magnitude ($3.71 \times 10^7$ to $4.95 \times 10^{11}$). Along a progressive drying ramp toward the fold bifurcation, critical slowing down produces strong positive early-warning trends (Kendall $\tau_{\text{var}} = +0.591$, $\tau_{\text{AC1}} = +0.376$), echoing spectral and VOC stress monitoring [@Lees2019; @Mannisto2024].
+
+In Stage 4 (`EffectivePopulationSize`), the unmeasured within-species heritability gap ($h^2 \in [0.02, 0.60]$; @Turetsky2025) drives a **55-fold swing** in critical evolutionary tracking speed (`EcoEvoMovingOptimumModel`), from $c_{\text{crit}} = 0.00336$ at $h^2 = 0.02$ (an order of magnitude slower than the $0.035$ drying shift rate) to $c_{\text{crit}} = 0.1866$ at $h^2 = 0.60$, with mutagenesis supplying intermediate tracking capacity ($c_{\text{crit}} = 0.0961$). In micropropagation plug banks, sampling 40 diverse UK donor clones sustains $N_e = 46.15$ versus $10.41$ for an eight-clone bottleneck.
+
+In Stage 5 (`ConservationPlanning` + `HiGHS`), 12 UK peatland units spanning wet Scottish blanket bogs, climate-marginal English/Welsh uplands, and heavily emitting lowland fens/mosses are prioritised under a £360k budget across moderate and high warming scenarios. Under `MinShortfallObjective` (evaluating moderate warming), the solver selects six units including the North Pennines, Peak District, and degraded Yorkshire peatlands (cost £360k, shortfall $0.0$). Under `RobustMinShortfallObjective`, anticipated southern/upland bioclimatic collapse [@GallegoSala2010] shifts investment northward into Scottish Highland refugia (`:rannoch_moor` and `:cairngorms_bog`, alongside Flow Country, Fens, and Lancashire; cost £336k, worst-case shortfall $0.371$).
+
+```{julia}
+#| echo: true
+#| label: fig-tipping-triage
+#| fig-cap: "Effective 1D drying potential landscape U(M) showing how stiffer cell-wall traits deepen the escape barrier above the 12 g H2O / g DM photosynthetic damage threshold (left), and Ferrier irreplaceability across 12 UK peatland units coloured by HiGHS selection (navy = both moderate and robust portfolios, green = robust warming refugia only, orange = moderate-warming portfolio only, grey = unselected; right)."
+carpet_rhs(m, D, Km) = 1.60 * m * (1.0 - m) * (m^2 / (Km^2 + m^2)) - 0.24 * (1.0 + D) * m + 0.012
+ms = collect(range(0.0, 1.0; length=400))
+dm = ms[2] - ms[1]
+function potential_curve(D, Km)
+    U = zeros(length(ms))
+    for i in 2:length(ms)
+        U[i] = U[i - 1] - 0.5 * (carpet_rhs(ms[i - 1], D, Km) + carpet_rhs(ms[i], D, Km)) * dm
+    end
+    return U .- minimum(U)
+end
+wc_gg = 4.0 .+ 18.0 .* ms
+U_nat = potential_curve(0.35, 0.45)
+U_tol = potential_curve(0.35, 0.38)
+
+p1 = plot(wc_gg, U_nat; label="Standard stock (barrier = 0.0224)", color=:firebrick, lw=2.3,
+          xlabel="Carpet water content (g H2O / g DM)", ylabel="Effective potential U(M)",
+          title="Sphagnum Drying Tipping Barrier", legend=:topright,
+          legendfontsize=8, ylim=(-0.002, 0.053))
+plot!(p1, wc_gg, U_tol; label="Tolerant stock (barrier = 0.0369)", color=:seagreen, lw=2.4)
+vline!(p1, [12.0]; label="12 g/g damage threshold", color=:grey40, ls=:dash, lw=1.4)
+
+pl = res.stages.planning
+units = [:flow_country_west, :flow_country_east, :rannoch_moor, :cairngorms_bog,
+         :north_pennines, :peak_district_moss, :migneint_wales, :dartmoor_blanket,
+         :fens_cutover, :lancashire_moss, :somerset_peat, :yorkshire_degraded]
+ir_vals = [pl.irreplaceability[u] for u in units]
+rob_set = Set(pl.selected_robust)
+ms_set = Set(pl.selected_min_shortfall)
+u_cols = [u in rob_set && u in ms_set ? :navy :
+          u in rob_set ? :seagreen :
+          u in ms_set ? :darkorange : :lightgrey for u in units]
+p2 = bar(1:length(units), ir_vals; orientation=:h,
+         yticks=(1:length(units), String.(units)),
+         color=u_cols, alpha=0.88, legend=false,
+         xlabel="Ferrier irreplaceability",
+         title="UK Peatland Triage (HiGHS)",
+         xlim=(0, 0.68))
+
+fig2 = plot(p1, p2; layout=(1, 2), size=(870, 395),
+            bottom_margin=6Plots.mm, left_margin=6Plots.mm, right_margin=5Plots.mm)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps, Sensitivity, and Value of Information
+
+Stage 6 (`DecisionAnalysis`) evaluates five breeding and restoration routes (`:no_intervention`, `:rewetting_only`, `:wild_selected_plugs`, `:assisted_crossing`, `:mutagenesis_plugs`) across eight states crossing within-species heritability ($h^2 \in \{0.02, 0.60\}$), climate drying (`:moderate` vs `:severe_drying`, which also gates sporophyte crossing feasibility; @Sundberg2002), and statutory acceptability of mutagenised lineages on protected sites (`:restricted` vs `:accepted`).
+
+```{julia}
+#| echo: false
+#| output: asis
+println(knowledge_gap_table(spec))
+```
+
+```{julia}
+#| echo: false
+dec = res.stages.decision
+acts = dec.payoff.actions
+md_table(
+    ["FutureMoss restoration route", "MEU", "Max Regret", "Gamma-Maximin"],
+    [
+        [acts[i], dec.eu_result.scores[i], dec.minimax_regret_result.scores[i], dec.gamma_maximin_result.scores[i]]
+        for i in eachindex(acts)
+    ];
+    digits=3,
+)
+```
+
+Four conclusions anchor the ARIA FutureMoss R&D portfolio:
+
+1. **Three-way divergence across decision rules**: Under baseline `MaxExpectedUtility`, **`:wild_selected_plugs`** wins ($0.642$), beating `:assisted_crossing` ($0.537$), `:mutagenesis_plugs` ($0.520$), and `:rewetting_only` ($0.512$). Under `MinimaxRegret`, **`:rewetting_only`** minimises worst-case regret ($0.532$ vs $0.567$) by avoiding plug-breeding failure if $h^2$ is low. Under credal `GammaMaximin`, **`:mutagenesis_plugs`** dominates the worst-case low-$h^2$ belief vertex ($0.520$ vs $0.512$ for rewetting and $0.471$ for wild selection), because de novo mutagenesis does not rely on standing intraspecific variance.
+2. **Within-species $h^2$ (`sphagnum_intraspecific_h2`) is the single largest driver of VOI**: At full scoping spread (`within_species_h2_spread = 1.0`), $\text{EVPI} = 0.1614$ (credal `robust_evpi` $\in [0.0837, 0.2142]$). **$\text{EVPPI}(\text{within-species } h^2) = 0.0825$** accounts for 51.1% of total EVPI — proving quantitatively why the absence of population-level *Sphagnum* drought assays [@Turetsky2025] is the decisive bottleneck.
+3. **Intraspecific spread strictly bounds phenotyping VOI**: Sweeping `within_species_h2_spread` from $0.0$ to $1.0$ demonstrates that below spread $0.25$, $\text{EVPPI}(h^2)$ and $\text{EVSI}(\text{UK phenotyping})$ collapse identically to $0.0$ ($\text{ENBS} = -0.040$). Only when plausible between-population genetic spread spans the full literature prior (`spread = 1.0`) does UK-wide common-garden and VOC/genomic screening (cost $0.040$) turn strictly **ENBS-positive** ($\text{EVSI} = 0.0424$, $\text{ENBS} = +0.0024$).
+4. **Governance scoping rivals biological phenotyping in VOI**: Statutory acceptability of mutagenised stock (`sphagnum_mutagenesis_governance`) carries $\text{EVPPI} = 0.0810$ — virtually matching within-species $h^2$! Because participatory TA5 regulatory dialogue with NatureScot, Natural England, and land managers is far less costly ($0.020$) than nationwide reciprocal transplants ($0.040$), governance dialogue delivers the highest net benefit of sampling (**$\text{EVSI} = 0.0469$, $\text{ENBS} = +0.0269$**), alongside rainout-shelter plug trials (`sphagnum_drying_plug_viability`) and axenic gametangia-induction work (`sphagnum_controlled_cross_bottleneck`).
+
+```{julia}
+#| echo: true
+#| label: fig-futuremoss-voi-h2
+#| fig-cap: "How the unmeasured within-species Sphagnum drought-tolerance genetic variance spread bounds EVPPI, phenotyping EVSI, and ENBS (left), and full baseline VOI decomposition comparing UK phenotyping against TA5 statutory governance dialogue (right)."
+spreads = [0.0, 0.25, 0.5, 0.75, 1.0]
+evpi_s = Float64[]
+evppi_h2_s = Float64[]
+evsi_ph_s = Float64[]
+enbs_ph_s = Float64[]
+for sp in spreads
+    rs = run_futuremoss_peatlands(seed=2026, within_species_h2_spread=sp)
+    push!(evpi_s, rs.voi_summary[:evpi])
+    push!(evppi_h2_s, rs.voi_summary[:evppi_within_species_h2])
+    push!(evsi_ph_s, rs.voi_summary[:evsi_uk_phenotyping])
+    push!(enbs_ph_s, rs.voi_summary[:enbs_uk_phenotyping])
+end
+
+p1 = plot(spreads, evpi_s; label="Total EVPI", color=:navy, lw=2.2, marker=:circle, markersize=4,
+          xlabel="Within-species h^2 prior spread (0 = narrow, 1 = full gap)",
+          ylabel="Value of Information (utility units)",
+          title="Intraspecific Variance Bounds Phenotyping VOI",
+          legend=:topleft, legendfontsize=8, ylim=(-0.055, 0.255))
+plot!(p1, spreads, evppi_h2_s; label="EVPPI (within-species h^2)", color=:darkorange, lw=2.4, marker=:diamond, markersize=4.5)
+plot!(p1, spreads, evsi_ph_s; label="EVSI (UK phenotyping)", color=:seagreen, lw=2.2, marker=:square, markersize=4)
+plot!(p1, spreads, enbs_ph_s; label="ENBS (phenotyping, cost=0.04)", color=:firebrick, lw=2.0, ls=:dash, marker=:utriangle, markersize=4)
+hline!(p1, [0.0]; color=:black, lw=1.0, label="")
+
+voi = res.voi_summary
+vl = ["ENBS (governance)", "ENBS (phenotyping)", "EVPPI (climate)", "EVPPI (governance)",
+      "EVPPI (within-sp. h^2)", "Robust EVPI (upper)", "Robust EVPI (lower)", "Total EVPI"]
+vv = [voi[:enbs_governance_dialogue], voi[:enbs_uk_phenotyping], voi[:evppi_climate_drying],
+      voi[:evppi_mutagenesis_governance], voi[:evppi_within_species_h2],
+      voi[:robust_evpi_upper], voi[:robust_evpi_lower], voi[:evpi]]
+vc = [:forestgreen, :seagreen, :goldenrod, :purple4, :darkorange, :steelblue, :steelblue, :navy]
+p2 = bar(1:length(vl), vv; orientation=:h, yticks=(1:length(vl), vl),
+         color=vc, alpha=0.88, legend=false,
+         xlabel="Value of Information (utility units)",
+         title="Baseline VOI (spread = 1.0)",
+         xlim=(-0.01, 0.24))
+vline!(p2, [0.0]; color=:black, lw=1.0)
+
+fig3 = plot(p1, p2; layout=(1, 2), size=(890, 385),
+            bottom_margin=6Plots.mm, left_margin=6Plots.mm, right_margin=5Plots.mm)
+png_figure(fig3)
+```
+
+## References
+
+::: {#refs}
+:::

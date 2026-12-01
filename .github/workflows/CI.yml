@@ -1,0 +1,80 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
+jobs:
+  test:
+    name: Julia ${{ matrix.version }} - ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.13']
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+        with:
+          path: EcologicalCaseStudies.jl
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: ${{ matrix.version }}
+      - uses: julia-actions/cache@v3
+        with:
+          cache-compiled: 'true'
+      - uses: julia-actions/julia-buildpkg@v1
+        with:
+          project: EcologicalCaseStudies.jl
+      - uses: julia-actions/julia-runtest@v1
+        with:
+          project: EcologicalCaseStudies.jl
+  format:
+    name: Formatter check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: '1.13'
+      - name: Check formatting against .JuliaFormatter.toml
+        run: |
+          julia -e '
+            using Pkg
+            Pkg.activate(; temp=true)
+            Pkg.add(name="JuliaFormatter", version="2")
+            using JuliaFormatter
+            bad = String[]
+            for (root, _, files) in walkdir(".")
+                occursin("/.", root) && continue
+                for f in files
+                    endswith(f, ".jl") || continue
+                    path = joinpath(root, f)
+                    format_file(path; overwrite=false) || push!(bad, path)
+                end
+            end
+            if !isempty(bad)
+                println("These files are not formatted; run JuliaFormatter.format(\".\"):")
+                foreach(x -> println("  ", x), bad)
+                exit(1)
+            end
+            println("all files formatted")'
+  vignette-sync:
+    name: Vignette sync & citation audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: '1.13'
+      - uses: julia-actions/cache@v3
+        with:
+          cache-compiled: 'true'
+      - run: julia scripts/sync_vignettes.jl --check
+      - run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
+      - run: julia --project=. scripts/check_citations.jl

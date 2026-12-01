@@ -1,0 +1,254 @@
+---
+title: "Engineering the Bumblebee Gut Microbiome Against Neonicotinoids"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+Field-realistic exposure to systemic neonicotinoid insecticides severely impairs temperate European populations of the buff-tailed bumblebee (*Bombus terrestris*) and co-occurring wild pollinators [@Goulson2015; @Botias2021]. In UK semi-field trials, colonies exposed to field-realistic nectar and pollen concentrations of imidacloprid (0.7–6 ppb) suffered an 85% reduction in new queen production [@Whitehorn2012], while chronic exposure at 10 ppb impaired pollen foraging, elevated worker mortality, and increased colony failure [@Gill2012]. Across European arable landscapes, clothianidin seed treatments depressed *B. terrestris* colony growth and reproduction in Sweden [@Rundlof2015], nest neonicotinoid residues negatively predicted reproductive output across the UK, Germany, and Hungary [@Woodcock2017], and exposure of spring founding queens to 2.4 ppb thiamethoxam reduced colony initiation by 26%, substantially elevating modelled population extinction probability [@Baron2017]. Although bumblebees possess endogenous cytochrome P450 (CYP9Q) enzymes capable of selectively metabolising certain neonicotinoids such as thiacloprid, nitro-substituted compounds including imidacloprid, clothianidin, and thiamethoxam remain acutely neurotoxic to bumblebee nicotinic acetylcholine receptors [@Manjon2018].
+
+Because bumblebees harbour a socially transmitted, host-specific core gut microbiota—dominated in the hindgut ileum by the betaproteobacterium *Snodgrassella alvi* alongside *Gilliamella* species [@Kwong2016]—that confers protection against the trypanosomatid parasite *Crithidia bombi* [@Koch2011] yet is itself vulnerable to agrochemical dysbiosis [@Motta2018; @Rothman2019; @Rothman2020; @Hotchkiss2022], researchers have proposed paratransgenesis: engineering *S. alvi* to express heterologous pesticide-degrading enzymes inside living bee guts. Synthetic-biology toolkits have demonstrated *S. alvi* engineering for RNAi antiviral immunity and gut biosensing in caged honeybees (*Apis mellifera*) over 5–15 day windows [@Leonard2018; @Leonard2020; @Chhun2024; @Chhun2026], with recent chromosomal integration methods markedly improving stability over high-copy plasmids [@Lariviere2024]. Separately, free-living soil bacteria and white-rot fungi possess verified neonicotinoid-degrading pathways, including *Ensifer adhaerens* TMX-23 nitrile hydratase/nitroreductase [@Zhou2013], *Pseudomonas putida* hydroxylation and nitroreduction [@Lu2016], *Rhodococcus* sp. BCH2 [@Phugare2015], and *Phanerochaete chrysosporium* CYP5037B3/CYP5147A3 [@Mori2021].
+
+> **Critical Scientific Integrity Caveat:** **No published laboratory-to-field or semi-field trial has yet demonstrated an engineered *Snodgrassella alvi* (or *Gilliamella*) strain degrading neonicotinoids inside living *Bombus terrestris* colonies.** Existing *S. alvi* demonstrations [@Leonard2018; @Leonard2020; @Lariviere2024; @Chhun2024; @Chhun2026] have operated primarily in caged *Apis mellifera* over 5–15 days targeting RNAi immunity or biosensing rather than xenobiotic detoxification, whereas *S. alvi* colonises the hindgut ileum *downstream* of midgut absorption into the haemolymph [@Kwong2016]. Every parameter governing in-vivo neonicotinoid clearance, 12-week colony construct retention, overwintering queen diapause carryover, competitive fitness penalty, shared-flower horizontal spillover [@Kraus2009], and intermediate metabolite toxicity is therefore explicitly tagged `:knowledge_gap` and analysed through structured multi-expert elicitation [@Cooke1991], credal ambiguity, Ben-Haim info-gap robustness [@BenHaim2006], and value-of-information gating rather than assumed as established performance.
+
+This case study evaluates hypothetical engineered *S. alvi* paratransgenesis against three benchmark strategies—`:no_intervention`, `:native_probiotic_supplement`, and landscape `:neonic_phaseout_floral_buffer`—while foregrounding ARIA TA5 biosafety, horizontal spillover containment, and regulatory social licence [@Pascual2023; @Redford2013].
+
+## Evidence Base and Parameter Provenance
+
+We load the vignette helpers and audit the 15-parameter provenance ledger. Notice that 4 parameters are explicitly tagged `:proxy_taxon` (transferred from caged *Apis mellifera* assays) and 6 are tagged `:knowledge_gap`.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = bumblebee_microbiome_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Provenance category", "Count"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Empirical Bombus terrestris parameters", prov.grade_counts[:empirical]],
+        ["Proxy-taxon parameters (Apis mellifera lab assays)", prov.grade_counts[:proxy_taxon]],
+        ["Explicit :knowledge_gap parameters", prov.grade_counts[:knowledge_gap]],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We execute `run_bumblebee_microbiome(seed=2026)`, integrating `WildlifeEpidemiology`, `MatrixProjectionModels`, `PopulationViability`, `BipartiteEcologicalNetworks`, `ExpertElicitation`, and `DecisionAnalysis`.
+
+```{julia}
+res = run_bumblebee_microbiome(seed=2026)
+
+actions = [:no_intervention, :neonic_phaseout_floral_buffer,
+           :native_probiotic_supplement, :engineered_salvi_paratransgenesis]
+action_labels = ["No intervention", "Neonic phase-out + floral",
+                 "Native probiotic", "Engineered S. alvi"]
+
+evals = res.stages.demography.action_evals
+pvas = res.stages.demography.pva_results
+
+rows_bee = [
+    [
+        lbl,
+        evals[a].exposure_mult,
+        evals[a].lam_annual,
+        pvas[a].final_extinction_prob,
+        evals[a].b_terrestris_eq,
+        evals[a].non_target_poll_eq,
+        evals[a].plant_eq,
+        evals[a].payoff,
+    ]
+    for (a, lbl) in zip(actions, action_labels)
+]
+
+md_table(
+    ["Action", "Eff. neonic mult.", "Annual lambda", "20-yr PVA ext. prob.", "B. terrestris eq.", "Non-target poll. eq.", "Wildflower eq.", "Baseline payoff"],
+    rows_bee;
+    digits=3,
+)
+```
+
+### 12-Week Symbiont Persistence, Competitive Displacement, and Floral Spillover
+
+The 84-day `WildlifeEpidemiology` `MultiHostEnvModel` contrasts high-copy plasmid expression [`pBBR1`, calibrated to @Chhun2024] against chromosomal integration [@Lariviere2024] across a full 12-week temperate *B. terrestris* colony cycle, coupled with shared-flower environmental transmission to sympatric wild *Bombus*. Consistent with @Chhun2024, high-copy `pBBR1` carriage collapses rapidly from $90\%$ to $21.2\%$ by day 7 and $5.6\%$ by day 14—vanishing long before late-summer queen production. Chromosomal integration improves persistence substantially, yet under a baseline $25\%$ heterologous expression fitness penalty it still decays to $12.7\%$ by week 12, while generating a $2.2\%$ peak horizontal spillover prevalence in sympatric wild *Bombus* via shared flowers. The accompanying `CoinfectionModel` confirms competitive disadvantage against native gut symbionts ($R_{0,\text{eng}} = 1.65$ vs $R_{0,\text{wild}} = 5.67$).
+
+```{julia}
+sym_p = res.stages.symbiont.plasmid.sim
+sym_c = res.stages.symbiont.chromosomal.sim
+
+prev_p = sym_p.I[:, 1] ./ max.(sym_p.total_population[:, 1], 1e-9)
+prev_c = sym_c.I[:, 1] ./ max.(sym_c.total_population[:, 1], 1e-9)
+spill_c = sym_c.I[:, 2] ./ max.(sym_c.total_population[:, 2], 1e-9)
+spill_p = sym_p.I[:, 2] ./ max.(sym_p.total_population[:, 2], 1e-9)
+
+p1 = plot(sym_p.times, 100 .* prev_p;
+          label="High-copy pBBR1 plasmid", color="#D55E00", lw=2.5,
+          xlabel="Colony cycle (days)", ylabel="Engineered S. alvi carriage (%)",
+          title="12-week construct retention in B. terrestris", legend=:topright,
+          ylims=(-2, 98))
+plot!(p1, sym_c.times, 100 .* prev_c;
+      label="Chromosomal integration", color="#0072B2", lw=2.5)
+vline!(p1, [7.0, 14.0]; color="#666666", ls=:dot, lw=1.3, label="Days 7 & 14 (Chhun 2024)")
+annotate!(p1, 24.0, 52.0, text("pBBR1 day 7: $(fmt(100 * res.metrics[:pbbr1_day7_retention]; digits=1))%\nday 14: $(fmt(100 * res.metrics[:pbbr1_day14_retention]; digits=1))%", 8, :left))
+
+p2 = plot(sym_c.times, 100 .* spill_c;
+          label="Chromosomal spillover (peak $(fmt(100 * res.metrics[:sympatric_spillover_peak]; digits=2))%)",
+          color="#CC79A7", lw=2.5, xlabel="Colony cycle (days)",
+          ylabel="Sympatric wild Bombus prevalence (%)",
+          title="Shared-flower horizontal spillover", legend=:topright,
+          ylims=(-0.06, 2.90))
+plot!(p2, sym_p.times, 100 .* spill_p;
+      label="pBBR1 plasmid spillover", color="#E69F00", lw=2.2, ls=:dash)
+
+fig1 = plot(p1, p2; layout=(1, 2), size=(940, 390),
+            left_margin=6Plots.mm, bottom_margin=7Plots.mm, top_margin=3Plots.mm)
+png_figure(fig1)
+```
+
+### Colony Demography, Stochastic PVA, and Wildflower–Pollinator Network Co-Benefits
+
+At the baseline knowledge-gap midpoint ($35\%$ in-vivo clearance, $40\%$ 12-week retention, $30\%$ metabolite toxicity), paratransgenesis achieves an effective exposure multiplier of only $0.902$—raising annual population growth from $\lambda_{\mathrm{annual}} = 0.198$ (`:no_intervention`) to $0.346$, still far below replacement ($\lambda = 1$) and resulting in $100\%$ 20-year quasi-extinction across stochastic PVA replicates. By contrast, `:neonic_phaseout_floral_buffer` slashes effective exposure to $0.240$ and elevates floral resources, yielding $\lambda_{\mathrm{annual}} = 2.888$ and $0\%$ 20-year quasi-extinction.
+
+The `BipartiteEcologicalNetworks` analysis of a six-plant, five-pollinator temperate arable network (connectance $0.733$, $\mathrm{NODF} = 88.0$, $\mathrm{WNODF} = 72.3$, specialisation $H_2' = 0.131$) exposes a structural asymmetry: paratransgenesis is inherently single-taxon, lifting only *B. terrestris* while slightly depressing sympatric *B. pascuorum* and *B. lapidarius* via floral spillover (non-target pollinator equilibrium $0.265$). Landscape neonicotinoid phase-out with floral margins restores the entire pollination guild—lifting *B. terrestris* to $0.827$, non-target wild pollinators to $0.604$, and wildflower equilibrium density to $0.792$.
+
+```{julia}
+short_act = ["None", "Phase-out\n+ floral", "Native\nprobiotic", "Engineered\nS. alvi"]
+x_a = collect(1:4)
+lam_vals = [evals[a].lam_annual for a in actions]
+ext_vals = [pvas[a].final_extinction_prob for a in actions]
+
+p1 = bar(x_a, lam_vals;
+         xticks=(x_a, short_act), color=["#4D4D4D", "#009E73", "#56B4E9", "#CC79A7"],
+         legend=false, ylabel="Annual population growth (lambda)",
+         title="Colony growth & 20-yr PVA extinction", ylims=(0, 3.65), bar_width=0.58)
+hline!(p1, [1.0]; color=:black, ls=:dash, lw=1.4)
+for (i, (lv, ev)) in enumerate(zip(lam_vals, ext_vals))
+    annotate!(p1, i, lv + 0.28, text("λ=$(fmt(lv; digits=2))\nP(ext)=$(fmt(100*ev; digits=0))%", 8, :center))
+end
+
+w_b = 0.25
+bt_eqs = [evals[a].b_terrestris_eq for a in actions]
+nt_eqs = [evals[a].non_target_poll_eq for a in actions]
+pl_eqs = [evals[a].plant_eq for a in actions]
+
+p2 = bar(x_a .- w_b, bt_eqs; bar_width=w_b, label="B. terrestris", color="#0072B2",
+         xticks=(x_a, short_act), ylabel="Mutualistic equilibrium density",
+         title="Whole-guild vs single-species pollination rescue", ylims=(0, 1.15),
+         legend=:topright)
+bar!(p2, x_a, nt_eqs; bar_width=w_b, label="Non-target pollinators", color="#009E73")
+bar!(p2, x_a .+ w_b, pl_eqs; bar_width=w_b, label="Wildflower guild", color="#E69F00")
+
+fig2 = plot(p1, p2; layout=(1, 2), size=(940, 390),
+            left_margin=6Plots.mm, bottom_margin=8Plots.mm, top_margin=3Plots.mm)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps, Expert Elicitation, Ambiguity, and Value of Information
+
+Because no living-colony neonicotinoid biodegradation trial exists, seven explicit knowledge gaps govern whether paratransgenesis is biologically viable or socially licensable.
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+All seven gaps interact sequentially to form strict go/no-go gates:
+
+- **In-vivo detoxification kinetics (`bee_in_vivo_detox_kinetics`):** *S. alvi* resides in the hindgut ileum [@Kwong2016]; if midgut absorption into the haemolymph precedes hindgut cleavage, in-vitro enzyme activity yields negligible neuroprotection.
+- **12-week colony retention (`bee_colony_cycle_retention`) and symbiont fitness cost (`bee_symbiont_fitness_cost`):** Metabolic burden from heterologous P450/nitroreductase expression accelerates displacement by native *S. alvi* [@Chhun2024; @Lariviere2024] and risks compromising *Crithidia bombi* defence [@Koch2011].
+- **Overwintering queen diapause carryover (`bee_queen_diapause_carryover`):** Controls both recurring annual inoculation costs and environmental reversibility.
+- **Floral horizontal spillover (`bee_floral_spillover_containment`) and intermediate metabolite toxicity (`bee_metabolite_toxicity`):** Shared-flower transmission to sympatric wild *Bombus* [@Kraus2009] triggers severe biosafety penalties, while incomplete thiamethoxam transformation can yield persistent, bee-toxic clothianidin [residual toxicity ratio $> 1.0$; @Zhou2013; @Manjon2018].
+- **Regulatory social licence (`bee_regulatory_social_licence`):** GMO environmental release rules and stakeholder opposition [@Pascual2023; @Redford2013] can foreclose field deployment irrespective of laboratory efficacy.
+
+### Structured Multi-Expert Elicitation and Deep Ambiguity
+
+Using `ExpertElicitation`, we fit Beta quantile judgements for in-vivo neonicotinoid clearance across three distinct disciplines: an optimistic synthetic biologist (median $0.66$), a moderate bee microbiologist (median $0.35$), and a cautious ecotoxicologist sceptical that hindgut *S. alvi* can intercept midgut-absorbed insecticides (median $0.12$). Variance decomposition of the weighted `LinearPool` (mean $0.370$) reveals that **$64.3\%$ of total uncertainty is between-expert structural disagreement** (`disagreement_fraction = 0.643`, mean off-diagonal Jensen–Shannon divergence $0.344$).
+
+Propagating the three expert priors into a 16-state `DecisionAnalysis` credal set (crossing in-vivo clearance, 12-week chromosomal retention, metabolite toxicity, and floral spillover) yields a stark divergence between disciplinary views and robust decision rules:
+
+```{julia}
+dec = res.stages.decision
+voi = res.voi_summary
+pt = dec.problem.payoff
+pts = dec.credal_problem.belief.points
+eu_syn = pt.Q * pts[1]
+eu_mic = pt.Q * pts[2]
+eu_tox = pt.Q * pts[3]
+
+rows_dec = [
+    [
+        lbl,
+        eu_syn[i],
+        eu_mic[i],
+        eu_tox[i],
+        dec.meu.scores[i],
+        dec.gamma_maximin.scores[i],
+        dec.minimax_regret.scores[i],
+        dec.info_gap.robustness[i],
+    ]
+    for (i, lbl) in enumerate(action_labels)
+]
+
+md_table(
+    ["Action", "EU (SynBio)", "EU (Micro.)", "EU (Ecotox.)", "Pooled MEU", "Gamma-Maximin", "Minimax Regret", "Info-Gap alpha"],
+    rows_dec;
+    digits=2,
+)
+```
+
+Only the optimistic synthetic biologist's prior prefers `:engineered_salvi_paratransgenesis` ($55.99$ vs $47.06$ for phase-out), making both strategies E-admissible (`n_eadmissible_actions = 2`). Under every pooled or risk-aware criterion—Max Expected Utility ($47.06$ vs $28.20$), Credal $\Gamma$-Maximin ($47.06$ vs $7.16$), Minimax Regret ($23.18$ vs $50.08$), and Ben-Haim Info-Gap robustness at $90\%$ of nominal MEU [$\hat{\alpha} = 1.00$ vs $0.00$; @BenHaim2006]—**`:neonic_phaseout_floral_buffer` dominates unambiguously**.
+
+### Value-of-Information Gating: Pharmacokinetics Before Field Trials
+
+Overall EVPI is $6.82$ payoff units, with credal robust EVPI spanning $[0.20, 13.72]$ across the expert panel. Critically, univariate EVPPI is positive *only* for **in-vivo clearance** ($0.89$), while 12-week retention, metabolite toxicity, and floral spillover individually show near-zero univariate EVPPI ($\approx 0.00$): proving stable retention or containment cannot rescue paratransgenesis unless midgut bypass is ruled out first. Accordingly, a **caged LC-MS/MS haemolymph pharmacokinetics and metabolite screen** delivers $\mathrm{EVSI} = 1.26$, whereas a **12-week contained microcolony faecal qPCR retention trial** yields $\mathrm{EVSI} \approx 0.00$ (and robust worst-case EVSI across all three experts is $0.00$ because under the ecotoxicologist's prior, phase-out remains preferred even after positive lab signals). This establishes a strict research-triage gate: invest in contained pharmacokinetic clearance assays before spending resources on long-duration colony retention or regulatory release dossiers.
+
+```{julia}
+elic = res.stages.elicitation
+xs = range(0.005, 0.845; length=250)
+pdf_fn = EcologicalCaseStudies.Distributions.pdf
+
+p1 = plot(xs, [pdf_fn(elic.fits.synbio.distribution, x) for x in xs];
+          label="Synthetic biologist (med. 0.66)", color="#0072B2", lw=2.3,
+          xlabel="In-vivo neonicotinoid clearance fraction", ylabel="Probability density",
+          title="Multi-expert elicitation (64.3% between-expert var.)", legend=:topright)
+plot!(p1, xs, [pdf_fn(elic.fits.microbiologist.distribution, x) for x in xs];
+      label="Bee microbiologist (med. 0.35)", color="#009E73", lw=2.3)
+plot!(p1, xs, [pdf_fn(elic.fits.ecotoxicologist.distribution, x) for x in xs];
+      label="Ecotoxicologist (med. 0.12)", color="#D55E00", lw=2.3)
+plot!(p1, xs, [pdf_fn(elic.clearance_pool, x) for x in xs];
+      label="LinearPool mixture", color="#222222", lw=2.6, ls=:dash)
+
+voi_labs = ["EVPI\n(pooled)", "Robust\nEVPI (max)", "EVPPI\nclearance", "EVSI\ncaged PK", "EVSI\n12-wk ret."]
+voi_v = [voi[:evpi], voi[:robust_evpi_upper], voi[:evppi_in_vivo_clearance],
+         voi[:evsi_caged_pk_assay], max(0.0, voi[:evsi_12wk_retention])]
+voi_c = ["#333333", "#666666", "#0072B2", "#009E73", "#D55E00"]
+
+p2 = bar(1:length(voi_v), voi_v;
+         xticks=(1:length(voi_v), voi_labs), color=voi_c, legend=false,
+         ylabel="Value of information (payoff units)",
+         title="VOI research gate: PK assay vs 12-wk retention",
+         ylims=(0, 15.6), bar_width=0.58, xtickfontsize=8)
+for (i, v) in enumerate(voi_v)
+    annotate!(p2, i, v + 0.45, text(string(round(v; digits=2)), 8, :center))
+end
+
+fig3 = plot(p1, p2; layout=(1, 2), size=(940, 390),
+            left_margin=6Plots.mm, bottom_margin=8Plots.mm, top_margin=3Plots.mm)
+png_figure(fig3)
+```
+
+## References
+
+::: {#refs}
+:::

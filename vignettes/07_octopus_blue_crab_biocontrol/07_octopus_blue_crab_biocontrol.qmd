@@ -1,0 +1,250 @@
+---
+title: "Adriatic Octopus vulgaris–Callinectes sapidus Biocontrol Synthesis"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+The rapid expansion of the invasive Atlantic blue crab (*Callinectes sapidus*) across Mediterranean and Adriatic coastal lagoons—from Sicily and Lesina to Comacchio and the Po Delta—has devastated native Manila and grooved carpet-shell clam aquaculture (*Ruditapes* spp.) and reshaped lagoonal food webs [@Clavero2022; @Mancinelli2021; @Mancinelli2024; @Cannarozzi2023; @Castriota2022; @Castriota2024]. Winter juvenile recruitment reaches $15 \pm 8\text{ ind m}^{-2}$ in Mediterranean lagoons [@Marchessaux2023], while northern and central Adriatic trapping surveys document intense spatial heterogeneity across coastal–lagoon gradients [@Shauer2026]. Alongside commercial crab fisheries and soft-shell harvesting [@Mancinelli2017; @Cilenti2024], regional managers have explored native predator augmentation—notably conserving or augmenting the common octopus (*Octopus vulgaris*), including Emilia-Romagna's 2026 **Octo-Blu** pilot releasing roughly 150,000 hatchery paralarvae.
+
+Enthusiasm for octopus biocontrol rests on genuine physiological capacity: in western Mediterranean captive trials, ~2 kg adult *O. vulgaris* consumed up to $415\text{ g d}^{-1}$ of blue-crab soft tissue ($53.9\%$ of whole-crab wet mass), and ~1 kg subadults averaged $272\text{ g d}^{-1}$ [@Falco2025]. Wild *O. vulgaris* predation has also been documented on four seaward-migrating ovigerous *C. sapidus* females [@Fernandez2025], each carrying $0.99\text{--}2.16\text{ million}$ eggs [@Marchessaux2023; @Hines2007]. Yet translating captive consumption into Adriatic clam-bed protection confronts five mechanistic constraints that can reverse naive policy intuition:
+
+1. **Salinity refuges and restricted foraging scale:** Stenohaline marine *O. vulgaris* occurs at natural coastal densities of $1.4\text{--}10.9\text{ ind ha}^{-1}$ with a median foraging activity radius of $121.8\text{ m}$ around rocky dens [@ArechavalaLopez2019; @Katsanevakis2006], and cannot persist inside warm brackish inner-lagoon nurseries where juvenile *C. sapidus* recruit [@Garside2015; @Marchessaux2023]. Predator contact is therefore bottlenecked at marine coastal barriers and tidal inlets [@Raymond2020].
+2. **Semelparity, shelter overcompensation, and prey switching:** *O. vulgaris* lives only 12–20 months before post-brooding senescence [@Mangold1983; @Zaragoza2026], experiences strong overcompensatory Shepherd stock–recruitment limitation tied to shelter availability [$\beta \approx 1.8$ in Atlantic stocks; @RoaUreta2021], shifts ontogenetically toward generalist finfish/bivalve diets around $11\text{ cm}$ mantle length [@Zaragoza2026; @Baba2024], faces a crab carapace-width size refuge near $70\text{ mm}$ [@Livore2025], and suffers severe paralarval aquaculture survival and welfare bottlenecks [@Powell2022] as well as poaching risk around marine reserves [@Noe2018].
+3. **Hydra cannibalism rebounds under adult-biased trapping:** Because large *Callinectes* intensely cannibalise conspecific juveniles [@Hines2007], selective adult removal via baited traps can trigger a compensatory juvenile explosion—the ecological **Hydra effect** [@Abrams2009] observed catastrophically during invasive green crab (*Carcinus maenas*) eradication in Seadrift Lagoon, California [@Grosholz2021].
+4. **Isotopic monitoring distortion:** Controlled diet studies in the Ebro Delta revealed a $-1.1\text{ per mil}$ $\delta^{15}\mathrm{N}$ trophic fractionation shift for blue-crab consumption [opposite the canonical $+3.4\text{ per mil}$ assumption; @Prado2024], severely degrading uncorrected stable-isotope diet proxies.
+5. **Monitoring triage under open-Adriatic larval advection:** Distinguishing locally driven Hydra dynamics from open-Adriatic megalopal immigration creates a textbook **Shannon mutual information (MI) versus Expected Value of Sample Information (EVSI) rank reversal** [@Canessa2015].
+
+## Evidence Base and Parameter Provenance
+
+We load the vignette helpers and audit Case Study 07's 17 parameters (9 empirical Mediterranean/Adriatic parameters, 2 proxy-taxon transfers, and 6 explicit knowledge gaps).
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = octopus_blue_crab_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Provenance category", "Count"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Empirical Adriatic / Mediterranean parameters", prov.grade_counts[:empirical]],
+        ["Proxy-taxon parameters (Shepherd beta, crab size refuge)", prov.grade_counts[:proxy_taxon]],
+        ["Explicit :knowledge_gap parameters", prov.grade_counts[:knowledge_gap]],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We run `run_octopus_blue_crab(seed=2026)` across five management strategies: `:no_intervention`, `:octopus_fishery_closure`, `:adult_biased_crab_trapping`, `:inlet_targeted_combined` (combining octopus fishery closure, tidal-inlet den enhancement, and size-balanced crab trapping), and `:paralarval_stocking`.
+
+```{julia}
+res = run_octopus_blue_crab(seed=2026)
+
+actions = [:no_intervention, :octopus_fishery_closure, :adult_biased_crab_trapping,
+           :inlet_targeted_combined, :paralarval_stocking]
+action_labels = ["No intervention", "Octopus fishery closure", "Adult-biased trapping",
+                 "Inlet-targeted combined", "Paralarval stocking"]
+
+ode_ev = res.stages.trophic_ode.action_evals
+rows_ode = [
+    [
+        lbl,
+        ode_ev[a].mean_clams,
+        ode_ev[a].final_clams,
+        ode_ev[a].peak_juv,
+        ode_ev[a].final_adults,
+        ode_ev[a].final_octos,
+        ode_ev[a].recovery_debt,
+        ode_ev[a].payoff,
+    ]
+    for (a, lbl) in zip(actions, action_labels)
+]
+
+md_table(
+    ["Action", "Mean clams (kg/ha)", "Final clams (kg/ha)", "Peak juv. crabs", "Final adults", "Final octopuses", "Recovery debt", "Baseline payoff"],
+    rows_ode;
+    digits=2,
+)
+```
+
+### Trophic Food-Web Reactivity and the Seadrift-Style Hydra Rebound
+
+The 4-guild `FoodWebDynamics` allometric trophic network (clams, juvenile crabs, adult crabs, octopus; connectance $0.375$, octopus trophic level $2.83$) is asymptotically stable (asymptotic resilience $0.011$) yet displays positive **transient reactivity** ($+0.298$), signalling short-term disturbance amplification; the linearised `CommunityMatrices` GLV interaction matrix confirms positive resilience ($0.118$) with non-reactive damping ($-0.084$).
+
+In the 360-day seasonal ODE at baseline cannibalism ($\kappa_c = 0.020\text{ ha ind}^{-1}$), `:inlet_targeted_combined` protects clam beds most effectively—lifting final biomass from $192.8$ to $387.5\text{ kg ha}^{-1}$ and cutting normalised recovery debt from $112.1$ to $10.0$—whereas single-pulse `:paralarval_stocking` adds barely $28.8\text{ kg ha}^{-1}$ over no intervention because Shepherd shelter crowding and low settlement survival ($s_p = 0.002$) dissipate the release. Crucially, contrasting weak ($\kappa_c = 0.002$) against strong ($\kappa_c = 0.044$) cannibalism reveals why `:adult_biased_crab_trapping` is deceptive at the point baseline: under strong cannibalism, removing adult crabs triggers a severe **Hydra rebound**, driving peak juvenile crabs to $122.4\text{ ind ha}^{-1}$—nearly double the $64.1\text{ ind ha}^{-1}$ observed under `:no_intervention` and well past the $95\text{ ind ha}^{-1}$ clam-recruitment damage threshold!
+
+```{julia}
+pal_oct = ["#4D4D4D", "#0072B2", "#D55E00", "#009E73", "#CC79A7"]
+
+p1 = plot(; xlabel="Days (annual seasonal cycle)", ylabel="Ruditapes clam biomass (kg/ha)",
+          title="360-day clam-bed trajectories (baseline)", legend=:bottomleft,
+          ylims=(150, 415))
+for (i, (a, lbl)) in enumerate(zip(actions, action_labels))
+    ev = ode_ev[a]
+    plot!(p1, ev.ts, ev.clams; label=lbl, color=pal_oct[i], lw=2.3)
+end
+
+h_none = res.stages.trophic_ode.hydra_none_strong
+h_weak = res.stages.trophic_ode.hydra_trap_weak
+h_str = res.stages.trophic_ode.hydra_trap_strong
+
+p2 = plot(h_str.ts, h_str.juv;
+          label="Adult trapping (strong Hydra, peak $(fmt(h_str.peak_juv; digits=1)))",
+          color="#D55E00", lw=2.5, xlabel="Days", ylabel="Juvenile blue crabs (ind/ha)",
+          title="Hydra cannibalism rebound", legend=:topleft,
+          ylims=(0, 178))
+plot!(p2, h_weak.ts, h_weak.juv;
+      label="Adult trapping (weak Hydra, peak $(fmt(h_weak.peak_juv; digits=1)))",
+      color="#E69F00", lw=2.3, ls=:dash)
+plot!(p2, h_none.ts, h_none.juv;
+      label="No intervention (strong Hydra, peak $(fmt(h_none.peak_juv; digits=1)))",
+      color="#4D4D4D", lw=2.2)
+hline!(p2, [95.0]; color=:black, ls=:dot, lw=1.4, label="Juvenile damage threshold (95)")
+
+fig1 = plot(p1, p2; layout=(1, 2), size=(940, 390),
+            left_margin=6Plots.mm, bottom_margin=7Plots.mm, top_margin=3Plots.mm)
+png_figure(fig1)
+```
+
+### Spatial Salinity Refuges in the 2D Coastal–Lagoon Cellular Automaton
+
+The `CellularAutomataCore` 2D grid ($18 \times 24$ cells at ~100 m resolution; `GaussianKernel(1.22)` matching the $121.8\text{ m}$ foraging radius from @ArechavalaLopez2019) explicitly separates a brackish inner lagoon (columns 1–12, zero octopus survival), a tidal-inlet migration corridor (columns 13–14), and an open marine coast (columns 15–24).
+
+```{julia}
+ca = res.stages.spatial_ca
+md_table(
+    ["Reef siting strategy", "Inner lagoon crab frac.", "Tidal inlet crab frac.", "Marine coast crab frac.", "Total crab frac.", "Octopus frac.", "Moran's I"],
+    [
+        ["No reef enhancement", ca.baseline.lagoon_crab_frac, ca.baseline.inlet_crab_frac,
+         ca.baseline.coast_crab_frac, ca.baseline.total_crab_frac, ca.baseline.octo_frac, ca.baseline.morans_i],
+        ["Dispersed offshore reefs", ca.offshore_reefs.lagoon_crab_frac, ca.offshore_reefs.inlet_crab_frac,
+         ca.offshore_reefs.coast_crab_frac, ca.offshore_reefs.total_crab_frac, ca.offshore_reefs.octo_frac, ca.offshore_reefs.morans_i],
+        ["Inlet bottleneck reefs", ca.inlet_reefs.lagoon_crab_frac, ca.inlet_reefs.inlet_crab_frac,
+         ca.inlet_reefs.coast_crab_frac, ca.inlet_reefs.total_crab_frac, ca.inlet_reefs.octo_frac, ca.inlet_reefs.morans_i],
+    ];
+    digits=3,
+)
+```
+
+Across every reef configuration, brackish inner-lagoon crab occupancy remains near $88\%$ ($88.4\%$ baseline, $88.4\%$ offshore reefs, $88.0\%$ inlet reefs): stenohaline octopuses cannot suppress inner-lagoon crab nurseries. However, siting artificial dens directly across the **tidal-inlet migration bottleneck** slashes inlet crab occupancy from $88.9\%$ to $2.8\%$, lowers marine-coast crab occupancy from $91.7\%$ to $65.6\%$, and boosts settled octopus occupancy more than five-fold over offshore reefs ($14.8\%$ vs $2.8\%$), creating sharp spatial segregation (Moran's $I = 0.520$).
+
+```{julia}
+ca_cmap = Plots.cgrad(["#E6F0FA", "#D55E00", "#0072B2"], 3; categorical=true)
+
+function _plot_ca_panel(mat, ttl)
+    p = heatmap(Float64.(mat); c=ca_cmap, clims=(0.0, 2.0), colorbar=false,
+                xlabel="Lagoon (1-12) | Inlet | Coast (15-24)", ylabel="Alongshore (100 m)",
+                title=ttl, aspect_ratio=:equal, xlims=(0.5, 24.5), ylims=(0.5, 18.5))
+    vline!(p, [12.5, 14.5]; color=:black, ls=:dash, lw=1.6, label="")
+    return p
+end
+
+p_ca1 = _plot_ca_panel(ca.baseline.final_state, "Baseline (total crab 89.8%)")
+p_ca2 = _plot_ca_panel(ca.offshore_reefs.final_state, "Offshore reefs (82.4%)")
+p_ca3 = _plot_ca_panel(ca.inlet_reefs.final_state, "Inlet reefs (inlet crab 2.8%)")
+
+fig2 = plot(p_ca1, p_ca2, p_ca3; layout=(1, 3), size=(980, 320),
+            left_margin=5Plots.mm, bottom_margin=6Plots.mm, top_margin=3Plots.mm)
+png_figure(fig2)
+```
+
+*(Figure legend: pale blue = unoccupied clam bed; orange = invasive blue crab; dark blue = settled octopus den/forager; vertical dashed lines delineate the brackish salinity barrier and tidal inlet.)*
+
+## Explicit Knowledge Gaps, MI-vs-EVSI Rank Reversal, and Adaptive Management
+
+Six high- and medium-priority empirical knowledge gaps separate laboratory intake rates from reliable Adriatic biocontrol policy.
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+Each gap governs a distinct failure mode:
+
+- **Field functional response (`octo_field_functional_response`):** Ontogenetic switching onto native bivalves [@Zaragoza2026; @Baba2024] can turn predator enhancement into a net clam loss.
+- **Salinity overlap (`octo_salinity_spatial_overlap`):** Determines whether predator interception at tidal inlets captures enough migrating females to suppress coastal crab damage.
+- **Paralarval stocking survival (`octo_paralarval_stocking_survival`):** Under Shepherd shelter crowding [@RoaUreta2021], stocking fails unless post-release settlement survival far exceeds current aquaculture expectations [@Powell2022].
+- **Hydra cannibalism strength (`crab_hydra_cannibalism`):** Dominates downside tail risk by flipping baited adult trapping from apparently attractive to catastrophic [@Grosholz2021; @Abrams2009].
+- **Illegal octopus harvest (`octo_illegal_fishing_mortality`):** Erodes standing predator biomass around artificial dens and marine reserves [@Noe2018; @ArechavalaLopez2019].
+- **Open-Adriatic larval openness (`crab_adriatic_larval_openness`):** External megalopal advection [@Shauer2026; @Clavero2022] lowers baseline clam yields across all local strategies without altering which local control works best.
+
+### Risk-Sensitive Decision Analysis and the MI-vs-EVSI Rank Reversal
+
+Across the 8-state decision table (crossing Hydra cannibalism strength, open-Adriatic larval advection, and salinity overlap), `:inlet_targeted_combined` wins under **Max Expected Utility** ($226.03$ vs $198.87$ for adult trapping), **Minimax Regret** ($61.61$ vs $116.87$), and **CVaR(10%) tail risk** ($166.48$ vs $90.33$ for adult trapping and $-12.95$ for paralarval stocking). Total EVPI is $14.44$ payoff units; structural **EVMI** contrasting weak- vs strong-Hydra sub-models equals $8.89$ (matching $\mathrm{EVPPI}_{\text{Hydra}} = 8.89$), followed by salinity overlap ($\mathrm{EVPPI} = 2.68$), while larval openness yields $\mathrm{EVPPI} \approx 0.00$.
+
+Bridging `EcologicalMonitoring.ObservationChannel` directly into `DecisionAnalysis.evsi` demonstrates a striking **Shannon Mutual Information vs EVSI rank reversal**:
+
+```{julia}
+mon = res.stages.monitoring
+dec = res.stages.decision
+adp = res.stages.adaptive
+voi = res.voi_summary
+
+md_table(
+    ["Monitoring channel", "Target uncertainty", "Shannon MI (bits)", "EVSI (payoff units)", "Decision value?"],
+    [
+        ["Open-Adriatic plankton tow", "Larval openness", mon.mi_bits.plankton_tow, voi[:evsi_plankton_tow], "Zero (does not flip optimal action)"],
+        ["BACI juvenile trap-ratio survey", "Hydra cannibalism", mon.mi_bits.trap_ratio, voi[:evsi_trap_ratio], "High (avoids Hydra trapping failure)"],
+        ["Uncorrected delta15N isotopes", "Overlap / diet (Prado 2024 bias)", mon.mi_bits.uncorrected_d15n, voi[:evsi_uncorrected_d15n], "Zero (-1.1 permil fractionation bias)"],
+    ];
+    digits=3,
+)
+```
+
+Although high-precision open-Adriatic plankton tows deliver **more than twice the Shannon mutual information** of noisy BACI juvenile trap-ratio surveys ($0.859$ vs $0.416$ bits), they yield **zero EVSI ($0.00$)** because knowing external larval flux shifts payoffs uniformly without changing the optimal local control. Conversely, BACI juvenile trap-ratio surveys resolve Hydra cannibalism and deliver **$\mathrm{EVSI} = 2.59$**—showing why information-theoretic precision alone is a poor proxy for management value of information [@Canessa2015]. Uncorrected $\delta^{15}\mathrm{N}$ diet surveys [@Prado2024] perform worst on both metrics ($0.005$ bits MI, $0.00$ EVSI).
+
+### 4-Season Dynamic Adaptive Management
+
+Finally, solving the 4-season `AdaptiveManagement.EcologicalMDP` (`discount = 0.92`) demonstrates that dynamic seasonal switching outperforms every static strategy: the optimal policy deploys lower-cost `:octopus_fishery_closure` during low-pressure spring (`spring_low_crab`) and escalates to `:inlet_targeted_combined` during summer crab surge, the autumn ovigerous migration bottleneck, and the winter juvenile pulse—achieving a mean infinite-horizon value of $716.8$ compared with $608.1$ for static fishery closure (adaptive gain $+108.7$) and $446.3$ for no intervention.
+
+```{julia}
+ch_labs = ["Plankton tow\n(larval flux)", "BACI trap ratio\n(Hydra rebound)", "Uncorrected\ndelta15N"]
+mi_vals = [mon.mi_bits.plankton_tow, mon.mi_bits.trap_ratio, mon.mi_bits.uncorrected_d15n]
+evsi_vals = [voi[:evsi_plankton_tow], voi[:evsi_trap_ratio], voi[:evsi_uncorrected_d15n]]
+
+x_m = collect(1:3)
+w_m = 0.32
+p1 = bar(x_m .- w_m/2, mi_vals; bar_width=w_m, label="Shannon MI (bits)", color="#56B4E9",
+         xticks=(x_m, ch_labs), ylabel="Bits / EVSI units",
+         title="MI vs EVSI rank reversal across surveys", ylims=(0, 3.35), legend=:topleft)
+bar!(p1, x_m .+ w_m/2, evsi_vals; bar_width=w_m, label="EVSI (payoff units)", color="#D55E00")
+for i in 1:3
+    annotate!(p1, x_m[i] - w_m/2, mi_vals[i] + 0.11, text(fmt(mi_vals[i]; digits=2), 8, :center))
+    annotate!(p1, x_m[i] + w_m/2, evsi_vals[i] + 0.11, text(fmt(evsi_vals[i]; digits=2), 8, :center))
+end
+
+season_labs = ["Spring\nlow crab", "Summer\nsurge", "Autumn\nmigration", "Winter\njuv. pulse"]
+x_s = collect(1:4)
+w_s = 0.25
+p2 = bar(x_s .- w_s, adp.static_none_values; bar_width=w_s, label="Static: no intervention", color="#4D4D4D",
+         xticks=(x_s, season_labs), ylabel="Infinite-horizon MDP value",
+         title="4-season adaptive gain (+$(fmt(adp.adaptive_gain; digits=1)))",
+         ylims=(0, 1060), legend=:topright)
+bar!(p2, x_s, adp.static_closure_values; bar_width=w_s, label="Static: fishery closure", color="#0072B2")
+bar!(p2, x_s .+ w_s, adp.optimal_policy.values; bar_width=w_s, label="Optimal seasonal switching", color="#009E73")
+opt_tags = ["Closure", "Combined", "Combined", "Combined"]
+for i in 1:4
+    annotate!(p2, x_s[i] + w_s, adp.optimal_policy.values[i] + 32, text(opt_tags[i], 7, :center))
+end
+
+fig3 = plot(p1, p2; layout=(1, 2), size=(940, 390),
+            left_margin=6Plots.mm, bottom_margin=8Plots.mm, top_margin=3Plots.mm)
+png_figure(fig3)
+```
+
+## References
+
+::: {#refs}
+:::

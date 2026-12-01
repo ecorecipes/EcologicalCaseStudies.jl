@@ -1,0 +1,257 @@
+---
+title: "Yellowstone Grey Wolf (Canis lupus) Reintroduction: Genetics, Hysteresis, and Coexistence"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+The 1995–1996 reintroduction of grey wolves (*Canis lupus*) to Yellowstone National Park (YNP)—founded by 31 Canadian wolves [14 in 1995 and 17 in 1996, supplemented by 10 orphaned Montana Sawtooth Pack pups; @BangsFritts1996; @Smith2003]—is the world's best-documented 30-year empirical testbed for conservation genetics, multi-prey trophic dynamics, ecological hysteresis, and carnivore–livestock coexistence [@Smith2020]. Following release, YNP wolves expanded rapidly to a peak of 174 individuals in 2003 before equilibrating near 95–110 wolves as Northern Range winter elk (*Cervus canadensis*) declined from pre-reintroduction counts of roughly 19,000 [@Smith2003; @MacNulty2020].
+
+Genetically, the Yellowstone pedigree overturned pessimistic expectations of rapid founder inbreeding collapse. Over 1995–2004, strong inbreeding avoidance, male-biased dispersal, and subordinate breeding sustained a pedigree effective-to-census ratio $N_e / N_g = 0.26\text{--}0.33$ [baseline $0.29$; @vonHoldt2008], while federal Endangered Species Act (ESA) protection maintained at least 5.4 genetically effective migrants per generation across the three Northern Rocky Mountains (NRM) recovery areas [Greater Yellowstone, Central Idaho, and Northwest Montana; @vonHoldt2010]. Across 25 years, 7 generations, 152 nuclear families, and 329 litters, **over 87% of founder genomes persisted**, with breeders exhibiting significantly lower runs of homozygosity ($F_{\mathrm{ROH}}$) and greater longevity than non-breeders [@vonHoldt2024]. Today, however, liberalised wolf hunting and trapping along Montana, Wyoming, and Idaho boundaries outside park borders threatens to sever NRM gene flow [@Smith2020; @vonHoldt2024].
+
+Ecologically, Yellowstone's famous trophic cascade is far more contested and mechanistically informative than popular accounts suggest. Early observational studies attributed localised woody-plant recovery to a rapid top-down trophic cascade driven by elk density reduction and a behaviourally mediated "landscape of fear" [@RippleBeschta2004; @RippleBeschta2012]. Subsequent landscape-level tests in quaking aspen (*Populus tremuloides*) found weak or absent behavioural fear cascades [@Kauffman2010], while long-term multi-prey observations revealed shifting predator-prey coupling: cooperative hunting peaks at 2–6 wolves for elk versus 9–13 wolves for bison (*Bison bison*), with elk three times easier to capture, yet expanding bison herds increasingly buffer packs while substituting grazing and trampling pressure [@MacNulty2014; @MacNulty2020]. Most decisively, 10- and 20-year experimental manipulations along Northern Range riparian streams demonstrated **alternative stable states and incised-stream hydrological hysteresis** [@Marshall2013; @Hobbs2024]: seven decades without wolves and beavers incised stream channels below willow rooting water tables, locking riparian corridors in an elk-grassland state where browsing reduction alone failed to lift willows (*Salix* spp.) past the $\sim 2.0\text{ m}$ browse-escape height until water tables were raised by beaver-dam analogues (BDAs).
+
+Finally, wolf recovery generates asymmetric socio-ecological costs outside park boundaries. Direct livestock depredations across Idaho, Montana, and Wyoming averaged USD 11,076 $\text{yr}^{-1}$ over 1987–2003 and rose linearly with wolf abundance, with surplus sheep killing disproportionately amplifying conflict [@MuhlyMusiani2009]. Because ex-post financial compensation alone rarely builds rancher tolerance or resolves verification disputes [@Nyhus2005], policy hinges on whether wildlife agencies commit to proactive non-lethal coexistence deterrence (range riders, fladry, carcass composting) alongside corridor protection and watershed restoration.
+
+## Evidence Base and Parameter Provenance
+
+We load the vignette helpers and audit Case Study 08's 14 parameters (10 empirically measured Yellowstone/NRM parameters and 4 explicit knowledge gaps).
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = yellowstone_wolves_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Provenance category", "Count"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Empirical Yellowstone / NRM parameters", prov.grade_counts[:empirical]],
+        ["Proxy-taxon parameters", prov.grade_counts[:proxy_taxon]],
+        ["Explicit :knowledge_gap parameters", prov.grade_counts[:knowledge_gap]],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We execute `run_yellowstone_wolves(seed=2026)`, integrating `EffectivePopulationSize`, `PopulationViability`, `FoodWebDynamics`, `CommunityMatrices`, `ResilienceCore`, `DynamicalResilience`, `SocioEcologicalGames`, and `DecisionAnalysis`.
+
+```{julia}
+res = run_yellowstone_wolves(seed=2026)
+
+md_table(
+    ["Mechanistic diagnostic", "Live estimate", "Empirical / policy benchmark"],
+    [
+        ["7-generation founder bottleneck exact Ne", res.metrics[:founder_7gen_exact_ne], "Proportional Ne/Ng = 0.29 (vonHoldt 2008)"],
+        ["7-generation heterozygosity retention", res.metrics[:founder_7gen_retention], "86.3% matches empirical >87% (vonHoldt 2024)"],
+        ["NRM F_ST under ESA connectivity (5.4 mig/gen)", res.metrics[:nrm_esa_fst], "Panmictic NRM metapopulation (vonHoldt 2010)"],
+        ["NRM F_ST under boundary harvest (0.4 mig/gen)", res.metrics[:nrm_harvest_fst], "16x rise in genetic differentiation"],
+        ["40-yr PVA extinction (protected, with inbreeding)", res.metrics[:pva_protected_ext_prob], "8.3% vs 0.0% without inbreeding"],
+        ["40-yr PVA extinction (boundary harvest + vortex)", res.metrics[:pva_harvest_ext_prob], "90.8% vortex collapse (final F = 0.676)"],
+        ["Wolf -> willow indirect GLV press sensitivity", res.metrics[:glv_wolf_to_willow_press], "Positive net trophic cascade in linearised web"],
+        ["25-yr willow height: linear cascade (wolf only)", res.metrics[:willow_25yr_linear_wolf_only], "Escapes 2.0 m threshold (Ripple-Beschta)"],
+        ["25-yr willow height: incised hysteresis (wolf only)", res.metrics[:willow_25yr_hysteresis_wolf_only], "Trapped at 0.28 m grassland state (Hobbs 2024)"],
+        ["25-yr willow height: hysteresis + BDA lift (0.80)", res.metrics[:willow_25yr_hysteresis_wolf_plus_bda], "Escapes to 3.03 m willow-beaver wetland"],
+    ];
+    digits=3,
+)
+```
+
+### Founder Bottleneck Genetics, NRM Connectivity, and Extinction-Vortex PVA
+
+Using `EffectivePopulationSize`, the empirical 7-generation YNP census trajectory ($[31, 98, 174, 136, 108, 99, 105]$ at 3.6 years per generation) paired with $N_e / N_g = 0.29$ [@vonHoldt2008] yields an exact bottleneck effective size of $N_e = 23.9$ and a cumulative heterozygosity retention of $86.3\%$—closely matching the empirical $>87\%$ founder-genome retention documented after 25 years [@vonHoldt2024]. In the 3-deme NRM `StructuredPopulationSpec` (GYA, Central Idaho, NW Montana), reducing effective immigration into Yellowstone from ESA-era levels [$5.4\text{ gen}^{-1}$; @vonHoldt2010] to heavy boundary-harvest levels ($0.4\text{ gen}^{-1}$) raises genetic differentiation $F_{\mathrm{ST}}$ more than sixteen-fold, from $0.011$ to $0.178$.
+
+The pack-structured `PopulationViability` extinction-vortex analysis (3.14 lethal equivalents acting on pup survival) underscores why corridor connectivity is decisive: under park-scale protection, 40-year quasi-extinction remains low ($8.3\%$ with inbreeding vs $0\%$ without). Under heavy boundary harvest, however, genetic-demographic feedback converts a $0\%$ baseline demographic risk into a **$90.8\%$ extinction-vortex collapse** (final mean inbreeding $F = 0.676$). Periodic genetic rescue (4 migrants every 4 years) reverses that collapse, cutting harvest-zone extinction from $95.8\%$ to $4.2\%$ and reducing mean inbreeding by $0.546$.
+
+```{julia}
+gen = res.stages.genetics
+via = res.stages.viability
+
+gens = collect(1:length(gen.ynp_census_7gen))
+p1 = plot(gens, gen.ynp_census_7gen;
+          label="YNP census (Nc)", color="#0072B2", lw=2.4, marker=:circle,
+          xlabel="Generation (1995-2020, 3.6 yr/gen)", ylabel="Wolves (Nc and Ne)",
+          title="7-gen founder bottleneck (ret. $(fmt(100*res.metrics[:founder_7gen_retention]; digits=1))%)",
+          ylims=(0, 238), legend=:topright)
+plot!(p1, gens, gen.ynp_ne_series;
+      label="Effective size (Ne, exact = $(fmt(res.metrics[:founder_7gen_exact_ne]; digits=1)))",
+      color="#009E73", lw=2.4, marker=:square)
+annotate!(p1, 4.15, 70.0, text("NRM F_ST:\nESA (5.4/gen): $(fmt(res.metrics[:nrm_esa_fst]; digits=3))\nHarvest (0.4/gen): $(fmt(res.metrics[:nrm_harvest_fst]; digits=3))", 8, :left))
+
+p2 = plot(via.vortex_protected.times, 100 .* via.vortex_protected.extinction_prob;
+          label="Protected + vortex ($(fmt(100*via.vortex_protected.final_extinction_prob; digits=1))%)",
+          color="#0072B2", lw=2.4, xlabel="Years", ylabel="Quasi-extinction probability (%)",
+          title="Extinction vortex & genetic rescue",
+          ylims=(-3, 108), legend=:topleft)
+plot!(p2, via.vortex_harvest.times, 100 .* via.vortex_harvest.extinction_prob;
+      label="Boundary harvest + vortex ($(fmt(100*via.vortex_harvest.final_extinction_prob; digits=1))%)",
+      color="#D55E00", lw=2.5)
+plot!(p2, via.genetic_rescue.times, 100 .* via.genetic_rescue.rescued.extinction_prob;
+      label="Harvest + genetic rescue ($(fmt(100*via.genetic_rescue.rescued_extinction_prob; digits=1))%)",
+      color="#009E73", lw=2.4, ls=:dash)
+
+fig1 = plot(p1, p2; layout=(1, 2), size=(940, 390),
+            left_margin=6Plots.mm, right_margin=4Plots.mm, bottom_margin=7Plots.mm, top_margin=3Plots.mm)
+png_figure(fig1)
+```
+
+### Multi-Prey Food Web and Competing Linear Cascade vs Hydrological Hysteresis
+
+In the 4-guild Yellowstone food web (`Salix` willows, elk, bison, wolves; wolf trophic level $3.0$, ATN asymptotic resilience $0.039$), the `CommunityMatrices` press-sensitivity matrix captures the asymmetric multi-prey predation described by @MacNulty2014: sustained wolf pressure strongly depresses elk ($-2.376$), barely suppresses bison ($-0.114$), and exerts a positive indirect press sensitivity on riparian willows ($+1.258$).
+
+Yet linear food-web sensitivity misses the physical watershed lock-in documented by @Marshall2013 and @Hobbs2024. Using `DynamicalResilience`, we contrast the monostable linear cascade model [@RippleBeschta2004; @RippleBeschta2012] against the bistable incised-stream hydrological-hysteresis model:
+
+- **Under wolf reintroduction alone on an incised stream ($\text{BDA lift} = 0$):** The 1D potential landscape $U(W)$ exhibits **two stable attractors**—an incised, heavily browsed grassland well at $W = 0.278\text{ m}$ and a willow–beaver wetland well at $W = 2.457\text{ m}$—separated by an unstable saddle at $W = 0.719\text{ m}$ (potential barrier $0.0136$, Kramers noise-induced escape time $62.8\text{ yr}$). Starting from $W_0 = 0.35\text{ m}$, 25-year willow height stays trapped at $0.278\text{ m}$, whereas the linear Ripple–Beschta model predicts rapid escape to $2.320\text{ m}$.
+- **Under natural-parameter continuation (`resilience_along`) along BDA hydrological lift ($0 \to 1$):** Raising incised water tables via beaver-dam analogues destroys the lower grassland attractor at a **fold bifurcation at $\text{BDA lift} = 0.1625$**. At $\text{BDA lift} = 0.80$, the potential becomes monostable ($1$ attractor) and riparian willows recover rapidly to $3.026\text{ m}$, well above the $2.0\text{ m}$ winter browse-escape height [@Marshall2013; @Hobbs2024].
+
+```{julia}
+hys = res.stages.hysteresis
+pot_w = hys.potential_wolf_incised
+pot_b = hys.potential_wolf_bda
+cont = hys.bda_continuation
+
+p1 = plot(pot_w.x, pot_w.U;
+          label="Wolf only (incised: 2 attractors)", color="#D55E00", lw=2.5,
+          xlabel="Riparian willow height W (m)", ylabel="Potential U(W)",
+          title="Incised-stream potential landscape (Hobbs 2024)", legend=:topright)
+plot!(p1, pot_b.x, pot_b.U;
+      label="Wolf + BDA lift 0.80 (1 attractor)", color="#009E73", lw=2.5)
+scatter!(p1, [a.x for a in pot_w.attractors], [a.U for a in pot_w.attractors];
+         color="#D55E00", ms=6, label="Wolf-only attractors")
+scatter!(p1, [s.x for s in pot_w.saddles], [s.U for s in pot_w.saddles];
+         color="#D55E00", marker=:xcross, ms=7, lw=2, label="Saddle (0.72 m)")
+vline!(p1, [2.0]; color="#4D4D4D", ls=:dot, lw=1.5, label="2.0 m escape height")
+
+eq_w = [e[1] for e in cont.equilibrium]
+stab_mask = cont.stable
+# Compute the upper willow-beaver wetland stable branch across BDA lift in [0, 1]
+hyst_b = res.stages.scenario.riparian_hysteresis_barrier
+upper_w = Float64[]
+for bda in cont.parameter
+    c_lock = 0.22 * 0.55 + 0.72 * hyst_b * (1.0 - bda) + 0.22
+    w = 3.0
+    for _ in 1:400
+        w = max(0.0, w + 0.05 * (0.08 + 1.05 * w * (1.0 - w / 3.4) - c_lock * w^2 / (0.1024 + w^2)))
+    end
+    push!(upper_w, w)
+end
+
+p2 = plot(cont.parameter[stab_mask], eq_w[stab_mask];
+          label="Incised grassland branch", color="#D55E00", lw=2.8,
+          xlabel="BDA hydrological restoration lift", ylabel="Equilibrium willow height (m)",
+          title="Fold bifurcation at BDA lift = $(fmt(hys.fold_bda_threshold; digits=4))",
+          xlims=(-0.02, 1.02), ylims=(0, 3.45), legend=:bottomright)
+plot!(p2, cont.parameter, upper_w;
+      label="Willow-beaver wetland branch", color="#009E73", lw=2.8)
+vline!(p2, [hys.fold_bda_threshold]; color="#0072B2", ls=:dash, lw=2.0,
+       label="Fold tipping point (0.1625)")
+hline!(p2, [2.0]; color="#4D4D4D", ls=:dot, lw=1.5, label="2.0 m browse-escape threshold")
+
+fig2 = plot(p1, p2; layout=(1, 2), size=(940, 390),
+            left_margin=6Plots.mm, bottom_margin=7Plots.mm, top_margin=3Plots.mm)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps, Stackelberg Coexistence, and Value of Information
+
+Five high- and medium-priority uncertainties govern long-term Yellowstone wolf stewardship and the transferability of Yellowstone's lessons to new carnivore reintroductions.
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+All five gaps carry immediate management implications:
+
+- **Fear versus density cascade (`wolf_fear_vs_density_cascade`) and riparian hysteresis (`wolf_riparian_hysteresis`):** Jointly define the structural policy split between @RippleBeschta2004 / @RippleBeschta2012 and @Marshall2013 / @Hobbs2024—determining whether wolf reintroduction alone restores riparian woodlands or requires concurrent hydrological restoration.
+- **Boundary-harvest gene flow (`wolf_boundary_harvest_connectivity`):** Determines whether YNP sustains the $>87\%$ founder-genome retention of its first 25 years [@vonHoldt2024] or slides toward isolation ($F_{\mathrm{ST}} = 0.178$) and inbreeding depression.
+- **Bison prey-switching and grazing feedback (`wolf_bison_prey_switching`):** Expanding bison populations [@MacNulty2014; @MacNulty2020] may substitute for elk browsing and trampling to keep riparian sites below the $2.0\text{ m}$ willow threshold [@Hobbs2024].
+- **Compensation versus non-lethal coexistence (`wolf_compensation_tolerance_gap`):** Governs rancher political backlash and boundary harvest pressure [@MuhlyMusiani2009; @Nyhus2005].
+
+### Agency–Rancher Stackelberg Coexistence Game
+
+We model boundary governance using `SocioEcologicalGames.StackelbergGame` (solved to exact Strong Stackelberg Equilibrium via `HiGHS`) and `BimatrixGame`. When the wildlife agency offers only `:ex_post_compensation` [@Nyhus2005] or a `:boundary_harvest_buffer`, ranchers' best response is `:political_harvest_lobby` (rancher payoffs $64$ and $66$, restricting agency payoffs to $38$ and $46$). By credibly committing to proactive `:nonlethal_coexistence_subsidy` (range riders, fladry, and carcass management), the agency flips ranchers' unique best response to `:cooperate_tolerance`—yielding both the Strong Stackelberg Equilibrium and the unique pure Nash equilibrium at agency payoff $84.0$, rancher payoff $76.0$, and joint welfare $160.0$.
+
+### Multi-Model Structural Decision Analysis and Value of Information
+
+Across the 8-state decision table crossing competing cascade models (linear Ripple–Beschta at prior weight $0.40$ vs Hobbs–Marshall hydrological hysteresis at $0.60$), NRM gene-flow regime, and bison grazing feedback, optimal strategy flips completely across the two ecological hypotheses:
+
+```{julia}
+dec = res.stages.decision
+voi = res.voi_summary
+pt = dec.problem.payoff
+st = pt.states
+
+action_labels = ["Wolf protection only", "Boundary harvest + comp.",
+                 "Non-lethal + corridors", "Wolf + BDA hydrology"]
+
+rows_d8 = []
+for (i, (a, lbl)) in enumerate(zip(pt.actions, action_labels))
+    lin_vals = [pt.Q[i, j] for j in eachindex(st) if startswith(String(st[j]), "linear")]
+    hys_vals = [pt.Q[i, j] for j in eachindex(st) if startswith(String(st[j]), "hyst")]
+    push!(rows_d8, [lbl, sum(lin_vals)/length(lin_vals), sum(hys_vals)/length(hys_vals),
+                    dec.meu.scores[i], dec.minimax_regret.scores[i]])
+end
+
+md_table(
+    ["Management strategy", "Mean payoff (Linear cascade)", "Mean payoff (Hysteresis)", "MEU (60/40 prior)", "Minimax Regret"],
+    rows_d8;
+    digits=2,
+)
+```
+
+Under the linear Ripple–Beschta hypothesis, `:nonlethal_corridor_protection` leads ($55.55$ vs $38.04$ for BDA restoration, avoiding unnecessary engineering costs). Under Hobbs–Marshall hydrological hysteresis, `:wolf_plus_bda_hydrological_restoration` dominates overwhelmingly ($67.21$ vs $9.40$). Under the 60/40 post-Hobbs (2024) prior, `:wolf_plus_bda_hydrological_restoration` wins both **Max Expected Utility** ($55.51$) and **Minimax Regret** ($17.51$).
+
+The resulting value-of-information decomposition [@Canessa2015] is razor-sharp: total $\mathrm{EVPI} = 7.00$, structural **EVMI** contrasting linear cascade vs hydrological hysteresis equals $7.00$, and $\mathrm{EVPPI}_{\text{cascade vs hysteresis}} = 7.00$, while gene flow and bison feedback alone have $\mathrm{EVPPI} = 0.00$. In other words, **100% of the decision-relevant value of information lies in testing whether incised-stream hydrology blocks willow escape**. Consequently, a **BACI piezometer and beaver-dam analogue pilot** delivers $\mathrm{EVSI} = 2.83$, whereas additional **winter wolf-density and bison-kill surveys** yield $\mathrm{EVSI} = 0.00$ for the riparian investment decision.
+
+```{julia}
+lin_means = [r[2] for r in rows_d8]
+hys_means = [r[3] for r in rows_d8]
+x_a = collect(1:4)
+w_a = 0.34
+short_a = ["Wolf\nonly", "Harvest +\ncomp.", "Non-lethal\ncorridors", "Wolf +\nBDA hydro."]
+
+p1 = bar(x_a .- w_a/2, lin_means; bar_width=w_a, label="Linear cascade (Ripple-Beschta)",
+         color="#56B4E9", xticks=(x_a, short_a), ylabel="Mean strategy payoff",
+         title="Structural policy crossover across hypotheses", ylims=(0, 78), legend=:topleft)
+bar!(p1, x_a .+ w_a/2, hys_means; bar_width=w_a, label="Hydrological hysteresis (Hobbs 2024)",
+     color="#009E73")
+for i in 1:4
+    annotate!(p1, x_a[i] - w_a/2, lin_means[i] + 2.2, text(fmt(lin_means[i]; digits=1), 8, :center))
+    annotate!(p1, x_a[i] + w_a/2, hys_means[i] + 2.2, text(fmt(hys_means[i]; digits=1), 8, :center))
+end
+
+voi_labs = ["EVPI", "EVMI\nlin. vs hyst.", "EVPPI\ngene flow", "EVSI\nBDA pilot", "EVSI\nwolf census"]
+voi_v = [voi[:evpi], voi[:evmi_cascade_vs_hysteresis], max(0.0, voi[:evppi_gene_flow]),
+         voi[:evsi_hydro_pilot], voi[:evsi_wolf_census]]
+voi_c = ["#333333", "#0072B2", "#999999", "#009E73", "#D55E00"]
+
+p2 = bar(1:length(voi_v), voi_v;
+         xticks=(1:length(voi_v), voi_labs), color=voi_c, legend=false,
+         ylabel="Value of information (payoff units)",
+         title="VOI: hydrological BDA pilot vs wolf census",
+         ylims=(0, 8.2), bar_width=0.58, xtickfontsize=8)
+for (i, v) in enumerate(voi_v)
+    annotate!(p2, i, v + 0.26, text(string(round(v; digits=2)), 8, :center))
+end
+
+fig3 = plot(p1, p2; layout=(1, 2), size=(940, 390),
+            left_margin=6Plots.mm, bottom_margin=8Plots.mm, top_margin=3Plots.mm)
+png_figure(fig3)
+```
+
+## References
+
+::: {#refs}
+:::

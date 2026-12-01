@@ -1,0 +1,225 @@
+---
+title: "UK Temperate Oak Woodland Resilience: IMPULSA Defence Priming, SPEED Drought Seed Priming, and Powdery Mildew Management"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+Pedunculate oak (*Quercus robur* L.) is a keystone foundation species of British temperate woodlands, yet natural regeneration and new plantings aligned with England's statutory 16.5% woodland canopy-cover target by 2050 face a compounding biological squeeze. Oak recruitment is naturally episodic, governed by alternate-bearing masting cycles that alternately satiate vertebrate seed predators and create windows of seedling emergence [@CrawleyLong1995]. Young cohorts that survive browsing are immediately exposed to the invasive cryptic oak powdery mildew complex — principally *Erysiphe alphitoides* co-occurring with *E. quercicola* and *E. hypophylla* [@DesprezLoustau2011; @DesprezLoustau2018]. Spring chasmothecial ascospore release peaks in May ($\approx \text{DOY } 140$), synchronising with oak budburst and frost-induced summer lammas flushes [@Marcais2009; @Dantec2015]. Within-season daily transmission of *E. alphitoides* ($\beta_1 = 0.181$--$0.316\text{ day}^{-1}$) runs two to three times faster than *E. quercicola* ($\beta_2 = 0.083$--$0.112\text{ day}^{-1}$) [@Hamelin2016], with conidial germination peaking at $20$--$23\,^\circ\text{C}$ and ceasing at $30\,^\circ\text{C}$ [@Marcais2014]. A nine-year longitudinal study demonstrated that powdery mildew drives severe delayed seedling mortality via suppressed radial growth and overwintering failure, without a negative genetic trade-off between growth and resistance across oak families [@Barres2024].
+
+Three projects in ARIA's TA1 Accelerated Adaptation programme seek scalable biological alternatives to repeated chemical fungicides:
+
+- **IMPULSA** (*Tree immunisation platform for urgent landscape-scale adaptation*, University of Birmingham / BIFoR): nursery installation of an inducible, low-cost *primed-max* immune state using chemical elicitors ($\beta$-aminobutyric acid [BABA], salicylic acid [SA], jasmonic acid, N-hydroxypipecolic acid) and microbial consortia [@SanchezLucas2025; @Conrath2015; @MauchMani2017; @Wilkinson2019]. In *Arabidopsis* proxy studies, low-dose priming avoids fitness penalties whereas high-dose constitutive induction slashes relative growth rate (RGR) by 39--44% [@VanHulten2006; @Huot2014; @Luna2014]; epigenetic immune memory can persist across generations in model herbs [@Luna2012], yet multi-year field durability across winter dormancy in woody *Q. robur* remains unmeasured [@SanchezLucas2025].
+- **SPEED** (*Seed priming to engineer early drought-tolerance in trees*, RBG Kew Millennium Seed Bank): controlled seed imbibition and non-destructive phenotyping to precondition seedlings against intensifying summer droughts [@Paparella2015; @Pritchard2022]. Crucially, however, orthodox cereal priming benefits reverse into net viability loss after $\approx 15\text{ days}$ of ambient $25\,^\circ\text{C}$ storage [@Hussain2015], whereas *Q. robur* acorns are strictly recalcitrant — shed at 40--50% fresh-weight moisture content and suffering steep, irreversible viability collapse below 38--40% moisture content [@FinchSavage1992; @Pritchard2022]. Moreover, a global forest-plantation meta-analysis found zero unconditional average survival gain from nursery drought hardening, with benefits emerging specifically on arid sites and eroding sharply with hardening-to-planting lags [@Puertolas2024].
+- **Reversible early flowering** (Rothamsted Research): transgenic early-flowering breeding parents — demonstrated in apple (*Malus* $\times$ *domestica*) and *Citrus* to compress woody juvenile periods from $>15$--$25\text{ yr}$ to $1.0$--$2.0\text{ yr}$ per cycle while recovering GM-free null segregants [@Pena2001; @Flachowsky2011].
+
+This vignette executes the six-stage pure-MIT workflow of Case Study 10 (`run_oak_woodlands`), integrating `MatrixProjectionModels`, `WildlifeEpidemiology`, `EffectivePopulationSize`, `ResilienceCore`, `EcologicalMonitoring`, `AdaptiveManagement`, and `DecisionAnalysis`, and documents the optional live `PowderyMildew.jl` stand-scale ODE coupling hook.
+
+```{julia}
+#| echo: true
+#| output: false
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots, Statistics
+
+spec = oak_woodlands_spec()
+prov = verify_provenance(spec)
+res = run_oak_woodlands(seed=2026)
+```
+
+## Evidence Base and Parameter Provenance
+
+All 14 parameters in `oak_woodlands_spec()` pass `verify_provenance(spec)`: six derive from primary focal-system measurements (`:empirical`), one from a global forest meta-analysis (`:meta_analysis`), three from explicitly flagged proxy taxa (`:proxy_taxon` — *Arabidopsis* constitutive defence costs, *Oryza sativa* priming shelf life, and *Malus*/*Citrus* fast flowering), and four are explicitly registered `:knowledge_gap` parameters.
+
+```{julia}
+#| echo: false
+#| output: asis
+println(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+### Stages 1 and 2: Mast-Seeding Demography and Seasonal Powdery Mildew Epidemiology
+
+In Stage 1 (`MatrixProjectionModels`), a four-stage *Q. robur* matrix projection model (`:acorn`, `:seedling`, `:sapling`, `:canopy`) is embedded in a three-state alternate-bearing Markov masting chain [@CrawleyLong1995]. In moderate mast years, untreated oak cohorts exposed to mildew-induced overwinter mortality grow at deterministic $\lambda = 1.0072$ (cohort generation time $76.24\text{ yr}$, damping ratio $1.219$). IMPULSA `primed_max` lifts seedling survival and sapling transition to $\lambda = 1.0240$, whereas nursery overdose triggering constitutive defence activation (41% RGR penalty; @VanHulten2006) erodes almost the entire demographic gain back to $\lambda = 1.0092$.
+
+In Stage 2 (`WildlifeEpidemiology`), *E. alphitoides* conidial germination peaks at $T_{\text{opt}} = 21.5\,^\circ\text{C}$ and falls to zero at $T_{\text{max}} = 30.0\,^\circ\text{C}$ [@Marcais2014]. Under a seasonal ascospore pulse peaking at DOY 140 plus a summer lammas-flush window [@Marcais2009], the untreated seasonal Floquet $R_0$ exceeds unity ($R_0 = 1.033$), sustaining multi-year outbreaks. IMPULSA priming halves foliar susceptibility and drives Floquet $R_0$ sharply subcritical ($R_0 = 0.496$), approaching fungicide suppression ($R_0 = 0.330$). In the coupled two-species *E. alphitoides* / *E. quercicola* co-infection model [@Hamelin2016], community $R_0$ falls from $2.785$ to $1.337$, reducing mean within-season mildew burden from $0.492$ (peak $0.651$) to $0.072$ (peak $0.136$).
+
+```{julia}
+#| echo: true
+#| label: fig-mildew-epidemiology
+#| fig-cap: "Conidial germination thermal performance curves of Erysiphe alphitoides showing the 20-23 degC optimum and 30 degC cutoff (left), and suppression of seasonal Floquet R_0 and mean foliar mildew burden under IMPULSA priming and fungicide treatment (right)."
+temps = collect(5.0:0.25:32.0)
+g_gauss = [exp(-0.5 * ((T - 21.5) / 4.2)^2) for T in temps]
+b_raw = [5.0 <= T <= 30.0 ? 1e-4 * T * (T - 5.0) * sqrt(max(0.0, 30.0 - T)) : 0.0 for T in temps]
+b_norm = b_raw ./ maximum(b_raw)
+
+p1 = plot(temps, g_gauss; label="Gaussian TPC (Topt = 21.5 C)", color=:navy, lw=2.3,
+          xlabel="Temperature (degC)", ylabel="Normalised germination rate",
+          title="E. alphitoides Conidial Thermal Curve", legend=:topleft,
+          legendfontsize=8, ylim=(0, 1.42))
+plot!(p1, temps, b_norm; label="Briere TPC (Tmax = 30.0 C)", color=:darkorange, ls=:dash, lw=2.2)
+vspan!(p1, [20.0, 23.0]; color=:gold, alpha=0.22, label="Optimal window (20-23 C)")
+
+epi = res.stages.epidemiology
+treat_lbls = ["Untreated", "IMPULSA\nprimed_max", "Fungicide\nstandard"]
+floq_vals = [epi.floquet_r0_untreated, epi.floquet_r0_primed, epi.floquet_r0_fungicide]
+p2 = bar(1:3, floq_vals; xticks=(1:3, treat_lbls),
+         color=[:firebrick, :seagreen, :steelblue], alpha=0.88,
+         bar_width=0.52, legend=false,
+         ylabel="Seasonal Floquet R_0",
+         title="Epidemic Threshold Suppression",
+         ylim=(0, 1.25))
+hline!(p2, [1.0]; color=:black, ls=:dash, lw=1.6)
+annotate!(p2, 1, floq_vals[1] + 0.06, text("1.033", 9, :center))
+annotate!(p2, 2, floq_vals[2] + 0.06, text("0.496", 9, :center))
+annotate!(p2, 3, floq_vals[3] + 0.06, text("0.330", 9, :center))
+
+fig1 = plot(p1, p2; layout=(1, 2), size=(820, 360),
+            bottom_margin=6Plots.mm, left_margin=5Plots.mm, right_margin=4Plots.mm)
+png_figure(fig1)
+```
+
+### Stages 3 to 5: Fast-Flowering Genetics, 3-Season Recovery Debt, Nursery QC, and Adaptive Management
+
+In Stage 3 (`EffectivePopulationSize` and `ResilienceCore`), a natural oak stand of $N = 500$ individuals exhibits demographic effective size $N_e = 65.53$ ($N_e / N = 0.131$). Compressing five breeding generations into $7.5\text{ yr}$ via reversible early flowering ($1.5\text{ yr/cycle}$; @Flachowsky2011) with a narrow 12-parent broodstock retains 80.8% of initial heterozygosity versus 94.9% with a 48-parent broodstock (and 98.4% over the same $7.5\text{ yr}$ calendar span at oak's natural $20\text{ yr}$ cycle). Over 36-month field establishment trajectories under coupled summer mildew and drought pulses, fractional recovery debt drops from $0.293$ (untreated) to $0.260$ (IMPULSA) and $0.230$ (combined IMPULSA + SPEED), whereas constitutive high-dose induction *worsens* recovery debt to **$0.363$** — illustrating why unscreened elicitor overdose can backfire relative to doing nothing [@VanHulten2006].
+
+In Stage 4 (`EcologicalMonitoring`), a pre-dispatch callose/SA nursery diagnostic separating `:unprimed`, `:primed_max`, and `:constitutive_stunted` batches delivers $0.664\text{ bits}$ of Shannon mutual information, lifting posterior confidence in a genuinely primed batch to $0.926$ given an inducible readout (and flagging stunted batches with posterior $0.820$). By contrast, a 12-pair, 3-season field BACI monitoring trial targeting a $0.14$ survival lift ($\sigma_{\text{obs}} = 0.18$) attains only **0.351 statistical power**, warning against underpowered field validations.
+
+In Stage 5 (`AdaptiveManagement`), a two-model `AdaptiveModelPOMDP` pits short priming persistence ($0.5\text{ yr}$) against persistent immunity ($2.5\text{ yr}$). Optimal infinite-horizon policy shifts completely: under short durability, managers must re-apply priming on stressed and recovering cohorts (`[:priming_plus_reapply, :priming_plus_reapply, :monitor_only]`), whereas under persistent priming single nursery installation suffices (`[:nursery_priming, :nursery_priming, :nursery_priming]`). Multi-season structural $\text{EVPI} = 0.170$ (perfect-information value $8.510$ vs no-learning $8.340$).
+
+```{julia}
+#| echo: true
+#| label: fig-resilience-trajectories
+#| fig-cap: "Thirty-six-month post-outplanting oak cohort vigour recovery trajectories contrasting untreated, IMPULSA, SPEED, combined, and constitutive overdose treatments (left), and fractional recovery debt across the unmeasured field priming-durability half-life [0.25, 3.0] yr (right)."
+gr = res.stages.genetics_resilience
+tr = gr.trajectories
+
+p1 = plot(tr.untreated.t, tr.untreated.y; label="Untreated (RD=0.293)", color=:grey45, lw=2.0, ls=:dash,
+          xlabel="Months post-outplanting", ylabel="Normalised cohort vigour",
+          title="3-Season Field Recovery Trajectories", legend=:topright,
+          legendfontsize=8, ylim=(0.30, 1.40))
+plot!(p1, tr.constitutive.t, tr.constitutive.y; label="Constitutive (RD=0.363)", color=:firebrick, lw=2.2)
+plot!(p1, tr.speed.t, tr.speed.y; label="SPEED seed priming", color=:darkorange, lw=2.0)
+plot!(p1, tr.impulsa.t, tr.impulsa.y; label="IMPULSA (RD=0.260)", color=:steelblue, lw=2.2)
+plot!(p1, tr.combined.t, tr.combined.y; label="Combined (RD=0.230)", color=:seagreen, lw=2.5)
+
+dur_grid = [0.25, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
+rd_imp_s = Float64[]
+rd_comb_s = Float64[]
+for d in dur_grid
+    rr = run_oak_woodlands(seed=2026, priming_durability_yr=d)
+    push!(rd_imp_s, rr.metrics[:recovery_debt_impulsa])
+    push!(rd_comb_s, rr.metrics[:recovery_debt_combined])
+end
+p2 = plot(dur_grid, rd_imp_s; label="IMPULSA primed_max", color=:steelblue,
+          marker=:circle, markersize=4, lw=2.2,
+          xlabel="Priming field half-life (yr)", ylabel="Fractional recovery debt (lower is better)",
+          title="Sensitivity to Field Durability", legend=:topright, ylim=(0.18, 0.39))
+plot!(p2, dur_grid, rd_comb_s; label="Combined IMPULSA + SPEED", color=:seagreen,
+      marker=:square, markersize=4, lw=2.3)
+hline!(p2, [gr.recovery_debt_untreated]; label="Untreated baseline", color=:grey45, ls=:dash, lw=1.5)
+hline!(p2, [gr.recovery_debt_constitutive]; label="Constitutive overdose", color=:firebrick, ls=:dot, lw=1.5)
+
+fig2 = plot(p1, p2; layout=(1, 2), size=(840, 365),
+            bottom_margin=6Plots.mm, left_margin=5Plots.mm, right_margin=4Plots.mm)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps, Sensitivity, and Value of Information
+
+Stage 6 (`DecisionAnalysis`) evaluates six operational oak-establishment portfolios across eight joint states spanning field durability ($0.4\text{ yr}$ vs $2.5\text{ yr}$), recalcitrant acorn post-priming storage survival ($0.20$ vs $0.80$), and IMPULSA $\times$ SPEED hormonal cross-talk ($-0.30$ antagonism vs $+0.20$ synergy).
+
+```{julia}
+#| echo: false
+#| output: asis
+println(knowledge_gap_table(spec))
+```
+
+```{julia}
+#| echo: false
+dec = res.stages.decision
+acts = dec.payoff.actions
+md_table(
+    ["Oak portfolio action", "MEU", "Max Regret", "Gamma-Maximin"],
+    [
+        [acts[i], dec.eu_result.scores[i], dec.minimax_regret_result.scores[i], dec.gamma_maximin_result.scores[i]]
+        for i in eachindex(acts)
+    ];
+    digits=3,
+)
+```
+
+The portfolio decision analysis yields four sharp operational insights across the four documented gaps:
+
+1. **Pre-dispatch QC flips combined priming from worst to best**: Under both `MaxExpectedUtility` ($0.492$) and `MinimaxRegret` (max regret $0.135$), **`:combined_priming_with_qc`** is optimal, whereas **`:combined_priming_no_qc`** ranks *dead last* ($0.342$, below `:no_intervention` at $0.470$ and `:fungicide_standard` at $0.401$). Without QC, nursery overdose stunting and spoiled recalcitrant acorn lots erase all synergistic benefits. Under credal `GammaMaximin`, however, the pessimistic belief vertex (short durability, storage decay, and SA--ABA antagonism) shifts the worst-case optimal choice to **`:no_intervention`** ($0.470$ vs $0.430$ for `:impulsa_defence_priming` and $0.429$ for `:combined_priming_with_qc`).
+2. **Recalcitrant acorn storage (`oak_recalcitrant_priming_storage`) dominates static VOI**: Total static portfolio $\text{EVPI} = 0.0396$ (credal `robust_evpi` $\in [0.0096, 0.0544]$). Single-factor $\text{EVPPI}(\text{recalcitrant storage}) = 0.0386$ accounts for **97.4% of total EVPI**, followed by SA--ABA cross-talk ($\text{EVPPI} = 0.0134$; `oak_mildew_drought_crosstalk`). Below roughly 40% post-priming acorn survival, `:combined_priming_with_qc` falls beneath `:no_intervention`.
+3. **Static vs dynamic value of durability (`oak_primedmax_durability`)**: In the one-shot deployment portfolio, single-factor $\text{EVPPI}(\text{durability}) \approx 0.0$ (and standalone field durability monitoring has $\text{ENBS} = -0.018$), because QC-gated combined priming wins regardless of durability when storage is viable. Once multi-season re-application is available in the `AdaptiveModelPOMDP`, however, durability uncertainty commands a substantial structural $\text{EVPI} = 0.170$.
+4. **Factorial glasshouse + storage screening is ENBS-positive**: A pre-deployment factorial glasshouse and hydrated-storage trial (cost $0.015$) resolving both recalcitrant viability and SA--ABA cross-talk yields $\text{EVSI} = 0.0266$ and strictly positive **$\text{ENBS} = +0.0116$**, making it the highest-priority empirical closure study before scaling UK woodland deployment — alongside phyllosphere/ectomycorrhizal metabarcoding (`oak_phyllosphere_nontarget`) to bound non-target ecological disutility [@SanchezLucas2025; @Wilkinson2019].
+
+```{julia}
+#| echo: true
+#| label: fig-oak-voi-sensitivity
+#| fig-cap: "Portfolio Value of Information decomposition demonstrating that recalcitrant acorn storage drives 97.4% of static EVPI and justifies factorial glasshouse screening (left), and expected utility across recalcitrant post-priming acorn survival [0.10, 0.85] (right)."
+voi = res.voi_summary
+v_lbls = ["ENBS (factorial)", "EVSI (factorial)", "EVPPI (durability)", "EVPPI (crosstalk)",
+          "EVPPI (acorn storage)", "Robust EVPI (upper)", "Robust EVPI (lower)", "Total EVPI"]
+v_vals = [voi[:enbs_factorial_trial], voi[:evsi_factorial_trial], voi[:evppi_durability],
+          voi[:evppi_crosstalk], voi[:evppi_recalcitrant_storage], voi[:robust_evpi_upper],
+          voi[:robust_evpi_lower], voi[:evpi]]
+v_cols = [:forestgreen, :seagreen, :grey60, :goldenrod, :darkorange, :steelblue, :steelblue, :navy]
+
+p1 = bar(1:length(v_lbls), v_vals;
+         orientation=:h, yticks=(1:length(v_lbls), v_lbls),
+         color=v_cols, alpha=0.88, legend=false,
+         xlabel="Portfolio utility units",
+         title="Static Portfolio VOI Breakdown",
+         xlim=(0.0, 0.062))
+
+stor_grid = collect(0.10:0.10:0.80)
+push!(stor_grid, 0.85)
+eu_qc = Float64[]
+eu_noqc = Float64[]
+eu_imp = Float64[]
+eu_none = Float64[]
+for s in stor_grid
+    rs = run_oak_woodlands(seed=2026, recalcitrant_storage_survival=s)
+    eus = rs.stages.decision.expected_utilities
+    push!(eu_qc, eus[:combined_priming_with_qc])
+    push!(eu_noqc, eus[:combined_priming_no_qc])
+    push!(eu_imp, eus[:impulsa_defence_priming])
+    push!(eu_none, eus[:no_intervention])
+end
+p2 = plot(stor_grid, eu_qc; label="Combined + QC", color=:seagreen, lw=2.5, marker=:circle, markersize=4,
+          xlabel="Recalcitrant acorn post-priming survival",
+          ylabel="Expected portfolio utility",
+          title="Sensitivity to Acorn Storage Survival",
+          legend=:bottomright, legendfontsize=8, ylim=(0.23, 0.59))
+plot!(p2, stor_grid, eu_none; label="No intervention", color=:grey40, ls=:dash, lw=2.0)
+plot!(p2, stor_grid, eu_imp; label="IMPULSA only", color=:steelblue, lw=2.0, marker=:square, markersize=3.5)
+plot!(p2, stor_grid, eu_noqc; label="Combined (no QC)", color=:firebrick, lw=2.0, marker=:utriangle, markersize=3.5)
+
+fig3 = plot(p1, p2; layout=(1, 2), size=(880, 380),
+            bottom_margin=6Plots.mm, left_margin=6Plots.mm, right_margin=5Plots.mm)
+png_figure(fig3)
+```
+
+### Optional Stand-Scale Coupling via `PowderyMildew.jl`
+
+While core Case Study 10 runs purely under MIT dependencies, loading the optional weak dependency `PowderyMildew.jl` automatically activates `EcologicalCaseStudiesPowderyMildewExt` and exports `couple_powdery_mildew_simulator`. This hook runs a live multi-season leaf-age-structured ODE model with degree-day latent progression, `ReleaseHazard` spring ascospore forcing, and `EcologicalInterfaces.apply_action` flush fungicide sprays alongside early-flushing phenological escape provenances [@Marcais2009; @Hamelin2016]:
+
+```julia
+using EcologicalCaseStudies, PowderyMildew
+
+res = run_oak_woodlands(seed=2026)
+coupled = couple_powdery_mildew_simulator(res; n_seasons=3, early_flush_shift_days=22.0)
+# Returns peak visible incidence, infected leaf area, winter chasmothecial carryover,
+# and targeted flush-spray severity reduction across baseline, sprayed, and early-flush stands.
+```
+
+## References
+
+::: {#refs}
+:::

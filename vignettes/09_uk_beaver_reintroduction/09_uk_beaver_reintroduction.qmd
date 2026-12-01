@@ -1,0 +1,232 @@
+---
+title: "UK Eurasian Beaver Reintroduction: Catchment Hydrology, Salmonid Connectivity, Founder Genetics, and PES Governance"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+After an absence of roughly four centuries, the Eurasian beaver (*Castor fiber*) has returned to British river catchments through a sequence of landmark trials and statutory milestones. The Scottish Beaver Trial (SBT) at Knapdale Forest, Argyll (2009--2014) constituted Britain's first licensed mammal reintroduction, releasing 16 individuals (four family groups) sourced from Telemark, Norway [@Gaywood2018; @Senn2014]. Early monitoring documented vigorous vegetative coppicing of riparian willow (*Salix* spp.) and aspen (*Populus tremula*) following beaver felling [@Jones2009], laying the ecological groundwork for formal native-species recognition in Scotland in November 2016 [@Gaywood2018]. In parallel, an unlicensed population in the Tay and Forth catchments — descended primarily from mixed Bavarian stock — expanded rapidly from 114 territories in 2017--2018 to 251 territories (approximately 954 individuals at the standard multiplier of 3.8 beavers per territory, with mean territory length $\approx 3.0\text{ km}$) by 2020--2021 [@CampbellPalmer2016; @CampbellPalmer2021]. Genetic surveillance, however, revealed a narrow founder signature: 82% of genotyped Tayside beavers ($n = 34$) were related at or above the first-cousin level, prompting subsequent studbook-guided reinforcement of Knapdale [@Senn2014; @CampbellPalmer2020].
+
+In England, the River Otter Beaver Trial (ROBT, Devon, 2015--2020) followed two founding family groups of Bavarian lineage as they expanded to 13--15 territories across a $594\text{ km}$ catchment network [@Brazier2020; @CampbellPalmer2020]. Dam construction remained strongly confined to headwaters and minor tributaries: 28 dams impounded $1.9\text{ km}$ (0.3%) of total watercourse length [@Brazier2020; @Brazier2021]. Hydrological monitoring at an enclosed 13-dam Devon headwater site and across four English BACI catchments demonstrated substantial attenuation of small-to-medium storm events: peak discharge fell by $30 \pm 19\%$ at the Devon site and by up to 47--60% at Budleigh Brook and paired UK sites, total stormflow declined by $34 \pm 9\%$, and rainfall-to-peak lag times lengthened by $29 \pm 21\%$ [@Puttock2017; @Puttock2021]. Pond cascades trapped $101.53 \pm 16.24\text{ t}$ of agricultural sediment ($71.40 \pm 39.65\text{ kg m}^{-2}$), storing $15.90 \pm 2.50\text{ t C}$ and $0.91 \pm 0.15\text{ t N}$ while lowering downstream suspended sediment and nutrient loads [@Puttock2017; @Puttock2018]. Across a 12-year chronosequence in Perthshire, beaver wetland engineering increased plot-level plant species richness by 46% and site-scale richness by 148%, while enhancing aquatic macroinvertebrate gamma diversity and detrital retention [@Law2016; @Law2017; @StringerGaywood2016]. Within the River Otter, beaver dam pools held 37% higher fish abundance than comparable un-dammed control reaches [@Brazier2020].
+
+On 28 February 2025, Natural England and Defra published England's statutory **A69 wild-release licensing framework** (*Beavers: criteria for wild release*), requiring at least three unrelated GB-born founder families (to exclude mainland-European *Echinococcus multilocularis*), Beaver Trust studbook coordination, catchment-scale conflict mitigation, and a minimum 10-year management plan [@NaturalEngland2025]. Yet licensing decisions remain contested across four coupled ecological and socio-economic trade-offs:
+
+1. **Extreme-flood scaling**: whether headwater dam cascades meaningfully attenuate rare 1-in-100-year catchment floods once pond storage saturates [@Puttock2021; @Brazier2021];
+2. **Migratory salmonid connectivity**: whether dense multi-dam cascades impede upstream spawning migrations of Atlantic salmon (*Salmo salar*) and sea trout (*Salmo trutta*) during dry, low-flow autumns [@Kemp2012; @Brazier2020];
+3. **Lowland agricultural drainage conflict**: how per-territory crop-flooding and drainage-disruption costs scale against Payments for Ecosystem Services (PES) tariffs needed to secure farmer coexistence [@Auster2021; @CampbellPalmer2016]; and
+4. **Founder admixture genetics**: how multi-generation effective population size ($N_e$) and inbreeding evolve when admixing Norwegian (Knapdale) and Bavarian (Tayside/Otter) stock under GB-born sourcing constraints [@Senn2014; @CampbellPalmer2020; @NaturalEngland2025].
+
+This vignette executes the seven-stage multi-package analysis of Case Study 09 (`run_uk_beavers`) across `LandscapeDisturbance`, `LandscapeConnectivity`, `EffectivePopulationSize`, `PopulationViability`, `BiodiversityMetrics`, `ConservationPlanning` (with `HiGHS`), `SocioEcologicalGames`, and `DecisionAnalysis`, explicitly pricing these four knowledge gaps via Value of Information.
+
+```{julia}
+#| echo: true
+#| output: false
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots, Statistics
+
+spec = uk_beavers_spec()
+prov = verify_provenance(spec)
+res = run_uk_beavers(seed=2026)
+```
+
+## Evidence Base and Parameter Provenance
+
+All 18 parameters entering `uk_beavers_spec()` pass fail-closed provenance verification (`verify_provenance(spec)`): 13 are grounded directly in primary UK empirical field studies (`:empirical`), one encodes Natural England's statutory A69 licensing floor (`:expert_elicitation`), and four are explicitly declared as unmeasured `:knowledge_gap` parameters paired with `KnowledgeGap` records below.
+
+```{julia}
+#| echo: false
+#| output: asis
+println(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+### Stages 1 and 2: Catchment Hydrology and Dendritic Salmonid Connectivity
+
+In Stage 1 (`LandscapeDisturbance`), a depression-filled synthetic UK upland-to-lowland digital elevation model ($18 \times 18$ cells at $150\text{ m}$ resolution, mean topographic wetness index $\text{TWI} = 9.15$) is routed via D8 flow accumulation to delineate headwater and tributary streams. Spatially distributed SCS Curve Number runoff (upland pasture $\text{CN} = 74$, lowland arable $\text{CN} = 82$) is evaluated under a $42\text{ mm}$ small-to-medium storm and a $120\text{ mm}$ extreme 1-in-100-year event, coupling riparian CN buffering with the empirical Puttock dam-cascade attenuation [@Puttock2017; @Puttock2021] and Green--Ampt soil infiltration. Under the $42\text{ mm}$ storm, peak discharge declines from $16.33\text{ m}^3\text{ s}^{-1}$ to $10.71\text{ m}^3\text{ s}^{-1}$ (a **34.4% peak attenuation**), and 3-hour Green--Ampt surface runoff at $16\text{ mm h}^{-1}$ drops from $13.48\text{ mm}$ on compacted grassland to $0.0\text{ mm}$ on beaver wetland soil. Under the $120\text{ mm}$ extreme event, however, storage saturation limits realised peak attenuation to **8.4%** ($128.08$ to $117.27\text{ m}^3\text{ s}^{-1}$).
+
+In Stage 2 (`LandscapeConnectivity`), a nine-reach, $45.0\text{ km}$ dendritic catchment places beaver dams on four upland headwaters and two mid-tributary junctions while leaving the main-stem outlet un-dammed, matching ROBT headwater confinement [@Brazier2020]. Diadromous dendritic connectivity ($\text{DCI}_d$) drops from $95.75$ (open river) to $85.73$ under baseline cascade passage ($p_{\text{pass}} = 0.75$) and plunges to $62.74$ under a dry-autumn low-flow scenario ($p_{\text{pass}} = 0.30$; @Kemp2012). Exact barrier prioritisation within a £10k budget selects the two mid-tributary junctions (`:dam_mid_w` and `:dam_mid_e`, total cost £9.4k), lifting baseline $\text{DCI}_d$ to $88.44$ and potamodromous connectivity ($\text{DCI}_p$) from $78.87$ to $82.31$.
+
+```{julia}
+#| echo: false
+hydro = res.stages.hydrology
+conn = res.stages.connectivity
+
+md_table(
+    ["Hydrological or connectivity indicator", "Baseline / Open", "Beaver (unmitigated)", "Beaver + mitigation"],
+    [
+        ["Small-medium storm peak flow (42 mm, m^3/s)", hydro.peak_flow_base_small, hydro.peak_flow_beaver_small, hydro.peak_flow_beaver_small],
+        ["Extreme storm peak flow (120 mm, m^3/s)", hydro.peak_flow_base_extreme, hydro.peak_flow_beaver_extreme, hydro.peak_flow_beaver_extreme],
+        ["Green-Ampt 3 h cumulative runoff (mm)", hydro.ga_grassland_runoff_mm, hydro.ga_wetland_runoff_mm, hydro.ga_wetland_runoff_mm],
+        ["Diadromous connectivity DCI_d (baseline p = 0.75)", conn.dci_d_open, conn.dci_d_dammed, conn.dci_d_mitigated],
+        ["Diadromous connectivity DCI_d (dry autumn p = 0.30)", conn.dci_d_open, conn.dci_d_dry_autumn, run_uk_beavers(seed=2026, n_pva_reps=40, salmonid_passage_override=0.30).metrics[:dci_d_mitigated]],
+        ["Potamodromous connectivity DCI_p (baseline)", nothing, conn.dci_p_dammed, conn.dci_p_mitigated],
+    ];
+    digits=2,
+)
+```
+
+```{julia}
+#| echo: true
+#| label: fig-hydrology-connectivity
+#| fig-cap: "Catchment hydrological attenuation across storm magnitudes (left) and salmonid dendritic connectivity (DCI_d) across the unmeasured cascade passage probability gradient with and without £10k mid-tributary bypass/notching mitigation (right)."
+storm_labels = ["42 mm\n(small-med)", "120 mm\n(extreme)"]
+att_pct = [100.0 * hydro.peak_attenuation_small, 100.0 * hydro.peak_attenuation_extreme]
+p1 = bar(1:2, att_pct; xticks=(1:2, storm_labels),
+         color=[:steelblue, :firebrick], alpha=0.85, legend=false,
+         ylabel="Realised peak flow attenuation (%)",
+         title="Storm-Scale Attenuation Saturation",
+         ylim=(0, 44), bar_width=0.55)
+annotate!(p1, 1, att_pct[1] + 2.2, text("34.4%", 9, :center))
+annotate!(p1, 2, att_pct[2] + 2.2, text("8.4%", 9, :center))
+
+p_grid = collect(0.30:0.10:0.90)
+dci_dam = Float64[]
+dci_mit = Float64[]
+for pp in p_grid
+    rr = run_uk_beavers(seed=2026, n_pva_reps=30, salmonid_passage_override=pp)
+    push!(dci_dam, rr.metrics[:dci_d_dammed])
+    push!(dci_mit, rr.metrics[:dci_d_mitigated])
+end
+p2 = plot(p_grid, dci_dam; label="Unmitigated dam cascade", color=:darkorange,
+          marker=:circle, markersize=4, lw=2.2,
+          xlabel="Cascade salmonid passage probability",
+          ylabel="Diadromous DCI_d (0-100)",
+          title="Salmonid Connectivity Trade-off",
+          ylim=(58, 100), legend=:bottomright)
+plot!(p2, p_grid, dci_mit; label="Targeted bypass (GBP 9.4k)", color=:seagreen,
+      marker=:square, markersize=4, lw=2.2)
+hline!(p2, [conn.dci_d_open]; label="Open river reference", color=:grey40, ls=:dash, lw=1.5)
+
+fig1 = plot(p1, p2; layout=(1, 2), size=(820, 360),
+            bottom_margin=6Plots.mm, left_margin=5Plots.mm, right_margin=4Plots.mm)
+png_figure(fig1)
+```
+
+### Stages 3 to 6: Founder Genetics, Wetland Biodiversity, Spatial Prioritisation, and PES Governance
+
+In Stage 3 (`EffectivePopulationSize` and `PopulationViability`), pedigree analysis contrasts a narrow two-family bottleneck against an A69-compliant four-family admixed release [@NaturalEngland2025; @Senn2014]. By generation 3, mean pedigree inbreeding drops fifteen-fold from $F = 0.375$ (mean kinship $0.156$) under a narrow bottleneck to $F = 0.025$ (mean kinship $0.058$) under A69 admixture, while harmonic-mean bottleneck effective size more than doubles from $N_e = 12.70$ to $30.50$. Across a three-catchment Great Britain metapopulation (Knapdale, Tayside, and an English A69 site), studbook exchange synchronises allele frequencies relative to near-isolation (eigenvalue metapopulation $N_e = 70.09$ versus $125.35$ isolated — illustrating the classical trade-off whereby isolation preserves divergent drift alleles globally at the expense of severe local inbreeding). Crucially, in the 40-year coupled eco-evolutionary PVA (Beverton--Holt carrying capacity $K = 140$, weak Allee threshold $4$, juvenile inbreeding load $B = 3.2$ lethal equivalents), narrow-bottleneck populations suffer **93.2% quasi-extinction** (mean final abundance $2.87$, final inbreeding $F = 0.886$). Scheduled studbook assisted gene flow (six unrelated adult migrants at years 4, 12, and 22, even with a 3% outbreeding penalty) collapses quasi-extinction to **0.8%** ($\Delta P_{\text{ext}} = -0.924$, mean final abundance $27.70$, final inbreeding $F = 0.393$).
+
+In Stage 4 (`BiodiversityMetrics`), contrasting six channelised agricultural control reaches against 12-year beaver wetland mosaics [@Law2016; @Law2017] raises mean plot-level richness ($q = 0$ $\alpha$) from $7.00$ to $12.83$ taxa ($+83.3\%$), regional richness ($\gamma$, $q = 0$) from $9$ to $16$ taxa, Shannon effective gamma diversity ($q = 1$) from $5.60$ to $12.37$, and Sørensen multisite beta diversity from $0.283$ to $0.348$ (turnover $0.238$, nestedness $0.110$).
+
+In Stage 5 (`ConservationPlanning` + `HiGHS`), directed river connectivity weights from the mitigated network feed into a minimum-shortfall MILP over all nine reaches under a £14k PES budget. The exact solver enrols **five reaches** (`:headwater_nw`, `:headwater_ne`, `:headwater_sw`, `:headwater_se`, and `:mid_west`) at total cost £8.2k with **zero feature shortfall**, completely avoiding high-conflict lowland arable reaches (`:lowland_arable_w`, `:lowland_arable_e`, and `:main_stem_outlet` all carry Ferrier irreplaceability $0.0$, whereas the four upland headwaters carry irreplaceability $0.615$--$0.861$).
+
+In Stage 6 (`SocioEcologicalGames`), an asymmetric-information Ferraro-style PES screening menu separates upland grazing (low conflict cost) from lowland arable (high conflict cost) landowners around the baseline conflict cost of £1,200 $\text{territory}^{-1}\text{ yr}^{-1}$, achieving regulator welfare of £5.83k (information rent to low-cost landowners £0.53k). In the two-player bimatrix game between a lowland landowner (`:coexist_buffer` vs `:drain_remove`) and catchment agency (`:pes_mitigation` vs `:enforce_only`), two pure Nash equilibria emerge: a Pareto-superior cooperative equilibrium `(:coexist_buffer, :pes_mitigation)` yielding payoffs $(0.54, 4.12)$ (total welfare £4.66k), and a destructive conflict trap `(:drain_remove, :enforce_only)` yielding $(-0.42, 1.40)$ (welfare £0.98k). Asymmetric Nash bargaining (weights $0.45 / 0.55$) resolves the surplus at $(2.60, 3.90)$ (Nash product $2.545$).
+
+```{julia}
+#| echo: true
+#| label: fig-genetics-planning
+#| fig-cap: "Coupled 40-year eco-evolutionary PVA comparing narrow founder collapse against A69 studbook assisted gene flow pulses at years 4, 12, and 22 (left), and Ferrier irreplaceability across the nine catchment reaches coloured by HiGHS MILP enrolment (right)."
+agf = res.stages.genetics.assisted_gene_flow
+p1 = plot(agf.baseline.times, agf.baseline.mean_abundance;
+          label="Narrow bottleneck (P_ext = 93.2%)", color=:firebrick, lw=2.3,
+          xlabel="Years post-release", ylabel="Mean catchment abundance (N)",
+          title="Coupled Eco-Evo PVA & Gene Flow", legend=:topright,
+          legendfontsize=8, ylim=(0, 64))
+plot!(p1, agf.rescued.times, agf.rescued.mean_abundance;
+      label="A69 + studbook AGF (P_ext = 0.8%)", color=:navy, lw=2.3)
+vline!(p1, agf.migrant_times; label="Studbook pulses", color=:grey50, ls=:dot, lw=1.4)
+
+pl = res.stages.planning
+rnames = String.(pl.problem.unit_names)
+irrep_scores = pl.irreplaceability.scores
+sel_mask = pl.solution.selected .> 0.5
+bar_cols = [s ? :seagreen : :lightgrey for s in sel_mask]
+p2 = bar(1:length(rnames), irrep_scores;
+         orientation=:h, yticks=(1:length(rnames), rnames),
+         color=bar_cols, alpha=0.88, legend=false,
+         xlabel="Ferrier irreplaceability score",
+         title="HiGHS Reach Enrolment",
+         xlim=(0, 1.0))
+
+fig2 = plot(p1, p2; layout=(1, 2), size=(860, 380),
+            bottom_margin=6Plots.mm, left_margin=6Plots.mm, right_margin=5Plots.mm)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps, Sensitivity, and Value of Information
+
+Every unmeasured focal-system uncertainty in Case Study 09 is tracked explicitly in the knowledge-gap ledger below and propagated into an 8-state decision problem crossing extreme-flood attenuation (`:ext_low = 0.01`, `:ext_high = 0.22`), migratory salmonid cascade passage (`:fish_impeded = 0.35`, `:fish_passable = 0.92`), and lowland agricultural drainage conflict cost (`:cost_low = £450`, `:cost_high = £3,800` $\text{territory}^{-1}\text{ yr}^{-1}$).
+
+```{julia}
+#| echo: false
+#| output: asis
+println(knowledge_gap_table(spec))
+```
+
+Four structural findings emerge from Stage 7 (`DecisionAnalysis`):
+
+1. **Divergence across decision criteria under deep uncertainty**: Under baseline expected utility (`MaxExpectedUtility`), **`:licensed_release_pes_genetics`** is optimal (£12.44k $\text{yr}^{-1}$), outperforming `:licensed_release_buffer_pes` (£11.73k), unmitigated `:licensed_wild_release` (£3.91k), `:no_intervention` (£0.00k), and `:unmanaged_dispersal` (£$-31.60\text{k}$, severely penalised by inbreeding collapse, fish-barrier losses, and unmitigated agricultural conflict). Under both `MinimaxRegret` (worst-case regret £5.93k vs £7.19k) and credal `GammaMaximin` (worst-case expected utility £1.63k vs £1.03k across pessimistic, baseline, and optimistic belief vertices), **`:licensed_release_buffer_pes`** overtakes ongoing studbook supplementation by avoiding £5.1k $\text{yr}^{-1}$ in ongoing translocation outlays when extreme-flood dividends fail to materialise. Both actions remain in the `EAdmissible` set.
+2. **Extreme-flood attenuation (`beaver_extreme_flood_scale`) drives single-factor EVPPI**: Total Expected Value of Perfect Information is $\text{EVPI} = \text{£}2.71\text{k yr}^{-1}$ (credal `robust_evpi` $\in [\text{£}2.04\text{k}, \text{£}3.71\text{k}]$). Resolving extreme-flood attenuation alone carries $\text{EVPPI} = \text{£}0.88\text{k yr}^{-1}$, because confirming strong extreme-event NFM justifies the extra studbook investment to guarantee near-100% dam-network persistence.
+3. **Why single-factor salmonid (`beaver_salmonid_cascade`) and conflict-cost (`beaver_pes_conflict_economics`) EVPPIs equal zero, yet joint telemetry + economic auditing has positive EVSI**: Because `:licensed_release_pes_genetics` already includes fish-passage notching and riparian PES buffers, resolving *either* salmonid passability *or* agricultural conflict cost in isolation never induces a switch away from mitigation ($\text{EVPPI} = 0.0$ for each separately). Resolving *both simultaneously* reveals states (`:fish_passable` and `:cost_low`) where cheaper unmitigated `:licensed_wild_release` suffices — giving a positive joint PIT-tag telemetry + farm-audit $\text{EVSI} = \text{£}0.50\text{k yr}^{-1}$. At an annualised single-catchment monitoring cost of £1.20k $\text{yr}^{-1}$, however, $\text{ENBS} = -\text{£}0.70\text{k yr}^{-1}$, indicating that telemetry and farm audits should be co-funded across a multi-catchment national evidence programme rather than borne by one catchment licence.
+4. **Founder admixture genetics (`beaver_genetic_ne_admixture`)**: While high baseline A69 viability (three or more unrelated founder families) buffers initial establishment, the 92.4-percentage-point reduction in 40-year quasi-extinction achieved by periodic gene flow underscores why Beaver Trust studbook SNP tracking remains essential whenever catchment carrying capacity is modest.
+
+```{julia}
+#| echo: false
+dec = res.stages.decision
+acts = dec.payoff.actions
+meu_s = dec.meu.scores
+mmr_s = dec.minimax_regret.scores
+gmm_s = dec.gamma_maximin.scores
+eadm_set = Set(dec.e_admissible.chosen)
+
+md_table(
+    ["Management action", "MEU (£k/yr)", "Max Regret (£k/yr)", "Gamma-Maximin (£k/yr)", "E-Admissible"],
+    [
+        [acts[i], meu_s[i], mmr_s[i], gmm_s[i], acts[i] in eadm_set]
+        for i in eachindex(acts)
+    ];
+    digits=2,
+)
+```
+
+```{julia}
+#| echo: true
+#| label: fig-decision-voi
+#| fig-cap: "Value of Information decomposition across the UK beaver knowledge gaps including the credal robust EVPI interval (left), and counterfactual erosion of PES regulator welfare across the unmeasured agricultural conflict-cost interval [200, 5000] GBP/territory/yr (right)."
+voi = res.voi_summary
+voi_labels = ["ENBS (telemetry+audit)", "EVSI (telemetry+audit)", "EVPPI (conflict cost)",
+              "EVPPI (salmonid)", "EVPPI (100-yr flood)", "Robust EVPI (upper)",
+              "Robust EVPI (lower)", "Total EVPI"]
+voi_vals = [voi[:enbs_telemetry_audit], voi[:evsi_telemetry_audit], voi[:evppi_conflict_cost],
+            voi[:evppi_salmonid_passage], voi[:evppi_extreme_flood], voi[:robust_evpi_upper],
+            voi[:robust_evpi_lower], voi[:evpi]]
+voi_cols = [:firebrick, :seagreen, :grey60, :grey60, :darkorange, :steelblue, :steelblue, :navy]
+
+p1 = bar(1:length(voi_labels), voi_vals;
+         orientation=:h, yticks=(1:length(voi_labels), voi_labels),
+         color=voi_cols, alpha=0.88, legend=false,
+         xlabel="Value of Information (GBP k / yr)",
+         title="VOI Across Knowledge Gaps",
+         xlim=(-1.2, 4.3))
+vline!(p1, [0.0]; color=:black, lw=1.0)
+
+cost_grid = [200.0, 600.0, 1200.0, 2000.0, 3000.0, 4000.0, 5000.0]
+pes_welf = Float64[]
+n_sel = Int[]
+for cc in cost_grid
+    rc = run_uk_beavers(seed=2026, n_pva_reps=30, conflict_cost_override=cc)
+    push!(pes_welf, rc.metrics[:pes_regulator_welfare])
+    push!(n_sel, Int(rc.metrics[:planned_reaches_selected]))
+end
+p2 = plot(cost_grid ./ 1000.0, pes_welf;
+          label="PES regulator welfare (GBP k)", color=:purple4,
+          marker=:diamond, markersize=5, lw=2.3,
+          xlabel="Agricultural conflict cost (GBP k / territory / yr)",
+          ylabel="Regulator PES welfare (GBP k)",
+          title="PES Sensitivity to Conflict Cost",
+          legend=:topright)
+vline!(p2, [1.2]; label="Baseline (GBP 1.2k)", color=:grey45, ls=:dash, lw=1.5)
+
+fig3 = plot(p1, p2; layout=(1, 2), size=(880, 380),
+            bottom_margin=6Plots.mm, left_margin=6Plots.mm, right_margin=5Plots.mm)
+png_figure(fig3)
+```
+
+## References
+
+::: {#refs}
+:::

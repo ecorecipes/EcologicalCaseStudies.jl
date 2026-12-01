@@ -1,0 +1,59 @@
+# EcologicalCaseStudies.jl
+
+[![CI](https://github.com/ecorecipes/EcologicalCaseStudies.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/ecorecipes/EcologicalCaseStudies.jl/actions/workflows/CI.yml)
+[![Docs](https://img.shields.io/badge/docs-stable-blue.svg)](https://ecorecipes.github.io/EcologicalCaseStudies.jl/stable/)
+[![Dev Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://ecorecipes.github.io/EcologicalCaseStudies.jl/dev/)
+
+**14 literature-backed, full-loop ecological case studies** spanning individual species, populations, communities, ecosystems, and socio-ecological governance across the [`ecorecipes`](https://ecorecipes.github.io/) Julia 1.13 suite, including systems aligned with ARIA's Accelerated Adaptation programme.
+
+Every case study enforces explicit parameter provenance (`:empirical`, `:meta_analysis`, `:proxy_taxon`, `:expert_elicitation`, `:knowledge_gap`), links every empirical claim to verified primary literature in [`vignettes/references.bib`](vignettes/references.bib), documents unresolved knowledge gaps explicitly in code and prose, and prices those gaps via sensitivity sweeps, credal intervals, and Value of Information (`evpi` / `evppi` / `evsi`).
+
+## Case Studies
+
+1. **`01_wildfire_watershed_reserves`** — Wildfire → watershed runoff/sediment → habitat & connectivity → genetics/PVA → HiGHS reserves → landowner VCG auctions.
+2. **`02_wildlife_disease_shield`** — Amphibian *Bsal*/*Bd* surveillance, expert elicitation & skin-holobiont adaptive response *(ARIA SHIELD)*.
+3. **`03_transboundary_fisheries`** — Ecosystem-based transboundary upwelling fisheries under warming & regime shifts.
+4. **`04_pollinator_tipping_rescue`** — Pollinator-network tipping, honeybee-to-bumblebee DWV spillover & evolutionary rescue *(ARIA HLA & DWV DIPs)*.
+5. **`05_ash_dieback_interventions`** — UK ash dieback (*Hymenoscyphus fraxineus*) multi-scale management *(ARIA RNAi Vaccination, Reversible Flowering, Ribozyme Grafts, TA5)*.
+6. **`06_bumblebee_microbiome_neonics`** — Engineering the bumblebee (*Bombus terrestris*) gut microbiome (*Snodgrassella alvi*) against neonicotinoids (explicitly foregrounding unmeasured in-vivo kinetics, plasmid retention, fitness costs, and floral spillover).
+7. **`07_octopus_blue_crab_biocontrol`** — Adriatic *Octopus vulgaris*–*Callinectes sapidus* biocontrol, Hydra rebounds, salinity refuges & MI-vs-EVSI rank reversals.
+8. **`08_yellowstone_wolf_reintroduction`** — Yellowstone grey wolf (*Canis lupus*) reintroduction, founder $N_e$ retention, Hobbs (2024) vs Ripple–Beschta willow–hydrology hysteresis & rancher coexistence.
+9. **`09_uk_beaver_reintroduction`** — UK Eurasian beaver (*Castor fiber*) reintroduction: Knapdale/River Otter flood attenuation, salmonid river DCI, founder genetics & Natural England wild-release PES.
+10. **`10_oak_impulsa_speed_woodlands`** — UK oak woodland resilience: IMPULSA defence priming, SPEED drought seed priming & powdery mildew management *(ARIA IMPULSA & SPEED)*.
+11. **`11_futuremoss_peatland_restoration`** — UK blanket-bog *Sphagnum* restoration under warming & drought, pricing the unmeasured within-species drought-variation gap *(ARIA FutureMoss)*.
+12. **`12_marram_coastal_dunes`** — Climate-resilient coastal dunes & marram grass (*Calamagrostis arenaria*), root-pathogen feedbacks, genomic-prediction decay & TA5 plural value frames *(ARIA Marram & TA5)*.
+13. **`13_aquaadapt_arctic_charr`** — Arctic charr (*Salvelinus alpinus*) thermal adaptation, surrogate broodstock donor selection & Ryman–Laikre lineage-return genetic dilution *(ARIA AquaAdapt)*.
+14. **`14_adaptation_portfolio_governance`** — Governing an accelerated adaptation portfolio under plural value frames, verification triage & adaptive trial design *(ARIA TA3 MERGE / TA4 / TA5)*.
+
+## Installation & Quick Start
+
+```julia
+using Pkg
+Pkg.Registry.add(RegistrySpec(url = "https://github.com/ecorecipes/EcorecipesRegistry"))
+Pkg.add("EcologicalCaseStudies")
+```
+
+```julia
+using EcologicalCaseStudies
+
+spec = case_study_spec(:bumblebee_microbiome)
+println(knowledge_gap_table(spec))
+
+res = run_bumblebee_microbiome(seed = 2026)
+res.recommended_action
+res.voi_summary
+```
+
+## Optional Weak-Dependency Extensions
+
+Core `EcologicalCaseStudies.jl` is pure MIT. Six optional extensions activate automatically when loaded:
+- `CategoricalEcology` → `certify_case_study(result)` (exact rational Lean-auditable certificates)
+- `AshDieback` (CeCILL v2.1) → `couple_ash_dieback_simulator(scenario)`
+- `Aeolis` (GPLv3+) → `couple_aeolis_dune_simulator(scenario)`
+- `PowderyMildew` → `couple_powdery_mildew_simulator(scenario)`
+- `Chytridiomycosis` → `couple_chytrid_simulator(scenario)`
+- `QTLSim` (GPLv3+) → `couple_qtlsim_genetics(scenario)`
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).

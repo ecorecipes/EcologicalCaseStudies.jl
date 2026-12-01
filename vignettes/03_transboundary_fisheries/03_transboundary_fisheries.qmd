@@ -1,0 +1,282 @@
+---
+title: "Ecosystem-Based Transboundary Fisheries under Climate Warming, Food-Web Tipping and Strategic Harvesting"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+Eastern-boundary upwelling systems such as the Southern Benguela exhibit a characteristic "wasp-waist" trophic architecture in which immense energy fluxes from phytoplankton and zooplankton pass through just a few small pelagic forage-fish species — principally anchovy (*Engraulis*) and sardine (*Sardinops*) — before supporting piscivorous fishes, marine mammals, and breeding seabirds [@Cury2000; @Shannon2003]. Because upper-trophic predators depend nonlinearly on forage-fish availability, a global synthesis of 14 seabird species across seven marine ecosystems revealed a consistent inflection at $34.6\%$ ("one-third") of maximum observed prey biomass, below which seabird breeding success declines abruptly and becomes highly volatile [@Cury2011].
+
+Managing wasp-waist pelagic fisheries is simultaneously a food-web dynamics problem, a climate-tipping problem, and a strategic transboundary governance problem. Globally, $63\%$ of assessed marine fish stocks have required lower exploitation rates to rebuild biomass and ecosystem services [@Worm2006; @Worm2009], while historical ocean warming has already reduced average stock Maximum Sustainable Yield (MSY) by $4.1\%$, with regional losses exceeding $15\%$ in strongly warming shelf ecosystems [@Free2019]. Compounding warming and intensive fishing can erode resilience until a fold bifurcation triggers an irreversible regime shift [@Scheffer2001], preceded only noisily by statistical early-warning signals such as rising lag-1 autocorrelation and rolling variance [@Dakos2012].
+
+Layered onto this ecological nonlinearity is jurisdictional fragmentation: $67\%$ of commercially exploited marine species ($633$ of $913$ stocks) straddle two or more Exclusive Economic Zones [@PalaciosAbrantes2020]. When competing national fleets harvest a shared stock non-cooperatively, the classic dynamic *Great Fish War* drives Markov-Perfect Nash equilibrium biomass far below the cooperative sole-owner optimum [@LevhariMirman1980; @Munro1979]. Even where regional fisheries management organisations negotiate cooperative quotas, illegal, unreported, and unregulated (IUU) fishing leaks an estimated $8\text{--}14\,\mathrm{million\,t\,yr^{-1}}$ globally [@Sumaila2020], causing realised fishing mortality to overshoot precautionary harvest control rules [@Punt2016].
+
+In this vignette we run the seven-package Case Study 03 benchmark in `EcologicalCaseStudies.jl` — coupling `EcosystemEnergetics.jl`, `CommunityMatrices.jl`, `BiodiversityMetrics.jl`, `DynamicalResilience.jl`, `SocioEcologicalGames.jl`, `AdaptiveManagement.jl`, and `DecisionAnalysis.jl` — to evaluate ecosystem-based harvest control rules, cooperative coalition stability, and the value of resolving tipping-point, IUU-leakage, and predator-response uncertainties.
+
+## Evidence Base and Parameter Provenance
+
+All 12 parameters in `transboundary_fisheries_spec()` are audited with explicit evidence grades spanning empirical Southern Benguela Ecopath rates [@Shannon2003], global marine meta-analyses [@ChristensenWalters2004; @Ulanowicz1986; @Ulanowicz2004; @Ulanowicz2009; @Cury2011; @Free2019; @PalaciosAbrantes2020; @Worm2009], bioeconomic discount-factor priors [@Munro1979; @LevhariMirman1980], and three explicit `:knowledge_gap` parameters.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = transboundary_fisheries_spec()
+prov = verify_provenance(spec)
+md_table(["Provenance metric", "Value"],
+         [["Case study identifier", spec.id],
+          ["Registered parameters", prov.n_parameters],
+          ["Empirical parameters", prov.grade_counts[:empirical]],
+          ["Meta-analysis parameters", prov.grade_counts[:meta_analysis]],
+          ["Expert-elicitation parameters", prov.grade_counts[:expert_elicitation]],
+          ["Explicit knowledge-gap parameters", prov.grade_counts[:knowledge_gap]],
+          ["Documented knowledge gaps (incl. structural)", prov.n_gaps]];
+         digits=0)
+```
+
+```{julia}
+#| output: asis
+println(evidence_table(spec; pandoc_citations=true))
+```
+
+Four modelling caveats apply. First, Ecopath assumes mass balance over a reference period, whereas Ecosim foraging-arena dynamics depend sensitively on the prey vulnerability multiplier $v$, which is rarely directly measurable and is therefore contrasted across mixed ($v = 2.0$) and top-down ($v = 10.0$) control [@ChristensenWalters2004]. Second, translating the empirical $0.346\,B_{\max}$ threshold of @Cury2011 into a fraction of carrying capacity $K$ requires accounting for historical depletion. Third, relative ascendency $A/C$ [@Ulanowicz2009] is sensitive to food-web aggregation, so compartment structure is held fixed across scenarios. Fourth, the analytical @LevhariMirman1980 Great Fish War provides an exact isoelastic benchmark, whereas real transboundary fleets also face heterogeneous gear costs and shifting distributions [@PalaciosAbrantes2020].
+
+## Multi-Package Mechanistic Analysis
+
+We execute the deterministic seeded benchmark `run_transboundary_fisheries(seed=2026)` across all seven analytical stages.
+
+```{julia}
+res = run_transboundary_fisheries(seed=2026)
+m = res.metrics
+st = res.stages
+println("Recommended strategy (MEU): ", res.recommended_action)
+```
+
+### Ecopath/Ecosim Wasp-Waist Food Web, Stability, and Fold Bifurcation
+
+Balancing the six-compartment Southern Benguela shelf model (phytoplankton, zooplankton, forage fish, predatory fish, seabirds, detritus) confirms the wasp-waist bottleneck: forage fish sit at trophic level $2.85$, seabirds at $3.93$, and Mixed Trophic Impact (MTI) identifies forage fish as the strongest positive driver of seabirds ($+0.751$). Ecological Network Analysis [@Ulanowicz1986; @Ulanowicz2004; @Ulanowicz2009] yields a relative ascendency of $A/C = 0.556$ ($+0.156$ above the $0.40$ centre of the empirical Window of Vitality band $[0.36, 0.44]$) and a low Finn cycling index ($0.0605$), characteristic of a streamlined upwelling pathway with limited trophic redundancy.
+
+Under 35-year Ecosim forcing combining $10\%$ warming-driven primary-production decline (`primary_forcing = 0.90`; @Free2019) with a $2.5\times$ non-cooperative Fish War effort surge, forage-fish biomass falls to $80.3\%$ of baseline while seabirds collapse to $45.1\%$ (cumulative yield $327.0\,\mathrm{t\,km^{-2}}$). Adopting a precautionary @Cury2011 effort reduction ($0.55\times$) under the same warming forcing preserves $89.9\%$ of forage-fish biomass and $86.4\%$ of seabird biomass (cumulative yield $87.3\,\mathrm{t\,km^{-2}}$), sustaining higher functional-group Hill diversity ($q = 1$: $3.45$ vs $3.24$; Pielou evenness $0.770$ vs $0.730$).
+
+Linearising the five living compartments around equilibrium via `CommunityMatrices.jl` and `ResilienceCore.jl` confirms that the baseline mixed-control web ($v = 2.0$) is locally stable (`isstable = true`, asymptotic resilience $0.1305\,\mathrm{yr}^{-1}$, Genz structural feasibility volume $\Omega = 0.279$) yet highly **reactive** ($+9.92\,\mathrm{yr}^{-1}$), meaning short-term perturbations amplify dramatically before decaying. Shifting to strong top-down prey vulnerability ($v = 10.0$) erodes asymptotic resilience by $84.9\%$ down to $0.0198\,\mathrm{yr}^{-1}$.
+
+In the coupled 1D depensatory forage-fish fold-bifurcation model (`DynamicalResilience.jl`), precautionary harvesting ($F = 0.04$) maintains a positive effective potential barrier of $0.00181$ separating the high-biomass well from the predator-pit attractor, corresponding to a mean Kramers escape time of $207.3\,\mathrm{yr}$. Under heavier harvest and stronger warming ($F = 0.09$), the barrier vanishes completely ($0.0$), confirming that the fold tipping point has been crossed.
+
+```{julia}
+md_table(["Food-web / resilience metric", "Cooperative / precautionary", "Fish War / heavy stress"],
+         [["Ecosim terminal forage biomass (rel. to B0)", m[:ecosim_forage_rel_cury],
+           m[:ecosim_forage_rel_fishwar]],
+          ["Ecosim terminal seabird biomass (rel. to B0)", m[:ecosim_seabird_rel_cury],
+           m[:ecosim_seabird_rel_fishwar]],
+          ["Functional-group Hill diversity (q = 1)", m[:hill_q1_cooperative], m[:hill_q1_fishwar]],
+          ["Pielou functional-group evenness", m[:pielou_evenness_cooperative],
+           m[:pielou_evenness_fishwar]],
+          ["Jacobian resilience (v = 2.0 vs v = 10.0, yr^-1)", m[:jacobian_resilience_base],
+           m[:jacobian_resilience_topdown]],
+          ["1D fold potential barrier (F = 0.04 vs 0.09)", m[:potential_barrier_precautionary],
+           m[:potential_barrier_heavy]]];
+         digits=4)
+```
+
+```{julia}
+fw = st.foodweb
+sim_c = fw.sim_cury_warm
+sim_w = fw.sim_fishwar_warm
+
+p1a = plot(sim_c.times, sim_c.biomass[:, 3] ./ sim_c.initial_biomass[3];
+           label="Forage fish (Cury 0.55x)", color=:steelblue, linewidth=2.3,
+           xlabel="Simulation year", ylabel="Relative biomass (B / B0)",
+           title="35-year Ecosim trajectories under warming", ylims=(0.18, 1.12),
+           legend=:bottomleft)
+plot!(p1a, sim_c.times, sim_c.biomass[:, 5] ./ sim_c.initial_biomass[5];
+      label="Seabirds (Cury 0.55x)", color=:forestgreen, linewidth=2.3)
+plot!(p1a, sim_w.times, sim_w.biomass[:, 3] ./ sim_w.initial_biomass[3];
+      label="Forage fish (Fish War 2.5x)", color=:darkorange, linestyle=:dash, linewidth=2.2)
+plot!(p1a, sim_w.times, sim_w.biomass[:, 5] ./ sim_w.initial_biomass[5];
+      label="Seabirds (Fish War 2.5x)", color=:crimson, linestyle=:dash, linewidth=2.4)
+
+pot_p = st.resilience.pot_prec
+pot_h = st.resilience.pot_heavy
+# Shift each potential relative to x = 0.60 so the double-well barrier is directly visible
+idx_ref = argmin(abs.(pot_p.x .- 0.60))
+u_p = 1e3 .* (pot_p.U .- pot_p.U[idx_ref])
+u_h = 1e3 .* (pot_h.U .- pot_h.U[idx_ref])
+
+p1b = plot(pot_p.x, u_p; color=:steelblue, linewidth=2.4,
+           label="Precautionary F = 0.04 (barrier = 1.81e-3)",
+           xlabel="Normalised forage biomass (B / K)",
+           ylabel="Shifted potential 1000 * [U(x) - U(0.60)]",
+           title="Fold-bifurcation potential landscape", xlims=(0.05, 0.95),
+           ylims=(-6.0, 12.0), legend=:topright)
+plot!(p1b, pot_h.x, u_h; color=:crimson, linestyle=:dash, linewidth=2.4,
+      label="Heavy F = 0.09 + warming (no barrier)")
+vline!(p1b, [0.346]; color=:forestgreen, linestyle=:dot, linewidth=1.8,
+       label="Cury (2011) floor (0.346)")
+if !isempty(pot_p.attractors)
+    scatter!(p1b, [a.x for a in pot_p.attractors],
+             [1e3 * (a.U - pot_p.U[idx_ref]) for a in pot_p.attractors];
+             color=:navy, markershape=:circle, markersize=6, label="Stable attractors")
+end
+if !isempty(pot_p.saddles)
+    scatter!(p1b, [s.x for s in pot_p.saddles],
+             [1e3 * (s.U - pot_p.U[idx_ref]) for s in pot_p.saddles];
+             color=:darkorange, markershape=:xcross, markersize=7, markerstrokewidth=2,
+             label="Unstable tipping saddle")
+end
+
+fig1 = plot(p1a, p1b; layout=(1, 2), size=(890, 390), margin=5Plots.mm,
+            titlefontsize=10, guidefontsize=9, tickfontsize=8, legendfontsize=7)
+png_figure(fig1)
+```
+
+### Transboundary Great Fish War, Cooperative Core Sharing, and Closed-Loop MSE
+
+In the exact three-nation dynamic `GreatFishWarModel` (`nation_north`, `nation_south`, `distant_water`; annual discount factor $\delta = 0.95$; @LevhariMirman1980), strategic competition drives the Markov-Perfect Nash steady-state stock down to $0.107$, just $28.4\%$ of the cooperative sole-owner equilibrium ($0.377$), dissipating $63.7\%$ of cooperative fishery welfare. Forming the three-nation grand coalition creates superadditive rebuilding rents whose Shapley allocation ($[6.46, 6.02, 4.77]$; normalised Banzhaf power indices $[0.372, 0.348, 0.281]$) lies strictly inside the cooperative **core** (`in_core = true`), guaranteeing coalition stability against unilateral or bilateral defection. In an asymmetric two-bloc @Munro1979 Nash bargaining formulation with side payments, the Coastal Bloc secures $10.25$ (gain $+6.41$ above its Fish War threat point) while the Distant-Water Fleet receives $7.00$ (gain $+4.64$).
+
+Testing four Harvest Control Rules (HCRs) inside a 25-year closed-loop Management Strategy Evaluation (`80` replicates across a four-member warming operating-model ensemble, survey observation $\mathrm{CV} = 0.22$, and baseline $15\%$ IUU catch-leakage implementation bias; @Punt2016) reveals dramatic operational divergence:
+
+- **Fish War constant rate (`F = 0.44`)**: $100.0\%$ stock collapse probability, spending $95.8\%$ of years below the @Cury2011 limit ($B_{\mathrm{lim}} = 0.346\,K$) and yielding only $1.39$ units per year.
+- **Conventional fixed $F_{\mathrm{MSY}}$ (`F = 0.28`)**: $86.3\%$ collapse probability — demonstrating why static MSY rates fail catastrophically once warming, depensation, and IUU leakage interact.
+- **Cury hockey-stick HCR**: cuts collapse probability to $8.75\%$ ($23.3\%$ of years below $B_{\mathrm{lim}}$) while achieving the **highest sustainable yield** of $3.61$ units per year ($2.60\times$ the Fish War catch).
+- **Constant escapement (`0.42 K`)**: achieves $13.8\%$ collapse probability with slightly higher inter-annual catch variability.
+
+```{julia}
+gm = st.games
+ms = st.mse
+md_table(["Harvest Control Rule (25-yr closed-loop MSE)", "Mean annual yield", "Collapse prob. (%)", "Years below B_lim (%)"],
+         [["Fish War constant rate (F = 0.44)", ms.mse_war.mean_yield,
+           100.0 * ms.mse_war.collapse_probability, 100.0 * ms.mse_war.p_below_blim],
+          ["Conventional fixed F_MSY (F = 0.28)", ms.mse_fmsy.mean_yield,
+           100.0 * ms.mse_fmsy.collapse_probability, 100.0 * ms.mse_fmsy.p_below_blim],
+          ["Cury (2011) hockey-stick HCR", ms.mse_cury.mean_yield,
+           100.0 * ms.mse_cury.collapse_probability, 100.0 * ms.mse_cury.p_below_blim],
+          ["Constant escapement (0.42 K)", ms.mse_esc.mean_yield,
+           100.0 * ms.mse_esc.collapse_probability, 100.0 * ms.mse_esc.p_below_blim]];
+         digits=2)
+```
+
+```{julia}
+p2a = plot(gm.gfw_sim_coop.times, gm.gfw_sim_coop.biomass;
+           color=:forestgreen, linewidth=2.5, label="Cooperative sole owner (eq. = 0.377)",
+           xlabel="Year", ylabel="Normalised stock biomass",
+           title="3-nation Great Fish War (Levhari-Mirman 1980)", ylims=(0.0, 0.56),
+           legend=:topright)
+plot!(p2a, gm.gfw_sim_nash.times, gm.gfw_sim_nash.biomass;
+      color=:crimson, linestyle=:dash, linewidth=2.5,
+      label="Markov-Perfect Nash (eq. = 0.107)")
+hline!(p2a, [m[:fishwar_coop_biomass]]; color=:forestgreen, linestyle=:dot, alpha=0.6, label="")
+hline!(p2a, [m[:fishwar_nash_biomass]]; color=:crimson, linestyle=:dot, alpha=0.6, label="")
+
+hcr_names = ["Fish War", "Fixed F_MSY", "Cury hockey-stick", "Const. escapement"]
+hcr_coll = 100.0 .* [ms.mse_war.collapse_probability, ms.mse_fmsy.collapse_probability,
+                     ms.mse_cury.collapse_probability, ms.mse_esc.collapse_probability]
+hcr_yield = [ms.mse_war.mean_yield, ms.mse_fmsy.mean_yield,
+             ms.mse_cury.mean_yield, ms.mse_esc.mean_yield]
+hcr_cols = [:crimson, :darkorange, :forestgreen, :steelblue]
+
+p2b = scatter(hcr_coll, hcr_yield; color=hcr_cols, markersize=9, legend=false,
+              xlabel="25-year stock collapse probability (%)",
+              ylabel="Mean annual yield (t km^-2 yr^-1)",
+              title="Closed-loop MSE yield-risk frontier", xlims=(-5, 112),
+              ylims=(0.8, 4.3))
+offsets = [(-18, 0.25), (-14, 0.26), (14, 0.22), (18, -0.32)]
+for i in 1:4
+    annotate!(p2b, hcr_coll[i] + offsets[i][1], hcr_yield[i] + offsets[i][2],
+              text(hcr_names[i], 8, :center))
+end
+
+fig2 = plot(p2a, p2b; layout=(1, 2), size=(890, 380), margin=5Plots.mm,
+            titlefontsize=10, guidefontsize=9, tickfontsize=8, legendfontsize=8)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps, Sensitivity, and Value of Information
+
+Three parametric uncertainties and one structural early-warning diagnostic gap govern ecosystem-based management of warming wasp-waist fisheries.
+
+```{julia}
+#| output: asis
+println(knowledge_gap_table(spec))
+```
+
+In our stochastic warming-and-harvest ramp approaching the fold bifurcation (`DynamicalResilience.jl`), Gaussian-detrended early-warning indicators [@Dakos2012] exhibit a clear signature of critical slowing down: Kendall rank correlations reach $\tau_{\mathrm{AC1}} = +0.442$ for rolling lag-1 autocorrelation and $\tau_{\mathrm{Var}} = +0.442$ for rolling variance. However, as recorded in `:gap_ews_false_alarm_structure`, single-realisation EWS trends remain vulnerable to observation noise and recruitment autocorrelation, reinforcing the value of precautionary biomass-escapement rules over reactive EWS-only closures.
+
+Across the $2 \times 2 \times 2 = 8$-state decision grid crossing compound warming regime-shift threshold ($0.16$ vs $0.42\,B/K$), transboundary IUU leakage ($5\%$ vs $35\%$), and predator functional-response saturation exponent ($1.0$ vs $2.8$), `DecisionAnalysis.jl` evaluates four strategies via genuine closed-loop MSE payoffs across a three-prior credal set (baseline, precautionary, optimistic).
+
+```{julia}
+dec = st.decision
+act_labels = ["No intervention (Fish War)", "Unilateral fixed F_MSY",
+              "Cooperative Cury floor HCR", "Cooperative adaptive + VMS enforcement"]
+md_table(["Strategy", "MEU (baseline prior)", "Gamma-maximin (worst prior)", "Minimax regret"],
+         [[act_labels[i], dec.meu_res.scores[i], dec.gamma_res.scores[i], dec.regret_res.scores[i]]
+          for i in eachindex(act_labels)];
+         digits=2)
+```
+
+The decision and VOI diagnostics reveal a notably crisp robustness pattern:
+
+1. **Unanimous cross-rule optimality of cooperative enforcement.** `:cooperative_adaptive_enforcement` wins decisively under `MaxExpectedUtility` ($E[U] = 44.82$, gaining $+121.52$ over the Fish War baseline), `GammaMaximin` ($36.04$ vs $22.70$ for unenforced Cury floor), and `MinimaxRegret` ($7.85$ vs $24.55$). Unilateral $F_{\mathrm{MSY}}$ yields negative expected utility ($-38.27$) because unmitigated IUU and warming still drive collapses.
+2. **Low total EVPI dominated by a single ecological threshold.** Across the eight states, `:cooperative_adaptive_enforcement` wins in $6$ of $8$ states; only when *both* the warming tipping threshold is low ($0.16\,B/K$) *and* IUU leakage is benign ($5\%$) does the cheaper `:cooperative_cury_floor_hcr` outperform it ($75.79\text{--}78.30$). Total $\mathrm{EVPI} = 1.894$ utility units (credal Gamma-maximin robust EVPI $= 0.968$, credal interval $[0.968, 2.866]$).
+   - **Compound warming regime threshold (`:gap_compound_regime_threshold`)**: $\mathrm{EVPPI} = 1.421$ ($75.1\%$ of total EVPI) — the sole parameter whose standalone resolution can alter whether strict enforcement overhead is justified.
+   - **IUU compliance leakage (`:gap_iuu_compliance_leakage`)** and **predator functional-response curvature (`:gap_predator_functional_response`)**: both yield $\mathrm{EVPPI} = 0.000$ in isolation! Even if IUU leakage is confirmed low ($5\%$), the unresolved $50\%$ chance of a high warming tipping threshold ($0.42\,B/K$) still favours strict adaptive enforcement; likewise, predator saturation curvature changes welfare magnitudes without reversing action order. Nevertheless, resolving tipping threshold and IUU leakage *jointly* unlocks the remaining $0.472$ units between $\mathrm{EVPPI}_{\mathrm{threshold}}$ and full $\mathrm{EVPI}$.
+3. **Positive net value of joint monitoring.** A coupled acoustic-trawl survey and AIS/VMS satellite compliance audit ($4$ signals, $79\%$ accuracy, study cost $0.45$) delivers $\mathrm{EVSI} = 0.775$ and a positive $\mathrm{ENBS} = 0.325$.
+
+```{julia}
+voi = res.voi_summary
+md_table(["Value-of-information metric", "Utility units", "Share of EVPI (%)"],
+         [["EVPI (all 3 parametric gaps)", voi[:evpi], 100.0],
+          ["EVPPI: Compound warming regime threshold", voi[:evppi_warming_regime_threshold],
+           100.0 * voi[:evppi_warming_regime_threshold] / voi[:evpi]],
+          ["EVPPI: IUU compliance leakage (alone)", max(0.0, voi[:evppi_iuu_compliance_leakage]),
+           100.0 * max(0.0, voi[:evppi_iuu_compliance_leakage]) / voi[:evpi]],
+          ["EVPPI: Predator saturation exponent (alone)", max(0.0, voi[:evppi_predator_saturation_exponent]),
+           100.0 * max(0.0, voi[:evppi_predator_saturation_exponent]) / voi[:evpi]],
+          ["EVSI: Acoustic-trawl + VMS/AIS audit", voi[:evsi_acoustic_vms_audit],
+           100.0 * voi[:evsi_acoustic_vms_audit] / voi[:evpi]],
+          ["ENBS: Acoustic + VMS audit (cost = 0.45)", voi[:enbs_acoustic_vms_audit],
+           100.0 * voi[:enbs_acoustic_vms_audit] / voi[:evpi]],
+          ["Robust EVPI (Gamma-maximin; credal [0.97, 2.87])", voi[:robust_evpi_gamma_maximin],
+           100.0 * voi[:robust_evpi_gamma_maximin] / voi[:evpi]]];
+         digits=3)
+```
+
+```{julia}
+ews = st.resilience.ews_res
+var_finite = filter(isfinite, ews.variance)
+var_norm = ews.variance ./ max(maximum(var_finite), 1e-9)
+
+p3a = plot(ews.t, ews.ac1; color=:steelblue, linewidth=2.2,
+           label="Rolling AC(1) (tau = +$(round(m[:ews_tau_ac1]; digits=2)))",
+           xlabel="Warming-ramp time (years)", ylabel="Indicator value / normalised variance",
+           title="Critical slowing down approaching fold (Dakos 2012)",
+           ylims=(0.0, 1.32), legend=:topright)
+plot!(p3a, ews.t, var_norm; color=:crimson, linestyle=:dash, linewidth=2.2,
+      label="Normalised variance (tau = +$(round(m[:ews_tau_variance]; digits=2)))")
+
+voi_names = ["EVPI", "EVPPI:\nTipping", "EVPPI:\nIUU", "EVPPI:\nPredator", "EVSI:\nAudit", "ENBS:\nAudit"]
+voi_vals = [voi[:evpi], voi[:evppi_warming_regime_threshold],
+            max(0.0, voi[:evppi_iuu_compliance_leakage]),
+            max(0.0, voi[:evppi_predator_saturation_exponent]),
+            voi[:evsi_acoustic_vms_audit], voi[:enbs_acoustic_vms_audit]]
+voi_cols = [:navy, :steelblue, :gray, :lightgray, :darkorange, :forestgreen]
+
+p3b = bar(1:6, voi_vals; color=voi_cols, legend=false,
+          xticks=(1:6, voi_names), ylabel="Value of information (utility units)",
+          title="VOI across fisheries knowledge gaps", ylims=(0, 2.35))
+for (i, v) in enumerate(voi_vals)
+    annotate!(p3b, i, v + 0.09, text(string(round(v; digits=2)), 8, :center))
+end
+
+fig3 = plot(p3a, p3b; layout=(1, 2), size=(890, 390), margin=5Plots.mm,
+            bottom_margin=7Plots.mm, titlefontsize=10, guidefontsize=9, tickfontsize=8,
+            legendfontsize=8)
+png_figure(fig3)
+```
+
+## References
+
+::: {#refs}
+:::

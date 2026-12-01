@@ -1,0 +1,269 @@
+---
+title: "Ash Dieback (Hymenoscyphus fraxineus) Multi-Scale Management"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+European ash (*Fraxinus excelsior*) is a keystone canopy tree of British and continental European woodlands whose persistence is threatened by the invasive ascomycete *Hymenoscyphus fraxineus* [@Gross2014; @Combes2024]. Across continental Europe, meta-analyses record up to 69–70% epidemic mortality in semi-natural woodlands, 82% in naturally regenerated saplings, and 85% in plantations, with an annual symptomatic adult mortality hazard centred near $0.04\text{ yr}^{-1}$ [@Coker2019; @Fritsch2026]. In Great Britain alone, the 100-year economic cost of ash dieback—spanning safety felling, lost timber, and ecosystem-service degradation—is estimated at £14.8 billion (£7.6 billion front-loaded in the first decade), with proactive replanting offsetting roughly £2.5 billion [@Hill2019]. The biodiversity stakes are equally acute: 955 UK species across fungi, bryophytes, lichens, and invertebrates are associated with ash, of which 44 are strictly obligate (11 fungi, 29 invertebrates, 4 lichens) and a further 62 are highly associated [@Mitchell2014].
+
+At the landscape scale, national forest-health surveillance in France documents rapid wind-borne ascospore dispersal ($D \approx 18.51\text{ km}^2\text{ yr}^{-1}$) moderated by a summer thermal cut-off above roughly 21.5 July–August days exceeding $28\,^\circ\mathrm{C}$ [@Fritsch2026; @Marcais2023]. Crucially, however, wild *F. excelsior* populations harbour standing polygenic tolerance: roughly 1–5% of trees display robust crown resistance, with narrow-sense heritability $h^2 = 0.40\text{--}0.49$ across European progeny trials [@Pliura2011; @Harper2016]. Whole-genome association studies across 3,149 SNPs achieve 67% cross-validated health prediction accuracy overall and exceed 90% accuracy for identifying the top 20% genomic estimated breeding values (GEBVs) [@Stocks2019]. In Marden Park Wood, UK, whole-genome sequencing of 580 trees demonstrated rapid contemporary natural selection consistent with approximately 31% single-generation juvenile elimination [@Metheringham2025], although heavy deer browsing and ground-flora competition frequently suppress natural seedling recruitment [@Turczanski2021].
+
+Against this backdrop, the UK Advanced Research and Invention Agency (ARIA) Accelerated Adaptation programme investigates four complementary threads spanning biotechnology and pluralistic governance:
+
+1. **Exogenous dsRNA vaccination (spray-induced gene silencing, SIGS):** Foliar or litter-applied dsRNA targeting fungal virulence effectors [@Wang2016; @Koch2016; @Dalakouras2020]. While regulatory soil-fate assays on agricultural proxy dsRNA report rapid microbial decay [$\mathrm{DT}_{50} = 14\text{--}29\text{ h}$; @Dubelman2014; @Parker2019], active in-planta persistence in woody canopies is uptake-limited and unmeasured [@Qiao2021]. Equally critical, off-target silencing of rachis saprotrophs and harmless native *H. albidus* [@Cross2017; @Kosawang2023; @Roberts2015] can slow litter breakdown and inadvertently prolong *H. fraxineus* apothecial sporulation [@Laubray2024].
+2. **Accelerated adaptation via reversible fast-flowering breeding:** Inducible or segregating early-flowering transgenes compress tree generation times from ~15 years to ~2.5 years, yielding GM-free tolerant segregants [@WeigelNilsson1995; @Pena2001; @Flachowsky2011], but tissue-culture recalcitrance in *F. excelsior* [@Capuana2007] risks compressing the effective parental breeding pool ($N_e$).
+3. **Standing mature-tree RNA-vaccination grafts / ribozyme devices:** Protecting veteran wild trees directly rather than waiting decades for planted saplings to form mature bark and deadwood microhabitats required by the 44 obligate ash species [@Mitchell2014; @Combes2024].
+4. **ARIA TA5 plural value-frame governance:** Woodland owners, forestry agencies, conservation biologists, and local communities assign sharply divergent weights to timber/canopy economics, obligate biodiversity preservation, and relational or precautionary objections to molecular interventions in wild forests [@Pascual2023; @Redford2013].
+
+The core pipeline in `EcologicalCaseStudies.jl` is pure MIT-licensed and couples `WildlifeEpidemiology`, `MatrixProjectionModels`, `ResilienceCore`, `EffectivePopulationSize`, `PopulationViability`, `BiodiversityMetrics`, `SocioEcologicalGames`, and `DecisionAnalysis`. Users who also install the CeCILL v2.1-licensed `AshDieback.jl` simulator can additionally invoke the optional weak-dependency extension `couple_ash_dieback_simulator` (living strictly in `ext/EcologicalCaseStudiesAshDiebackExt.jl`) to drop live spatial stand-scale *H. fraxineus* epidemic trajectories into the same decision framework.
+
+## Evidence Base and Parameter Provenance
+
+We first initialise the plotting environment and inspect the audited parameter ledger for Case Study 05. Every empirical, meta-analytic, proxy-taxon, and unmeasured knowledge-gap parameter carries explicit bounds and primary citations.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = ash_dieback_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Metric", "Value"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Empirical / meta-analysis parameters", prov.grade_counts[:empirical] + prov.grade_counts[:meta_analysis]],
+        ["Proxy-taxon parameters (soil dsRNA DT50)", prov.grade_counts[:proxy_taxon]],
+        ["Explicit :knowledge_gap parameters", prov.grade_counts[:knowledge_gap]],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We run the end-to-end deterministic and stochastic pipeline with `seed=2026` across six management portfolios: `:no_intervention`, `:litter_removal`, `:dsrna_spray`, `:tolerant_replanting`, `:fast_flowering_breeding`, and `:mature_tree_ribozyme_graft`.
+
+```{julia}
+res = run_ash_dieback(seed=2026)
+
+actions = [:no_intervention, :litter_removal, :dsrna_spray,
+           :tolerant_replanting, :fast_flowering_breeding, :mature_tree_ribozyme_graft]
+action_labels = ["No intervention", "Litter removal", "dsRNA spray",
+                 "Tolerant replanting", "Fast-flowering", "Ribozyme graft"]
+
+evals = res.stages.demography.action_evals
+rows_mech = [
+    [
+        lbl,
+        evals[a].r0,
+        evals[a].lambda,
+        evals[a].canopy_retention,
+        evals[a].recovery_debt,
+        evals[a].bii,
+        evals[a].obligate_intactness,
+        evals[a].saprotroph_intactness,
+        evals[a].payoff,
+    ]
+    for (a, lbl) in zip(actions, action_labels)
+]
+
+md_table(
+    ["Action", "R0", "lambda", "50-yr canopy ret.", "Recovery debt", "BII", "Obligate intact.", "Saprotroph intact.", "Baseline payoff"],
+    rows_mech;
+    digits=3,
+)
+```
+
+### Fungal Epidemiology, Saprotroph Feedback, and Woodland Demography
+
+Under `:no_intervention`, the coupled environmental-reservoir fungal transmission model yields an epidemic reproduction number $R_0 = 4.037$, depressing the 4-stage *F. excelsior* woodland matrix projection model to $\lambda = 0.954$, leaving only $8.3\%$ of initial mature canopy after 50 years (normalised recovery debt $324.9$; asymptotic resilience $0.147$), and eroding obligate ash-species intactness to $0.214$ (Biodiversity Intactness Index $\mathrm{BII} = 0.629$).
+
+Crucially, `WildlifeEpidemiology` reveals a counter-intuitive ecological feedback for foliar/litter dsRNA spraying: when off-target saprotroph suppression is zero, dsRNA reduces $R_0$ from $4.037$ to $3.077$; however, if off-target silencing suppresses ash-rachis decomposers by $45\%$ [@Cross2017; @Kosawang2023; @Laubray2024], retarded litter breakdown lengthens apothecial persistence and drives $R_0$ up to $4.166$—*exceeding* the unmanaged baseline! By contrast, `:mature_tree_ribozyme_graft` lowers $R_0$ to $1.789$ while sparing litter saprotrophs ($0.960$ intactness) and preserving veteran canopy microhabitats (obligate intactness $0.625$, $\mathrm{BII} = 0.733$). Next-generation `:fast_flowering_breeding` achieves the highest 50-year total canopy retention ($0.382$, $\lambda = 0.981$, recovery debt $177.6$) and highest overall BII ($0.737$), yet cannot bridge the multi-decade veteran-habitat gap for strictly obligate species (obligate intactness $0.308$).
+
+```{julia}
+palette_ash = ["#4D4D4D", "#E69F00", "#CC79A7", "#56B4E9", "#009E73", "#0072B2"]
+
+p1 = plot(; xlabel="Years", ylabel="Effective mature canopy (stems)",
+          title="50-year woodland canopy trajectories", legend=:topright)
+for (idx, (a, lbl)) in enumerate(zip(actions, action_labels))
+    sol = evals[a].mpm_solution
+    mature = [u[3] + 0.55 * u[4] for u in sol.u]
+    plot!(p1, sol.t, mature; label=lbl, color=palette_ash[idx], lw=2.3)
+end
+
+r0_cats = ["No\ninterv.", "dsRNA\n(0% harm)", "dsRNA\n(15%)", "dsRNA\n(45% harm)", "Ribozyme\ngraft"]
+r0_vals = [res.metrics[:baseline_r0], res.metrics[:spray_clean_r0],
+           evals[:dsrna_spray].r0, res.metrics[:spray_saprotroph_harm_r0],
+           evals[:mature_tree_ribozyme_graft].r0]
+r0_cols = ["#4D4D4D", "#009E73", "#CC79A7", "#D55E00", "#0072B2"]
+
+p2 = bar(1:length(r0_vals), r0_vals;
+         xticks=(1:length(r0_vals), r0_cats), color=r0_cols, legend=false,
+         ylabel="Environmental-reservoir R0",
+         title="Off-target saprotroph feedback on R0",
+         ylims=(0, 4.8), bar_width=0.60, xtickfontsize=8)
+hline!(p2, [res.metrics[:baseline_r0]]; color="#4D4D4D", ls=:dash, lw=1.5)
+for (i, v) in enumerate(r0_vals)
+    annotate!(p2, i, v + 0.16, text(string(round(v; digits=2)), 8, :center))
+end
+
+fig1 = plot(p1, p2; layout=(1, 2), size=(940, 390),
+            left_margin=6Plots.mm, bottom_margin=8Plots.mm, top_margin=3Plots.mm)
+png_figure(fig1)
+```
+
+### Quantitative Genetics, Fast-Flowering Bottlenecks, and Stochastic PVA
+
+Using `EffectivePopulationSize` and `PopulationViability`, we quantify the genetic trade-off between rapid generation cycling and parental diversity. With $h^2 = 0.45$ [@Pliura2011; @Stocks2019] and a slight negative genetic covariance ($-0.06$) with stem vigour, the multivariate Lande response per generation is $\Delta z_1 = 0.187$ (evolvability $0.399$). However, if tissue-culture recalcitrance [@Capuana2007] restricts reversible fast-flowering cycles [2.5-year generation time; @Flachowsky2011] to a narrow regenerable parental pool ($N_e$ sequence $[14, 14, 16, 18, 22, 28]$), exact bottleneck effective size drops to $N_e = 17.5$ with 15-year heterozygosity retention of $84.1\%$, compared with $N_e = 57.6$ ($97.4\%$ retention) under conventional wide-pool breeding (15-year generation time).
+
+In the coupled `EcoEvoMovingOptimumModel`, unassisted wild selection lags behind pathogen-driven mortality and collapses to $N_{50} = 0.059$ stems, whereas assisted polygenic gene flow sustains $N_{50} = 58.8$ stems. Across 120 stochastic 50-year PVA replicates (quasi-extinction threshold 150 stems), extinction probability falls from $100\%$ under `:no_intervention` and $73.3\%$ under baseline `:dsrna_spray` to $42.5\%$ under `:mature_tree_ribozyme_graft` and $22.5\%$ under `:fast_flowering_breeding`.
+
+```{julia}
+gen = res.stages.genetics
+
+p1 = plot(gen.ecoevo_wild.t, gen.ecoevo_wild.N;
+          label="Wild selection only (N50 = $(fmt(gen.ecoevo_wild.final_abundance; digits=2)))",
+          color="#D55E00", lw=2.4, xlabel="Years", ylabel="Woodland abundance (stems)",
+          title="Eco-evolutionary moving-optimum rescue", legend=:topright)
+plot!(p1, gen.ecoevo_assisted.t, gen.ecoevo_assisted.N;
+      label="Assisted gene flow (N50 = $(fmt(gen.ecoevo_assisted.final_abundance; digits=1)))",
+      color="#009E73", lw=2.4)
+
+pva_order = [(:no_intervention, "No intervention", "#4D4D4D"),
+             (:dsrna_spray, "dsRNA spray", "#CC79A7"),
+             (:mature_tree_ribozyme_graft, "Ribozyme graft", "#0072B2"),
+             (:fast_flowering_breeding, "Fast-flowering", "#009E73")]
+p2 = plot(; xlabel="Years", ylabel="Cumulative quasi-extinction prob.",
+          title="50-year stochastic PVA (threshold = 150 stems)",
+          ylims=(-0.03, 1.06), legend=:topleft)
+for (a, lbl, col) in pva_order
+    pr = gen.pva_results[a]
+    plot!(p2, pr.times, pr.extinction_prob;
+          label="$lbl ($(fmt(100 * pr.final_extinction_prob; digits=1))%)",
+          color=col, lw=2.4)
+end
+
+fig2 = plot(p1, p2; layout=(1, 2), size=(940, 390),
+            left_margin=6Plots.mm, bottom_margin=7Plots.mm, top_margin=3Plots.mm)
+png_figure(fig2)
+```
+
+### Optional Stand-Scale Coupling with `AshDieback.jl`
+
+When the CeCILL v2.1 `AshDieback.jl` package is loaded alongside `EcologicalCaseStudies.jl`, the extension `EcologicalCaseStudiesAshDiebackExt` exposes `couple_ash_dieback_simulator` to integrate a spatially explicit quadrat epidemic model (`AshDieback.HostProblem` and `AshDieback.ManagedHostProblem` combining `Vaccinate`, `PlantStock`, and `ReduceLitter`):
+
+```julia
+using AshDieback
+stand_sim = couple_ash_dieback_simulator(res; vaccine_efficacy=0.65, plant_rate=0.06, litter_reduction=0.35)
+```
+
+Keeping this interface strictly inside `[weakdeps]` preserves MIT licence compatibility across the core decision-analytic repository while enabling direct spatial validation against the French national PEOC dataset [@Fritsch2026].
+
+## Explicit Knowledge Gaps, Plural Value Frames, and Value of Information
+
+Five parameters and two structural uncertainties remain unmeasured in field British woodlands. We print the full structured knowledge-gap register before evaluating how normative value disagreement and empirical uncertainty govern policy rankings.
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+Every one of these seven gaps directly shapes policy selection:
+
+- **In-planta dsRNA persistence (`ash_dsrna_in_planta_decay`):** Sets spray re-application frequency and programme cost; soil $\mathrm{DT}_{50}$ dossiers [@Dubelman2014] cannot proxy active woody-canopy RNA silencing [@Qiao2021].
+- **Off-target litter saprotroph feedback (`ash_nontarget_litter_feedback`):** Suppressing rachis decomposers and *H. albidus* [@Cross2017; @Kosawang2023; @Laubray2024] elevates $R_0$ above the no-intervention baseline and penalises social acceptability.
+- **Tolerant-stock durability (`ash_tolerant_stock_field_durability`) and natural regeneration (`ash_longterm_regeneration`):** Control both multi-decade resistance durability against pathogen evolution and whether endogenous polygenic rescue [@Metheringham2025; @Turczanski2021] reduces the marginal value of planting.
+- **Standing mature-tree RNA grafts (`ash_rna_graft_mature_trees`):** Only standing-tree protection safeguards veteran ash trees supporting the 44 obligate species [@Mitchell2014] during the decades before bred saplings mature.
+- **Fast-flowering regenerability bottleneck (`ash_fast_flowering_segregant_bottleneck`):** Tissue-culture selection [@Capuana2007] drops breeding $N_e$ from $57.6$ to $17.5$, risking linkage drag and erosion of genetic gain.
+- **ARIA TA5 plural value frames (`ash_plural_value_frames`):** Normative weighting across forestry economics, obligate biodiversity, and naturalness/precautionary values [@Pascual2023; @Redford2013] flips optimal rankings even with fixed ecological parameters.
+
+### ARIA TA5 Plural Value Frames and Social Choice
+
+Using `SocioEcologicalGames`, we evaluate PROMETHEE II net outranking flows ($\phi_{\mathrm{net}}$) across four criteria (canopy retention, obligate biodiversity, saprotroph safety, and cost-adjusted social acceptability) under three stakeholder frames, then aggregate via Condorcet and Schulze social-choice rules.
+
+```{julia}
+gov = res.stages.governance
+dec = res.stages.decision
+voi = res.voi_summary
+
+rows_gov = [
+    [
+        lbl,
+        gov.promethee_forestry.phi_net[i],
+        gov.promethee_biodiversity.phi_net[i],
+        gov.promethee_precautionary.phi_net[i],
+        dec.meu.scores[i],
+        dec.minimax_regret.scores[i],
+        dec.gamma_maximin.scores[i],
+    ]
+    for (i, lbl) in enumerate(action_labels)
+]
+
+md_table(
+    ["Action", "PROM. Forestry", "PROM. Biodiv.", "PROM. Precaut.", "MEU", "Minimax Regret", "Credal Gamma-Maximin"],
+    rows_gov;
+    digits=3,
+)
+```
+
+Even holding ecological parameters fixed, preference weights reverse the top-ranked policy across all three ARIA TA5 frames:
+
+- **Forestry / instrumental frame:** `:fast_flowering_breeding` leads ($\phi_{\mathrm{net}} = +0.327$), followed by `:mature_tree_ribozyme_graft` ($+0.231$).
+- **Biodiversity / intrinsic frame:** `:mature_tree_ribozyme_graft` dominates ($\phi_{\mathrm{net}} = +0.484$), followed by `:dsrna_spray` ($+0.113$), because standing veteran canopies drive obligate species survival.
+- **Precautionary / relational frame:** `:tolerant_replanting` leads ($\phi_{\mathrm{net}} = +0.222$), followed by `:fast_flowering_breeding` ($+0.142$), while `:dsrna_spray` falls to last place ($-0.206$).
+
+Under weighted pairwise aggregation, `:fast_flowering_breeding` is both the Condorcet winner and the Schulze first-ranked compromise (`[fast_flowering_breeding, mature_tree_ribozyme_graft, tolerant_replanting, dsrna_spray, no_intervention, litter_removal]`).
+
+### Uncertainty, Credal Ambiguity, and Value of Information
+
+Across the 8-state joint uncertainty table crossing in-planta dsRNA duration, saprotroph suppression, and RNA-graft efficacy, Max Expected Utility selects `:mature_tree_ribozyme_graft` ($56.36$ vs $49.90$ for `:fast_flowering_breeding`), whereas both **Minimax Regret** ($21.14$ vs $30.32$) and **Credal $\Gamma$-Maximin** across baseline, biotech-optimistic, and precautionary priors ($49.90$ vs $47.83$) flip to `:fast_flowering_breeding`. The E-admissible set comprises exactly `{:fast_flowering_breeding, :mature_tree_ribozyme_graft}`.
+
+Value-of-information analysis [@Canessa2015] sharpens research prioritisation. Overall EVPI is $6.90$ payoff units (credal robust EVPI $[5.44, 7.70]$), driven primarily by mature-tree RNA-graft efficacy ($\mathrm{EVPPI} = 4.13$) and in-planta dsRNA longevity ($\mathrm{EVPPI} = 3.06$), whereas saprotroph harm alone has near-zero univariate EVPPI ($\approx 0.00$) because `:dsrna_spray` is already dominated unless in-planta persistence is also long. Comparing candidate empirical studies yields a decisive regulatory lesson: a standard agricultural **soil $\mathrm{DT}_{50}$ assay** [@Dubelman2014] achieves $\mathrm{EVSI} \approx 0.00$, whereas a **field in-planta sRNA longevity plus rachis litterbag metabarcoding trial** delivers $\mathrm{EVSI} = 1.13$, and a **contained greenhouse mature-scion RNA-graft challenge trial** achieves the highest $\mathrm{EVSI} = 2.36$.
+
+```{julia}
+x_idx = collect(1:length(actions))
+w_bar = 0.25
+
+p1 = bar(x_idx .- w_bar, gov.promethee_forestry.phi_net;
+         bar_width=w_bar, label="Forestry frame", color="#009E73",
+         xticks=(x_idx, ["None", "Litter", "dsRNA", "Replant", "Fast-flw", "Graft"]),
+         ylabel="PROMETHEE II net flow", title="ARIA TA5 plural value-frame reversal",
+         ylims=(-0.40, 0.58), legend=:topleft)
+bar!(p1, x_idx, gov.promethee_biodiversity.phi_net;
+     bar_width=w_bar, label="Biodiversity frame", color="#0072B2")
+bar!(p1, x_idx .+ w_bar, gov.promethee_precautionary.phi_net;
+     bar_width=w_bar, label="Precautionary frame", color="#E69F00")
+hline!(p1, [0.0]; color=:black, lw=1.0, label="")
+
+voi_labels = ["EVPI", "EVPPI\ngraft", "EVPPI\nin-planta", "EVSI\ngraft", "EVSI\nin-planta", "EVSI\nsoil DT50"]
+voi_vals = [voi[:evpi], voi[:evppi_rna_graft_efficacy], voi[:evppi_in_planta_duration],
+            voi[:evsi_graft_trial], voi[:evsi_inplanta_litter], max(0.0, voi[:evsi_soil_dt50])]
+voi_cols = ["#333333", "#0072B2", "#0072B2", "#009E73", "#009E73", "#D55E00"]
+
+p2 = bar(1:length(voi_vals), voi_vals;
+         xticks=(1:length(voi_vals), voi_labels), color=voi_cols, legend=false,
+         ylabel="Value of information (payoff units)",
+         title="EVPI, EVPPI, and EVSI: field assays vs soil DT50",
+         ylims=(0, 8.2), bar_width=0.60, xtickfontsize=8)
+for (i, v) in enumerate(voi_vals)
+    annotate!(p2, i, v + 0.25, text(string(round(v; digits=2)), 8, :center))
+end
+
+fig3 = plot(p1, p2; layout=(1, 2), size=(940, 390),
+            left_margin=6Plots.mm, bottom_margin=8Plots.mm, top_margin=3Plots.mm)
+png_figure(fig3)
+```
+
+## References
+
+::: {#refs}
+:::

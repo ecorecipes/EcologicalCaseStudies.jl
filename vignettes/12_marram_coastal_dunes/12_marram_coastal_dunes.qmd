@@ -1,0 +1,236 @@
+---
+title: "Climate-Resilient Coastal Dunes: Marram Grass Adaptation, Root-Pathogen Feedbacks, and ARIA TA5 Plural Value-Frame Governance"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+Coastal foredunes engineered by marram grass (*Calamagrostis arenaria*, syn. *Ammophila arenaria*) form natural flood-defence barriers along roughly 10% of the UK coastline [@Temmerman2013], while supporting more than 70 UK priority specialist species adapted to dynamic bare sand and damp dune slacks [@Provoost2011; @Pye2014; @DelgadoFernandez2019]. Marram is a quintessential biophysical ecosystem engineer whose persistence sits inside a tight non-linear sand-accretion window. Moderate wind-blown sand burial stimulates shoot production, peaking at $0.31\text{ m season}^{-1}$ ($[0.27, 0.35]\text{ m}$; @Nolet2018; @Huiskes1979), while mature tussocks tolerate gradual burial up to a lethal smothering threshold of $0.80$--$1.00\text{ m yr}^{-1}$ (and rapid single-event burial exceeding exposed canopy height $\approx 0.10\text{ m}$ kills shoots outright; @Maun1998; @Maun2009; @MaunLapierre1984). Conversely, once fresh sand accretion ceases on stabilised rear dunes, host-specific root-feeding nematodes and soil-borne fungal pathogens colonise the rhizosphere within a month and slash marram vigour by 50--70% relative to sterilised sand — a classic negative plant--soil feedback only partially buffered by arbuscular mycorrhizal fungi [@VanDerPutten1993; @VanDerStoel2002; @DeLaPena2006; @VanDeWalle2023].
+
+Foredune architecture is further shaped by heavy-tailed Lévy-like clonal rhizome expansion ($\mu = 1.98$, shifting toward Brownian expansion under abundant sand; @Reijers2019; @Reijers2021; @Keijsers2015), rapid seasonal shoot expansion ($6.3\text{ yr}^{-1}$, building measurable foredune volume within three years; @Strypsteen2024), closed-stand shoot densities near $470\text{ shoots m}^{-2}$ [@Kosmalla2025], plastic root-to-shoot allocation under burial that enhances wave-swash cohesion ($c_{\max} \le 5.0\text{ kPa}$; @DeBattisti2020; @Figlus2014), aeolian drag partitioning ($a_f = 0.026\text{ m}$; @LaporteFauret2024; @HoonhoutDeVries2016; @DuranMoore2013), root-zone drought wilting limits ($s_w = 0.096$; @Homberger2024; @Homberger2026; @Dixon2004), and seawater-submergence tolerance ($D_{50} = 9.1\text{ days}$ for rhizome fragments; @Aptekar2000).
+
+Within ARIA's Accelerated Adaptation programme, two contrasting projects frame coastal dune intervention:
+
+- **TA1 Marram Adaptation** (Universities of Sheffield and Utrecht): evaluating accelerated-adaptation planting stock — including locally drought- and burial-selected genotypes, repatriated vigorous Australian lineages (originally introduced from Britain in 1883), *C. arenaria* ssp. *arenaria* $\times$ ssp. *australis* hybrids, and genomic prediction (GP) of burial and heat tolerance [@Meuwissen2001]. Crucially, wild-population studies warn that cross-population GP accuracy decays sharply with genetic differentiation ($F_{ST}$; @Aase2025), and distant crosses risk outbreeding depression [@AitkenWhitlock2013].
+- **TA5 Governance** (*Nature's big gamble*, University of Reading, RBGE, and University of Sussex): confronting plural normative value frames. Coastal flood-defence engineers prize tall, dense, wave-attenuating foredunes [@Temmerman2013], whereas conservation guardians prize mobile bare-sand mosaics and blowouts because over-stabilisation across northwest Europe has already driven widespread specialist declines [@Provoost2011; @Pye2014; @DelgadoFernandez2019].
+
+This vignette executes the five-stage pure-MIT workflow of Case Study 12 (`run_marram_dunes`) across `DynamicalResilience`, `BiodiversityMetrics`, `EffectivePopulationSize`, `PopulationViability`, `SocioEcologicalGames`, and `DecisionAnalysis`, demonstrating how plural value frames trigger exact decision rank reversals and govern whether biological experiments carry positive Value of Information, and documents the optional GPLv3+ `Aeolis.jl` aeolian-transport coupling hook.
+
+```{julia}
+#| echo: true
+#| output: false
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots, Statistics
+
+spec = marram_dunes_spec()
+prov = verify_provenance(spec)
+res = run_marram_dunes(seed=2026)
+```
+
+## Evidence Base and Parameter Provenance
+
+All 15 parameters in `marram_dunes_spec()` pass `verify_provenance(spec)`: 10 derive from direct empirical marram measurements (`:empirical`), one from an *Ammophila* burial meta-synthesis (`:meta_analysis`), and four are explicitly registered `:knowledge_gap` parameters (plus one structural biomechanical gap on root tensile strength $T_r$ documented in the knowledge-gap register below).
+
+```{julia}
+#| echo: false
+#| output: asis
+println(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+### Stages 1 and 2: Non-Linear Burial--Pathogen Tipping and the Three-Guild Dune Mosaic Trade-off
+
+In Stage 1 (`DynamicalResilience`), equilibrium marram vigour captures both sides of the burial niche: under **zero sand burial** ($0.0\text{ m yr}^{-1}$), root-pathogen build-up collapses equilibrium vigour to $0.0159$ [@VanDerPutten1993]; at **optimal seasonal burial** ($0.31\text{ m yr}^{-1}$; @Nolet2018), local marram reaches $0.829$ ($390\text{ shoots m}^{-2}$ of $N_{\max} = 470\text{ m}^{-2}$; @Kosmalla2025) and vigorous hybrid stock reaches $0.861$; above the **lethal smothering threshold** ($1.15\text{ m yr}^{-1} > 1.0\text{ m yr}^{-1}$; @Maun1998; @Maun2009), shoots collapse to $0.0028$. At moderate-high burial ($0.45\text{ m yr}^{-1}$), 1D potential analysis confirms bistability (two attractors), with vigorous hybrids deepening the potential escape barrier from $0.0638$ to $0.0950$ (Kramers escape time rising from $3.34 \times 10^{16}$ to $1.07 \times 10^{24}$). Notably, along the full burial ramp into smothering (`0.31` to `0.87 m/yr`), the rolling early-warning trend yields negative Kendall rank correlations ($\tau_{\text{var}} = -0.746$, $\tau_{\text{AC1}} = -0.562$) because the trajectory crosses the fold mid-ramp onto the strongly damped low-vigour branch where stochastic variance collapses — a diagnostic warning against applying blind variance trends across already-tipped transects.
+
+In Stage 2 (`BiodiversityMetrics`), a 10-species, four-zone coastal dune community spanning open-sand pioneers (4 species), foredune marram associates (3 species), and damp dune-slack specialists (3 species) quantifies the over-stabilisation cost [@Provoost2011; @Pye2014]. Replacing a dynamic local mosaic with a dense vigorous hybrid sward slashes open-sand pioneer abundance by **65.0%** ($182.0$ to $63.69$), drops regional Shannon Hill diversity ($q = 1$) from $9.87$ to $6.84$ and Pielou evenness from $0.994$ to $0.835$, and inflates Sørensen multisite dissimilarity from $0.097$ to $0.467$ through local extirpation of bare-sand taxa.
+
+```{julia}
+#| echo: true
+#| label: fig-marram-burial-biodiv
+#| fig-cap: "Equilibrium marram vigour across annual sand burial showing zero-burial pathogen degeneration, the 0.31 m/yr peak, and the 0.90 m/yr smothering cliff across stock types and pathogen-feedback bounds (left), and three-guild community collapse under over-stabilised hybrid swards (right)."
+b_grid = [0.0, 0.05, 0.12, 0.20, 0.31, 0.45, 0.60, 0.72, 0.82, 0.90, 1.00, 1.15]
+v_loc = Float64[]
+v_hyb = Float64[]
+v_rel = Float64[]
+v_bup = Float64[]
+for b in b_grid
+    rb = run_marram_dunes(seed=2026, burial_rate_m_yr=b)
+    push!(v_loc, rb.metrics[:vigour_optimal_burial])
+    push!(v_hyb, rb.metrics[:vigour_hybrid_optimal])
+    push!(v_rel, run_marram_dunes(seed=2026, burial_rate_m_yr=b, pathogen_feedback_modifier=0.4).metrics[:vigour_optimal_burial])
+    push!(v_bup, run_marram_dunes(seed=2026, burial_rate_m_yr=b, pathogen_feedback_modifier=1.6).metrics[:vigour_optimal_burial])
+end
+
+p1 = plot(b_grid, v_loc; label="Local stock (1.0x)", color=:navy, lw=2.4, marker=:circle, markersize=3.5,
+          xlabel="Annual sand burial rate (m / yr)", ylabel="Equilibrium marram vigour (N / N_max)",
+          title="Burial Niche & Pathogen Degeneration", legend=:topright,
+          legendfontsize=8, ylim=(-0.03, 1.42))
+plot!(p1, b_grid, v_hyb; label="Vigorous hybrid", color=:seagreen, lw=2.2, ls=:dash)
+plot!(p1, b_grid, v_rel; label="Enemy release (0.4x)", color=:steelblue, lw=1.6, ls=:dot)
+plot!(p1, b_grid, v_bup; label="Rapid build-up (1.6x)", color=:firebrick, lw=1.6, ls=:dashdot)
+vline!(p1, [0.31]; color=:grey40, ls=:dot, lw=1.2, label="")
+vline!(p1, [0.90]; color=:firebrick, ls=:dot, lw=1.2, label="")
+
+bio = res.stages.biodiversity
+g_lbls = ["Open-sand\npioneers", "Shannon\nHill q=1", "Evenness\n(x10)", "Sorensen\ndissim. (x10)"]
+loc_vals = [bio.open_sand_guild_local / 20.0, bio.hill_q1_local, 10.0 * bio.evenness_local, 10.0 * bio.baselga_sor_local]
+hyb_vals = [bio.open_sand_guild_hybrid / 20.0, bio.hill_q1_hybrid, 10.0 * bio.evenness_hybrid, 10.0 * bio.baselga_sor_hybrid]
+x = 1:4
+p2 = bar(x .- 0.18, loc_vals; bar_width=0.34, label="Local dynamic mosaic", color=:steelblue, alpha=0.88,
+         xticks=(x, g_lbls), ylabel="Scaled community index",
+         title="Over-Stabilisation Biodiversity Cost", legend=:topright,
+         legendfontsize=8, ylim=(0, 13.0))
+bar!(p2, x .+ 0.18, hyb_vals; bar_width=0.34, label="Vigorous hybrid sward", color=:darkorange, alpha=0.88)
+
+fig1 = plot(p1, p2; layout=(1, 2), size=(860, 370),
+            bottom_margin=7Plots.mm, left_margin=5Plots.mm, right_margin=4Plots.mm)
+png_figure(fig1)
+```
+
+### Stages 3 and 4: Genomic-Prediction Transfer Decay, Eco-Evo PVA, and TA5 Outranking Governance
+
+In Stage 3 (`EffectivePopulationSize` and `PopulationViability`), a structured metapopulation model translates dispersal rate into genetic differentiation $F_{ST}$ and cross-population genomic-prediction accuracy [@Aase2025]. Between regionally connected UK foredunes ($m = 0.015$, $F_{ST} = 0.022$, global eigenvalue $N_e = 368.1$), GP accuracy remains high ($r = 0.576$), whereas across distant or repatriated Australian/hybrid lineages ($m = 0.002$, $F_{ST} = 0.168$, global $N_e = 432.6$), accuracy falls by more than half to $r = 0.258$. In 35-year moving-optimum eco-evolutionary PVA under coastal warming and sea-level stress (optimum shift speed $0.048$), `:selected_burial_drought` stock attains **100.0% persistence** (critical tracking speed $0.0837$), outperforming both `:genomic_hybrid_vigorous` (**79.2%**, degraded by cross-population GP error and $0.14$ outbreeding penalty; @AitkenWhitlock2013) and unimproved `:local_marram_stock` (**55.0%**, critical speed $0.0471 < 0.048$).
+
+In Stage 4 (`SocioEcologicalGames`), multi-criteria outranking (`PROMETHEE II`, `ELECTRE I`) and asymmetric two-player `nash_bargaining` expose the TA5 normative fault line. Under a **coastal flood-defence weight vector** ($[0.65, 0.12, 0.13, 0.10]$), `PROMETHEE II` ranks `[:selected_burial_drought, :genomic_hybrid_vigorous, :local_marram_stock, :no_intervention]`. Under a **nature-centric weight vector** ($[0.10, 0.38, 0.24, 0.28]$), the ranking inverts completely to `[:local_marram_stock, :no_intervention, :selected_burial_drought, :genomic_hybrid_vigorous]`. The `ELECTRE I` non-dominated kernel under balanced weights retains `[:no_intervention, :local_marram_stock, :genomic_hybrid_vigorous]`, while two-player Nash bargaining between the Coastal Flood Authority and Dune Biodiversity Guardian (disagreement point $[0.35, 0.55]$) converges on `:local_marram_stock` at payoffs **$[0.66, 0.84]$** (Nash product $0.300$).
+
+```{julia}
+#| echo: true
+#| label: fig-marram-gp-pva
+#| fig-cap: "Cross-population genomic-prediction accuracy decay with genetic differentiation F_ST contrasting regional UK dunes against distant/hybrid lineages (left), and 35-year eco-evolutionary PVA persistence alongside the TA5 Coastal Authority vs Biodiversity Guardian bargaining frontier (right)."
+gp = res.stages.genetics_pva
+fst_grid = collect(range(0.0, 0.25; length=100))
+r_curve = 0.65 .* exp.(-5.5 .* fst_grid)
+
+p1 = plot(fst_grid, r_curve; label="GP decay r = 0.65 exp(-5.5 F_ST)", color=:navy, lw=2.3,
+          xlabel="Genetic differentiation (F_ST)", ylabel="Genomic prediction accuracy (r)",
+          title="Cross-Population GP Transfer Decay", legend=:topright,
+          legendfontsize=8, ylim=(0.1, 0.88))
+scatter!(p1, [gp.fst_regional], [gp.gp_accuracy_regional]; label="Regional UK (F_ST=0.022, r=0.576)",
+         color=:seagreen, markersize=7, marker=:circle)
+scatter!(p1, [gp.fst_distant], [gp.gp_accuracy_distant]; label="Distant/hybrid (F_ST=0.168, r=0.258)",
+         color=:firebrick, markersize=7, marker=:diamond)
+
+# TA5 bargaining space across the 4 discrete options
+b_def = [0.38, 0.66, 0.82, 0.95]
+b_bio = [0.80, 0.84, 0.66, 0.30]
+b_lbls = ["No interv.", "Local stock\n(Nash opt.)", "Selected\nburial/drought", "Genomic\nhybrid"]
+p2 = plot(b_def, b_bio; color=:grey60, ls=:dash, lw=1.5, label="Option frontier",
+          xlabel="Coastal Flood Authority utility", ylabel="Dune Biodiversity Guardian utility",
+          title="TA5 Plural-Frame Bargaining Space", legend=:bottomleft,
+          xlim=(0.30, 1.05), ylim=(0.22, 0.96))
+scatter!(p2, b_def, b_bio; color=[:grey50, :seagreen, :steelblue, :firebrick],
+         markersize=7, label="")
+scatter!(p2, [0.35], [0.55]; color=:black, marker=:xcross, markersize=8, label="Disagreement (0.35, 0.55)")
+annotate!(p2, 0.39, 0.74, text(b_lbls[1], 8, :left))
+annotate!(p2, 0.66, 0.91, text(b_lbls[2], 8, :center))
+annotate!(p2, 0.86, 0.72, text(b_lbls[3], 8, :center))
+annotate!(p2, 0.93, 0.37, text(b_lbls[4], 8, :right))
+
+fig2 = plot(p1, p2; layout=(1, 2), size=(850, 370),
+            bottom_margin=6Plots.mm, left_margin=5Plots.mm, right_margin=4Plots.mm)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps, Sensitivity, and Value of Information
+
+Stage 5 (`DecisionAnalysis`) integrates all five documented knowledge gaps — including four parameterised gaps plus the structural root-tensile-strength prior — across an eight-state decision problem crossing GP accuracy (`low_r = 0.10` vs `high_r = 0.55`), root-pathogen feedback (`enemy_release = 0.50` vs `rapid_buildup = 1.50`), and the open-sand guild trade-off (`mild = 0.20` vs `steep = 0.75`).
+
+```{julia}
+#| echo: false
+#| output: asis
+println(knowledge_gap_table(spec))
+```
+
+```{julia}
+#| echo: false
+dec = res.stages.decision
+acts = dec.payoff_combined.actions
+eu_bal = dec.eu_result.scores
+eu_def = [sum(dec.payoff_defence.Q[i, :] .* dec.belief.probabilities) * 0.85 +
+          sum(dec.payoff_biodiversity.Q[i, :] .* dec.belief.probabilities) * 0.15 for i in 1:4]
+eu_nat = [sum(dec.payoff_defence.Q[i, :] .* dec.belief.probabilities) * 0.15 +
+          sum(dec.payoff_biodiversity.Q[i, :] .* dec.belief.probabilities) * 0.85 for i in 1:4]
+pareto_set = Set(dec.pareto_actions)
+
+md_table(
+    ["Marram planting option", "Nature frame (w=0.15)", "Balanced frame (w=0.50)", "Defence frame (w=0.85)", "Pareto optimal"],
+    [
+        [acts[i], eu_nat[i], eu_bal[i], eu_def[i], acts[i] in pareto_set]
+        for i in eachindex(acts)
+    ];
+    digits=3,
+)
+```
+
+Four central findings tie TA1 biological R&D directly to TA5 governance:
+
+1. **Exact plural-value-frame rank reversal at $w_{\text{defence}}^* = 0.6565$**: Across the normative weight interval $w_{\text{defence}} \in [0.10, 0.90]$ (`marram_plural_value_frames`), `policy_regions` and `one_way_thresholds` prove that **`:local_marram_stock`** dominates for $w_{\text{defence}} < 0.6565$ (covering both the nature-centric frame and the balanced $w = 0.50$ baseline, where it also wins `MinimaxRegret` and credal `GammaMaximin`), whereas **`:selected_burial_drought`** takes over for $w_{\text{defence}} > 0.6565$. Comparing the defence ($0.85$) and nature ($0.15$) frames triggers **four pairwise rank reversals** (`rank_reversals`), with `ParetoFront` narrowing viable compromise options to `[:local_marram_stock, :selected_burial_drought]`.
+2. **Epistemic VOI vanishes at the balanced frame ($\text{EVPI} = 0.0$)**: Under balanced coastal--biodiversity weights ($w_{\text{defence}} = 0.50$), **$\text{EVPI} = 0.0$** and credal `robust_evpi = [0.0, 0.0]`: `:local_marram_stock` dominates across all eight epistemic states regardless of GP transfer accuracy, pathogen feedback, or guild steepness. Biological field experiments cannot resolve a fundamentally normative governance disagreement.
+3. **Under the coastal flood-defence frame ($w_{\text{defence}} = 0.85$), GP transfer decay (`marram_gp_distance_decay`) drives 100% of VOI**: Once coastal defence governs policy, $\text{EVPI} = 0.0638$ and **$\text{EVPPI}(\text{GP accuracy}) = 0.0638$** (versus only $0.0049$ for root-pathogen feedback, `marram_clone_pathogen_interaction`), because high GP transfer accuracy allows `:genomic_hybrid_vigorous` to surpass `:selected_burial_drought`. A local GP validation plot (cost $0.025$) delivers **$\text{EVSI} = 0.0407$ and strictly positive $\text{ENBS} = +0.0157$**, whereas a standalone plant--soil-feedback greenhouse bioassay (cost $0.020$) yields $\text{EVSI} = 0.0$ ($\text{ENBS} = -0.020$).
+4. **Biodiversity trade-off (`marram_vigour_biodiversity_tradeoff`) and structural biomechanical uncertainty (`marram_root_tensile_strength`)**: Open-sand specialist loss shapes the *location* of the TA5 switch threshold ($w_{\text{defence}}^* = 0.6565$), while unmeasured *C. arenaria* root tensile strength ($T_r$, default prior $15\text{ MPa}$ $[10, 40]$) governs storm-surge scarp cohesion and is directly accessible through the optional `Aeolis.jl` wave-collision extension.
+
+```{julia}
+#| echo: true
+#| label: fig-marram-ta5-voi
+#| fig-cap: "Expected utility of all four marram strategies across the TA5 plural value-frame weight w_defence in [0.10, 0.90] showing the exact switch threshold at w* = 0.6565 (left), and frame-dependent Value of Information showing zero balanced-frame EVPI versus positive defence-frame GP validation ENBS (right)."
+ws = collect(0.10:0.05:0.90)
+eu_mat = Matrix{Float64}(undef, 4, length(ws))
+evpi_w = Vector{Float64}(undef, length(ws))
+for (k, w) in enumerate(ws)
+    rw = run_marram_dunes(seed=2026, value_frame_weight_defence=w)
+    eu_mat[:, k] = rw.stages.decision.eu_result.scores
+    evpi_w[k] = rw.voi_summary[:evpi]
+end
+
+w_star = dec.one_way_thresholds[1].threshold
+p1 = plot(ws, eu_mat[2, :]; label="Local marram stock", color=:seagreen, lw=2.5,
+          xlabel="Flood-defence value weight (w_defence)",
+          ylabel="Expected utility",
+          title="TA5 Policy Regions & Rank Reversal", legend=:topright,
+          legendfontsize=8, ylim=(0.24, 1.16))
+plot!(p1, ws, eu_mat[3, :]; label="Selected burial/drought", color=:steelblue, lw=2.5)
+plot!(p1, ws, eu_mat[1, :]; label="No intervention", color=:grey45, ls=:dash, lw=1.9)
+plot!(p1, ws, eu_mat[4, :]; label="Genomic hybrid vigorous", color=:firebrick, ls=:dot, lw=2.1)
+vline!(p1, [w_star]; label="Switch w* = 0.6565", color=:black, ls=:dashdot, lw=1.6)
+
+voi = res.voi_summary
+vl = ["ENBS (PSF bioassay)", "ENBS (GP validation)", "EVSI (GP validation)",
+      "EVPPI (PSF, defence)", "EVPPI (GP, defence)", "EVPI (defence w=0.85)",
+      "EVPI (balanced w=0.50)"]
+vv = [voi[:enbs_psf_bioassay], voi[:enbs_gp_validation], voi[:evsi_gp_validation],
+      voi[:evppi_pathogen_defence], voi[:evppi_gp_accuracy_defence],
+      voi[:evpi_defence_frame], voi[:evpi]]
+vc = [:firebrick, :forestgreen, :seagreen, :goldenrod, :darkorange, :navy, :grey60]
+p2 = bar(1:length(vl), vv; orientation=:h, yticks=(1:length(vl), vl),
+         color=vc, alpha=0.88, legend=false,
+         xlabel="Value of Information (utility units)",
+         title="Frame-Dependent VOI",
+         xlim=(-0.028, 0.078))
+vline!(p2, [0.0]; color=:black, lw=1.0)
+
+fig3 = plot(p1, p2; layout=(1, 2), size=(890, 385),
+            bottom_margin=6Plots.mm, left_margin=6Plots.mm, right_margin=5Plots.mm)
+png_figure(fig3)
+```
+
+### Optional Aeolian Sediment-Transport Coupling via `Aeolis.jl` (GPLv3+)
+
+Core `EcologicalCaseStudies.jl` remains strictly MIT-licensed by keeping `Aeolis.jl` (GPLv3+) as an optional weak dependency (`EcologicalCaseStudiesAeolisExt`). When `Aeolis.jl` is loaded in a GPLv3+-compatible environment, `couple_aeolis_dune_simulator` couples two-year single-cell `MarramCell` burial, soil-biota pressure, root-reinforcement ($c_r \cdot z_r$), and storm-submergence dynamics with a live 1D cross-shore `AeolisProblem` aeolian transport transect [@HoonhoutDeVries2016; @DeBattisti2020; @Figlus2014] — enabling direct Sobol sweeps over unmeasured root tensile strength ($T_r$) and canopy overlap ($\kappa$):
+
+```julia
+using EcologicalCaseStudies, Aeolis
+
+res = run_marram_dunes(seed=2026)
+coupled = couple_aeolis_dune_simulator(res; days=730, wind_speed=12.0)
+# Returns final shoot densities, soil-biota pressures, integrated root reinforcement (kN/m)
+# across static, optimal-accretion, and storm-surge regimes, plus 1D Aeolis bed-elevation change.
+```
+
+## References
+
+::: {#refs}
+:::

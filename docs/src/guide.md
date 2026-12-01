@@ -1,0 +1,38 @@
+# User Guide
+
+## Uniform Case-Study Interface
+
+Every one of the 14 case studies exposes three consistently named functions:
+
+1. `<name>_spec()::CaseStudySpec` — returns the literature metadata, verified BibTeX keys, [`LiteratureParameter`](@ref) evidence ledger, and explicit [`KnowledgeGap`](@ref) register.
+2. `<name>_scenario(; kwargs...)` — builds a deterministic scenario structure containing literature-grounded inputs ready to pass into the underlying `ecorecipes` packages (accepting keyword overrides for counterfactual stress tests).
+3. `run_<name>(; seed=2026, kwargs...)::CaseStudyResult` — runs the full multi-package pipeline end to end and returns a [`CaseStudyResult`](@ref) with `.recommended_action`, `.metrics`, `.stages`, and `.voi_summary`.
+
+```julia
+using EcologicalCaseStudies
+
+for id in list_case_studies()
+    spec = case_study_spec(id)
+    println(spec.slug, " — ", length(spec.parameters), " params, ",
+            length(spec.knowledge_gaps), " explicit knowledge gaps")
+end
+```
+
+## Optional Weak-Dependency Extensions
+
+To keep core installation pure MIT and fast to load, six optional specialist bridges are implemented as Julia package extensions in `ext/`:
+
+- **Exact rational certification (`CategoricalEcology.jl`):** load `using CategoricalEcology` and call [`certify_case_study`](@ref) on any [`CaseStudyResult`](@ref) to export exact rational JSON certificates and verify compositional invariants (e.g., bottleneck $N_e$, bipartite modularity null, VCG truthfulness, Shapley core, Faith's PD submodularity, Blackwell monitoring garbling).
+- **Stand-scale ash dieback (`AshDieback.jl`, CeCILL v2.1):** load `using AshDieback` and call [`couple_ash_dieback_simulator`](@ref) with `ash_dieback_scenario()`.
+- **Coastal dune sediment transport (`Aeolis.jl`, GPLv3+):** load `using Aeolis` and call [`couple_aeolis_dune_simulator`](@ref) with `marram_dunes_scenario()`.
+- **Oak powdery mildew ODEs (`PowderyMildew.jl`, MIT):** load `using PowderyMildew` and call [`couple_powdery_mildew_simulator`](@ref) with `oak_woodlands_scenario()`.
+- **Amphibian *Bd*/*Bsal* probiotic dynamics (`Chytridiomycosis.jl`, MIT):** load `using Chytridiomycosis` and call [`couple_chytrid_simulator`](@ref) with `wildlife_disease_shield_scenario()`.
+- **Individual-based quantitative genetics (`QTLSim.jl`, GPLv3+):** load `using QTLSim` and call [`couple_qtlsim_genetics`](@ref) with a conservation-genetics scenario (e.g. `aquaadapt_charr_scenario()` or `yellowstone_wolves_scenario()`).
+
+## Reproducing Tutorials and Citation Audits
+
+```sh
+julia +1.13 scripts/render_vignettes.jl          # execute all 14 Quarto tutorials (.md, .html, .pdf)
+julia +1.13 scripts/sync_vignettes.jl            # sync Markdown & figures into docs/src/tutorials/
+julia +1.13 --project=. scripts/check_citations.jl  # fail-closed BibTeX & provenance audit
+```
