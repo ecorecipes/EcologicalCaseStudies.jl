@@ -1057,6 +1057,9 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
 
     # Evaluate genuine MultiHostEnvModel outcomes for each SHIELD uncertainty state
     Q = Matrix{Float64}(undef, length(actions), length(state_names))
+    Q_obs = Matrix{Float64}(undef, length(actions), length(state_names))
+    Q_micro = Matrix{Float64}(undef, length(actions), length(state_names))
+    Q_persist = Matrix{Float64}(undef, length(actions), length(state_names))
     # Precompute non-SHIELD strategies (independent of engineered SHIELD parameters)
     u_none_base = 100.0 * surv_trit_none - 18.0 * max(0.0, ngm_none.r0 - 1.0)
     u_biosec_base = 100.0 * surv_trit_biosec - 15.0 * max(0.0, ngm_biosec.r0 - 1.0) - 11.5
@@ -1102,6 +1105,27 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
         Q[3, j] = u_exsitu_base
         Q[4, j] = u_native_base + native_adj
         Q[5, j] = shield_score
+
+        # Short-term observable 180-d outbreak KPI net of direct cost (blind to microbiome biosafety risk)
+        Q_obs[1, j] = u_none_base
+        Q_obs[2, j] = u_biosec_base
+        Q_obs[3, j] = u_exsitu_base
+        Q_obs[4, j] = u_native_base + native_adj
+        Q_obs[5, j] = 100.0 * surv_s - 14.0 * max(0.0, ngm_s.r0 - 1.0) - 10.5 - redose_cost
+
+        # Latent axis 1: Resident amphibian skin-microbiome intactness & containment safety
+        Q_micro[1, j] = 1.0
+        Q_micro[2, j] = 1.0
+        Q_micro[3, j] = 1.0
+        Q_micro[4, j] = 0.94
+        Q_micro[5, j] = clamp(1.0 - st.disruption * (1.0 + 1.8 * st.horiz_rate), 0.1, 1.0)
+
+        # Latent axis 2: Multi-decade Triturus cristatus lineage persistence floor
+        Q_persist[1, j] = clamp(surv_trit_none * (1.0 - pva_res_none.final_extinction_prob), 0.0, 1.0)
+        Q_persist[2, j] = clamp(0.5 * surv_trit_biosec + 0.5 * (1.0 - pva_res_biosec.final_extinction_prob), 0.0, 1.0)
+        Q_persist[3, j] = 0.92
+        Q_persist[4, j] = clamp(0.55 * surv_trit_native + 0.45 * (1.0 - pva_res_biosec.final_extinction_prob), 0.0, 1.0)
+        Q_persist[5, j] = clamp(surv_s * (1.0 - 0.55 * st.disruption), 0.05, 0.98)
     end
 
     # Construct 16-state beliefs from Cooke PW-DM, Equal-Weight DM, cautious herpetologist, and optimistic engineer
@@ -1196,6 +1220,63 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
     evsi_contained = Float64(DecisionAnalysis.evsi(dp, exp_contained_screen))
     enbs_contained = Float64(DecisionAnalysis.enbs(dp, exp_contained_screen))
 
+    # Observable-outcome vs. latent-resilience side-effect audit:
+    # Immediate 180-d outbreak suppression net of dosing cost vs. resident skin-microbiome
+    # intactness and multi-decade Triturus cristatus lineage persistence.
+    belief_pw = DecisionAnalysis.FiniteBelief(state_names, prior_pw)
+    pt_obs = DecisionAnalysis.PayoffTable(actions, state_names, Q_obs)
+    pt_micro = DecisionAnalysis.PayoffTable(actions, state_names, Q_micro)
+    pt_persist = DecisionAnalysis.PayoffTable(actions, state_names, Q_persist)
+
+    # Passive field skin-swab screen (strict garbling of contained explant + mesocosm screen)
+    G_swab = Float64[
+        0.64 0.6 0.42 0.4 0.62 0.58 0.38 0.36;
+        0.36 0.4 0.58 0.6 0.38 0.42 0.62 0.64
+    ]
+    exp_passive_swab = DecisionAnalysis.garble(
+        exp_contained_screen, G_swab;
+        signals = [:swab_neg_obs, :swab_pos_obs]
+    )
+
+    resilience_audit = audit_resilience_side_effects(
+        pt_obs,
+        belief_pw,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :microbiome_intactness,
+                "Resident amphibian skin-microbiome intactness and containment safety",
+                pt_micro;
+                threshold = 0.85,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.StructuralStabilityResilience()
+            ),
+            ResilienceGuardrail(
+                :lineage_persistence_floor,
+                "Multi-decade Triturus cristatus lineage persistence floor",
+                pt_persist;
+                threshold = 0.8,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.PersistenceResilience()
+            ),
+        ];
+        observable_name = :short_term_outbreak_kpi,
+        baseline = :no_intervention,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :passive_field_swab,
+                "Passive field skin-swab prevalence proxy",
+                exp_passive_swab
+            ),
+            ProxyChannelSpec(
+                :contained_explant_mesocosm,
+                "Contained skin-explant + mesocosm biosafety assay",
+                exp_contained_screen
+            ),
+        ],
+        reference_experiment = exp_contained_screen,
+        primary_resilience_axis = :microbiome_intactness
+    )
+
     metrics = Dict{Symbol, Float64}(
         :cooke_pw_combined_score => cooke_res.dm_combined_score,
         :cooke_ew_combined_score => cooke_res.ew_combined_score,
@@ -1245,7 +1326,15 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
         ),
         :expected_utility_recommended => maximum(meu_res.scores),
         :expected_gain_over_baseline =>
-            maximum(DecisionAnalysis.expected_gain_over_baseline(dp))
+            maximum(DecisionAnalysis.expected_gain_over_baseline(dp)),
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1288,6 +1377,7 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
             payoff_table = pt, problem = dp, credal_problem = dp_credal, meu_res,
             gamma_res, regret_res, exp_contained_screen, rob_evpi,
         ),
+        resilience_audit = resilience_audit,
     )
 
     return CaseStudyResult(spec, recommended, metrics, stages, voi_summary)

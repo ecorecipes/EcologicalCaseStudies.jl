@@ -173,26 +173,6 @@ struct ResilienceSideEffectAudit
     guardrails::Vector{ResilienceGuardrail}
 end
 
-function _guardrail_satisfaction_probs(
-        payoff::DecisionAnalysis.PayoffTable,
-        probs::AbstractVector{Float64},
-        threshold::Float64
-    )::Vector{Float64}
-    Q = payoff.Q
-    na = size(Q, 1)
-    out = Vector{Float64}(undef, na)
-    for a in 1:na
-        s = 0.0
-        for j in axes(Q, 2)
-            if Float64(Q[a, j]) >= threshold - 1.0e-12
-                s += probs[j]
-            end
-        end
-        out[a] = s
-    end
-    return out
-end
-
 """
     audit_resilience_side_effects(observable_payoff, belief, guardrails;
         observable_name=:observable_outcome, baseline=first(action_labels(observable_payoff)),
@@ -235,7 +215,6 @@ function audit_resilience_side_effects(
 
     actions = Symbol[Symbol(a) for a in DecisionAnalysis.action_labels(observable_payoff)]
     states = Symbol[Symbol(s) for s in DecisionAnalysis.state_labels(observable_payoff)]
-    probs = Float64[Float64(p) for p in DecisionAnalysis.probabilities(belief)]
     baseline in actions ||
         throw(ArgumentError("baseline :$baseline not found in actions $actions"))
 
@@ -256,97 +235,63 @@ function audit_resilience_side_effects(
     dp_obs = DecisionAnalysis.DecisionProblem(
         observable_payoff, belief; baseline = baseline
     )
-    res_meu = DecisionAnalysis.decide(dp_obs, DecisionAnalysis.MaxExpectedUtility())
+    da_guardrails = DecisionAnalysis.ChanceGuardrail[
+        DecisionAnalysis.ChanceGuardrail(
+            g.name, g.payoff, g.threshold, g.min_prob; min_expected = g.min_expected
+        ) for g in gvec
+    ]
+    da_aud = DecisionAnalysis.guardrail_audit(
+        dp_obs, da_guardrails; baseline = baseline, optimizer = optimizer
+    )
     res_mmr = DecisionAnalysis.decide(dp_obs, DecisionAnalysis.MinimaxRegret())
-    naive_action = _require_choice(res_meu)
+    naive_action = da_aud.naive_action
     naive_regret_action = _require_choice(res_mmr)
 
-    eu_obs_vec = Float64[Float64(x) for x in (observable_payoff.Q * probs)]
+    eu_obs_vec = Float64[Float64(x) for x in da_aud.expected_primary]
     expected_obs = Dict{Symbol, Float64}(
         actions[i] => eu_obs_vec[i] for i in eachindex(actions)
     )
-    naive_expected_obs = expected_obs[naive_action]
+    naive_expected_obs = Float64(da_aud.naive_value)
 
     cvar_agg = DecisionAnalysis.CVaR(Float64(cvar_alpha))
     expected_res_by_axis = Dict{Symbol, Dict{Symbol, Float64}}()
     guardrail_prob_by_axis = Dict{Symbol, Dict{Symbol, Float64}}()
     cvar_res_by_axis = Dict{Symbol, Dict{Symbol, Float64}}()
     naive_side_effects = Dict{Symbol, Float64}()
-    naive_violations = Symbol[]
 
     dp_all = DecisionAnalysis.DecisionProblem[dp_obs]
     obj_names = Symbol[observable_name]
-    exp_constraints = Tuple{DecisionAnalysis.PayoffTable, Symbol, Float64}[]
-    chance_constraints = Tuple{DecisionAnalysis.PayoffTable, Float64, Float64}[]
 
-    # Track per-action pure feasibility across every guardrail
-    pure_ok = trues(length(actions))
-
-    for g in gvec
+    for (k, g) in enumerate(gvec)
         dp_g = DecisionAnalysis.DecisionProblem(g.payoff, belief; baseline = baseline)
         push!(dp_all, dp_g)
         push!(obj_names, g.name)
 
-        er_vec = Float64[Float64(x) for x in (g.payoff.Q * probs)]
-        sat_vec = _guardrail_satisfaction_probs(g.payoff, probs, g.threshold)
         cvar_raw = DecisionAnalysis.aggregate(cvar_agg, dp_g)
         cvar_vec = Float64[Float64(x) for x in cvar_raw]
 
         expected_res_by_axis[g.name] = Dict{Symbol, Float64}(
-            actions[i] => er_vec[i] for i in eachindex(actions)
+            actions[i] => Float64(da_aud.expected_guardrails[k, i]) for i in eachindex(actions)
         )
         guardrail_prob_by_axis[g.name] = Dict{Symbol, Float64}(
-            actions[i] => sat_vec[i] for i in eachindex(actions)
+            actions[i] => Float64(da_aud.satisfaction[k, i]) for i in eachindex(actions)
         )
         cvar_res_by_axis[g.name] = Dict{Symbol, Float64}(
             actions[i] => cvar_vec[i] for i in eachindex(actions)
         )
-
-        delta_naive = expected_res_by_axis[g.name][naive_action] -
+        naive_side_effects[g.name] = expected_res_by_axis[g.name][naive_action] -
             expected_res_by_axis[g.name][baseline]
-        naive_side_effects[g.name] = delta_naive
-
-        push!(chance_constraints, (g.payoff, g.threshold, g.min_prob))
-        if g.min_expected !== nothing
-            push!(exp_constraints, (g.payoff, :>=, g.min_expected))
-        end
-
-        naive_breach = guardrail_prob_by_axis[g.name][naive_action] < g.min_prob - 1.0e-9
-        if g.min_expected !== nothing &&
-                expected_res_by_axis[g.name][naive_action] < g.min_expected - 1.0e-9
-            naive_breach = true
-        end
-        naive_breach && push!(naive_violations, g.name)
-
-        for i in eachindex(actions)
-            if sat_vec[i] < g.min_prob - 1.0e-9
-                pure_ok[i] = false
-            end
-            if g.min_expected !== nothing && er_vec[i] < g.min_expected - 1.0e-9
-                pure_ok[i] = false
-            end
-        end
     end
 
-    coerced = !isempty(naive_violations) ||
-        any(v -> v < -1.0e-9, values(naive_side_effects))
-
-    # Solve exact chance-constrained LP via DecisionAnalysis.constrained_policy_model
-    prog = DecisionAnalysis.constrained_policy_model(
-        dp_obs;
-        constraints = exp_constraints,
-        chance = chance_constraints
-    )
-    sol = DecisionAnalysis.solve_program(prog; optimizer = optimizer)
-    guardrailed_feasible = sol.status === :optimal
+    naive_violations = copy(da_aud.naive_violates)
+    coerced = da_aud.coerced_detected
+    guardrailed_feasible = da_aud.feasible
     guardrailed_policy = Dict{Symbol, Float64}()
     guardrailed_expected_obs = NaN
     shadow_cost_mixed = NaN
     if guardrailed_feasible
-        mu_vals = sol.values.μ
         for i in eachindex(actions)
-            w = max(0.0, Float64(mu_vals[i]))
-            guardrailed_policy[actions[i]] = w
+            guardrailed_policy[actions[i]] = max(0.0, Float64(da_aud.mixed_policy[i]))
         end
         wsum = sum(values(guardrailed_policy))
         if wsum > 0.0
@@ -364,17 +309,9 @@ function audit_resilience_side_effects(
         end
     end
 
-    # Best pure action satisfying all guardrails
-    guardrailed_pure_action = nothing
-    best_pure_val = -Inf
-    for i in eachindex(actions)
-        if pure_ok[i] && eu_obs_vec[i] > best_pure_val
-            best_pure_val = eu_obs_vec[i]
-            guardrailed_pure_action = actions[i]
-        end
-    end
-    shadow_cost_pure = guardrailed_pure_action === nothing ? NaN :
-        max(0.0, naive_expected_obs - best_pure_val)
+    guardrailed_pure_action = da_aud.pure_action
+    shadow_cost_pure = da_aud.shadow_cost_pure === nothing ? NaN :
+        max(0.0, Float64(da_aud.shadow_cost_pure))
 
     # Observable-vs-latent Pareto frontier
     pareto_res = DecisionAnalysis.decide(
@@ -409,16 +346,12 @@ function audit_resilience_side_effects(
             dlb = NaN
             garb = false
         else
-            bd = Float64(
-                DecisionAnalysis.deficiency(
-                    pc.experiment, reference_experiment; optimizer = optimizer
-                )
+            pm = DecisionAnalysis.proxy_monitor_bound(
+                pc.experiment, reference_experiment, dp_primary_res; optimizer = optimizer
             )
-            dlb = Float64(DecisionAnalysis.deficiency_value_bound(dp_primary_res, bd))
-            garb = DecisionAnalysis.is_garbling(
-                pc.experiment, reference_experiment;
-                atol = 1.0e-6, optimizer = optimizer
-            )
+            bd = Float64(pm.deficiency)
+            dlb = Float64(pm.value_gap_bound)
+            garb = Bool(pm.is_garbling)
         end
         push!(
             proxy_reports,
@@ -471,7 +404,7 @@ Sweep a common chance-constraint confidence level `1 - α ∈ min_probs` across 
 and trace the resulting mixed and pure **shadow costs in observable outcome** required to
 protect latent resilience without assigning resilience a scalar utility exchange rate.
 """
-function shadow_cost_curve(
+function DecisionAnalysis.shadow_cost_curve(
         observable_payoff::DecisionAnalysis.PayoffTable,
         belief::DecisionAnalysis.FiniteBelief,
         guardrails::AbstractVector{ResilienceGuardrail},

@@ -698,6 +698,9 @@ function run_transboundary_fisheries(; seed::Integer = 2026, kwargs...)
 
     # Evaluate genuine closed-loop MSE outcomes for every (action, state) pair
     Q = Matrix{Float64}(undef, length(actions), length(state_names))
+    Q_obs = Matrix{Float64}(undef, length(actions), length(state_names))
+    Q_cury = Matrix{Float64}(undef, length(actions), length(state_names))
+    Q_nocollapse = Matrix{Float64}(undef, length(actions), length(state_names))
     for (j, st) in enumerate(state_meta)
         # State-specific operating model
         p_st = (;
@@ -770,10 +773,15 @@ function run_transboundary_fisheries(; seed::Integer = 2026, kwargs...)
             return yield_val + stock_val - pred_loss_pen - mgmt_cost
         end
 
-        Q[1, j] = _ebfm_utility(r_a1, 0.0)
-        Q[2, j] = _ebfm_utility(r_a2, 4.0)
-        Q[3, j] = _ebfm_utility(r_a3, 9.0)
-        Q[4, j] = _ebfm_utility(r_a4, 17.5)
+        for (i, (r_a, mc)) in enumerate(((r_a1, 0.0), (r_a2, 4.0), (r_a3, 9.0), (r_a4, 17.5)))
+            Q[i, j] = _ebfm_utility(r_a, mc)
+            # Observable landings-only commercial rent net of enforcement cost (ignores seabirds & collapse)
+            Q_obs[i, j] = 14.5 * r_a.mean_yield - mc
+            # Latent axis 1: Cury (2011) one-third forage-base safety for seabirds & predators
+            Q_cury[i, j] = 1.0 - r_a.p_below_blim
+            # Latent axis 2: Forage-stock collapse avoidance probability
+            Q_nocollapse[i, j] = 1.0 - r_a.collapse_probability
+        end
     end
 
     pt = DecisionAnalysis.PayoffTable(actions, state_names, Q)
@@ -834,6 +842,63 @@ function run_transboundary_fisheries(; seed::Integer = 2026, kwargs...)
     evsi_audit = Float64(DecisionAnalysis.evsi(dp, exp_audit))
     enbs_audit = Float64(DecisionAnalysis.enbs(dp, exp_audit))
 
+    # Observable-outcome vs. latent-resilience side-effect audit:
+    # Directly observable commercial landings rent net of management cost vs. latent Cury (2011)
+    # one-third seabird forage-base safety and stock collapse avoidance.
+    belief_base = DecisionAnalysis.FiniteBelief(state_names, prior_base)
+    pt_obs = DecisionAnalysis.PayoffTable(actions, state_names, Q_obs)
+    pt_cury = DecisionAnalysis.PayoffTable(actions, state_names, Q_cury)
+    pt_nocollapse = DecisionAnalysis.PayoffTable(actions, state_names, Q_nocollapse)
+
+    # Hyperstable landings-only CPUE proxy (strict garbling of acoustic-trawl + VMS audit)
+    G_cpue = Float64[
+        0.66 0.58 0.54 0.44;
+        0.34 0.42 0.46 0.56
+    ]
+    exp_landings_cpue = DecisionAnalysis.garble(
+        exp_audit, G_cpue;
+        signals = [:cpue_high_obs, :cpue_low_obs]
+    )
+
+    resilience_audit = audit_resilience_side_effects(
+        pt_obs,
+        belief_base,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :cury_seabird_forage_floor,
+                "Fraction of years forage biomass stays above Cury one-third B_lim",
+                pt_cury;
+                threshold = 0.7,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.PersistenceResilience()
+            ),
+            ResilienceGuardrail(
+                :stock_collapse_avoidance,
+                "Forage-fish stock collapse avoidance probability",
+                pt_nocollapse;
+                threshold = 0.88,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.AsymptoticResilience()
+            ),
+        ];
+        observable_name = :commercial_landings_rent,
+        baseline = :no_intervention_fish_war,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :landings_cpue_only,
+                "Hyperstable commercial landings CPUE proxy",
+                exp_landings_cpue
+            ),
+            ProxyChannelSpec(
+                :acoustic_trawl_vms_audit,
+                "Joint acoustic-trawl survey + VMS/AIS compliance audit",
+                exp_audit
+            ),
+        ],
+        reference_experiment = exp_audit,
+        primary_resilience_axis = :cury_seabird_forage_floor
+    )
+
     metrics = Dict{Symbol, Float64}(
         :ecopath_forage_tl => tl.trophic_level[3],
         :ecopath_seabird_tl => tl.trophic_level[5],
@@ -886,7 +951,15 @@ function run_transboundary_fisheries(; seed::Integer = 2026, kwargs...)
         :mse_p_below_blim_fishwar => mse_war.p_below_blim,
         :expected_utility_recommended => maximum(meu_res.scores),
         :expected_gain_over_baseline =>
-            maximum(DecisionAnalysis.expected_gain_over_baseline(dp))
+            maximum(DecisionAnalysis.expected_gain_over_baseline(dp)),
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -925,6 +998,7 @@ function run_transboundary_fisheries(; seed::Integer = 2026, kwargs...)
             payoff_table = pt, problem = dp, credal_problem = dp_credal, meu_res,
             gamma_res, regret_res, exp_audit, rob_evpi,
         ),
+        resilience_audit = resilience_audit,
     )
 
     return CaseStudyResult(spec, recommended, metrics, stages, voi_summary)

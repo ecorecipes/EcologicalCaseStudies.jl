@@ -810,12 +810,24 @@ function run_bumblebee_microbiome(; seed::Integer = 2026, kwargs...)
     n_act = length(_CASE06_ACTIONS)
     n_st = length(state_labels)
     Q = Matrix{Float64}(undef, n_act, n_st)
+    Q_obs = Matrix{Float64}(undef, n_act, n_st)
+    Q_nontarget = Matrix{Float64}(undef, n_act, n_st)
+    Q_biosafety = Matrix{Float64}(undef, n_act, n_st)
     for (j, sp) in enumerate(state_params)
         for (i, a) in enumerate(_CASE06_ACTIONS)
-            Q[i, j] = _case06_evaluate_cell(
+            cell = _case06_evaluate_cell(
                 a, scen; clearance = sp.clr, retention12 = sp.ret,
                 metabolite_tox = sp.met, spillover = sp.spl
-            ).payoff
+            )
+            Q[i, j] = cell.payoff
+            # Observable focal B. terrestris colony KPI net of direct financial cost (blind to non-target guild & spillover)
+            Q_obs[i, j] = 42.0 * min(1.45, cell.lam_annual) + 14.0 * cell.b_terrestris_eq -
+                cell.cost_penalty
+            # Latent axis 1: Non-target sympatric pollinator guild equilibrium abundance
+            Q_nontarget[i, j] = cell.non_target_poll_eq
+            # Latent axis 2: Containment & metabolite biosafety margin
+            Q_biosafety[i, j] = a === :engineered_salvi_paratransgenesis ?
+                clamp(1.0 - sp.spl - (sp.met > 0.5 ? 0.35 : 0.0), 0.0, 1.0) : 1.0
         end
     end
 
@@ -924,6 +936,64 @@ function run_bumblebee_microbiome(; seed::Integer = 2026, kwargs...)
     evsi_ret = DecisionAnalysis.evsi(dp, exp_ret)
     rob_evsi_pk = DecisionAnalysis.robust_evsi(dp_credal, exp_pk)
 
+    # Observable-outcome vs. latent-resilience side-effect audit:
+    # Short-term focal Bombus terrestris colony KPI net of direct financial outlay vs.
+    # non-target sympatric pollinator guild intactness and spillover/metabolite biosafety.
+    belief_pooled = DecisionAnalysis.FiniteBelief(state_labels, pooled_prior)
+    pt_obs = DecisionAnalysis.PayoffTable(_CASE06_ACTIONS, state_labels, Q_obs)
+    pt_nontarget = DecisionAnalysis.PayoffTable(_CASE06_ACTIONS, state_labels, Q_nontarget)
+    pt_biosafety = DecisionAnalysis.PayoffTable(_CASE06_ACTIONS, state_labels, Q_biosafety)
+
+    # Passive colony head-count proxy (garbled relative to caged LC-MS/MS pharmacokinetics)
+    G_colony = Float64[
+        0.64 0.56 0.44 0.38;
+        0.36 0.44 0.56 0.62
+    ]
+    exp_colony_count = DecisionAnalysis.garble(
+        exp_pk, G_colony;
+        signals = [:colony_strong_obs, :colony_weak_obs]
+    )
+
+    nontarget_thresh = 0.5 * (minimum(Q_nontarget[2, :]) + maximum(Q_nontarget[1, :]))
+    resilience_audit = audit_resilience_side_effects(
+        pt_obs,
+        belief_pooled,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :nontarget_pollinator_intactness,
+                "Non-target sympatric pollinator guild equilibrium abundance",
+                pt_nontarget;
+                threshold = nontarget_thresh,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.StructuralStabilityResilience()
+            ),
+            ResilienceGuardrail(
+                :biosafety_containment_margin,
+                "Containment and non-toxic metabolite safety margin",
+                pt_biosafety;
+                threshold = 0.85,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.PersistenceResilience()
+            ),
+        ];
+        observable_name = :focal_colony_kpi,
+        baseline = :no_intervention,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :passive_colony_count,
+                "Field focal-colony head-count proxy",
+                exp_colony_count
+            ),
+            ProxyChannelSpec(
+                :caged_lcms_pk_assay,
+                "Caged LC-MS/MS haemolymph pharmacokinetics & toxicity assay",
+                exp_pk
+            ),
+        ],
+        reference_experiment = exp_pk,
+        primary_resilience_axis = :biosafety_containment_margin
+    )
+
     rec_action = _require_choice(meu_res)
 
     idx_phaseout = findfirst(==(:neonic_phaseout_floral_buffer), _CASE06_ACTIONS)
@@ -968,7 +1038,15 @@ function run_bumblebee_microbiome(; seed::Integer = 2026, kwargs...)
             infogap_res.robustness[idx_para],
         :evpi => evpi_val,
         :evsi_caged_pk_assay => evsi_pk,
-        :evsi_12wk_retention => evsi_ret
+        :evsi_12wk_retention => evsi_ret,
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1011,6 +1089,7 @@ function run_bumblebee_microbiome(; seed::Integer = 2026, kwargs...)
             robust_evpi = rob_evpi, robust_evsi_pk = rob_evsi_pk,
             experiments = (; caged_pk = exp_pk, microcolony_12wk = exp_ret),
         ),
+        resilience_audit = resilience_audit,
     )
 
     return CaseStudyResult(spec, rec_action, metrics, stages, voi_summary)

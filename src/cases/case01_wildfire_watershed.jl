@@ -1214,6 +1214,9 @@ function run_wildfire_watershed(; seed::Integer = 2026, kwargs...)
 
     # Evaluate physical payoffs across the 8 states using exact fire, resistance, PC, N_e, and auction outputs
     Q = Matrix{Float64}(undef, length(actions), length(state_names))
+    Q_obs = Matrix{Float64}(undef, length(actions), length(state_names))
+    Q_conn = Matrix{Float64}(undef, length(actions), length(state_names))
+    Q_ne = Matrix{Float64}(undef, length(actions), length(state_names))
     for (j, st) in enumerate(state_meta)
         dry_state = st.moist_trend < -0.01
         f_none = dry_state ? fire_base_dry : fire_base
@@ -1247,7 +1250,7 @@ function run_wildfire_watershed(; seed::Integer = 2026, kwargs...)
         vcg_eff = vcg_res.total_benefit / max(sum(benefits), 1.0e-6)
 
         # Evaluate post-fire PC & genetic retention for each fire outcome under state's resistance multiplier
-        function _state_eco_score(fire_obj, reserve_cov::Float64, extra_cost::Float64)
+        function _state_eco_eval(fire_obj, reserve_cov::Float64, extra_cost::Float64)
             rs_post = LandscapeDisturbance.post_fire_resistance(
                 res_prefire, fire_obj;
                 penalty_factor = st.res_mult -
@@ -1285,39 +1288,47 @@ function run_wildfire_watershed(; seed::Integer = 2026, kwargs...)
                 0.0, 1.25
             )
             hydro_damage = 2.8 * ro_s + 42.0 * burned_frac_s
-            return 95.0 * persist_proxy + 36.0 * ne_score - hydro_damage - extra_cost
+            score = 95.0 * persist_proxy + 36.0 * ne_score - hydro_damage - extra_cost
+            # Immediately observable fire-suppression KPI: unburned area & storm runoff avoidance net of cash outlay
+            obs_kpi = 100.0 * (1.0 - burned_frac_s) - 2.4 * ro_s - extra_cost
+            return (; score, obs_kpi, pc_rel, ne_ratio = ne_s / max(ne_short_thr, 1.0))
         end
 
-        Q[1, j] = _state_eco_score(f_none, 0.0, 0.0)
-        Q[2, j] = _state_eco_score(f_brk, 0.08, 6.0)
+        ev1 = _state_eco_eval(f_none, 0.0, 0.0)
+        ev2 = _state_eco_eval(f_brk, 0.08, 6.0)
         # Fixed-price reserve faces bid-shading/rent inefficiency and lacks mid-catchment fuel break
-        Q[3, j] = _state_eco_score(f_none, 0.48 * (1.0 - 0.55 * st.shading), 18.0)
+        ev3 = _state_eco_eval(f_none, 0.48 * (1.0 - 0.55 * st.shading), 18.0)
         # VCG truthful auction is immune to bid shading + targeted fuel breaks
-        Q[4, j] = _state_eco_score(
+        ev4 = _state_eco_eval(
             f_brk, 0.9 * vcg_eff,
             10.0 + 0.05 * vcg_res.total_payment
         )
         # Integrated adaptive watershed: prescribed thinning + fuel break + CVaR reserve + discriminatory/VCG mix
         # Highest upfront cost & exposed to bid shading on discriminatory tranche, strongest under severe drying
         mix_cov = 0.55 * vcg_eff + 0.45 * disc_eff
-        Q[5, j] = _state_eco_score(
+        ev5 = _state_eco_eval(
             f_cmb, mix_cov,
             24.5 + 0.06 * vcg_res.total_payment +
                 24.0 * st.shading
         )
+
+        for (i, ev) in enumerate((ev1, ev2, ev3, ev4, ev5))
+            Q[i, j] = ev.score
+            Q_obs[i, j] = ev.obs_kpi
+            Q_conn[i, j] = ev.pc_rel
+            Q_ne[i, j] = ev.ne_ratio
+        end
     end
 
     pt = DecisionAnalysis.PayoffTable(actions, state_names, Q)
     prior_base = Float64[0.14, 0.16, 0.1, 0.12, 0.1, 0.14, 0.1, 0.14]
     prior_pessimistic = Float64[0.05, 0.1, 0.05, 0.1, 0.1, 0.2, 0.15, 0.25]
     prior_benign = Float64[0.24, 0.12, 0.2, 0.1, 0.12, 0.08, 0.08, 0.06]
+    belief_base = DecisionAnalysis.FiniteBelief(state_names, prior_base)
 
     dp = DecisionAnalysis.DecisionProblem(
         pt,
-        DecisionAnalysis.FiniteBelief(
-            state_names,
-            prior_base
-        );
+        belief_base;
         baseline = :no_intervention
     )
     credal = DecisionAnalysis.CredalSet(
@@ -1360,6 +1371,64 @@ function run_wildfire_watershed(; seed::Integer = 2026, kwargs...)
     )
     evsi_study = Float64(DecisionAnalysis.evsi(dp, exp_study))
     enbs_study = Float64(DecisionAnalysis.enbs(dp, exp_study))
+
+    # Observable-outcome vs. latent-resilience side-effect audit:
+    # Immediate unburned-area / runoff KPI net of outlay vs. latent post-fire circuit-theoretic
+    # connectivity (PC ratio) and cutthroat trout bottleneck effective size (N_e / 100).
+    pt_obs = DecisionAnalysis.PayoffTable(actions, state_names, Q_obs)
+    pt_conn = DecisionAnalysis.PayoffTable(actions, state_names, Q_conn)
+    pt_ne = DecisionAnalysis.PayoffTable(actions, state_names, Q_ne)
+
+    # Passive satellite burn-scar proxy (garbled relative to PIT-telemetry + fuel-sensor study)
+    G_scar = Float64[
+        0.72 0.34 0.64 0.28;
+        0.28 0.66 0.36 0.72
+    ]
+    exp_burn_scar = DecisionAnalysis.garble(
+        exp_study, G_scar;
+        signals = [:low_scar_obs, :high_scar_obs]
+    )
+
+    conn_thresh = 0.5 * (minimum(Q_conn[4, :]) + maximum(Q_conn[1, :]))
+    ne_thresh = 0.5 * (minimum(Q_ne[4, :]) + maximum(Q_ne[1, :]))
+    resilience_audit = audit_resilience_side_effects(
+        pt_obs,
+        belief_base,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :postfire_connectivity_ratio,
+                "Post-fire probability-of-connectivity retention (PC_post / PC_pre)",
+                pt_conn;
+                threshold = conn_thresh,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.PersistenceResilience()
+            ),
+            ResilienceGuardrail(
+                :genetic_bottleneck_ne_ratio,
+                "Post-fire cutthroat trout effective size relative to Frankham N_e = 100",
+                pt_ne;
+                threshold = ne_thresh,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.EvolutionaryRescueResilience()
+            ),
+        ];
+        observable_name = :fire_suppression_kpi,
+        baseline = :no_intervention,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :satellite_burn_scar,
+                "Passive satellite burn-scar extent proxy",
+                exp_burn_scar
+            ),
+            ProxyChannelSpec(
+                :telemetry_and_fuel_sensors,
+                "Post-fire PIT-tag telemetry + fuel-moisture sensor study",
+                exp_study
+            ),
+        ],
+        reference_experiment = exp_study,
+        primary_resilience_axis = :postfire_connectivity_ratio
+    )
 
     metrics = Dict{Symbol, Float64}(
         :rothermel_ros_baseline_m_min => roth_base.ros,
@@ -1430,7 +1499,15 @@ function run_wildfire_watershed(; seed::Integer = 2026, kwargs...)
             disc_high_res.total_benefit,
         :expected_utility_recommended => maximum(meu_res.scores),
         :expected_gain_over_baseline =>
-            maximum(DecisionAnalysis.expected_gain_over_baseline(dp))
+            maximum(DecisionAnalysis.expected_gain_over_baseline(dp)),
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1474,6 +1551,7 @@ function run_wildfire_watershed(; seed::Integer = 2026, kwargs...)
             payoff_table = pt, problem = dp, credal_problem = dp_credal, meu_res,
             gamma_res, regret_res, exp_study, rob_evpi,
         ),
+        resilience_audit = resilience_audit,
     )
 
     return CaseStudyResult(spec, recommended, metrics, stages, voi_summary)

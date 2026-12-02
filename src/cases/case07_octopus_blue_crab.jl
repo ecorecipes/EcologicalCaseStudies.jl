@@ -764,12 +764,23 @@ function run_octopus_blue_crab(; seed::Integer = 2026, kwargs...)
     n_act = length(_CASE07_ACTIONS)
     n_st = length(state_labels)
     Q = Matrix{Float64}(undef, n_act, n_st)
+    Q_obs = Matrix{Float64}(undef, n_act, n_st)
+    Q_hydra = Matrix{Float64}(undef, n_act, n_st)
+    Q_recov = Matrix{Float64}(undef, n_act, n_st)
     for (j, sp) in enumerate(state_params)
         for (i, a) in enumerate(_CASE07_ACTIONS)
-            Q[i, j] = _case07_simulate_ode(
+            ode_ev = _case07_simulate_ode(
                 a, scen; kappa = sp.kappa, I_J = sp.I_J,
                 overlap = sp.overlap
-            ).payoff
+            )
+            Q[i, j] = ode_ev.payoff
+            # Observable short-term adult-crab removal & landings KPI net of outlay (blind to juvenile Hydra rebound)
+            Q_obs[i, j] = 14.0 * max(0.0, 2.4 - ode_ev.final_adults) +
+                0.55 * ode_ev.mean_clams - ode_ev.cost
+            # Latent axis 1: Hydra juvenile-rebound suppression margin (-peak juvenile surge)
+            Q_hydra[i, j] = -ode_ev.peak_juv
+            # Latent axis 2: Clam-bed recovery resilience margin (1 - normalized recovery debt)
+            Q_recov[i, j] = 1.0 - ode_ev.recovery_debt
         end
     end
 
@@ -949,6 +960,60 @@ function run_octopus_blue_crab(; seed::Integer = 2026, kwargs...)
     idx_trap = findfirst(==(:adult_biased_crab_trapping), _CASE07_ACTIONS)
     idx_comb = findfirst(==(:inlet_targeted_combined), _CASE07_ACTIONS)
 
+    # Observable-outcome vs. latent-resilience side-effect audit:
+    # Immediate adult-crab removal & landings KPI vs. latent Hydra juvenile-surge suppression
+    # and clam-bed recovery resilience.
+    belief_base = DecisionAnalysis.FiniteBelief(state_labels, prior_probs)
+    pt_obs = DecisionAnalysis.PayoffTable(_CASE07_ACTIONS, state_labels, Q_obs)
+    pt_hydra = DecisionAnalysis.PayoffTable(_CASE07_ACTIONS, state_labels, Q_hydra)
+    pt_recov = DecisionAnalysis.PayoffTable(_CASE07_ACTIONS, state_labels, Q_recov)
+
+    hydra_thresh = 0.5 * (minimum(Q_hydra[idx_comb, :]) + minimum(Q_hydra[idx_trap, :]))
+    recov_thresh = 0.5 * (minimum(Q_recov[idx_comb, :]) + minimum(Q_recov[1, :]))
+    resilience_audit = audit_resilience_side_effects(
+        pt_obs,
+        belief_base,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :hydra_juvenile_suppression,
+                "Hydra juvenile-rebound suppression margin (-peak juvenile surge)",
+                pt_hydra;
+                threshold = hydra_thresh,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.TransientReactivity()
+            ),
+            ResilienceGuardrail(
+                :clam_bed_recovery_margin,
+                "Clam-bed recovery resilience margin (1 - normalized recovery debt)",
+                pt_recov;
+                threshold = recov_thresh,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.RecoveryDebtResilience()
+            ),
+        ];
+        observable_name = :adult_crab_removal_kpi,
+        baseline = :no_intervention,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :uncorrected_d15n_proxy,
+                "Uncorrected delta15N stable-isotope diet proxy (Prado2024)",
+                exp_d15n
+            ),
+            ProxyChannelSpec(
+                :open_adriatic_plankton_tow,
+                "High-MI / low-EVSI open-Adriatic plankton tow survey",
+                exp_plankt
+            ),
+            ProxyChannelSpec(
+                :juvenile_trap_ratio_baci,
+                "Juvenile trap-ratio BACI Hydra survey",
+                exp_trap
+            ),
+        ],
+        reference_experiment = exp_trap,
+        primary_resilience_axis = :hydra_juvenile_suppression
+    )
+
     metrics = Dict{Symbol, Float64}(
         :foodweb_connectance => fw_conn,
         :foodweb_octopus_trophic_level => fw_tls[4],
@@ -989,7 +1054,15 @@ function run_octopus_blue_crab(; seed::Integer = 2026, kwargs...)
         :mdp_optimal_mean_value => mean(mdp_opt.values),
         :mdp_adaptive_gain => adaptive_gain,
         :evpi => evpi_val,
-        :evmi_hydra => evmi_hydra.value
+        :evmi_hydra => evmi_hydra.value,
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1047,6 +1120,7 @@ function run_octopus_blue_crab(; seed::Integer = 2026, kwargs...)
             problem = dp, meu = meu_res, cvar10 = cvar_res, minimax_regret = mmr_res,
             evmi_hydra = evmi_hydra,
         ),
+        resilience_audit = resilience_audit,
     )
 
     return CaseStudyResult(spec, rec_action, metrics, stages, voi_summary)

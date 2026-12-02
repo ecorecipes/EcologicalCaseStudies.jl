@@ -136,6 +136,15 @@ end
         # Scenario override sensitivity
         res_high_graft = run_ash_dieback(; seed = 2026, pva_reps = 40, rna_graft_efficacy = 0.85)
         @test isfinite(res_high_graft.metrics[:expected_utility_recommended])
+
+        # Resilience side-effect audit (fast_flowering_breeding breaches veteran obligate floor)
+        aud05 = res.stages.resilience_audit
+        @test aud05 isa ResilienceSideEffectAudit
+        @test aud05.coerced_resilience_detected
+        @test aud05.guardrailed_feasible
+        @test aud05.guardrailed_pure_action === :mature_tree_ribozyme_graft
+        @test 0.0 < aud05.shadow_cost_mixed <= aud05.shadow_cost_pure + 1.0e-8
+        @test res.metrics[:audit_proxy_deficiency] > 0.2
     end
 
     # =========================================================================
@@ -242,6 +251,15 @@ end
             res.voi_summary[:robust_evpi_lower] > 0.0
         @test res.voi_summary[:evppi_in_vivo_clearance] > 0.0
         @test res.metrics[:evsi_caged_pk_assay] > 0.0
+
+        # Resilience side-effect audit (neonic phase-out aligns observable KPI & latent guardrails)
+        aud06 = res.stages.resilience_audit
+        @test aud06 isa ResilienceSideEffectAudit
+        @test !aud06.coerced_resilience_detected
+        @test aud06.guardrailed_feasible
+        @test aud06.guardrailed_pure_action === :neonic_phaseout_floral_buffer
+        @test aud06.shadow_cost_mixed == 0.0
+        @test res.metrics[:audit_proxy_deficiency] > 0.2
     end
 
     # =========================================================================
@@ -343,6 +361,16 @@ end
         @test res.metrics[:mdp_adaptive_gain] > 0.0
         @test res.metrics[:mdp_optimal_mean_value] > 0.0
         @test length(res.stages.adaptive.optimal_policy.policy) == 4
+
+        # Resilience side-effect audit (adult trapping breaches Hydra juvenile-rebound guardrail)
+        aud07 = res.stages.resilience_audit
+        @test aud07 isa ResilienceSideEffectAudit
+        @test aud07.coerced_resilience_detected
+        @test aud07.guardrailed_feasible
+        @test aud07.naive_action === :adult_biased_crab_trapping
+        @test aud07.guardrailed_pure_action === :inlet_targeted_combined
+        @test 0.0 < aud07.shadow_cost_mixed <= aud07.shadow_cost_pure + 1.0e-8
+        @test res.metrics[:audit_proxy_deficiency] > 0.2
     end
 
     # =========================================================================
@@ -457,5 +485,15 @@ end
         @test res.metrics[:evpi] > 0.0
         @test res.metrics[:evsi_hydro_pilot] > res.metrics[:evsi_wolf_census]
         @test res.metrics[:evsi_hydro_pilot] > 1.0
+
+        # Resilience side-effect audit (wolf protection alone breaches willow hysteresis & NRM F_ST)
+        aud08 = res.stages.resilience_audit
+        @test aud08 isa ResilienceSideEffectAudit
+        @test aud08.coerced_resilience_detected
+        @test aud08.guardrailed_feasible
+        @test aud08.naive_action === :wolf_protection_only
+        @test aud08.guardrailed_pure_action === :wolf_plus_bda_hydrological_restoration
+        @test 0.0 < aud08.shadow_cost_mixed <= aud08.shadow_cost_pure + 1.0e-8
+        @test res.metrics[:audit_proxy_deficiency] > 0.2
     end
 end

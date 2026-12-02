@@ -1061,6 +1061,9 @@ function run_uk_beavers(; seed::Integer = 2026, n_pva_reps::Integer = 250, kwarg
     viability_a69_base = 0.08 * viability_narrow + 0.92 * viability_rescued
 
     Q = Matrix{Float64}(undef, length(actions), length(states))
+    Q_obs = Matrix{Float64}(undef, length(actions), length(states))
+    Q_salmon = Matrix{Float64}(undef, length(actions), length(states))
+    Q_genviab = Matrix{Float64}(undef, length(actions), length(states))
     for (j, st) in enumerate(state_params)
         ext_nfm = 105.0 * st.ext_att
         # Salmonid migration penalty when cascade passage is low (mitigated by flow devices/notching)
@@ -1100,6 +1103,28 @@ function run_uk_beavers(; seed::Integer = 2026, n_pva_reps::Integer = 250, kwarg
                 1.08 * sed_nutr_val + pool_fish_bonus
         ) -
             salmon_pen_mit - ag_dmg_pes - 19.6
+
+        # Short-term observable flood-attenuation & wetland KPI net of direct programme outlay
+        # (ignores unmitigated salmonid barrier loss & multi-decade founder inbreeding!)
+        Q_obs[1, j] = 0.0
+        Q_obs[2, j] = 0.85 * small_nfm_val + 0.85 * biodiv_val + 0.8 * sed_nutr_val - 2.0
+        Q_obs[3, j] = small_nfm_val + biodiv_val + sed_nutr_val - 4.0
+        Q_obs[4, j] = 1.06 * small_nfm_val + 1.1 * biodiv_val + 1.05 * sed_nutr_val - 14.5
+        Q_obs[5, j] = 1.1 * small_nfm_val + 1.15 * biodiv_val + 1.08 * sed_nutr_val - 19.6
+
+        # Latent axis 1: Diadromous salmonid migratory connectivity index
+        Q_salmon[1, j] = 1.0
+        Q_salmon[2, j] = st.fish_pass
+        Q_salmon[3, j] = 0.22 + 0.78 * st.fish_pass
+        Q_salmon[4, j] = 0.78 + 0.22 * st.fish_pass
+        Q_salmon[5, j] = 0.78 + 0.22 * st.fish_pass
+
+        # Latent axis 2: 40-year beaver demographic-genetic persistence viability
+        Q_genviab[1, j] = 0.0
+        Q_genviab[2, j] = viability_narrow
+        Q_genviab[3, j] = viability_a69_base
+        Q_genviab[4, j] = viability_a69_base
+        Q_genviab[5, j] = viability_rescued
     end
 
     # Baseline prior reflecting literature weights (p_ext_high=0.30, p_fish_pass=0.65, p_cost_high=0.45)
@@ -1166,6 +1191,62 @@ function run_uk_beavers(; seed::Integer = 2026, n_pva_reps::Integer = 250, kwarg
     evsi_monitor = DecisionAnalysis.evsi(dp, exp_monitor)
     enbs_monitor = DecisionAnalysis.enbs(dp, exp_monitor)
 
+    # Observable-outcome vs. latent-resilience side-effect audit:
+    # Short-term small-storm flood-attenuation & wetland KPI net of outlay vs. latent
+    # diadromous salmonid migratory connectivity and 40-year founder genetic viability.
+    pt_obs = DecisionAnalysis.PayoffTable(actions, states, Q_obs)
+    pt_salmon = DecisionAnalysis.PayoffTable(actions, states, Q_salmon)
+    pt_genviab = DecisionAnalysis.PayoffTable(actions, states, Q_genviab)
+
+    # Passive aerial dam-count proxy (garbled relative to PIT-tag salmonid telemetry + farm audit)
+    G_dam = Float64[
+        0.58 0.52 0.46 0.4;
+        0.42 0.48 0.54 0.6
+    ]
+    exp_dam_count = DecisionAnalysis.garble(
+        exp_monitor, G_dam;
+        signals = [:few_dams_obs, :many_dams_obs]
+    )
+
+    resilience_audit = audit_resilience_side_effects(
+        pt_obs,
+        belief,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :salmonid_migratory_connectivity,
+                "Diadromous salmonid migratory passage index across beaver dam cascade",
+                pt_salmon;
+                threshold = 0.8,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.StructuralStabilityResilience()
+            ),
+            ResilienceGuardrail(
+                :founder_genetic_viability,
+                "40-year beaver demographic-genetic persistence probability",
+                pt_genviab;
+                threshold = 0.85,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.PersistenceResilience()
+            ),
+        ];
+        observable_name = :small_storm_nfm_kpi,
+        baseline = :no_intervention,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :aerial_dam_count,
+                "Passive aerial beaver-dam count proxy",
+                exp_dam_count
+            ),
+            ProxyChannelSpec(
+                :pit_telemetry_and_farm_audit,
+                "PIT-tag salmonid telemetry + farm economic audit",
+                exp_monitor
+            ),
+        ],
+        reference_experiment = exp_monitor,
+        primary_resilience_axis = :salmonid_migratory_connectivity
+    )
+
     decision_stage = (;
         payoff = payoff,
         problem = dp,
@@ -1209,7 +1290,15 @@ function run_uk_beavers(; seed::Integer = 2026, n_pva_reps::Integer = 250, kwarg
         :planned_reaches_selected =>
             Float64(planning_stage.n_selected),
         :pes_regulator_welfare => pes_menu.regulator_welfare,
-        :best_expected_utility => maximum(res_meu.scores)
+        :best_expected_utility => maximum(res_meu.scores),
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1236,6 +1325,7 @@ function run_uk_beavers(; seed::Integer = 2026, n_pva_reps::Integer = 250, kwarg
             planning = planning_stage,
             governance = governance_stage,
             decision = decision_stage,
+            resilience_audit = resilience_audit,
         ),
         voi_summary
     )

@@ -31,9 +31,9 @@ To keep core installation pure MIT and fast to load, six optional specialist bri
 
 ## Auditing Observable Outcomes vs. Latent Resilience Side-Effects
 
-Resilience is latent, plural (*"of what, to what?"*), and vulnerable to **coerced resilience** when interventions are optimised solely on measurable short-term outcomes. Rather than putting unobservable resilience into a scalar utility function, [`audit_resilience_side_effects`](@ref) keeps the objective strictly in measurable outcome units (`PayoffTable`), enforces probabilistic Safe Minimum Standards ([`ResilienceGuardrail`](@ref)) via `DecisionAnalysis.constrained_policy_model`, reports the exact mixed and pure **shadow cost of resilience** ([`shadow_cost_curve`](@ref)), and audits monitoring proxies (`ProxyChannelSpec`) via Blackwell `deficiency`, `is_garbling`, and `evsi`.
+Resilience is latent, plural (*"of what, to what?"*), and vulnerable to **coerced resilience** when interventions are optimised solely on measurable short-term outcomes. Rather than putting unobservable resilience into a scalar utility function, [`audit_resilience_side_effects`](@ref) delegates to `DecisionAnalysis.jl v0.1.3`'s Lean-4.30-verified guardrail engine (`ChanceGuardrail`, `guardrail_audit`, `proxy_monitor_bound`), keeping the objective strictly in measurable outcome units (`PayoffTable`), enforcing probabilistic Safe Minimum Standards ([`ResilienceGuardrail`](@ref)), reporting exact mixed and pure **shadow costs of resilience** ([`shadow_cost_curve`](@ref)), and auditing monitoring proxies (`ProxyChannelSpec`) via Blackwell `deficiency`, `is_garbling`, and `evsi`.
 
-ARIA Cases `04`, `11`, `12`, `13`, `14`, and the flagship synthesis Case `15` (`:resilience_side_effects`) all populate `result.stages.resilience_audit::ResilienceSideEffectAudit` and `:audit_*` entries in `result.metrics`.
+All **15 / 15** case studies populate `result.stages.resilience_audit::ResilienceSideEffectAudit` and `:audit_*` entries in `result.metrics`. See the [ARIA Policy Brief](policy_brief.md) for the full cross-ecosystem synthesis table and programme-design recommendations.
 
 ## Reproducing Tutorials and Citation Audits
 

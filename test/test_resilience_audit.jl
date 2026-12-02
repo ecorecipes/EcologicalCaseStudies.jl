@@ -4,6 +4,9 @@ using DecisionAnalysis
 using EcologicalInterfaces
 
 @testset "ResilienceSideEffectAudit Helper Layer" begin
+    # Zero export clash with DecisionAnalysis.jl v0.1.3 upstream guardrail engine
+    @test EcologicalCaseStudies.shadow_cost_curve === DecisionAnalysis.shadow_cost_curve
+
     actions = [:baseline, :coerced_yield, :guardrailed_mix, :precautionary]
     states = [:calm_deep, :calm_shallow, :shock_deep, :shock_shallow]
     belief = DecisionAnalysis.FiniteBelief(states, [0.35, 0.25, 0.2, 0.2])

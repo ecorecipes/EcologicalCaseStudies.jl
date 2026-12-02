@@ -752,9 +752,25 @@ function run_yellowstone_wolves(; seed::Integer = 2026, kwargs...)
     n_act = length(_CASE08_ACTIONS)
     n_st = length(state_labels)
     Q = Matrix{Float64}(undef, n_act, n_st)
+    Q_obs = Matrix{Float64}(undef, n_act, n_st)
+    Q_willow = Matrix{Float64}(undef, n_act, n_st)
+    Q_genconn = Matrix{Float64}(undef, n_act, n_st)
     for (j, (cm, gf, bf)) in enumerate(state_tuples)
         for (i, a) in enumerate(_CASE08_ACTIONS)
-            Q[i, j] = _case08_evaluate_cell(a, cm, gf, bf, scen).payoff
+            ev = _case08_evaluate_cell(a, cm, gf, bf, scen)
+            Q[i, j] = ev.payoff
+            # Short-term observable agency KPI: wolf-count/conflict-budget score blind to incised-stream willow lock-in & F_ST
+            obs_cost = a === :wolf_protection_only ? 18.0 :
+                (
+                    a === :boundary_harvest_compensation ? 20.0 :
+                    (a === :nonlethal_corridor_protection ? 19.0 : 36.5)
+                )
+            obs_wolf_index = a === :boundary_harvest_compensation ? 44.0 : 52.0
+            Q_obs[i, j] = obs_wolf_index - obs_cost + (bf === :strong_bison_grazing ? -2.0 : 2.0)
+            # Latent axis 1: 25-year willow height relative to 2.0 m browse-escape threshold (Hobbs2024)
+            Q_willow[i, j] = ev.willow_final
+            # Latent axis 2: Northern Rocky Mountains metapopulation genetic connectivity (1 - F_ST)
+            Q_genconn[i, j] = 1.0 - ev.fst
         end
     end
 
@@ -828,6 +844,53 @@ function run_yellowstone_wolves(; seed::Integer = 2026, kwargs...)
     evsi_wolf_census = DecisionAnalysis.evsi(dp, exp_wolf_census)
     evsi_hydro_pilot = DecisionAnalysis.evsi(dp, exp_hydro_pilot)
 
+    # Observable-outcome vs. latent-resilience side-effect audit:
+    # Short-term wolf-count & budget KPI vs. latent 25-year willow basin escape height
+    # (Hobbs2024 hydrological hysteresis) and NRM metapopulation genetic connectivity (1 - F_ST).
+    belief_base = DecisionAnalysis.FiniteBelief(state_labels, prior_probs)
+    pt_obs = DecisionAnalysis.PayoffTable(_CASE08_ACTIONS, state_labels, Q_obs)
+    pt_willow = DecisionAnalysis.PayoffTable(_CASE08_ACTIONS, state_labels, Q_willow)
+    pt_genconn = DecisionAnalysis.PayoffTable(_CASE08_ACTIONS, state_labels, Q_genconn)
+
+    resilience_audit = audit_resilience_side_effects(
+        pt_obs,
+        belief_base,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :willow_basin_escape_height,
+                "25-year riparian willow height above 2.0 m browse-escape threshold",
+                pt_willow;
+                threshold = scen.willow_escape_height_m,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.AsymptoticResilience()
+            ),
+            ResilienceGuardrail(
+                :nrm_genetic_connectivity,
+                "Northern Rocky Mountains metapopulation genetic connectivity (1 - F_ST)",
+                pt_genconn;
+                threshold = 0.9,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.EvolutionaryRescueResilience()
+            ),
+        ];
+        observable_name = :agency_budget_wolf_kpi,
+        baseline = :wolf_protection_only,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :winter_wolf_census,
+                "Passive winter wolf-density & scat count survey",
+                exp_wolf_census
+            ),
+            ProxyChannelSpec(
+                :baci_piezometer_bda_pilot,
+                "BACI piezometer + beaver-dam analogue hydrological pilot",
+                exp_hydro_pilot
+            ),
+        ],
+        reference_experiment = exp_hydro_pilot,
+        primary_resilience_axis = :willow_basin_escape_height
+    )
+
     rec_action = _require_choice(meu_res)
     barrier_incised = isfinite(pot_wolf_incised.barrier) ? pot_wolf_incised.barrier : 0.0
     kramers_incised = isempty(pot_wolf_incised.barriers) ? NaN :
@@ -872,7 +935,15 @@ function run_yellowstone_wolves(; seed::Integer = 2026, kwargs...)
         :evpi => evpi_val,
         :evmi_cascade_vs_hysteresis => evmi_cascade.value,
         :evsi_wolf_census => evsi_wolf_census,
-        :evsi_hydro_pilot => evsi_hydro_pilot
+        :evsi_hydro_pilot => evsi_hydro_pilot,
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -922,6 +993,7 @@ function run_yellowstone_wolves(; seed::Integer = 2026, kwargs...)
                 hydro_pilot = exp_hydro_pilot,
             ),
         ),
+        resilience_audit = resilience_audit,
     )
 
     return CaseStudyResult(spec, rec_action, metrics, stages, voi_summary)

@@ -11,7 +11,7 @@ using BipartiteEcologicalNetworks: BipartiteEcologicalNetworks
 using CellularAutomataCore: CellularAutomataCore
 using CommunityMatrices: CommunityMatrices
 using ConservationPlanning: ConservationPlanning
-using DecisionAnalysis: DecisionAnalysis
+using DecisionAnalysis: DecisionAnalysis, shadow_cost_curve
 using Distributions: Distributions
 using DynamicalResilience: DynamicalResilience
 using EcologicalDistributionModels: EcologicalDistributionModels

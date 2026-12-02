@@ -996,6 +996,9 @@ function run_oak_woodlands(; seed::Integer = 2026, kwargs...)::CaseStudyResult
     probs ./= sum(probs)
 
     Q = Matrix{Float64}(undef, length(actions), length(states))
+    Q_obs = Matrix{Float64}(undef, length(actions), length(states))
+    Q_phyllo = Matrix{Float64}(undef, length(actions), length(states))
+    Q_recov = Matrix{Float64}(undef, length(actions), length(states))
     drought_lift_aridity = 0.08 + 0.24 * sc.site_aridity  # Puertolas2024 aridity conditioning
     stunt_expected_drag = sc.nursery_overdose_risk * 0.42 * sc.constitutive_rgr_cost
     nontarget_elicitor = sc.nontarget_penalty_weight * sc.phyllosphere_shift
@@ -1096,6 +1099,28 @@ function run_oak_woodlands(; seed::Integer = 2026, kwargs...)::CaseStudyResult
         Q[4, j] = surv_comb_noqc - 0.085 - nontarget_elicitor
         Q[5, j] = surv_comb_qc - 0.085 - sc.qc_diagnostic_cost - 0.75 * nontarget_elicitor
         Q[6, j] = surv_fung - 0.11 - nontarget_fungicide
+
+        # Short-term observable nursery survival & mildew-knockdown KPI net of direct cash cost
+        # (ignores non-target phyllosphere/mycorrhizal damage and multi-season recovery debt!)
+        Q_obs[1, j] = surv_none
+        Q_obs[2, j] = surv_speed - 0.045
+        Q_obs[3, j] = surv_imp - 0.055
+        Q_obs[4, j] = surv_comb_noqc - 0.085
+        Q_obs[5, j] = surv_comb_qc - 0.085 - sc.qc_diagnostic_cost
+        Q_obs[6, j] = surv_fung - 0.045
+
+        # Latent axis 1: Non-target phyllosphere & mycorrhizal microbiome intactness
+        Q_phyllo[1, j] = 1.0
+        Q_phyllo[2, j] = 0.98
+        Q_phyllo[3, j] = clamp(1.0 - sc.phyllosphere_shift, 0.2, 1.0)
+        Q_phyllo[4, j] = clamp(1.0 - sc.phyllosphere_shift - 0.06 * max(0.0, -xtalk), 0.2, 1.0)
+        Q_phyllo[5, j] = clamp(1.0 - 0.75 * sc.phyllosphere_shift, 0.2, 1.0)
+        Q_phyllo[6, j] = 0.55
+
+        # Latent axis 2: Multi-season cohort recovery resilience (1 - fractional recovery debt)
+        for (i, tr) in enumerate((t_none, t_speed, t_imp, t_comb_noqc, t_comb_qc, t_fung))
+            Q_recov[i, j] = 1.0 - ResilienceCore.recovery_debt(tr).fractional
+        end
     end
 
     payoff = DecisionAnalysis.PayoffTable(actions, states, Q)
@@ -1193,6 +1218,63 @@ function run_oak_woodlands(; seed::Integer = 2026, kwargs...)::CaseStudyResult
         rule = DecisionAnalysis.GammaMaximin()
     )
 
+    # Observable-outcome vs. latent-resilience side-effect audit:
+    # Short-term observable seedling survival & mildew-knockdown KPI net of cash cost vs.
+    # non-target phyllosphere/mycorrhizal intactness and multi-season cohort recovery resilience.
+    pt_obs = DecisionAnalysis.PayoffTable(actions, states, Q_obs)
+    pt_phyllo = DecisionAnalysis.PayoffTable(actions, states, Q_phyllo)
+    pt_recov = DecisionAnalysis.PayoffTable(actions, states, Q_recov)
+
+    # Passive nursery leaf-score proxy (garbled relative to factorial glasshouse + storage assay)
+    G_leaf = Float64[
+        0.58 0.54 0.46 0.42;
+        0.42 0.46 0.54 0.58
+    ]
+    exp_leaf_score = DecisionAnalysis.garble(
+        exp_factorial, G_leaf;
+        signals = [:clean_leaves_obs, :mildewed_leaves_obs]
+    )
+
+    recov_thresh = 0.5 * (minimum(Q_recov[5, :]) + maximum(Q_recov[1, :]))
+    resilience_audit = audit_resilience_side_effects(
+        pt_obs,
+        belief,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :phyllosphere_biodiversity_intactness,
+                "Non-target phyllosphere and mycorrhizal microbiome intactness",
+                pt_phyllo;
+                threshold = 0.85,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.StructuralStabilityResilience()
+            ),
+            ResilienceGuardrail(
+                :cohort_recovery_resilience,
+                "Multi-season oak cohort recovery resilience (1 - recovery debt)",
+                pt_recov;
+                threshold = recov_thresh,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.RecoveryDebtResilience()
+            ),
+        ];
+        observable_name = :nursery_survival_kpi,
+        baseline = :no_intervention,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :passive_leaf_score,
+                "Passive nursery visual leaf-score proxy",
+                exp_leaf_score
+            ),
+            ProxyChannelSpec(
+                :factorial_glasshouse_storage_assay,
+                "Factorial glasshouse + recalcitrant storage assay",
+                exp_factorial
+            ),
+        ],
+        reference_experiment = exp_factorial,
+        primary_resilience_axis = :cohort_recovery_resilience
+    )
+
     decision_stage = (
         payoff = payoff,
         belief = belief,
@@ -1242,7 +1324,15 @@ function run_oak_woodlands(; seed::Integer = 2026, kwargs...)::CaseStudyResult
         :qc_mutual_information_bits => qc_mi_bits,
         :field_baci_power => baci_field.power,
         :adaptive_structural_evpi => am_evpi.evpi,
-        :expected_utility_recommended => maximum(res_eu.scores)
+        :expected_utility_recommended => maximum(res_eu.scores),
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1272,6 +1362,7 @@ function run_oak_woodlands(; seed::Integer = 2026, kwargs...)::CaseStudyResult
         monitoring = monitoring_stage,
         adaptive = adaptive_stage,
         decision = decision_stage,
+        resilience_audit = resilience_audit,
     )
 
     return CaseStudyResult(

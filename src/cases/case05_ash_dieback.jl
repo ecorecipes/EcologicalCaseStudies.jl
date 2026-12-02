@@ -879,6 +879,9 @@ function run_ash_dieback(; seed::Integer = 2026, kwargs...)
     n_act = length(_CASE05_ACTIONS)
     n_st = length(state_labels)
     Q = Matrix{Float64}(undef, n_act, n_st)
+    Q_obs = Matrix{Float64}(undef, n_act, n_st)
+    Q_sap = Matrix{Float64}(undef, n_act, n_st)
+    Q_ob = Matrix{Float64}(undef, n_act, n_st)
     for (j, sp) in enumerate(state_params)
         for (i, a) in enumerate(_CASE05_ACTIONS)
             ev = _case05_evaluate_action(
@@ -886,6 +889,12 @@ function run_ash_dieback(; seed::Integer = 2026, kwargs...)
                 graft_eff = sp.graft
             )
             Q[i, j] = ev.payoff
+            # Observable short-term forestry canopy KPI net of programme cost (blind to saprotrophs & obligate species)
+            Q_obs[i, j] = 34.0 * min(1.15, ev.canopy_retention) - 32.0 * ev.cost_index
+            # Latent axis 1: Litter-saprotroph decomposition intactness
+            Q_sap[i, j] = ev.saprotroph_intactness
+            # Latent axis 2: Obligate veteran-ash biodiversity intactness (Mitchell2014)
+            Q_ob[i, j] = ev.obligate_intactness
         end
     end
 
@@ -991,6 +1000,53 @@ function run_ash_dieback(; seed::Integer = 2026, kwargs...)
     evsi_inplanta = DecisionAnalysis.evsi(dp, exp_inplanta_litter)
     evsi_graft = DecisionAnalysis.evsi(dp, exp_graft_trial)
 
+    # Observable-outcome vs. latent-resilience side-effect audit:
+    # Short-term observable forestry canopy retention net of cost vs. latent rachis
+    # saprotroph decomposition intactness and obligate veteran-ash biodiversity.
+    belief_base = DecisionAnalysis.FiniteBelief(state_labels, prior_probs)
+    pt_obs = DecisionAnalysis.PayoffTable(_CASE05_ACTIONS, state_labels, Q_obs)
+    pt_sap = DecisionAnalysis.PayoffTable(_CASE05_ACTIONS, state_labels, Q_sap)
+    pt_ob = DecisionAnalysis.PayoffTable(_CASE05_ACTIONS, state_labels, Q_ob)
+
+    resilience_audit = audit_resilience_side_effects(
+        pt_obs,
+        belief_base,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :saprotroph_litter_intactness,
+                "Rachis litter-saprotroph decomposition intactness",
+                pt_sap;
+                threshold = 0.85,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.StructuralStabilityResilience()
+            ),
+            ResilienceGuardrail(
+                :obligate_veteran_biodiversity,
+                "Obligate veteran-ash biodiversity intactness (Mitchell2014)",
+                pt_ob;
+                threshold = 0.35,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.PersistenceResilience()
+            ),
+        ];
+        observable_name = :forestry_canopy_kpi,
+        baseline = :no_intervention,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :regulatory_soil_dt50,
+                "Standard regulatory soil DT50 assay (Dubelman2014)",
+                exp_soil_dt50
+            ),
+            ProxyChannelSpec(
+                :inplanta_litterbag_assay,
+                "Field in-planta sRNA persistence + rachis litterbag bioassay",
+                exp_inplanta_litter
+            ),
+        ],
+        reference_experiment = exp_inplanta_litter,
+        primary_resilience_axis = :saprotroph_litter_intactness
+    )
+
     rec_action = _require_choice(meu_res)
     rec_eval = action_evals[rec_action]
 
@@ -1027,7 +1083,15 @@ function run_ash_dieback(; seed::Integer = 2026, kwargs...)
         :evpi => evpi_val,
         :evsi_soil_dt50 => evsi_soil,
         :evsi_inplanta_litter => evsi_inplanta,
-        :evsi_graft_trial => evsi_graft
+        :evsi_graft_trial => evsi_graft,
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1089,6 +1153,7 @@ function run_ash_dieback(; seed::Integer = 2026, kwargs...)
                 graft_trial = exp_graft_trial,
             ),
         ),
+        resilience_audit = resilience_audit,
     )
 
     return CaseStudyResult(spec, rec_action, metrics, stages, voi_summary)

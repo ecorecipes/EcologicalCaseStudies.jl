@@ -25,6 +25,7 @@ end
 
 pages = Any[
     "Home" => "index.md", "User Guide" => "guide.md",
+    "ARIA Policy Brief" => "policy_brief.md",
     "Evidence & Knowledge Gaps" => "evidence.md",
 ]
 tutorials = tutorial_pages()

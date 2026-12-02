@@ -71,6 +71,14 @@ function _check_finite_and_deterministic(run_fn; seed::Int = 2026)
     end
     @test r1.voi_summary[:evpi] >= -1.0e-12
     @test elapsed < 20.0
+    aud = r1.stages.resilience_audit
+    @test aud isa ResilienceSideEffectAudit
+    @test aud.guardrailed_feasible
+    @test aud.guardrailed_pure_action !== nothing
+    @test 0.0 <= aud.shadow_cost_mixed <= aud.shadow_cost_pure + 1.0e-8
+    @test haskey(r1.metrics, :audit_coerced_resilience)
+    @test r1.metrics[:audit_guardrailed_feasible] == 1.0
+    @test haskey(r1.metrics, :audit_proxy_deficiency)
     return r1, elapsed
 end
 

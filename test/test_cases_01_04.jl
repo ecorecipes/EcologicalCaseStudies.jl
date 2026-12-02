@@ -59,6 +59,19 @@ function _check_result_common(res::CaseStudyResult, expected_id::Symbol)
     @test all(isfinite, values(res.voi_summary))
     @test haskey(res.voi_summary, :evpi)
     @test res.voi_summary[:evpi] >= -1.0e-9
+    # Every case study exposes a feasible ResilienceSideEffectAudit
+    aud = res.stages.resilience_audit
+    @test aud isa ResilienceSideEffectAudit
+    @test aud.guardrailed_feasible
+    @test aud.guardrailed_pure_action !== nothing
+    @test 0.0 <= aud.shadow_cost_mixed <= aud.shadow_cost_pure + 1.0e-8
+    @test !isempty(aud.proxy_channels)
+    @test haskey(res.metrics, :audit_coerced_resilience)
+    @test haskey(res.metrics, :audit_guardrailed_feasible)
+    @test res.metrics[:audit_guardrailed_feasible] == 1.0
+    @test haskey(res.metrics, :audit_shadow_cost_mixed)
+    @test haskey(res.metrics, :audit_shadow_cost_pure)
+    @test haskey(res.metrics, :audit_proxy_deficiency)
     return nothing
 end
 
