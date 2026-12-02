@@ -17,8 +17,10 @@ end
 
 const _BIB_KEYS = _load_bib_keys(_BIB_PATH)
 
-function _check_spec_common(spec::CaseStudySpec, expected_id::Symbol,
-                            expected_slug::AbstractString, n_params::Int, n_gaps::Int)
+function _check_spec_common(
+        spec::CaseStudySpec, expected_id::Symbol,
+        expected_slug::AbstractString, n_params::Int, n_gaps::Int
+    )
     @test spec.id === expected_id
     @test spec.slug == expected_slug
     @test case_study_spec(expected_id).slug == expected_slug
@@ -56,22 +58,24 @@ function _check_result_common(res::CaseStudyResult, expected_id::Symbol)
     @test !isempty(res.voi_summary)
     @test all(isfinite, values(res.voi_summary))
     @test haskey(res.voi_summary, :evpi)
-    @test res.voi_summary[:evpi] >= -1e-9
+    @test res.voi_summary[:evpi] >= -1.0e-9
     return nothing
 end
 
 @testset "Cases 01–04: End-to-End Provenance, Ecology & Decision Tests" begin
     @testset "Case 01: Wildfire, Post-Fire Watershed Runoff, Genetic Viability & Auctions" begin
         spec = wildfire_watershed_spec()
-        _check_spec_common(spec, :wildfire_watershed, "01_wildfire_watershed_reserves", 13,
-                           4)
+        _check_spec_common(
+            spec, :wildfire_watershed, "01_wildfire_watershed_reserves", 13,
+            4
+        )
 
-        sc = wildfire_watershed_scenario(; seed=2026)
+        sc = wildfire_watershed_scenario(; seed = 2026)
         @test size(sc.dem.elevation) == (16, 16)
         @test length(sc.patch_cells) == 6
         @test any(sc.fuel_break_mask)
 
-        res = run_wildfire_watershed(; seed=2026)
+        res = run_wildfire_watershed(; seed = 2026)
         _check_result_common(res, :wildfire_watershed)
         m = res.metrics
         v = res.voi_summary
@@ -79,26 +83,26 @@ end
         # Ecological & physical invariants
         @test m[:rothermel_ros_dry_m_min] > m[:rothermel_ros_baseline_m_min] > 0.0
         @test m[:burned_area_combined_ha] < m[:burned_area_fuel_break_ha] <
-              m[:burned_area_no_action_ha]
+            m[:burned_area_no_action_ha]
         @test m[:mean_runoff_prefire_mm] < m[:mean_runoff_postfire_combined_mm] <
-              m[:mean_runoff_postfire_fuel_break_mm] < m[:mean_runoff_postfire_no_action_mm]
+            m[:mean_runoff_postfire_fuel_break_mm] < m[:mean_runoff_postfire_no_action_mm]
         @test m[:sediment_yield_combined_t] < m[:sediment_yield_no_action_t]
         @test 0.5 < m[:sdm_roc_auc] <= 1.0
         @test m[:river_dci_prefire] > 0.0
 
         # Connectivity & genetic viability invariants
         @test EcologicalInterfaces.spatial_orientation(res.stages.connectivity.res_prefire) ===
-              :north_up
+            :north_up
         @test m[:effective_resistance_prefire] < m[:effective_resistance_postfire_no_action]
         @test m[:effective_resistance_postfire_fuel_break] <
-              m[:effective_resistance_postfire_no_action]
+            m[:effective_resistance_postfire_no_action]
         @test m[:pc_postfire_fuel_break] > m[:pc_postfire_no_action] > 0.0
         @test m[:iic_postfire_fuel_break] > m[:iic_postfire_no_action] > 0.0
         @test m[:metapop_ne_postfire_fuel_break] > m[:metapop_ne_postfire_no_action] > 0.0
         @test m[:bottleneck_ne_no_action] < m[:bottleneck_ne_fuel_break] <
-              m[:bottleneck_ne_combined]
+            m[:bottleneck_ne_combined]
         @test m[:extinction_prob_combined] <= m[:extinction_prob_fuel_break] <
-              m[:extinction_prob_no_action]
+            m[:extinction_prob_no_action]
         @test m[:persistence_resilience_combined] > m[:persistence_resilience_no_action]
         @test m[:recovery_debt_combined] < m[:recovery_debt_no_action]
 
@@ -114,12 +118,12 @@ end
         @test res.recommended_action !== :no_intervention
         @test m[:expected_gain_over_baseline] > 0.0
         @test v[:evpi] > 0.0
-        @test 0.0 < v[:evsi_telemetry_and_fuel_sensors] <= v[:evpi] + 1e-9
+        @test 0.0 < v[:evsi_telemetry_and_fuel_sensors] <= v[:evpi] + 1.0e-9
         @test v[:enbs_telemetry_and_fuel_sensors] > 0.0
         @test v[:robust_evpi_upper] >= v[:robust_evpi_lower] >= 0.0
 
         # Deterministic reproducibility
-        res2 = run_wildfire_watershed(; seed=2026)
+        res2 = run_wildfire_watershed(; seed = 2026)
         @test res.recommended_action === res2.recommended_action
         @test res.metrics == res2.metrics
         @test res.voi_summary == res2.voi_summary
@@ -127,15 +131,17 @@ end
 
     @testset "Case 02: Wildlife Disease Surveillance, Expert Elicitation & ARIA SHIELD" begin
         spec = wildlife_disease_shield_spec()
-        _check_spec_common(spec, :wildlife_disease_shield, "02_wildlife_disease_shield", 13,
-                           5)
+        _check_spec_common(
+            spec, :wildlife_disease_shield, "02_wildlife_disease_shield", 13,
+            5
+        )
 
-        sc = wildlife_disease_shield_scenario(; seed=2026)
+        sc = wildlife_disease_shield_scenario(; seed = 2026)
         @test length(sc.seeds) == 8
         @test length(sc.targets) == 3
         @test length(sc.experts) == 5
 
-        res = run_wildlife_disease_shield(; seed=2026)
+        res = run_wildlife_disease_shield(; seed = 2026)
         _check_result_common(res, :wildlife_disease_shield)
         m = res.metrics
         v = res.voi_summary
@@ -152,8 +158,8 @@ end
         @test m[:bsal_r0_no_action] > m[:bsal_r0_biosecurity] > m[:bsal_r0_shield]
         @test m[:bsal_r0_shield] < 1.0 < m[:bsal_r0_no_action]
         @test m[:triturus_survival_180d_no_action] <
-              m[:triturus_survival_180d_biosecurity] <
-              m[:triturus_survival_180d_shield]
+            m[:triturus_survival_180d_biosecurity] <
+            m[:triturus_survival_180d_shield]
         @test 0.0 < m[:probiotic_thermal_perf_at_pond] < 1.0
         @test res.stages.epidemiology.thermal_mismatch_pond.pathogen_refuge === true
         @test res.stages.epidemiology.thermal_mismatch_profile.topt_shift > 0.0
@@ -163,9 +169,9 @@ end
         @test 0.0 < m[:swab_corrected_occupancy] < 1.0
         @test m[:edna_mutual_info_bits] > m[:swab_mutual_info_bits] > 0.0
         @test m[:pva_extinction_prob_shield] < m[:pva_extinction_prob_biosecurity] <
-              m[:pva_extinction_prob_no_action]
+            m[:pva_extinction_prob_no_action]
         @test m[:persistence_resilience_shield] > m[:persistence_resilience_no_action]
-        @test m[:pomdp_qmdp_value] >= m[:pomdp_pbvi_value] - 1e-6
+        @test m[:pomdp_qmdp_value] >= m[:pomdp_pbvi_value] - 1.0e-6
         @test res.stages.adaptive.pbvi_action_b0 in res.stages.adaptive.pomdp.mdp.actions
 
         # Decision & VOI invariants
@@ -175,12 +181,12 @@ end
         @test v[:evpi] > 0.0
         @test v[:evppi_insitu_persistence] > 0.0
         @test v[:evppi_cross_genotype_efficacy] > 0.0
-        @test 0.0 < v[:evsi_contained_explant_mesocosm] <= v[:evpi] + 1e-9
+        @test 0.0 < v[:evsi_contained_explant_mesocosm] <= v[:evpi] + 1.0e-9
         @test v[:enbs_contained_explant_mesocosm] > 0.0
         @test v[:robust_evpi_upper] >= v[:robust_evpi_lower] >= 0.0
 
         # Deterministic reproducibility
-        res2 = run_wildlife_disease_shield(; seed=2026)
+        res2 = run_wildlife_disease_shield(; seed = 2026)
         @test res.recommended_action === res2.recommended_action
         @test res.metrics == res2.metrics
         @test res.voi_summary == res2.voi_summary
@@ -188,14 +194,16 @@ end
 
     @testset "Case 03: Ecosystem-Based Transboundary Fisheries & Food-Web Tipping" begin
         spec = transboundary_fisheries_spec()
-        _check_spec_common(spec, :transboundary_fisheries, "03_transboundary_fisheries", 12,
-                           4)
+        _check_spec_common(
+            spec, :transboundary_fisheries, "03_transboundary_fisheries", 12,
+            4
+        )
 
-        sc = transboundary_fisheries_scenario(; seed=2026)
+        sc = transboundary_fisheries_scenario(; seed = 2026)
         @test length(sc.ecopath_model.groups) == 6
         @test sc.n_nations == 3
 
-        res = run_transboundary_fisheries(; seed=2026)
+        res = run_transboundary_fisheries(; seed = 2026)
         _check_result_common(res, :transboundary_fisheries)
         m = res.metrics
         v = res.voi_summary
@@ -235,12 +243,12 @@ end
         @test m[:expected_gain_over_baseline] > 0.0
         @test v[:evpi] > 0.0
         @test v[:evppi_warming_regime_threshold] > 0.0
-        @test 0.0 < v[:evsi_acoustic_vms_audit] <= v[:evpi] + 1e-9
+        @test 0.0 < v[:evsi_acoustic_vms_audit] <= v[:evpi] + 1.0e-9
         @test v[:enbs_acoustic_vms_audit] > 0.0
         @test v[:robust_evpi_upper] >= v[:robust_evpi_lower] >= 0.0
 
         # Deterministic reproducibility
-        res2 = run_transboundary_fisheries(; seed=2026)
+        res2 = run_transboundary_fisheries(; seed = 2026)
         @test res.recommended_action === res2.recommended_action
         @test res.metrics == res2.metrics
         @test res.voi_summary == res2.voi_summary
@@ -250,11 +258,11 @@ end
         spec = pollinator_tipping_spec()
         _check_spec_common(spec, :pollinator_tipping, "04_pollinator_tipping_rescue", 13, 5)
 
-        sc = pollinator_tipping_scenario(; seed=2026)
+        sc = pollinator_tipping_scenario(; seed = 2026)
         @test sc.n_queens == 26.0
         @test sc.csd_alleles == 12.0
 
-        res = run_pollinator_tipping(; seed=2026)
+        res = run_pollinator_tipping(; seed = 2026)
         _check_result_common(res, :pollinator_tipping)
         m = res.metrics
         v = res.voi_summary
@@ -279,10 +287,10 @@ end
 
         # Haplodiploid N_e, CSD load & HLA moving-optimum rescue invariants
         @test res.stages.network.rewire_action isa
-              BipartiteEcologicalNetworks.BehaviouralRewiring
+            BipartiteEcologicalNetworks.BehaviouralRewiring
         @test res.stages.genetics_pva.ne_haplodiploid.value ≈ m[:ne_haplodiploid]
         @test res.stages.genetics_pva.csd_load.diploid_male_fraction ≈
-              m[:csd_diploid_male_fraction]
+            m[:csd_diploid_male_fraction]
         @test m[:ne_haplodiploid] < m[:ne_diploid_wright]
         @test m[:ne_bottleneck_exact] < m[:ne_haplodiploid]
         @test 0.0 < m[:csd_diploid_male_fraction] < 1.0
@@ -298,15 +306,15 @@ end
         @test m[:pareto_front_size] >= 2.0
         @test m[:service_objective_differs] == 1.0
         @test DecisionAnalysis.first_choice(res.stages.decision.meu_service) !==
-              res.recommended_action
+            res.recommended_action
         @test m[:expected_gain_over_baseline] > 0.0
         @test v[:evpi] > 0.0
-        @test 0.0 < v[:evsi_flight_arena_and_cage_trials] <= v[:evpi] + 1e-9
+        @test 0.0 < v[:evsi_flight_arena_and_cage_trials] <= v[:evpi] + 1.0e-9
         @test v[:enbs_flight_arena_and_cage_trials] > 0.0
         @test v[:robust_evpi_upper] >= v[:robust_evpi_lower] >= 0.0
 
         # Deterministic reproducibility
-        res2 = run_pollinator_tipping(; seed=2026)
+        res2 = run_pollinator_tipping(; seed = 2026)
         @test res.recommended_action === res2.recommended_action
         @test res.metrics == res2.metrics
         @test res.voi_summary == res2.voi_summary

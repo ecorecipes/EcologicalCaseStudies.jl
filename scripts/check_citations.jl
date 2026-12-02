@@ -34,8 +34,10 @@ function extract_qmd_citations(path::AbstractString, bib_keys::Set{String})
     unknown = Set{String}()
     # Match Pandoc citation keys inside brackets [...] or standalone @AuthorYear
     for m in
-        eachmatch(r"(?<![A-Za-z0-9_])@((?:[A-Z]|von|van|de)[A-Za-z0-9_:-]*\d{4}[a-z]?)",
-                  stripped)
+        eachmatch(
+            r"(?<![A-Za-z0-9_])@((?:[A-Z]|von|van|de)[A-Za-z0-9_:-]*\d{4}[a-z]?)",
+            stripped
+        )
         k = String(m.captures[1])
         if k in bib_keys
             push!(cited, k)
@@ -63,8 +65,10 @@ function main()
             if k in bib_keys
                 push!(used_keys, k)
             else
-                push!(errors,
-                      "missing BibTeX key '$k' in CaseStudySpec(:$id).key_citations")
+                push!(
+                    errors,
+                    "missing BibTeX key '$k' in CaseStudySpec(:$id).key_citations"
+                )
             end
         end
         for p in spec.parameters
@@ -72,8 +76,10 @@ function main()
                 if k in bib_keys
                     push!(used_keys, k)
                 else
-                    push!(errors,
-                          "missing BibTeX key '$k' in CaseStudySpec(:$id) parameter :$(p.name)")
+                    push!(
+                        errors,
+                        "missing BibTeX key '$k' in CaseStudySpec(:$id) parameter :$(p.name)"
+                    )
                 end
             end
         end
@@ -102,9 +108,11 @@ function main()
         foreach(e -> println("  - ", e), errors)
         exit(1)
     end
-    println("Citation & provenance audit PASSED: ", length(list_case_studies()),
-            " case studies, ", length(used_keys), "/", length(bib_keys),
-            " BibTeX keys verified.")
+    println(
+        "Citation & provenance audit PASSED: ", length(list_case_studies()),
+        " case studies, ", length(used_keys), "/", length(bib_keys),
+        " BibTeX keys verified."
+    )
     return nothing
 end
 

@@ -9,8 +9,10 @@ Allowed provenance grades for [`LiteratureParameter`](@ref):
 - `:expert_elicitation` — grounded in structured expert-elicitation or regulatory scoping ranges rather than direct field measurement.
 - `:knowledge_gap` — genuine empirical gap where field or mechanistic parameters have not yet been measured; must be paired with at least one [`KnowledgeGap`](@ref) entry and subjected to sensitivity / value-of-information analysis.
 """
-const VALID_EVIDENCE_GRADES = (:empirical, :meta_analysis, :proxy_taxon,
-                               :expert_elicitation, :knowledge_gap)
+const VALID_EVIDENCE_GRADES = (
+    :empirical, :meta_analysis, :proxy_taxon,
+    :expert_elicitation, :knowledge_gap,
+)
 
 """
     LiteratureParameter
@@ -41,11 +43,13 @@ struct LiteratureParameter
     source_system::String
     notes::String
 
-    function LiteratureParameter(name::Symbol, label::AbstractString, value::Real,
-                                 lower::Real, upper::Real, units::AbstractString,
-                                 grade::Symbol,
-                                 citation_keys::AbstractVector{<:AbstractString},
-                                 source_system::AbstractString, notes::AbstractString)
+    function LiteratureParameter(
+            name::Symbol, label::AbstractString, value::Real,
+            lower::Real, upper::Real, units::AbstractString,
+            grade::Symbol,
+            citation_keys::AbstractVector{<:AbstractString},
+            source_system::AbstractString, notes::AbstractString
+        )
         grade in VALID_EVIDENCE_GRADES ||
             throw(ArgumentError("invalid evidence grade :$grade; expected one of $VALID_EVIDENCE_GRADES"))
         vf, lf, uf = Float64(value), Float64(lower), Float64(upper)
@@ -57,8 +61,10 @@ struct LiteratureParameter
         if grade != :knowledge_gap && isempty(keys_vec)
             throw(ArgumentError("non-gap parameter :$name must cite at least one BibTeX key"))
         end
-        return new(name, String(label), vf, lf, uf, String(units), grade, keys_vec,
-                   String(source_system), String(notes))
+        return new(
+            name, String(label), vf, lf, uf, String(units), grade, keys_vec,
+            String(source_system), String(notes)
+        )
     end
 end
 
@@ -87,13 +93,17 @@ struct KnowledgeGap
     closure_study::String
     priority::Symbol
 
-    function KnowledgeGap(id::Symbol, parameter::Symbol, description::AbstractString,
-                          impact_mechanism::AbstractString, how_modelled::AbstractString,
-                          closure_study::AbstractString, priority::Symbol=:high)
+    function KnowledgeGap(
+            id::Symbol, parameter::Symbol, description::AbstractString,
+            impact_mechanism::AbstractString, how_modelled::AbstractString,
+            closure_study::AbstractString, priority::Symbol = :high
+        )
         priority in (:high, :medium, :low) ||
             throw(ArgumentError("priority must be :high, :medium, or :low; got :$priority"))
-        return new(id, parameter, String(description), String(impact_mechanism),
-                   String(how_modelled), String(closure_study), priority)
+        return new(
+            id, parameter, String(description), String(impact_mechanism),
+            String(how_modelled), String(closure_study), priority
+        )
     end
 end
 
@@ -128,16 +138,22 @@ summaries, value-of-information diagnostics on explicit knowledge gaps, and full
 struct CaseStudyResult
     spec::CaseStudySpec
     recommended_action::Symbol
-    metrics::Dict{Symbol,Float64}
+    metrics::Dict{Symbol, Float64}
     stages::NamedTuple
-    voi_summary::Dict{Symbol,Float64}
+    voi_summary::Dict{Symbol, Float64}
 end
 
-const _CASE_STUDY_REGISTRY = Dict{Symbol,Function}()
+const _CASE_STUDY_REGISTRY = Dict{Symbol, Function}()
 
 function _register_case_study!(id::Symbol, spec_fn::Function)
     _CASE_STUDY_REGISTRY[id] = spec_fn
     return id
+end
+
+function _require_choice(res::DecisionAnalysis.DecisionResult)::Symbol
+    choice = DecisionAnalysis.first_choice(res)
+    choice === nothing && throw(ArgumentError("decision rule returned no optimal action"))
+    return choice
 end
 
 """
@@ -147,7 +163,7 @@ Return the sorted list of registered case-study identifiers in `EcologicalCaseSt
 """
 function list_case_studies()
     ids = collect(keys(_CASE_STUDY_REGISTRY))
-    sort!(ids; by=id -> _CASE_STUDY_REGISTRY[id]().slug)
+    sort!(ids; by = id -> _CASE_STUDY_REGISTRY[id]().slug)
     return ids
 end
 
@@ -193,7 +209,7 @@ Return the explicit knowledge-gap register for `spec`.
 """
 knowledge_gaps_for(spec::CaseStudySpec) = copy(spec.knowledge_gaps)
 
-function _format_citations(keys::Vector{String}; pandoc::Bool=true)
+function _format_citations(keys::Vector{String}; pandoc::Bool = true)
     isempty(keys) && return "*(none — unmeasured gap)*"
     if pandoc
         return "[" * join(("@" * k for k in keys), "; ") * "]"
@@ -208,17 +224,21 @@ end
 Format `spec.parameters` as a GitHub-flavoured Markdown table suitable for direct inclusion
 in executed Quarto vignettes and Documenter guides.
 """
-function evidence_table(spec::CaseStudySpec; pandoc_citations::Bool=true)
+function evidence_table(spec::CaseStudySpec; pandoc_citations::Bool = true)
     io = IOBuffer()
-    println(io,
-            "| Parameter | Baseline [Range] | Units | Evidence grade | Source system / notes | Citations |")
+    println(
+        io,
+        "| Parameter | Baseline [Range] | Units | Evidence grade | Source system / notes | Citations |"
+    )
     println(io, "|---|---:|---|---|---|---|")
     for p in spec.parameters
-        val_str = "$(round(p.value; sigdigits=4)) [$(round(p.lower; sigdigits=4)), $(round(p.upper; sigdigits=4))]"
+        val_str = "$(round(p.value; sigdigits = 4)) [$(round(p.lower; sigdigits = 4)), $(round(p.upper; sigdigits = 4))]"
         grade_str = "`:" * String(p.grade) * "`"
-        cites = _format_citations(p.citation_keys; pandoc=pandoc_citations)
-        println(io,
-                "| **$(p.label)** (`$(p.name)`) | $val_str | $(p.units) | $grade_str | $(p.source_system) — $(p.notes) | $cites |")
+        cites = _format_citations(p.citation_keys; pandoc = pandoc_citations)
+        println(
+            io,
+            "| **$(p.label)** (`$(p.name)`) | $val_str | $(p.units) | $grade_str | $(p.source_system) — $(p.notes) | $cites |"
+        )
     end
     return String(take!(io))
 end
@@ -231,12 +251,16 @@ empirical, mechanistic, or governance knowledge gap in the case study.
 """
 function knowledge_gap_table(spec::CaseStudySpec)
     io = IOBuffer()
-    println(io,
-            "| Gap ID | Parameter | Priority | What is unknown | Decision impact | Model treatment | Empirical study to close gap |")
+    println(
+        io,
+        "| Gap ID | Parameter | Priority | What is unknown | Decision impact | Model treatment | Empirical study to close gap |"
+    )
     println(io, "|---|---|---|---|---|---|---|")
     for g in spec.knowledge_gaps
-        println(io,
-                "| `$(g.id)` | `$(g.parameter)` | `$(g.priority)` | $(g.description) | $(g.impact_mechanism) | $(g.how_modelled) | $(g.closure_study) |")
+        println(
+            io,
+            "| `$(g.id)` | `$(g.parameter)` | `$(g.priority)` | $(g.description) | $(g.impact_mechanism) | $(g.how_modelled) | $(g.closure_study) |"
+        )
     end
     return String(take!(io))
 end
@@ -273,8 +297,12 @@ function verify_provenance(spec::CaseStudySpec)
     end
     isempty(spec.knowledge_gaps) &&
         throw(ArgumentError("case study :$(spec.id) must document at least one explicit KnowledgeGap"))
-    counts = Dict{Symbol,Int}(g => count(p -> p.grade === g, spec.parameters)
-                              for g in VALID_EVIDENCE_GRADES)
-    return (; id=spec.id, n_parameters=length(spec.parameters),
-            n_gaps=length(spec.knowledge_gaps), grade_counts=counts)
+    counts = Dict{Symbol, Int}(
+        g => count(p -> p.grade === g, spec.parameters)
+            for g in VALID_EVIDENCE_GRADES
+    )
+    return (;
+        id = spec.id, n_parameters = length(spec.parameters),
+        n_gaps = length(spec.knowledge_gaps), grade_counts = counts,
+    )
 end

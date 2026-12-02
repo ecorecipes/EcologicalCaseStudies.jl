@@ -1,11 +1,9 @@
 using Test
-using Aqua
 using EcologicalCaseStudies
 
 @testset "EcologicalCaseStudies.jl" begin
-    @testset "Aqua.jl" begin
-        Aqua.test_all(EcologicalCaseStudies; ambiguities=false, deps_compat=true)
-    end
+    include("test_aqua.jl")
+    include("test_jet.jl")
 
     @testset "Provenance Registry & Citation Integrity" begin
         ids = list_case_studies()

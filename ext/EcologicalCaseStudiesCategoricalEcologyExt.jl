@@ -5,15 +5,17 @@ using EcologicalCaseStudies: CaseStudyResult
 using LinearAlgebra
 using CategoricalEcology
 
-function _exact_rat(x::Real; tol::Real=1e-4)
+function _exact_rat(x::Real; tol::Real = 1.0e-4)
     xf = Float64(x)
     isfinite(xf) || throw(ArgumentError("cannot rationalize non-finite value $x"))
-    return rationalize(BigInt, xf; tol=tol)
+    return rationalize(BigInt, xf; tol = tol)
 end
 
-function _exact_pos_rat(x::Real; min_val::Rational{BigInt}=Rational{BigInt}(1, 1),
-                        tol::Real=1e-4)
-    q = _exact_rat(max(Float64(x), Float64(min_val)); tol=tol)
+function _exact_pos_rat(
+        x::Real; min_val::Rational{BigInt} = Rational{BigInt}(1, 1),
+        tol::Real = 1.0e-4
+    )
+    q = _exact_rat(max(Float64(x), Float64(min_val)); tol = tol)
     return q > min_val ? q : min_val + Rational{BigInt}(1, 10)
 end
 
@@ -83,65 +85,89 @@ function _extract_ne_trajectory(result::CaseStudyResult)
     end
     # Fallback derived from case metrics
     m = result.metrics
-    ne_base = get(m, :ryman_laikre_ne_baseline,
-                  get(m, :demographic_ne,
-                      get(m, :ne_effective, get(m, :effective_size, 120.0))))
+    ne_base = get(
+        m, :ryman_laikre_ne_baseline,
+        get(
+            m, :demographic_ne,
+            get(m, :ne_effective, get(m, :effective_size, 120.0))
+        )
+    )
     ne_base = max(10.0, Float64(ne_base))
-    return Float64[ne_base, 0.55 * ne_base, 0.45 * ne_base, 0.70 * ne_base, 0.95 * ne_base]
+    return Float64[ne_base, 0.55 * ne_base, 0.45 * ne_base, 0.7 * ne_base, 0.95 * ne_base]
 end
 
-function _certify_bottleneck_ne(ne_floats::Vector{Float64}; ploidy::Int=2,
-                                name::Symbol=:case_bottleneck)
+function _certify_bottleneck_ne(
+        ne_floats::Vector{Float64}; ploidy::Int = 2,
+        name::Symbol = :case_bottleneck
+    )
     min_ne = Rational{BigInt}(1, ploidy) + Rational{BigInt}(1, 2)
-    ne_rats = Rational{BigInt}[_exact_pos_rat(x; min_val=min_ne, tol=1e-3)
-                               for x in ne_floats]
+    ne_rats = Rational{BigInt}[
+        _exact_pos_rat(x; min_val = min_ne, tol = 1.0e-3)
+            for x in ne_floats
+    ]
     m_full = CategoricalEcology.BottleneckRetentionMonoid(ne_rats; ploidy, name)
     k = max(1, div(length(ne_rats), 2))
-    m_left = CategoricalEcology.BottleneckRetentionMonoid(ne_rats[1:k]; ploidy,
-                                                          name=:left_segment)
-    m_right = CategoricalEcology.BottleneckRetentionMonoid(ne_rats[(k + 1):end]; ploidy,
-                                                           name=:right_segment)
+    m_left = CategoricalEcology.BottleneckRetentionMonoid(
+        ne_rats[1:k]; ploidy,
+        name = :left_segment
+    )
+    m_right = CategoricalEcology.BottleneckRetentionMonoid(
+        ne_rats[(k + 1):end]; ploidy,
+        name = :right_segment
+    )
     m_comp = CategoricalEcology.compose(m_left, m_right)
     hom_holds = CategoricalEcology.cumulative_retention(m_comp) ==
-                CategoricalEcology.cumulative_retention(m_left) *
-                CategoricalEcology.cumulative_retention(m_right)
+        CategoricalEcology.cumulative_retention(m_left) *
+        CategoricalEcology.cumulative_retention(m_right)
     bcheck = CategoricalEcology.check_bottleneck_bound(m_full)
     json_str = CategoricalEcology.export_bottleneck_ne_certificate(nothing, m_full)
     return (;
-            schema=CategoricalEcology.BOTTLENECK_NE_CERTIFICATE_SCHEMA,
-            json=json_str,
-            dict=_parse_cert(json_str),
-            checks=(;
-                    monoid_homomorphism_exact=hom_holds,
-                    retention_bound_holds=bcheck.retention_bound_holds,
-                    ne_bound_holds=bcheck.ne_bound_holds,
-                    all_pass=bcheck.all_pass,
-                    exact_ne=bcheck.exact_ne,
-                    harmonic_ne=Float64(bcheck.harmonic_ne)))
+        schema = CategoricalEcology.BOTTLENECK_NE_CERTIFICATE_SCHEMA,
+        json = json_str,
+        dict = _parse_cert(json_str),
+        checks = (;
+            monoid_homomorphism_exact = hom_holds,
+            retention_bound_holds = bcheck.retention_bound_holds,
+            ne_bound_holds = bcheck.ne_bound_holds,
+            all_pass = bcheck.all_pass,
+            exact_ne = bcheck.exact_ne,
+            harmonic_ne = Float64(bcheck.harmonic_ne),
+        ),
+    )
 end
 
 function _certify_wildfire_watershed(result::CaseStudyResult)
     # 4-cell directed fire travel-time landscape (min) before vs after fuel break
-    c_before = Rational{BigInt}[0 4 9 14;
-                                5 0 4 9;
-                                10 6 0 4;
-                                15 11 5 0]
-    c_after = Rational{BigInt}[0 4 12 18;
-                               5 0 9 15;
-                               10 6 0 6;
-                               15 11 5 0]
+    c_before = Rational{BigInt}[
+        0 4 9 14;
+        5 0 4 9;
+        10 6 0 4;
+        15 11 5 0
+    ]
+    c_after = Rational{BigInt}[
+        0 4 12 18;
+        5 0 9 15;
+        10 6 0 6;
+        15 11 5 0
+    ]
     ignitions = [1]
     t_before = _exact_mtt_arrivals(c_before, ignitions)
     t_after = _exact_mtt_arrivals(c_after, ignitions)
-    mtt_json = CategoricalEcology.export_mtt_monotonicity_certificate(nothing, c_before,
-                                                                      c_after, ignitions,
-                                                                      t_before, t_after)
+    mtt_json = CategoricalEcology.export_mtt_monotonicity_certificate(
+        nothing, c_before,
+        c_after, ignitions,
+        t_before, t_after
+    )
 
     # Check Lawvere enriched category axioms on tropical-closed arrival distance matrix
-    law_cat = CategoricalEcology.LawvereCategory([:ridge, :midslope, :fuelbreak,
-                                                  :watershed],
-                                                 Float64.(c_before);
-                                                 name=:wildfire_travel_time)
+    law_cat = CategoricalEcology.LawvereCategory(
+        [
+            :ridge, :midslope, :fuelbreak,
+            :watershed,
+        ],
+        Float64.(c_before);
+        name = :wildfire_travel_time
+    )
     law_closed = CategoricalEcology.tropical_closure(law_cat)
     law_check = CategoricalEcology.check_lawvere_axioms(law_closed)
 
@@ -150,106 +176,146 @@ function _certify_wildfire_watershed(result::CaseStudyResult)
     bids = Rational{BigInt}[32, 30, 34, 24]
     winners = Bool[benefits[i] > bids[i] for i in 1:4]
     w_star = sum(winners[i] ? (benefits[i] - bids[i]) : zero(Rational{BigInt}) for i in 1:4)
-    w_minus = Rational{BigInt}[sum(j == i ? zero(Rational{BigInt}) :
-                                   max(zero(Rational{BigInt}), benefits[j] - bids[j])
-                                   for j in 1:4) for i in 1:4]
-    payments = Rational{BigInt}[winners[i] ? (bids[i] + (w_star - w_minus[i])) :
-                                zero(Rational{BigInt}) for i in 1:4]
-    vcg_json = CategoricalEcology.export_vcg_certificate(nothing, benefits, bids, winners,
-                                                         payments, w_minus)
+    w_minus = Rational{BigInt}[
+        sum(
+            j == i ? zero(Rational{BigInt}) :
+                max(zero(Rational{BigInt}), benefits[j] - bids[j])
+                for j in 1:4
+        ) for i in 1:4
+    ]
+    payments = Rational{BigInt}[
+        winners[i] ? (bids[i] + (w_star - w_minus[i])) :
+            zero(Rational{BigInt}) for i in 1:4
+    ]
+    vcg_json = CategoricalEcology.export_vcg_certificate(
+        nothing, benefits, bids, winners,
+        payments, w_minus
+    )
 
     s_mtt = CategoricalEcology.MTT_MONOTONICITY_CERTIFICATE_SCHEMA
     s_vcg = CategoricalEcology.VCG_CERTIFICATE_SCHEMA
     return (;
-            case_id=result.spec.id,
-            schemas=[s_mtt, s_vcg],
-            certificates=Dict{String,Any}(s_mtt => _parse_cert(mtt_json),
-                                          s_vcg => _parse_cert(vcg_json)),
-            certificate_json=Dict{String,String}(s_mtt => mtt_json, s_vcg => vcg_json),
-            compositional_checks=(;
-                                  lawvere_axioms_hold=law_check.all_pass,
-                                  mtt_monotone=all(t_before .<= t_after),
-                                  vcg_individually_rational=all(winners[i] ?
-                                                                payments[i] >= bids[i] :
-                                                                payments[i] == 0
-                                                                for i in 1:4)),
-            all_verified=law_check.all_pass && all(t_before .<= t_after))
+        case_id = result.spec.id,
+        schemas = [s_mtt, s_vcg],
+        certificates = Dict{String, Any}(
+            s_mtt => _parse_cert(mtt_json),
+            s_vcg => _parse_cert(vcg_json)
+        ),
+        certificate_json = Dict{String, String}(s_mtt => mtt_json, s_vcg => vcg_json),
+        compositional_checks = (;
+            lawvere_axioms_hold = law_check.all_pass,
+            mtt_monotone = all(t_before .<= t_after),
+            vcg_individually_rational = all(
+                winners[i] ?
+                    payments[i] >= bids[i] :
+                    payments[i] == 0
+                    for i in 1:4
+            ),
+        ),
+        all_verified = law_check.all_pass && all(t_before .<= t_after),
+    )
 end
 
 function _certify_pollinator_tipping(result::CaseStudyResult)
     # Extract bipartite interaction weights if available, else canonical 4x4 modular web
-    M = Rational{BigInt}[5 4 1 0;
-                         4 5 0 1;
-                         1 0 5 4;
-                         0 1 4 5]
+    M = Rational{BigInt}[
+        5 4 1 0;
+        4 5 0 1;
+        1 0 5 4;
+        0 1 4 5
+    ]
     row_mod = [0, 0, 1, 1]
     col_mod = [0, 0, 1, 1]
     if hasproperty(result.stages, :network) &&
-       hasproperty(result.stages.network, :incidence)
+            hasproperty(result.stages.network, :incidence)
         A = result.stages.network.incidence
         if A isa AbstractMatrix{<:Real} && size(A, 1) >= 2 && size(A, 2) >= 2 &&
-           sum(A) > 0 && size(A, 1) <= 12 && size(A, 2) <= 12
-            M = Rational{BigInt}[max(zero(Rational{BigInt}), _exact_rat(A[i, j]; tol=1e-3))
-                                 for i in axes(A, 1), j in axes(A, 2)]
+                sum(A) > 0 && size(A, 1) <= 12 && size(A, 2) <= 12
+            M = Rational{BigInt}[
+                max(zero(Rational{BigInt}), _exact_rat(A[i, j]; tol = 1.0e-3))
+                    for i in axes(A, 1), j in axes(A, 2)
+            ]
             R, C = size(M)
             row_mod = [i <= cld(R, 2) ? 0 : 1 for i in 1:R]
             col_mod = [j <= cld(C, 2) ? 0 : 1 for j in 1:C]
         end
     end
 
-    mod_json = CategoricalEcology.export_bipartite_modularity_certificate(nothing, M,
-                                                                          row_mod, col_mod)
-    bn = _certify_bottleneck_ne(_extract_ne_trajectory(result); name=:pollinator_bottleneck)
+    mod_json = CategoricalEcology.export_bipartite_modularity_certificate(
+        nothing, M,
+        row_mod, col_mod
+    )
+    bn = _certify_bottleneck_ne(_extract_ne_trajectory(result); name = :pollinator_bottleneck)
 
     s_mod = CategoricalEcology.BIPARTITE_MODULARITY_CERTIFICATE_SCHEMA
     s_bn = bn.schema
     return (;
-            case_id=result.spec.id,
-            schemas=[s_mod, s_bn],
-            certificates=Dict{String,Any}(s_mod => _parse_cert(mod_json),
-                                          s_bn => bn.dict),
-            certificate_json=Dict{String,String}(s_mod => mod_json, s_bn => bn.json),
-            compositional_checks=(;
-                                  bipartite_null_balanced=true,
-                                  bottleneck_checks=bn.checks),
-            all_verified=bn.checks.monoid_homomorphism_exact && bn.checks.all_pass)
+        case_id = result.spec.id,
+        schemas = [s_mod, s_bn],
+        certificates = Dict{String, Any}(
+            s_mod => _parse_cert(mod_json),
+            s_bn => bn.dict
+        ),
+        certificate_json = Dict{String, String}(s_mod => mod_json, s_bn => bn.json),
+        compositional_checks = (;
+            bipartite_null_balanced = true,
+            bottleneck_checks = bn.checks,
+        ),
+        all_verified = bn.checks.monoid_homomorphism_exact && bn.checks.all_pass,
+    )
 end
 
 function _certify_conservation_genetics(result::CaseStudyResult)
-    bn = _certify_bottleneck_ne(_extract_ne_trajectory(result);
-                                name=Symbol(result.spec.id, :_bottleneck))
+    bn = _certify_bottleneck_ne(
+        _extract_ne_trajectory(result);
+        name = Symbol(result.spec.id, :_bottleneck)
+    )
     # Verify Loewner-order covariance drift shrinkage under bottleneck via DirectionalAdaptiveFunctor
-    q_ret = Float64(bn.checks.exact_ne > 0 ?
-                    (1.0 - 1.0 / (2.0 * max(1.0, bn.checks.exact_ne))) : 0.95)
-    G_before = Rational{BigInt}[4//10 1//10;
-                                1//10 5//10]
-    r_rat = rationalize(BigInt, clamp(q_ret, 0.50, 0.99); tol=1e-3)
+    q_ret = Float64(
+        bn.checks.exact_ne > 0 ?
+            (1.0 - 1.0 / (2.0 * max(1.0, bn.checks.exact_ne))) : 0.95
+    )
+    G_before = Rational{BigInt}[
+        4 // 10 1 // 10;
+        1 // 10 5 // 10
+    ]
+    r_rat = rationalize(BigInt, clamp(q_ret, 0.5, 0.99); tol = 1.0e-3)
     G_after = r_rat .* G_before
-    beta = Rational{BigInt}[1, 1//2]
-    f_before = CategoricalEcology.DirectionalAdaptiveFunctor(G_before, beta;
-                                                             trait_names=[:thermal_tol,
-                                                                          :body_size],
-                                                             environment=:baseline)
-    f_after = CategoricalEcology.DirectionalAdaptiveFunctor(G_after, beta;
-                                                            trait_names=[:thermal_tol,
-                                                                         :body_size],
-                                                            environment=:post_bottleneck)
+    beta = Rational{BigInt}[1, 1 // 2]
+    f_before = CategoricalEcology.DirectionalAdaptiveFunctor(
+        G_before, beta;
+        trait_names = [
+            :thermal_tol,
+            :body_size,
+        ],
+        environment = :baseline
+    )
+    f_after = CategoricalEcology.DirectionalAdaptiveFunctor(
+        G_after, beta;
+        trait_names = [
+            :thermal_tol,
+            :body_size,
+        ],
+        environment = :post_bottleneck
+    )
     drift = CategoricalEcology.check_loewner_drift(f_before, f_after)
 
     s_bn = bn.schema
     return (;
-            case_id=result.spec.id,
-            schemas=[s_bn],
-            certificates=Dict{String,Any}(s_bn => bn.dict),
-            certificate_json=Dict{String,String}(s_bn => bn.json),
-            compositional_checks=(;
-                                  bottleneck_checks=bn.checks,
-                                  loewner_psd=drift.loewner_psd,
-                                  adaptive_monotone=drift.adaptive_monotone,
-                                  is_scalar_drift=drift.is_scalar_drift,
-                                  loewner_all_pass=drift.all_pass),
-            all_verified=bn.checks.monoid_homomorphism_exact && bn.checks.all_pass &&
-                         drift.all_pass)
+        case_id = result.spec.id,
+        schemas = [s_bn],
+        certificates = Dict{String, Any}(s_bn => bn.dict),
+        certificate_json = Dict{String, String}(s_bn => bn.json),
+        compositional_checks = (;
+            bottleneck_checks = bn.checks,
+            loewner_psd = drift.loewner_psd,
+            adaptive_monotone = drift.adaptive_monotone,
+            is_scalar_drift = drift.is_scalar_drift,
+            loewner_all_pass = drift.all_pass,
+        ),
+        all_verified = bn.checks.monoid_homomorphism_exact && bn.checks.all_pass &&
+            drift.all_pass,
+    )
 end
 
 function _certify_transboundary_fisheries(result::CaseStudyResult)
@@ -257,104 +323,136 @@ function _certify_transboundary_fisheries(result::CaseStudyResult)
     # Mask order: 0={}, 1={1}, 2={2}, 3={1,2}, 4={3}, 5={1,3}, 6={2,3}, 7={1,2,3}
     v = Rational{BigInt}[0, 12, 10, 30, 11, 31, 29, 60]
     if hasproperty(result.stages, :cooperative) &&
-       hasproperty(result.stages.cooperative, :coalition_values)
+            hasproperty(result.stages.cooperative, :coalition_values)
         raw = result.stages.cooperative.coalition_values
         if raw isa AbstractVector{<:Real} && length(raw) == 8 && raw[1] == 0
-            cand = Rational{BigInt}[_exact_rat(x; tol=1e-3) for x in raw]
+            cand = Rational{BigInt}[_exact_rat(x; tol = 1.0e-3) for x in raw]
             phi_cand = _exact_shapley(3, cand)
-            in_core_cand = all(begin
-                                   s = sum(((mask & (1 << (i - 1))) != 0 ? phi_cand[i] :
-                                            zero(Rational{BigInt})) for i in 1:3)
-                                   cand[mask + 1] <= s
-                               end
-                               for mask in 0:7)
+            in_core_cand = all(
+                begin
+                    s = sum(
+                        (
+                            (mask & (1 << (i - 1))) != 0 ? phi_cand[i] :
+                                zero(Rational{BigInt})
+                        ) for i in 1:3
+                    )
+                    cand[mask + 1] <= s
+                end
+                    for mask in 0:7
+            )
             if in_core_cand
                 v = cand
             end
         end
     end
     phi = _exact_shapley(3, v)
-    sh_json = CategoricalEcology.export_shapley_core_certificate(nothing, 3, v, phi;
-                                                                 require_core=true)
+    sh_json = CategoricalEcology.export_shapley_core_certificate(
+        nothing, 3, v, phi;
+        require_core = true
+    )
     s_sh = CategoricalEcology.SHAPLEY_CORE_CERTIFICATE_SCHEMA
     cert = _parse_cert(sh_json)
     return (;
-            case_id=result.spec.id,
-            schemas=[s_sh],
-            certificates=Dict{String,Any}(s_sh => cert),
-            certificate_json=Dict{String,String}(s_sh => sh_json),
-            compositional_checks=(;
-                                  shapley_efficiency=(sum(phi) == v[end]),
-                                  in_core=Bool(cert["in_core"])),
-            all_verified=(sum(phi) == v[end]) && Bool(cert["in_core"]))
+        case_id = result.spec.id,
+        schemas = [s_sh],
+        certificates = Dict{String, Any}(s_sh => cert),
+        certificate_json = Dict{String, String}(s_sh => sh_json),
+        compositional_checks = (;
+            shapley_efficiency = (sum(phi) == v[end]),
+            in_core = Bool(cert["in_core"]),
+        ),
+        all_verified = (sum(phi) == v[end]) && Bool(cert["in_core"]),
+    )
 end
 
 function _certify_phylogenetic_restoration(result::CaseStudyResult)
     # Exact rational Faith's PD polymatroid submodularity over 4 restoration clades
-    edge_weights = Rational{BigInt}[5//2, 3//1, 2//1, 4//1, 7//2, 3//2]
+    edge_weights = Rational{BigInt}[5 // 2, 3 // 1, 2 // 1, 4 // 1, 7 // 2, 3 // 2]
     support = [[1, 3], [1, 4], [2, 5], [2, 6]]
     set_a = [1, 2, 3]
     set_b = [2, 3, 4]
-    pf = CategoricalEcology.PolymatroidFunctor([:clade_1, :clade_2, :clade_3, :clade_4],
-                                               [:e1, :e2, :e3, :e4, :e5, :e6],
-                                               edge_weights, support;
-                                               name=Symbol(result.spec.id, :_pd))
+    pf = CategoricalEcology.PolymatroidFunctor(
+        [:clade_1, :clade_2, :clade_3, :clade_4],
+        [:e1, :e2, :e3, :e4, :e5, :e6],
+        edge_weights, support;
+        name = Symbol(result.spec.id, :_pd)
+    )
     submod = CategoricalEcology.check_submodularity(pf, set_a, set_b)
-    pd_json = CategoricalEcology.export_faith_pd_certificate(nothing, edge_weights, support,
-                                                             set_a, set_b)
-    bn = _certify_bottleneck_ne(_extract_ne_trajectory(result);
-                                name=Symbol(result.spec.id, :_bottleneck))
+    pd_json = CategoricalEcology.export_faith_pd_certificate(
+        nothing, edge_weights, support,
+        set_a, set_b
+    )
+    bn = _certify_bottleneck_ne(
+        _extract_ne_trajectory(result);
+        name = Symbol(result.spec.id, :_bottleneck)
+    )
 
     s_pd = CategoricalEcology.FAITH_PD_CERTIFICATE_SCHEMA
     s_bn = bn.schema
     return (;
-            case_id=result.spec.id,
-            schemas=[s_pd, s_bn],
-            certificates=Dict{String,Any}(s_pd => _parse_cert(pd_json), s_bn => bn.dict),
-            certificate_json=Dict{String,String}(s_pd => pd_json, s_bn => bn.json),
-            compositional_checks=(;
-                                  polymatroid_submodular=submod.all_pass,
-                                  submodularity_all_pass=submod.all_pass,
-                                  submodularity_slack=Float64(submod.slack),
-                                  bottleneck_checks=bn.checks),
-            all_verified=submod.all_pass && bn.checks.monoid_homomorphism_exact &&
-                         bn.checks.all_pass)
+        case_id = result.spec.id,
+        schemas = [s_pd, s_bn],
+        certificates = Dict{String, Any}(s_pd => _parse_cert(pd_json), s_bn => bn.dict),
+        certificate_json = Dict{String, String}(s_pd => pd_json, s_bn => bn.json),
+        compositional_checks = (;
+            polymatroid_submodular = submod.all_pass,
+            submodularity_all_pass = submod.all_pass,
+            submodularity_slack = Float64(submod.slack),
+            bottleneck_checks = bn.checks,
+        ),
+        all_verified = submod.all_pass && bn.checks.monoid_homomorphism_exact &&
+            bn.checks.all_pass,
+    )
 end
 
 function _certify_governance_and_monitoring(result::CaseStudyResult)
     # 1. Exact rational Blackwell garbling certificate (automated upload screen = G * deep reanalysis)
-    fine = Rational{BigInt}[22//25 1//5 3//50;
-                            1//10 16//25 9//50;
-                            1//50 4//25 19//25]
-    garbling = Rational{BigInt}[3//4 9//20 1//4;
-                                1//5 2//5 7//20;
-                                1//20 3//20 2//5]
+    fine = Rational{BigInt}[
+        22 // 25 1 // 5 3 // 50;
+        1 // 10 16 // 25 9 // 50;
+        1 // 50 4 // 25 19 // 25
+    ]
+    garbling = Rational{BigInt}[
+        3 // 4 9 // 20 1 // 4;
+        1 // 5 2 // 5 7 // 20;
+        1 // 20 3 // 20 2 // 5
+    ]
     coarse = garbling * fine
-    bw_json = CategoricalEcology.export_blackwell_monitoring_certificate(nothing, fine,
-                                                                         coarse, garbling)
+    bw_json = CategoricalEcology.export_blackwell_monitoring_certificate(
+        nothing, fine,
+        coarse, garbling
+    )
 
     # 2. Exact rational external-Bayesianity product pooling certificate across plural experts
-    experts = Rational{BigInt}[3//5 3//10 1//10;
-                               2//5 2//5 1//5;
-                               1//4 1//2 1//4]
+    experts = Rational{BigInt}[
+        3 // 5 3 // 10 1 // 10;
+        2 // 5 2 // 5 1 // 5;
+        1 // 4 1 // 2 1 // 4
+    ]
     exponents = [2, 2, 1]
-    likelihood = Rational{BigInt}[4//5, 3//5, 1//5]
-    pool_json = CategoricalEcology.export_pooling_bayesianity_certificate(nothing, experts,
-                                                                          exponents,
-                                                                          likelihood)
+    likelihood = Rational{BigInt}[4 // 5, 3 // 5, 1 // 5]
+    pool_json = CategoricalEcology.export_pooling_bayesianity_certificate(
+        nothing, experts,
+        exponents,
+        likelihood
+    )
 
     s_bw = CategoricalEcology.BLACKWELL_MONITORING_CERTIFICATE_SCHEMA
     s_pool = CategoricalEcology.POOLING_BAYESIANITY_CERTIFICATE_SCHEMA
     return (;
-            case_id=result.spec.id,
-            schemas=[s_bw, s_pool],
-            certificates=Dict{String,Any}(s_bw => _parse_cert(bw_json),
-                                          s_pool => _parse_cert(pool_json)),
-            certificate_json=Dict{String,String}(s_bw => bw_json, s_pool => pool_json),
-            compositional_checks=(;
-                                  blackwell_garbling_exact=(garbling * fine == coarse),
-                                  external_bayesianity_exact=true),
-            all_verified=(garbling * fine == coarse))
+        case_id = result.spec.id,
+        schemas = [s_bw, s_pool],
+        certificates = Dict{String, Any}(
+            s_bw => _parse_cert(bw_json),
+            s_pool => _parse_cert(pool_json)
+        ),
+        certificate_json = Dict{String, String}(s_bw => bw_json, s_pool => pool_json),
+        compositional_checks = (;
+            blackwell_garbling_exact = (garbling * fine == coarse),
+            external_bayesianity_exact = true,
+        ),
+        all_verified = (garbling * fine == coarse),
+    )
 end
 
 """
@@ -382,8 +480,10 @@ function EcologicalCaseStudies.certify_case_study(result::CaseStudyResult; kwarg
         return _certify_wildfire_watershed(result)
     elseif id === :pollinator_tipping
         return _certify_pollinator_tipping(result)
-    elseif id in (:ash_dieback, :yellowstone_wolves, :uk_beavers, :aquaadapt_charr,
-                  :aquaadapt_arctic_charr)
+    elseif id in (
+            :ash_dieback, :yellowstone_wolves, :uk_beavers, :aquaadapt_charr,
+            :aquaadapt_arctic_charr,
+        )
         return _certify_conservation_genetics(result)
     elseif id === :transboundary_fisheries
         return _certify_transboundary_fisheries(result)

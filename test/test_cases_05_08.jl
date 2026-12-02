@@ -63,25 +63,27 @@ end
         @test scen_def.dsrna_soil_dt50_days ≈ 0.8
         @test scen_def.horizon == 50
 
-        scen_custom = ash_dieback_scenario(; horizon=25, pva_reps=40,
-                                           in_planta_duration_yr=0.60,
-                                           saprotroph_suppression=0.30,
-                                           rna_graft_efficacy=0.75)
+        scen_custom = ash_dieback_scenario(;
+            horizon = 25, pva_reps = 40,
+            in_planta_duration_yr = 0.6,
+            saprotroph_suppression = 0.3,
+            rna_graft_efficacy = 0.75
+        )
         @test scen_custom.horizon == 25
         @test scen_custom.pva_reps == 40
-        @test scen_custom.dsrna_in_planta_duration_yr ≈ 0.60
-        @test scen_custom.nontarget_saprotroph_suppression ≈ 0.30
+        @test scen_custom.dsrna_in_planta_duration_yr ≈ 0.6
+        @test scen_custom.nontarget_saprotroph_suppression ≈ 0.3
         @test scen_custom.rna_graft_field_efficacy ≈ 0.75
 
-        @test_throws ArgumentError ash_dieback_scenario(; horizon=2)
-        @test_throws ArgumentError ash_dieback_scenario(; pva_reps=5)
-        @test_throws ArgumentError ash_dieback_scenario(; in_planta_duration_yr=0.0)
-        @test_throws ArgumentError ash_dieback_scenario(; saprotroph_suppression=1.2)
+        @test_throws ArgumentError ash_dieback_scenario(; horizon = 2)
+        @test_throws ArgumentError ash_dieback_scenario(; pva_reps = 5)
+        @test_throws ArgumentError ash_dieback_scenario(; in_planta_duration_yr = 0.0)
+        @test_throws ArgumentError ash_dieback_scenario(; saprotroph_suppression = 1.2)
     end
 
     @testset "Case 05: run_ash_dieback live pipeline & ecological invariants" begin
-        res = run_ash_dieback(; seed=2026)
-        res2 = run_ash_dieback(; seed=2026)
+        res = run_ash_dieback(; seed = 2026)
+        res2 = run_ash_dieback(; seed = 2026)
 
         @test res isa CaseStudyResult
         @test res.spec.id === :ash_dieback
@@ -94,7 +96,7 @@ end
         # Woodland MPM demography & litter-inoculum epidemiology
         @test res.metrics[:baseline_lambda] < 1.0
         @test res.metrics[:baseline_canopy_retention] <
-              res.metrics[:recommended_canopy_retention]
+            res.metrics[:recommended_canopy_retention]
         @test res.metrics[:baseline_r0] > 1.0
         # Non-target saprotroph suppression slows rachis decay and raises fungal R_0
         @test res.metrics[:spray_saprotroph_harm_r0] > res.metrics[:baseline_r0]
@@ -102,13 +104,13 @@ end
 
         # Genetics, polygenic selection & PVA
         @test res.metrics[:fast_flowering_breeding_ne] <
-              res.metrics[:conventional_breeding_ne]
+            res.metrics[:conventional_breeding_ne]
         @test 0.5 < res.metrics[:fast_flowering_15yr_retention] < 1.0
         @test res.metrics[:polygenic_evolvability] > 0.0
         @test res.metrics[:polygenic_lande_response] > 0.0
         @test res.metrics[:ecoevo_assisted_final_N] > res.metrics[:ecoevo_wild_final_N]
         @test res.metrics[:pva_fast_flowering_ext_prob] <
-              res.metrics[:pva_no_intervention_ext_prob]
+            res.metrics[:pva_no_intervention_ext_prob]
         @test res.metrics[:pva_graft_ext_prob] < res.metrics[:pva_no_intervention_ext_prob]
 
         # Biodiversity intactness (44 obligate & 955 associated ash species)
@@ -126,13 +128,13 @@ end
         # DecisionAnalysis VOI: in-planta/litter persistence & graft trials dominate soil DT50
         @test res.metrics[:evpi] > 0.0
         @test res.voi_summary[:robust_evpi_upper] >=
-              res.voi_summary[:robust_evpi_lower] > 0.0
+            res.voi_summary[:robust_evpi_lower] > 0.0
         @test res.metrics[:evsi_graft_trial] > 0.0
         @test res.metrics[:evsi_inplanta_litter] > res.metrics[:evsi_soil_dt50]
-        @test res.metrics[:evsi_soil_dt50] < 1e-6
+        @test res.metrics[:evsi_soil_dt50] < 1.0e-6
 
         # Scenario override sensitivity
-        res_high_graft = run_ash_dieback(; seed=2026, pva_reps=40, rna_graft_efficacy=0.85)
+        res_high_graft = run_ash_dieback(; seed = 2026, pva_reps = 40, rna_graft_efficacy = 0.85)
         @test isfinite(res_high_graft.metrics[:expected_utility_recommended])
     end
 
@@ -170,23 +172,25 @@ end
         @test scen_def.proxy_highcopy_plasmid_ret_7d ≈ 0.28
         @test scen_def.horizon == 20
 
-        scen_custom = bumblebee_microbiome_scenario(; horizon=15, pva_reps=40,
-                                                    in_vivo_clearance=0.70,
-                                                    colony_retention_12wk=0.80)
+        scen_custom = bumblebee_microbiome_scenario(;
+            horizon = 15, pva_reps = 40,
+            in_vivo_clearance = 0.7,
+            colony_retention_12wk = 0.8
+        )
         @test scen_custom.horizon == 15
         @test scen_custom.pva_reps == 40
-        @test scen_custom.in_vivo_neonic_clearance_frac ≈ 0.70
-        @test scen_custom.colony_construct_retention_12wk ≈ 0.80
+        @test scen_custom.in_vivo_neonic_clearance_frac ≈ 0.7
+        @test scen_custom.colony_construct_retention_12wk ≈ 0.8
 
-        @test_throws ArgumentError bumblebee_microbiome_scenario(; horizon=2)
-        @test_throws ArgumentError bumblebee_microbiome_scenario(; pva_reps=5)
-        @test_throws ArgumentError bumblebee_microbiome_scenario(; in_vivo_clearance=1.5)
-        @test_throws ArgumentError bumblebee_microbiome_scenario(; metabolite_toxicity=-0.1)
+        @test_throws ArgumentError bumblebee_microbiome_scenario(; horizon = 2)
+        @test_throws ArgumentError bumblebee_microbiome_scenario(; pva_reps = 5)
+        @test_throws ArgumentError bumblebee_microbiome_scenario(; in_vivo_clearance = 1.5)
+        @test_throws ArgumentError bumblebee_microbiome_scenario(; metabolite_toxicity = -0.1)
     end
 
     @testset "Case 06: run_bumblebee_microbiome live pipeline & knowledge-gap invariants" begin
-        res = run_bumblebee_microbiome(; seed=2026)
-        res2 = run_bumblebee_microbiome(; seed=2026)
+        res = run_bumblebee_microbiome(; seed = 2026)
+        res2 = run_bumblebee_microbiome(; seed = 2026)
 
         @test res isa CaseStudyResult
         @test res.spec.id === :bumblebee_microbiome
@@ -200,16 +204,16 @@ end
         # WildlifeEpidemiology: rapid pBBR1 plasmid decay (Chhun2024) vs chromosomal retention (Lariviere2024)
         @test res.metrics[:pbbr1_day14_retention] < res.metrics[:pbbr1_day7_retention]
         @test res.metrics[:chromosomal_12wk_retention] >
-              res.metrics[:pbbr1_day14_retention]
+            res.metrics[:pbbr1_day14_retention]
         @test res.metrics[:coinfection_wildtype_r0] >
-              res.metrics[:coinfection_engineered_r0] > 0.0
+            res.metrics[:coinfection_engineered_r0] > 0.0
         @test res.metrics[:sympatric_spillover_peak] > 0.0
 
         # Colony MPM & PVA: neonicotinoids collapse baseline; phase-out rescues colony viability
         @test res.metrics[:baseline_annual_lambda] < 1.0
         @test res.metrics[:phaseout_annual_lambda] > 1.0
         @test res.metrics[:pva_phaseout_ext_prob] <
-              res.metrics[:pva_no_intervention_ext_prob]
+            res.metrics[:pva_no_intervention_ext_prob]
 
         # Bipartite pollination network: realistic nestedness & whole-guild benefit of phase-out
         @test 0.0 < res.metrics[:network_connectance] < 1.0
@@ -217,25 +221,25 @@ end
         @test res.metrics[:network_wnodf] > 0.0
         @test 0.0 <= res.metrics[:network_h2_prime] <= 1.0
         @test res.metrics[:phaseout_nontarget_pollinator_eq] >
-              res.metrics[:paratransgenesis_nontarget_pollinator_eq]
+            res.metrics[:paratransgenesis_nontarget_pollinator_eq]
 
         # ExpertElicitation & Credal ambiguity: genuine expert disagreement & credal overlap
         @test res.stages.decision.credal_problem.belief isa DecisionAnalysis.CredalSet
         @test length(res.stages.decision.credal_problem.belief.states) == 16
-        @test res.metrics[:expert_disagreement_fraction] > 0.30
-        @test res.metrics[:expert_mean_js_divergence] > 0.10
+        @test res.metrics[:expert_disagreement_fraction] > 0.3
+        @test res.metrics[:expert_mean_js_divergence] > 0.1
         @test res.metrics[:n_eadmissible_actions] >= 2.0
         @test DecisionAnalysis.first_choice(res.stages.decision.gamma_maximin) ===
-              :neonic_phaseout_floral_buffer
+            :neonic_phaseout_floral_buffer
 
         # Info-gap robustness: phase-out strictly more robust than unverified paratransgenesis
         @test res.metrics[:infogap_robustness_phaseout] >
-              res.metrics[:infogap_robustness_paratransgenesis]
+            res.metrics[:infogap_robustness_paratransgenesis]
 
         # Value of information: high EVPI across the 6 knowledge gaps & positive PK assay EVSI
         @test res.metrics[:evpi] > 1.0
         @test res.voi_summary[:robust_evpi_upper] >
-              res.voi_summary[:robust_evpi_lower] > 0.0
+            res.voi_summary[:robust_evpi_lower] > 0.0
         @test res.voi_summary[:evppi_in_vivo_clearance] > 0.0
         @test res.metrics[:evsi_caged_pk_assay] > 0.0
     end
@@ -274,23 +278,25 @@ end
         @test scen_def.horizon_days == 360
         @test scen_def.ca_steps == 40
 
-        scen_custom = octopus_blue_crab_scenario(; horizon_days=240, ca_steps=20,
-                                                 crab_cannibalism_kappa=0.04,
-                                                 salinity_overlap=0.60)
+        scen_custom = octopus_blue_crab_scenario(;
+            horizon_days = 240, ca_steps = 20,
+            crab_cannibalism_kappa = 0.04,
+            salinity_overlap = 0.6
+        )
         @test scen_custom.horizon_days == 240
         @test scen_custom.ca_steps == 20
         @test scen_custom.crab_cannibalism_kappa ≈ 0.04
-        @test scen_custom.salinity_habitat_overlap ≈ 0.60
+        @test scen_custom.salinity_habitat_overlap ≈ 0.6
 
-        @test_throws ArgumentError octopus_blue_crab_scenario(; horizon_days=60)
-        @test_throws ArgumentError octopus_blue_crab_scenario(; ca_steps=2)
-        @test_throws ArgumentError octopus_blue_crab_scenario(; crab_cannibalism_kappa=-0.1)
-        @test_throws ArgumentError octopus_blue_crab_scenario(; salinity_overlap=1.2)
+        @test_throws ArgumentError octopus_blue_crab_scenario(; horizon_days = 60)
+        @test_throws ArgumentError octopus_blue_crab_scenario(; ca_steps = 2)
+        @test_throws ArgumentError octopus_blue_crab_scenario(; crab_cannibalism_kappa = -0.1)
+        @test_throws ArgumentError octopus_blue_crab_scenario(; salinity_overlap = 1.2)
     end
 
     @testset "Case 07: run_octopus_blue_crab live pipeline, Hydra rebound & MI-vs-EVSI reversal" begin
-        res = run_octopus_blue_crab(; seed=2026)
-        res2 = run_octopus_blue_crab(; seed=2026)
+        res = run_octopus_blue_crab(; seed = 2026)
+        res2 = run_octopus_blue_crab(; seed = 2026)
 
         @test res isa CaseStudyResult
         @test res.spec.id === :octopus_blue_crab
@@ -309,20 +315,20 @@ end
 
         # Seadrift-style Hydra cannibalism rebound & CVaR(10%) tail risk
         @test res.metrics[:hydra_peak_juv_trapping_strong] >
-              res.metrics[:hydra_peak_juv_none_strong]
+            res.metrics[:hydra_peak_juv_none_strong]
         @test res.metrics[:hydra_peak_juv_trapping_strong] >
-              res.metrics[:hydra_peak_juv_trapping_weak]
+            res.metrics[:hydra_peak_juv_trapping_weak]
         @test res.metrics[:cvar10_inlet_combined] > res.metrics[:cvar10_adult_trapping]
 
         # CellularAutomataCore: brackish lagoonal refuge shields crabs; inlet reefs beat offshore reefs
         @test res.stages.spatial_ca.inlet_reefs.zone_summary[:lagoon].cell_count == 18 * 12
         @test res.metrics[:ca_lagoon_crab_frac_inlet] >
-              res.metrics[:ca_coast_crab_frac_inlet]
-        @test res.metrics[:ca_lagoon_crab_frac_inlet] > 0.70
+            res.metrics[:ca_coast_crab_frac_inlet]
+        @test res.metrics[:ca_lagoon_crab_frac_inlet] > 0.7
         @test res.metrics[:ca_coast_crab_frac_inlet] <
-              res.metrics[:ca_coast_crab_frac_baseline]
+            res.metrics[:ca_coast_crab_frac_baseline]
         @test res.metrics[:ca_total_crab_frac_inlet] <
-              res.metrics[:ca_total_crab_frac_offshore]
+            res.metrics[:ca_total_crab_frac_offshore]
 
         # EcologicalMonitoring + DecisionAnalysis: MI-vs-EVSI rank reversal!
         @test any(r -> r.rank_reversal, res.stages.monitoring.mi_evsi_comparison)
@@ -374,25 +380,29 @@ end
         @test scen_def.willow_escape_height_m ≈ 2.0
         @test scen_def.horizon == 40
 
-        scen_custom = yellowstone_wolves_scenario(; horizon=25, pva_reps=40,
-                                                  riparian_hysteresis_barrier=0.70,
-                                                  behavioral_cascade_weight=0.35)
+        scen_custom = yellowstone_wolves_scenario(;
+            horizon = 25, pva_reps = 40,
+            riparian_hysteresis_barrier = 0.7,
+            behavioral_cascade_weight = 0.35
+        )
         @test scen_custom.horizon == 25
         @test scen_custom.pva_reps == 40
-        @test scen_custom.riparian_hysteresis_barrier ≈ 0.70
+        @test scen_custom.riparian_hysteresis_barrier ≈ 0.7
         @test scen_custom.behavioral_cascade_weight ≈ 0.35
 
-        @test_throws ArgumentError yellowstone_wolves_scenario(; horizon=5)
-        @test_throws ArgumentError yellowstone_wolves_scenario(; pva_reps=5)
+        @test_throws ArgumentError yellowstone_wolves_scenario(; horizon = 5)
+        @test_throws ArgumentError yellowstone_wolves_scenario(; pva_reps = 5)
         @test_throws ArgumentError yellowstone_wolves_scenario(;
-                                                               riparian_hysteresis_barrier=1.5)
+            riparian_hysteresis_barrier = 1.5
+        )
         @test_throws ArgumentError yellowstone_wolves_scenario(;
-                                                               behavioral_cascade_weight=-0.1)
+            behavioral_cascade_weight = -0.1
+        )
     end
 
     @testset "Case 08: run_yellowstone_wolves live pipeline, genetics & Hobbs 2024 hysteresis" begin
-        res = run_yellowstone_wolves(; seed=2026)
-        res2 = run_yellowstone_wolves(; seed=2026)
+        res = run_yellowstone_wolves(; seed = 2026)
+        res2 = run_yellowstone_wolves(; seed = 2026)
 
         @test res isa CaseStudyResult
         @test res.spec.id === :yellowstone_wolves
@@ -404,7 +414,7 @@ end
         @test all(isfinite, values(res.voi_summary))
 
         # EffectivePopulationSize: founder 7-gen retention ~0.87 (vonHoldt2024) & NRM gene flow
-        @test 0.80 <= res.metrics[:founder_7gen_retention] <= 0.92
+        @test 0.8 <= res.metrics[:founder_7gen_retention] <= 0.92
         @test res.metrics[:founder_7gen_exact_ne] > 15.0
         @test res.metrics[:demographic_ne_at_105] > 30.0
         @test res.metrics[:nrm_harvest_fst] > res.metrics[:nrm_esa_fst]

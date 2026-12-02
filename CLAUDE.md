@@ -22,7 +22,7 @@ Accelerated Adaptation programme.
   `AshDieback` CeCILL v2.1, `Aeolis` GPLv3+, `QTLSim` GPLv3+, `PowderyMildew`,
   `Chytridiomycosis`) live strictly in `[weakdeps]` / `ext/` and are never added to root
   `[sources]`.
-- **Julia 1.13**, `JuliaFormatter` v2 (`style = "yas"`), `Aqua.test_all`, strict `Documenter`
+- **Julia 1.13**, `Runic.jl` formatting, `Aqua.test_all`, `JET.test_package`, strict `Documenter`
   (`checkdocs = :exports, warnonly = false`).
 - **British English** prose, **American English** code identifiers, zero emojis.
 - Always run `julia +1.13 scripts/sync_vignettes.jl --check` and

@@ -102,40 +102,40 @@ minimum-kinship captive pairing into conservation-genetics case studies.
 function couple_qtlsim_genetics end
 
 export VALID_EVIDENCE_GRADES, LiteratureParameter, KnowledgeGap, CaseStudySpec,
-       CaseStudyResult, list_case_studies, case_study_spec, parameter_value,
-       parameter_interval, knowledge_gaps_for, evidence_table, knowledge_gap_table,
-       verify_provenance, certify_case_study, couple_ash_dieback_simulator,
-       couple_aeolis_dune_simulator, couple_powdery_mildew_simulator,
-       couple_chytrid_simulator, couple_qtlsim_genetics,
-# Case 01
-       wildfire_watershed_spec, wildfire_watershed_scenario, run_wildfire_watershed,
-# Case 02
-       wildlife_disease_shield_spec, wildlife_disease_shield_scenario,
-       run_wildlife_disease_shield,
-# Case 03
-       transboundary_fisheries_spec, transboundary_fisheries_scenario,
-       run_transboundary_fisheries,
-# Case 04
-       pollinator_tipping_spec, pollinator_tipping_scenario, run_pollinator_tipping,
-# Case 05
-       ash_dieback_spec, ash_dieback_scenario, run_ash_dieback,
-# Case 06
-       bumblebee_microbiome_spec, bumblebee_microbiome_scenario, run_bumblebee_microbiome,
-# Case 07
-       octopus_blue_crab_spec, octopus_blue_crab_scenario, run_octopus_blue_crab,
-# Case 08
-       yellowstone_wolves_spec, yellowstone_wolves_scenario, run_yellowstone_wolves,
-# Case 09
-       uk_beavers_spec, uk_beavers_scenario, run_uk_beavers,
-# Case 10
-       oak_woodlands_spec, oak_woodlands_scenario, run_oak_woodlands,
-# Case 11
-       futuremoss_peatlands_spec, futuremoss_peatlands_scenario, run_futuremoss_peatlands,
-# Case 12
-       marram_dunes_spec, marram_dunes_scenario, run_marram_dunes,
-# Case 13
-       aquaadapt_charr_spec, aquaadapt_charr_scenario, run_aquaadapt_charr,
-# Case 14
-       portfolio_governance_spec, portfolio_governance_scenario, run_portfolio_governance
+    CaseStudyResult, list_case_studies, case_study_spec, parameter_value,
+    parameter_interval, knowledge_gaps_for, evidence_table, knowledge_gap_table,
+    verify_provenance, certify_case_study, couple_ash_dieback_simulator,
+    couple_aeolis_dune_simulator, couple_powdery_mildew_simulator,
+    couple_chytrid_simulator, couple_qtlsim_genetics,
+    # Case 01
+    wildfire_watershed_spec, wildfire_watershed_scenario, run_wildfire_watershed,
+    # Case 02
+    wildlife_disease_shield_spec, wildlife_disease_shield_scenario,
+    run_wildlife_disease_shield,
+    # Case 03
+    transboundary_fisheries_spec, transboundary_fisheries_scenario,
+    run_transboundary_fisheries,
+    # Case 04
+    pollinator_tipping_spec, pollinator_tipping_scenario, run_pollinator_tipping,
+    # Case 05
+    ash_dieback_spec, ash_dieback_scenario, run_ash_dieback,
+    # Case 06
+    bumblebee_microbiome_spec, bumblebee_microbiome_scenario, run_bumblebee_microbiome,
+    # Case 07
+    octopus_blue_crab_spec, octopus_blue_crab_scenario, run_octopus_blue_crab,
+    # Case 08
+    yellowstone_wolves_spec, yellowstone_wolves_scenario, run_yellowstone_wolves,
+    # Case 09
+    uk_beavers_spec, uk_beavers_scenario, run_uk_beavers,
+    # Case 10
+    oak_woodlands_spec, oak_woodlands_scenario, run_oak_woodlands,
+    # Case 11
+    futuremoss_peatlands_spec, futuremoss_peatlands_scenario, run_futuremoss_peatlands,
+    # Case 12
+    marram_dunes_spec, marram_dunes_scenario, run_marram_dunes,
+    # Case 13
+    aquaadapt_charr_spec, aquaadapt_charr_scenario, run_aquaadapt_charr,
+    # Case 14
+    portfolio_governance_spec, portfolio_governance_scenario, run_portfolio_governance
 
 end # module EcologicalCaseStudies

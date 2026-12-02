@@ -15,13 +15,15 @@ function _load_bib_keys()
     return keys_set
 end
 
-function _check_spec_provenance_and_bib(spec::CaseStudySpec,
-                                        bib_keys::Set{String};
-                                        expected_id::Symbol,
-                                        expected_slug::String,
-                                        expected_n_params::Int,
-                                        expected_n_gaps::Int,
-                                        expected_n_cites::Int)
+function _check_spec_provenance_and_bib(
+        spec::CaseStudySpec,
+        bib_keys::Set{String};
+        expected_id::Symbol,
+        expected_slug::String,
+        expected_n_params::Int,
+        expected_n_gaps::Int,
+        expected_n_cites::Int
+    )
     @test spec.id === expected_id
     @test spec.slug == expected_slug
     prov = verify_provenance(spec)
@@ -49,25 +51,25 @@ function _check_spec_provenance_and_bib(spec::CaseStudySpec,
     return nothing
 end
 
-function _check_finite_and_deterministic(run_fn; seed::Int=2026)
+function _check_finite_and_deterministic(run_fn; seed::Int = 2026)
     t0 = time()
-    r1 = run_fn(; seed=seed)
+    r1 = run_fn(; seed = seed)
     elapsed = time() - t0
-    r2 = run_fn(; seed=seed)
+    r2 = run_fn(; seed = seed)
 
     @test r1 isa CaseStudyResult
     @test r1.recommended_action === r2.recommended_action
     @test keys(r1.metrics) == keys(r2.metrics)
     for (k, v) in r1.metrics
         @test isfinite(v)
-        @test isapprox(v, r2.metrics[k]; atol=1e-12, rtol=1e-12)
+        @test isapprox(v, r2.metrics[k]; atol = 1.0e-12, rtol = 1.0e-12)
     end
     @test keys(r1.voi_summary) == keys(r2.voi_summary)
     for (k, v) in r1.voi_summary
         @test isfinite(v)
-        @test isapprox(v, r2.voi_summary[k]; atol=1e-12, rtol=1e-12)
+        @test isapprox(v, r2.voi_summary[k]; atol = 1.0e-12, rtol = 1.0e-12)
     end
-    @test r1.voi_summary[:evpi] >= -1e-12
+    @test r1.voi_summary[:evpi] >= -1.0e-12
     @test elapsed < 20.0
     return r1, elapsed
 end
@@ -81,32 +83,35 @@ end
     # ========================================================================
     @testset "Case 09: uk_beavers" begin
         spec = uk_beavers_spec()
-        _check_spec_provenance_and_bib(spec,
-                                       bib_keys;
-                                       expected_id=:uk_beavers,
-                                       expected_slug="09_uk_beaver_reintroduction",
-                                       expected_n_params=18,
-                                       expected_n_gaps=4,
-                                       expected_n_cites=17)
+        _check_spec_provenance_and_bib(
+            spec,
+            bib_keys;
+            expected_id = :uk_beavers,
+            expected_slug = "09_uk_beaver_reintroduction",
+            expected_n_params = 18,
+            expected_n_gaps = 4,
+            expected_n_cites = 17
+        )
 
         sc = uk_beavers_scenario()
         @test sc.spec.id === :uk_beavers
-        @test_throws ArgumentError uk_beavers_scenario(; storm_rain_small_mm=-5.0)
+        @test_throws ArgumentError uk_beavers_scenario(; storm_rain_small_mm = -5.0)
         @test_throws ArgumentError uk_beavers_scenario(;
-                                                       storm_rain_small_mm=80.0,
-                                                       storm_rain_extreme_mm=40.0)
-        @test_throws ArgumentError uk_beavers_scenario(; n_founder_families=1)
-        @test_throws ArgumentError uk_beavers_scenario(; pes_budget_k=0.0)
+            storm_rain_small_mm = 80.0,
+            storm_rain_extreme_mm = 40.0
+        )
+        @test_throws ArgumentError uk_beavers_scenario(; n_founder_families = 1)
+        @test_throws ArgumentError uk_beavers_scenario(; pes_budget_k = 0.0)
 
         res, dt09 = _check_finite_and_deterministic(run_uk_beavers)
-        @info "Case 09 (uk_beavers) runtime" seconds = round(dt09; digits=3) action = res.recommended_action
+        @info "Case 09 (uk_beavers) runtime" seconds = round(dt09; digits = 3) action = res.recommended_action
 
         # Hydrological invariants (Puttock2017/2021; Brazier2020/2021)
         hyd = res.stages.hydrology
         @test hyd.nash_uh isa LandscapeDisturbance.NashUnitHydrograph
         @test hyd.dam_cascade isa LandscapeDisturbance.DamCascadeSpec
         @test hyd.storm_small_beaver.peak_attenuated_m3s <
-              hyd.storm_small_base.peak_natural_m3s
+            hyd.storm_small_base.peak_natural_m3s
         @test hyd.storm_extreme_beaver.overtopped === true
         @test hyd.peak_flow_beaver_small < hyd.peak_flow_base_small
         @test hyd.peak_attenuation_small > 0.25
@@ -121,26 +126,26 @@ end
         @test conn.dci_d_dry_autumn < conn.dci_d_dammed
         @test conn.dci_d_mitigated > conn.dci_d_dammed
         @test conn.dci_p_mitigated >= conn.dci_p_dammed
-        @test conn.dci_d_mitigated <= conn.dci_d_open + 1e-9
+        @test conn.dci_d_mitigated <= conn.dci_d_open + 1.0e-9
 
         # Wetland plant & macroinvertebrate biodiversity lift (Law2016/2017)
         bio = res.stages.biodiversity
         @test bio.beaver_q0.alpha > bio.control_q0.alpha
         @test bio.beaver_q1.gamma > bio.control_q1.gamma
-        @test bio.richness_gain_realized > 0.30
+        @test bio.richness_gain_realized > 0.3
 
         # Founder genetics & PVA (Senn2014; CampbellPalmer2020; NaturalEngland2025)
         gen = res.stages.genetics
         @test gen.mean_F_gen3_a69 <= gen.mean_F_gen3_narrow
         @test gen.bottleneck_narrow.exact_estimate.value <
-              gen.bottleneck_a69.exact_estimate.value
+            gen.bottleneck_a69.exact_estimate.value
         @test gen.assisted_gene_flow.rescued.final_extinction_prob <=
-              gen.assisted_gene_flow.baseline.final_extinction_prob + 0.05
+            gen.assisted_gene_flow.baseline.final_extinction_prob + 0.05
 
         # Spatial reach planning & PES contract design
         plan = res.stages.planning
         @test !isempty(plan.selected_reaches)
-        @test plan.solution.cost <= sc.pes_budget_k + 1e-6
+        @test plan.solution.cost <= sc.pes_budget_k + 1.0e-6
         @test res.stages.governance.pes_menu.regulator_welfare > 0.0
         @test !isempty(res.stages.governance.pure_nash)
 
@@ -148,11 +153,11 @@ end
         voi = res.voi_summary
         @test voi[:evpi] > 0.0
         @test voi[:evsi_telemetry_audit] > 0.0
-        @test -1e-12 <= voi[:evppi_extreme_flood] <= voi[:evpi] + 1e-9
-        @test -1e-12 <= voi[:evppi_salmonid_passage] <= voi[:evpi] + 1e-9
-        @test -1e-12 <= voi[:evppi_conflict_cost] <= voi[:evpi] + 1e-9
-        @test -1e-12 <= voi[:evsi_telemetry_audit] <= voi[:evpi] + 1e-9
-        @test voi[:robust_evpi_lower] <= voi[:robust_evpi_upper] + 1e-9
+        @test -1.0e-12 <= voi[:evppi_extreme_flood] <= voi[:evpi] + 1.0e-9
+        @test -1.0e-12 <= voi[:evppi_salmonid_passage] <= voi[:evpi] + 1.0e-9
+        @test -1.0e-12 <= voi[:evppi_conflict_cost] <= voi[:evpi] + 1.0e-9
+        @test -1.0e-12 <= voi[:evsi_telemetry_audit] <= voi[:evpi] + 1.0e-9
+        @test voi[:robust_evpi_lower] <= voi[:robust_evpi_upper] + 1.0e-9
     end
 
     # ========================================================================
@@ -160,23 +165,25 @@ end
     # ========================================================================
     @testset "Case 10: oak_woodlands" begin
         spec = oak_woodlands_spec()
-        _check_spec_provenance_and_bib(spec,
-                                       bib_keys;
-                                       expected_id=:oak_woodlands,
-                                       expected_slug="10_oak_impulsa_speed_woodlands",
-                                       expected_n_params=14,
-                                       expected_n_gaps=4,
-                                       expected_n_cites=23)
+        _check_spec_provenance_and_bib(
+            spec,
+            bib_keys;
+            expected_id = :oak_woodlands,
+            expected_slug = "10_oak_impulsa_speed_woodlands",
+            expected_n_params = 14,
+            expected_n_gaps = 4,
+            expected_n_cites = 23
+        )
 
         sc = oak_woodlands_scenario()
         @test sc.spec.id === :oak_woodlands
-        @test_throws ArgumentError oak_woodlands_scenario(; site_aridity=1.5)
-        @test_throws ArgumentError oak_woodlands_scenario(; priming_durability_yr=0.0)
-        @test_throws ArgumentError oak_woodlands_scenario(; constitutive_rgr_cost=1.0)
-        @test_throws ArgumentError oak_woodlands_scenario(; fast_flowering_broodstock=1)
+        @test_throws ArgumentError oak_woodlands_scenario(; site_aridity = 1.5)
+        @test_throws ArgumentError oak_woodlands_scenario(; priming_durability_yr = 0.0)
+        @test_throws ArgumentError oak_woodlands_scenario(; constitutive_rgr_cost = 1.0)
+        @test_throws ArgumentError oak_woodlands_scenario(; fast_flowering_broodstock = 1)
 
         res, dt10 = _check_finite_and_deterministic(run_oak_woodlands)
-        @info "Case 10 (oak_woodlands) runtime" seconds = round(dt10; digits=3) action = res.recommended_action
+        @info "Case 10 (oak_woodlands) runtime" seconds = round(dt10; digits = 3) action = res.recommended_action
 
         # Demography & constitutive vs primed_max growth-defence trade-off (VanHulten2006)
         dem = res.stages.demography
@@ -189,7 +196,7 @@ end
 
         # Seasonal mildew epidemiology (Hamelin2016; Marcais2009/2014)
         epi = res.stages.epidemiology
-        @test isapprox(epi.tpc_optimum_degC, 21.5; atol=1e-6)
+        @test isapprox(epi.tpc_optimum_degC, 21.5; atol = 1.0e-6)
         @test epi.germination_at_tmax == 0.0
         @test epi.floquet_r0_primed < epi.floquet_r0_untreated
         @test epi.floquet_r0_fungicide < epi.floquet_r0_untreated
@@ -214,11 +221,11 @@ end
         # Portfolio VOI bounds
         dec = res.stages.decision
         @test dec.evsi_nursery_qc > 0.0
-        @test 0.0 <= dec.evppi_durability <= dec.evpi + 1e-9
-        @test 0.0 <= dec.evppi_recalcitrant_storage <= dec.evpi + 1e-9
-        @test 0.0 <= dec.evppi_crosstalk <= dec.evpi + 1e-9
-        @test 0.0 <= dec.evsi_factorial_trial <= dec.evpi + 1e-9
-        @test 0.0 <= dec.evsi_durability_monitoring <= dec.evpi + 1e-9
+        @test 0.0 <= dec.evppi_durability <= dec.evpi + 1.0e-9
+        @test 0.0 <= dec.evppi_recalcitrant_storage <= dec.evpi + 1.0e-9
+        @test 0.0 <= dec.evppi_crosstalk <= dec.evpi + 1.0e-9
+        @test 0.0 <= dec.evsi_factorial_trial <= dec.evpi + 1.0e-9
+        @test 0.0 <= dec.evsi_durability_monitoring <= dec.evpi + 1.0e-9
     end
 
     # ========================================================================
@@ -226,24 +233,28 @@ end
     # ========================================================================
     @testset "Case 11: futuremoss_peatlands" begin
         spec = futuremoss_peatlands_spec()
-        _check_spec_provenance_and_bib(spec,
-                                       bib_keys;
-                                       expected_id=:futuremoss_peatlands,
-                                       expected_slug="11_futuremoss_peatland_restoration",
-                                       expected_n_params=13,
-                                       expected_n_gaps=4,
-                                       expected_n_cites=24)
+        _check_spec_provenance_and_bib(
+            spec,
+            bib_keys;
+            expected_id = :futuremoss_peatlands,
+            expected_slug = "11_futuremoss_peatland_restoration",
+            expected_n_params = 13,
+            expected_n_gaps = 4,
+            expected_n_cites = 24
+        )
 
         sc = futuremoss_peatlands_scenario()
         @test sc.spec.id === :futuremoss_peatlands
-        @test_throws ArgumentError futuremoss_peatlands_scenario(; warming_degC=-1.0)
+        @test_throws ArgumentError futuremoss_peatlands_scenario(; warming_degC = -1.0)
         @test_throws ArgumentError futuremoss_peatlands_scenario(;
-                                                                 within_species_h2_spread=1.5)
+            within_species_h2_spread = 1.5
+        )
         @test_throws ArgumentError futuremoss_peatlands_scenario(;
-                                                                 carbon_price_gbp_tco2=0.0)
+            carbon_price_gbp_tco2 = 0.0
+        )
 
         res, dt11 = _check_finite_and_deterministic(run_futuremoss_peatlands)
-        @info "Case 11 (futuremoss_peatlands) runtime" seconds = round(dt11; digits=3) action = res.recommended_action
+        @info "Case 11 (futuremoss_peatlands) runtime" seconds = round(dt11; digits = 3) action = res.recommended_action
 
         # Blanket-bog bioclimatic contraction under warming (GallegoSala2010/2013)
         bio = res.stages.bioclimate
@@ -255,8 +266,8 @@ end
         en = res.stages.energetics
         @test en.peatland_model_native isa EcosystemEnergetics.PeatlandWaterTableModel
         @test en.peatland_balance_rewetted.net_ghg_tCO2e_ha_yr <
-              en.peatland_balance_degraded.net_ghg_tCO2e_ha_yr
-        @test isapprox(en.clymo_asymptotic_mass_kg_m2, 500.0; atol=1e-6)
+            en.peatland_balance_degraded.net_ghg_tCO2e_ha_yr
+        @test isapprox(en.clymo_asymptotic_mass_kg_m2, 500.0; atol = 1.0e-6)
         @test en.ghg_rewetted_tco2e_ha_yr < en.ghg_degraded_tco2e_ha_yr
         @test en.ghg_futuremoss_tco2e_ha_yr < en.ghg_rewetted_tco2e_ha_yr
         @test en.npv_rewetted_const_gbp_ha > en.npv_degraded_const_gbp_ha
@@ -276,26 +287,31 @@ end
         @test gen.critical_speed_high_h2 > gen.critical_speed_low_h2
         @test gen.donor_ne_diverse > gen.donor_ne_narrow
         @test !isempty(res.stages.planning.selected_robust)
-        @test res.stages.planning.cost_robust <= sc.conservation_budget + 1e-6
+        @test res.stages.planning.cost_robust <= sc.conservation_budget + 1.0e-6
 
         # Core Turetsky (2025) VOI invariant: unmeasured within-species h^2 spread bounds phenotyping VOI
         dec = res.stages.decision
         @test dec.evppi_within_species_h2 > 0.0
         @test dec.evsi_uk_phenotyping > 0.0
-        @test dec.evsi_uk_phenotyping <= dec.evppi_within_species_h2 + 1e-9
-        @test dec.evppi_within_species_h2 <= dec.evpi + 1e-9
+        @test dec.evsi_uk_phenotyping <= dec.evppi_within_species_h2 + 1.0e-9
+        @test dec.evppi_within_species_h2 <= dec.evpi + 1.0e-9
 
         res_collapsed = run_futuremoss_peatlands(;
-                                                 seed=2026,
-                                                 within_species_h2_spread=0.0)
-        @test isapprox(res_collapsed.voi_summary[:evppi_within_species_h2],
-                       0.0;
-                       atol=1e-10)
-        @test isapprox(res_collapsed.voi_summary[:evsi_uk_phenotyping],
-                       0.0;
-                       atol=1e-10)
+            seed = 2026,
+            within_species_h2_spread = 0.0
+        )
+        @test isapprox(
+            res_collapsed.voi_summary[:evppi_within_species_h2],
+            0.0;
+            atol = 1.0e-10
+        )
+        @test isapprox(
+            res_collapsed.voi_summary[:evsi_uk_phenotyping],
+            0.0;
+            atol = 1.0e-10
+        )
         @test res.voi_summary[:evsi_uk_phenotyping] >
-              res_collapsed.voi_summary[:evsi_uk_phenotyping]
+            res_collapsed.voi_summary[:evsi_uk_phenotyping]
     end
 
     # ========================================================================
@@ -303,26 +319,31 @@ end
     # ========================================================================
     @testset "Case 12: marram_dunes" begin
         spec = marram_dunes_spec()
-        _check_spec_provenance_and_bib(spec,
-                                       bib_keys;
-                                       expected_id=:marram_dunes,
-                                       expected_slug="12_marram_coastal_dunes",
-                                       expected_n_params=15,
-                                       expected_n_gaps=5,
-                                       expected_n_cites=30)
+        _check_spec_provenance_and_bib(
+            spec,
+            bib_keys;
+            expected_id = :marram_dunes,
+            expected_slug = "12_marram_coastal_dunes",
+            expected_n_params = 15,
+            expected_n_gaps = 5,
+            expected_n_cites = 30
+        )
         # Verify explicit :structural knowledge gap is recorded (root tensile strength)
-        @test any(g -> g.id === :marram_root_tensile_strength && g.parameter === :structural,
-                  spec.knowledge_gaps)
+        @test any(
+            g -> g.id === :marram_root_tensile_strength && g.parameter === :structural,
+            spec.knowledge_gaps
+        )
 
         sc = marram_dunes_scenario()
         @test sc.spec.id === :marram_dunes
-        @test_throws ArgumentError marram_dunes_scenario(; burial_rate_m_yr=-0.1)
+        @test_throws ArgumentError marram_dunes_scenario(; burial_rate_m_yr = -0.1)
         @test_throws ArgumentError marram_dunes_scenario(;
-                                                         value_frame_weight_defence=1.2)
-        @test_throws ArgumentError marram_dunes_scenario(; target_migration_rate=0.0)
+            value_frame_weight_defence = 1.2
+        )
+        @test_throws ArgumentError marram_dunes_scenario(; target_migration_rate = 0.0)
 
         res, dt12 = _check_finite_and_deterministic(run_marram_dunes)
-        @info "Case 12 (marram_dunes) runtime" seconds = round(dt12; digits=3) action = res.recommended_action
+        @info "Case 12 (marram_dunes) runtime" seconds = round(dt12; digits = 3) action = res.recommended_action
 
         # Burial-stimulation vs lethal smothering (>1.0 m/yr) vs zero-burial pathogen degeneration
         dyn = res.stages.dynamics
@@ -345,8 +366,10 @@ end
         @test gp.fst_distant > gp.fst_regional
         @test gp.gp_accuracy_distant < gp.gp_accuracy_regional
         @test gp.gp_accuracy_distant ≈
-              EffectivePopulationSize.gp_transfer_accuracy(0.65, gp.fst_distant;
-                                                           decay_rate=5.5)
+            EffectivePopulationSize.gp_transfer_accuracy(
+            0.65, gp.fst_distant;
+            decay_rate = 5.5
+        )
         @test 0.0 <= gp.pva_persistence_local <= 1.0
         @test 0.0 <= gp.pva_persistence_selected <= 1.0
 
@@ -366,9 +389,9 @@ end
 
         # VOI invariants on GP accuracy decay & root-pathogen feedback
         @test dec.evpi_defence_frame > 0.0
-        @test 0.0 <= dec.evppi_gp_accuracy_defence <= dec.evpi_defence_frame + 1e-9
-        @test 0.0 <= dec.evppi_pathogen_defence <= dec.evpi_defence_frame + 1e-9
-        @test 0.0 <= dec.evsi_gp_validation <= dec.evpi_defence_frame + 1e-9
-        @test 0.0 <= dec.evsi_psf_bioassay <= dec.evpi_defence_frame + 1e-9
+        @test 0.0 <= dec.evppi_gp_accuracy_defence <= dec.evpi_defence_frame + 1.0e-9
+        @test 0.0 <= dec.evppi_pathogen_defence <= dec.evpi_defence_frame + 1.0e-9
+        @test 0.0 <= dec.evsi_gp_validation <= dec.evpi_defence_frame + 1.0e-9
+        @test 0.0 <= dec.evsi_psf_bioassay <= dec.evpi_defence_frame + 1.0e-9
     end
 end

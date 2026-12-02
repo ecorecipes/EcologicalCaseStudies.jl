@@ -10,27 +10,31 @@ using QTLSim
 
 # Minimal synthetic CaseStudyResult builder so extension certificate dispatch can be tested
 # across every case ID without depending on optional sibling cases.
-function _dummy_result(id::Symbol; metrics=Dict{Symbol,Float64}(), stages=(;))
-    spec = CaseStudySpec(id, String(id), String(id), "test system", "UK", String[],
-                         Symbol[], Symbol[], LiteratureParameter[], KnowledgeGap[],
-                         String[], "synthetic test spec")
-    return CaseStudyResult(spec, :baseline, metrics, stages, Dict{Symbol,Float64}())
+function _dummy_result(id::Symbol; metrics = Dict{Symbol, Float64}(), stages = (;))
+    spec = CaseStudySpec(
+        id, String(id), String(id), "test system", "UK", String[],
+        Symbol[], Symbol[], LiteratureParameter[], KnowledgeGap[],
+        String[], "synthetic test spec"
+    )
+    return CaseStudyResult(spec, :baseline, metrics, stages, Dict{Symbol, Float64}())
 end
 
 @testset "EcologicalCaseStudies Optional Weak-Dependency Extensions" begin
     @testset "Extension loading checks" begin
-        for ext_name in (:EcologicalCaseStudiesCategoricalEcologyExt,
-                         :EcologicalCaseStudiesAshDiebackExt,
-                         :EcologicalCaseStudiesAeolisExt,
-                         :EcologicalCaseStudiesPowderyMildewExt,
-                         :EcologicalCaseStudiesChytridiomycosisExt,
-                         :EcologicalCaseStudiesQTLSimExt)
+        for ext_name in (
+                :EcologicalCaseStudiesCategoricalEcologyExt,
+                :EcologicalCaseStudiesAshDiebackExt,
+                :EcologicalCaseStudiesAeolisExt,
+                :EcologicalCaseStudiesPowderyMildewExt,
+                :EcologicalCaseStudiesChytridiomycosisExt,
+                :EcologicalCaseStudiesQTLSimExt,
+            )
             @test Base.get_extension(EcologicalCaseStudies, ext_name) !== nothing
         end
     end
 
-    charr_res = run_aquaadapt_charr(; seed=2026, n_pva_reps=40, n_rescue_reps=40)
-    gov_res = run_portfolio_governance(; seed=2026)
+    charr_res = run_aquaadapt_charr(; seed = 2026, n_pva_reps = 40, n_rescue_reps = 40)
+    gov_res = run_portfolio_governance(; seed = 2026)
 
     @testset "1. CategoricalEcologyExt: exact rational certificates & laws" begin
         # Zero ⋅ clash when both LinearAlgebra and CategoricalEcology are loaded
@@ -113,9 +117,13 @@ end
         @test ash_out.management_cost > 0.0
 
         # Custom scenario NamedTuple override
-        ash_custom = couple_ash_dieback_simulator((; tolerant_fraction=0.08,
-                                                   annual_mortality_rate=0.18);
-                                                  horizon_years=8)
+        ash_custom = couple_ash_dieback_simulator(
+            (;
+                tolerant_fraction = 0.08,
+                annual_mortality_rate = 0.18,
+            );
+            horizon_years = 8
+        )
         @test length(ash_custom.years) == 8
         @test ash_custom.canopy_saved_fraction > 0.0
     end
@@ -132,14 +140,18 @@ end
         @test aeo_out.static_final_pressure > aeo_out.optimal_final_pressure
         @test aeo_out.optimal_final_rooted_depth_m > aeo_out.static_final_rooted_depth_m
         @test aeo_out.optimal_integrated_resistance_kn_m >
-              aeo_out.static_integrated_resistance_kn_m
+            aeo_out.static_integrated_resistance_kn_m
         @test aeo_out.optimal_integrated_resistance_kn_m ≈
-              Aeolis.integrated_shear_resistance(aeo_out.optimal_final_cell, aeo_out.traits)
+            Aeolis.integrated_shear_resistance(aeo_out.optimal_final_cell, aeo_out.traits)
         @test aeo_out.static_integrated_resistance_kn_m ≈
-              Aeolis.integrated_shear_resistance(aeo_out.static_final_cell, aeo_out.traits)
+            Aeolis.integrated_shear_resistance(aeo_out.static_final_cell, aeo_out.traits)
 
-        aeo_custom = couple_aeolis_dune_simulator((; optimal_burial_rate=0.33,
-                                                   max_shoot_density=500.0); days=365)
+        aeo_custom = couple_aeolis_dune_simulator(
+            (;
+                optimal_burial_rate = 0.33,
+                max_shoot_density = 500.0,
+            ); days = 365
+        )
         @test aeo_custom.traits.burial_opt ≈ 0.33
         @test aeo_custom.traits.N_max ≈ 500.0
         @test aeo_custom.optimal_final_shoots > 0.0
@@ -158,7 +170,7 @@ end
         @test length(pm_out.winter_inoculum_baseline) == 3
         @test pm_out.spray_cost > 0.0
 
-        pm_custom = couple_powdery_mildew_simulator((; summer_temp_c=20.0); n_seasons=2)
+        pm_custom = couple_powdery_mildew_simulator((; summer_temp_c = 20.0); n_seasons = 2)
         @test pm_custom.n_seasons == 2
         @test pm_custom.severity_reduction_spray > 0.0
     end
@@ -176,29 +188,33 @@ end
         @test ch_out.both_treated_final_adults > ch_out.untreated_final_adults
         @test ch_out.averted_decline_both > 0.0
 
-        ch_custom = couple_chytrid_simulator((; probiotic_efficacy=0.80); horizon_years=6.0)
+        ch_custom = couple_chytrid_simulator((; probiotic_efficacy = 0.8); horizon_years = 6.0)
         @test ch_custom.averted_decline_both > 0.0
     end
 
     @testset "6. QTLSimExt: live IBM genetics, GEBV, MK pairing & coupled PVA" begin
         # Directly couple live QTLSim onto live Case 13 CaseStudyResult
-        qtl_charr = couple_qtlsim_genetics(charr_res; pva_horizon=14, pva_reps=12,
-                                           seed=2026)
+        qtl_charr = couple_qtlsim_genetics(
+            charr_res; pva_horizon = 14, pva_reps = 12,
+            seed = 2026
+        )
         @test qtl_charr.genomic_model isa QTLSim.GenomicModel
         @test qtl_charr.minimum_kinship_pairing isa QTLSim.MinimumKinshipPairing
         @test isfinite(qtl_charr.genomic_prediction_accuracy)
         @test qtl_charr.genomic_prediction_accuracy > 0.0
         @test qtl_charr.n_selected_pairs > 0
-        @test qtl_charr.mean_pair_kinship <= qtl_charr.random_expected_kinship + 1e-12
-        @test qtl_charr.inbreeding_avoidance >= -1e-12
+        @test qtl_charr.mean_pair_kinship <= qtl_charr.random_expected_kinship + 1.0e-12
+        @test qtl_charr.inbreeding_avoidance >= -1.0e-12
         @test 0.0 <= qtl_charr.baseline_extinction_prob <= 1.0
         @test 0.0 <= qtl_charr.rescued_extinction_prob <= 1.0
         @test isfinite(qtl_charr.inbreeding_reduction)
 
         # Fallback scenario dict/NamedTuple
-        qtl_fb = couple_qtlsim_genetics((; heritability=0.35); pop_size=40,
-                                        n_generations=8, pva_horizon=12, pva_reps=10,
-                                        seed=101)
+        qtl_fb = couple_qtlsim_genetics(
+            (; heritability = 0.35); pop_size = 40,
+            n_generations = 8, pva_horizon = 12, pva_reps = 10,
+            seed = 101
+        )
         @test qtl_fb.n_selected_pairs > 0
         @test isfinite(qtl_fb.genomic_prediction_accuracy)
     end
