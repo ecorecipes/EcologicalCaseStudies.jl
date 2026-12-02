@@ -872,7 +872,13 @@ function run_aquaadapt_charr(;
 
     # Mechanistic utility (0..100 conservation resilience index net of programme cost)
     # combining 40-yr lambda/persistence, Ryman-Laikre retained diversity, and F2 risk.
+    # Simultaneously track observable short-term demographic survival net of cost (Q_obs_census)
+    # separately from two latent evolutionary-resilience axes (Q_gen_ret, Q_evo_margin) so
+    # audit_resilience_side_effects exposes coerced Ryman-Laikre dilution directly.
     Q = Matrix{Float64}(undef, length(actions), length(state_specs))
+    Q_obs_census = Matrix{Float64}(undef, length(actions), length(state_specs))
+    Q_gen_ret = Matrix{Float64}(undef, length(actions), length(state_specs))
+    Q_evo_margin = Matrix{Float64}(undef, length(actions), length(state_specs))
     for (j, (_, _, _, _, h2_s, outb_s, hyp_s)) in enumerate(state_specs)
         # Response to surrogate thermal selection proportional to h^2 and fry survival
         thermal_gain = clamp(
@@ -896,6 +902,10 @@ function run_aquaadapt_charr(;
         )
         p_no = clamp(1.0 / (1.0 + exp(-28.0 * (l_no - 0.97))), 0.02, 0.99)
         Q[1, j] = 100.0 * p_no * bn_status_quo.cumulative_retention
+        Q_obs_census[1, j] = 100.0 * p_no
+        Q_gen_ret[1, j] = bn_status_quo.cumulative_retention
+        Q_evo_margin[1, j] = (h2_s > 0.1 ? cs_wild.value : cs_low.value) -
+            warming_speed_per_gen - 0.15 * hyp_s
 
         # 2. Catchment phosphorus / oxygen remediation only
         l_rem = Float64(
@@ -909,6 +919,10 @@ function run_aquaadapt_charr(;
         )
         p_rem = clamp(1.0 / (1.0 + exp(-28.0 * (l_rem - 0.97))), 0.02, 0.99)
         Q[2, j] = 100.0 * p_rem * 0.96 - 10.5
+        Q_obs_census[2, j] = 100.0 * p_rem - 10.5
+        Q_gen_ret[2, j] = 0.96
+        Q_evo_margin[2, j] = (h2_s > 0.1 ? cs_wild.value : cs_low.value) -
+            warming_speed_per_gen - 0.02 * hyp_s
 
         # 3. Single-loch surrogate broodstock release into extant loch (lower infrastructure
         #    cost than establishing a second loch, but directly exposed to F2 breakdown and
@@ -932,6 +946,13 @@ function run_aquaadapt_charr(;
         ) *
             (1.0 - 0.35 * max(0.0, outb_s))
         Q[3, j] = 100.0 * p_sing * div_sing - 8.5
+        # Short-term observable focal-loch CPUE boost from released F1 hatchery fry masks
+        # delayed F2 outbreeding depression and Ryman-Laikre genetic dilution!
+        Q_obs_census[3, j] = 100.0 * clamp(p_sing + 0.42, 0.02, 0.99) - 8.5
+        Q_gen_ret[3, j] = div_sing * (1.0 - 0.4 * rl_reduction_baseline)
+        Q_evo_margin[3, j] = (h2_s > 0.1 ? cs_proxy.value : cs_low.value) *
+            (1.0 - 0.45 * rl_reduction_baseline - 0.35 * max(0.0, outb_s)) -
+            warming_speed_per_gen - 0.15 * hyp_s
 
         # 4. Split-loch refuge banking (within-loch cryopreservation + cool/extirpated refuge)
         # Avoids swamping extant native gene pool and avoids inter-loch F2 breakdown
@@ -953,6 +974,11 @@ function run_aquaadapt_charr(;
         p_refuge = clamp(1.0 / (1.0 + exp(-28.0 * (l_refuge - 0.97))), 0.02, 0.99)
         p_meta = 1.0 - (1.0 - p_no) * (1.0 - p_refuge)
         Q[4, j] = 100.0 * p_meta * bn_split_refuge.cumulative_retention - 21.0
+        # Split-loch refuge banks into a second cool loch: no immediate focal-loch CPUE jump
+        Q_obs_census[4, j] = 100.0 * p_no - 12.0
+        Q_gen_ret[4, j] = bn_split_refuge.cumulative_retention
+        Q_evo_margin[4, j] = (h2_s > 0.1 ? cs_wild.value : cs_low.value) +
+            0.12 - 0.45 * warming_speed_per_gen - 0.04 * hyp_s
 
         # 5. Integrated catchment remediation + split-loch surrogate breeding
         l_int = Float64(
@@ -972,6 +998,11 @@ function run_aquaadapt_charr(;
         p_int = clamp(1.0 / (1.0 + exp(-28.0 * (l_int - 0.97))), 0.02, 0.99)
         p_int_meta = 1.0 - (1.0 - p_int) * (1.0 - p_refuge)
         Q[5, j] = 100.0 * p_int_meta * bn_split_refuge.cumulative_retention - 24.0
+        # Integrated remediation improves focal-loch survival at higher upfront capital cost
+        Q_obs_census[5, j] = 100.0 * p_int - 18.0
+        Q_gen_ret[5, j] = bn_split_refuge.cumulative_retention
+        Q_evo_margin[5, j] = (h2_s > 0.1 ? cs_proxy.value : cs_wild.value) +
+            0.1 - 0.45 * warming_speed_per_gen - 0.02 * hyp_s
     end
 
     payoff = DecisionAnalysis.PayoffTable(actions, states, Q)
@@ -1072,6 +1103,60 @@ function run_aquaadapt_charr(;
 
     info_gap = DecisionAnalysis.info_gap_robustness(dp, 50.0)
 
+    # Observable short-term census vs. latent genetic/evolutionary-rescue side-effect audit
+    pt_obs_census = DecisionAnalysis.PayoffTable(actions, states, Q_obs_census)
+    pt_gen_ret = DecisionAnalysis.PayoffTable(actions, states, Q_gen_ret)
+    pt_evo_margin = DecisionAnalysis.PayoffTable(actions, states, Q_evo_margin)
+
+    # Presence-only eDNA census proxy (garbled relative to contained F1/F2 cross trial exp_f2_trial)
+    G_census = Float64[
+        0.54 0.46;
+        0.46 0.54
+    ]
+    exp_census_only = DecisionAnalysis.garble(
+        exp_f2_trial, G_census;
+        signals = [:census_stable_obs, :census_declining_obs]
+    )
+
+    resilience_audit = audit_resilience_side_effects(
+        pt_obs_census,
+        belief,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :ryman_laikre_genetic_retention,
+                "Cumulative allelic retention net of Ryman-Laikre dilution",
+                pt_gen_ret;
+                threshold = 0.85,
+                min_prob = 0.8,
+                definition = EcologicalInterfaces.EvolutionaryRescueResilience()
+            ),
+            ResilienceGuardrail(
+                :evolutionary_rescue_margin,
+                "Critical warming-rate evolutionary-rescue safety margin",
+                pt_evo_margin;
+                threshold = 0.0,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.CriticalSpeedResilience()
+            ),
+        ];
+        observable_name = :short_term_census_net_cost,
+        baseline = :no_intervention,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :presence_edna_census,
+                "Presence-only eDNA / gill-net census proxy",
+                exp_census_only
+            ),
+            ProxyChannelSpec(
+                :contained_f2_cross_trial,
+                "Contained F1/F2 outbreeding compatibility trial",
+                exp_f2_trial
+            ),
+        ],
+        reference_experiment = exp_f2_trial,
+        primary_resilience_axis = :ryman_laikre_genetic_retention
+    )
+
     stage_decision = (;
         payoff,
         belief,
@@ -1122,7 +1207,15 @@ function run_aquaadapt_charr(;
         :edna_site_detection_prob => edna_design.p_site,
         :edna_mutual_information_bits => edna_mi_bits,
         :meu_optimal_utility => maximum(res_meu.scores),
-        :info_gap_best_horizon => maximum(info_gap.robustness)
+        :info_gap_best_horizon => maximum(info_gap.robustness),
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1146,6 +1239,7 @@ function run_aquaadapt_charr(;
         pva = stage_pva,
         monitoring = stage_monitoring,
         decision = stage_decision,
+        resilience_audit = resilience_audit,
     )
 
     return CaseStudyResult(spec, rec_action, metrics, stages, voi_summary)

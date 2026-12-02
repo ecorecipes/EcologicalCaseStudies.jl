@@ -1150,6 +1150,89 @@ function run_futuremoss_peatlands(; seed::Integer = 2026, kwargs...)::CaseStudyR
         rule = DecisionAnalysis.GammaMaximin()
     )
 
+    # Observable-outcome vs. latent-resilience side-effect audit:
+    # Contrasts observable 50-yr natural-capital NPV (payoff) against two latent
+    # peatland resilience axes: drying-bifurcation potential barrier and donor
+    # clonal/intraspecific genetic buffer.
+    Q_barrier = Matrix{Float64}(undef, length(actions), length(states))
+    Q_genbuf = Matrix{Float64}(undef, length(actions), length(states))
+    ne_ratio_narrow = bn_narrow_clones.exact_estimate.value /
+        max(1.0, bn_diverse_clones.exact_estimate.value)
+    for (j, (_, h2_v, clim, _)) in enumerate(state_specs)
+        severe = clim === :severe_drying
+        dry_pen = severe ? 0.55 : 1.0
+        Q_barrier[1, j] = 0.2 * barrier_native * dry_pen
+        Q_barrier[2, j] = barrier_native * (severe ? 0.72 : 1.05)
+        Q_barrier[3, j] = (barrier_native + h2_v * (barrier_tolerant - barrier_native)) *
+            (severe ? 0.85 : 1.05)
+        Q_barrier[4, j] = (
+            barrier_native +
+                (0.35 + 0.65 * h2_v) * (barrier_tolerant - barrier_native)
+        ) *
+            (severe ? 0.92 : 1.08)
+        Q_barrier[5, j] = barrier_tolerant * (severe ? 0.95 : 1.05)
+
+        # Clonal monoculture mutagenesis and narrow wild selection under low h^2 erode
+        # intraspecific genetic buffer relative to rewetting and assisted sexual crossing
+        Q_genbuf[1, j] = 0.65
+        Q_genbuf[2, j] = 0.95
+        Q_genbuf[3, j] = clamp(0.45 + 0.55 * h2_v + 0.25 * ne_ratio_narrow, 0.2, 0.95)
+        Q_genbuf[4, j] = clamp(0.76 + 0.28 * h2_v, 0.5, 0.98)
+        Q_genbuf[5, j] = clamp(0.32 + 0.2 * ne_ratio_narrow, 0.15, 0.65)
+    end
+    pt_barrier = DecisionAnalysis.PayoffTable(actions, states, Q_barrier)
+    pt_genbuf = DecisionAnalysis.PayoffTable(actions, states, Q_genbuf)
+
+    # Noisy surface-biomass / short-term EWS proxy (garbled relative to common-garden
+    # genomic phenotyping exp_pheno)
+    G_ews = Float64[
+        0.58 0.42;
+        0.42 0.58
+    ]
+    exp_biomass_ews = DecisionAnalysis.garble(
+        exp_pheno, G_ews;
+        signals = [:low_biomass_ews, :high_biomass_ews]
+    )
+
+    resilience_audit = audit_resilience_side_effects(
+        payoff,
+        belief,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :drying_tipping_barrier,
+                "Peatland drying-bifurcation potential barrier",
+                pt_barrier;
+                threshold = 0.78 * barrier_native,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.AsymptoticResilience()
+            ),
+            ResilienceGuardrail(
+                :intraspecific_genetic_buffer,
+                "Intraspecific clonal and allelic diversity buffer",
+                pt_genbuf;
+                threshold = 0.7,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.EvolutionaryRescueResilience()
+            ),
+        ];
+        observable_name = :natural_capital_npv,
+        baseline = :no_intervention,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :surface_biomass_ews,
+                "Short-term surface biomass / passive EWS proxy",
+                exp_biomass_ews
+            ),
+            ProxyChannelSpec(
+                :common_garden_phenotyping,
+                "UK common-garden + genomic phenotyping assay",
+                exp_pheno
+            ),
+        ],
+        reference_experiment = exp_pheno,
+        primary_resilience_axis = :intraspecific_genetic_buffer
+    )
+
     decision_stage = (
         payoff = payoff,
         belief = belief,
@@ -1202,7 +1285,15 @@ function run_futuremoss_peatlands(; seed::Integer = 2026, kwargs...)::CaseStudyR
         :donor_ne_diverse =>
             bn_diverse_clones.exact_estimate.value,
         :planning_shortfall_robust => sol_robust.objective_value,
-        :expected_utility_recommended => maximum(res_eu.scores)
+        :expected_utility_recommended => maximum(res_eu.scores),
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1227,6 +1318,7 @@ function run_futuremoss_peatlands(; seed::Integer = 2026, kwargs...)::CaseStudyR
         genetics = genetics_stage,
         planning = planning_stage,
         decision = decision_stage,
+        resilience_audit = resilience_audit,
     )
 
     return CaseStudyResult(

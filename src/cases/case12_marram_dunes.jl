@@ -1187,6 +1187,73 @@ function run_marram_dunes(; seed::Integer = 2026, kwargs...)::CaseStudyResult
         rule = DecisionAnalysis.GammaMaximin()
     )
 
+    # Observable-outcome vs. latent-resilience side-effect audit:
+    # Optimising observable coastal defence crest height (payoff_def) favours vigorous
+    # selected/hybrid marram, creating latent side-effects on mobile bare-sand biodiversity
+    # (payoff_bio) and multi-decadal dune-basin resilience under pathogen buildup.
+    Q_dune_basin = Matrix{Float64}(undef, length(actions), length(states))
+    for (j, (_, gp_r, path_m, trade_v)) in enumerate(state_specs)
+        path_shock = path_m > 1.0 ? 0.42 : 0.08
+        Q_dune_basin[1, j] = 0.55 * barrier_local
+        Q_dune_basin[2, j] = barrier_local * (1.0 - 0.12 * path_shock)
+        Q_dune_basin[3, j] = (0.5 * barrier_local + 0.5 * barrier_hybrid) *
+            (1.0 - 0.3 * path_shock - 0.15 * trade_v)
+        # Vigorous hybrids suffer steepest basin erosion when rapid pathogen buildup
+        # or poor cross-population GP accuracy undermines monoculture persistence
+        Q_dune_basin[4, j] = barrier_hybrid *
+            max(0.15, 0.72 + 0.25 * gp_r - 0.7 * path_shock - 0.22 * trade_v)
+    end
+    pt_dune_basin = DecisionAnalysis.PayoffTable(actions, states, Q_dune_basin)
+
+    # Noisy LiDAR crest-height proxy (garbled relative to PSF greenhouse bioassay exp_psf)
+    G_lidar = Float64[
+        0.56 0.44;
+        0.44 0.56
+    ]
+    exp_lidar_crest = DecisionAnalysis.garble(
+        exp_psf, G_lidar;
+        signals = [:high_crest_obs, :low_crest_obs]
+    )
+
+    resilience_audit = audit_resilience_side_effects(
+        payoff_def,
+        belief,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :mobile_dune_biodiversity,
+                "Dynamic bare-sand and dune-slack biodiversity integrity",
+                payoff_bio;
+                threshold = 0.7,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.PersistenceResilience()
+            ),
+            ResilienceGuardrail(
+                :dune_basin_stability,
+                "Multi-decadal dune potential barrier under plant-soil feedback",
+                pt_dune_basin;
+                threshold = 0.78 * barrier_local,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.AsymptoticResilience()
+            ),
+        ];
+        observable_name = :coastal_defence_crest,
+        baseline = :no_intervention,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :lidar_crest_only,
+                "Short-term LiDAR crest-height proxy",
+                exp_lidar_crest
+            ),
+            ProxyChannelSpec(
+                :psf_greenhouse_bioassay,
+                "Plant-soil feedback pathogen bioassay",
+                exp_psf
+            ),
+        ],
+        reference_experiment = exp_psf,
+        primary_resilience_axis = :dune_basin_stability
+    )
+
     decision_stage = (
         payoff_combined = payoff_comb,
         payoff_defence = payoff_def,
@@ -1246,7 +1313,15 @@ function run_marram_dunes(; seed::Integer = 2026, kwargs...)::CaseStudyResult
         :n_rank_reversals_frames =>
             Float64(length(reversals_frames)),
         :nash_bargaining_product => nash_ta5.nash_product,
-        :expected_utility_recommended => maximum(res_eu.scores)
+        :expected_utility_recommended => maximum(res_eu.scores),
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1271,6 +1346,7 @@ function run_marram_dunes(; seed::Integer = 2026, kwargs...)::CaseStudyResult
         genetics_pva = genetics_pva_stage,
         governance = governance_stage,
         decision = decision_stage,
+        resilience_audit = resilience_audit,
     )
 
     return CaseStudyResult(

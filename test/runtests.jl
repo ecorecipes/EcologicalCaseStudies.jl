@@ -7,11 +7,11 @@ using EcologicalCaseStudies
 
     @testset "Provenance Registry & Citation Integrity" begin
         ids = list_case_studies()
-        @test length(ids) == 14
-        @test length(unique(ids)) == 14
+        @test length(ids) == 15
+        @test length(unique(ids)) == 15
         slugs = [case_study_spec(id).slug for id in ids]
         @test issorted(slugs)
-        @test length(unique(slugs)) == 14
+        @test length(unique(slugs)) == 15
 
         for id in ids
             spec = case_study_spec(id)
@@ -42,8 +42,10 @@ using EcologicalCaseStudies
         end
     end
 
+    include("test_resilience_audit.jl")
     include("test_cases_01_04.jl")
     include("test_cases_05_08.jl")
     include("test_cases_09_12.jl")
     include("test_cases_13_14.jl")
+    include("test_case15.jl")
 end

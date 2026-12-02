@@ -31,6 +31,7 @@ using SocioEcologicalGames: SocioEcologicalGames
 using WildlifeEpidemiology: WildlifeEpidemiology
 
 include("provenance.jl")
+include("resilience_audit.jl")
 
 include("cases/case01_wildfire_watershed.jl")
 include("cases/case02_wildlife_disease_shield.jl")
@@ -46,6 +47,7 @@ include("cases/case11_futuremoss_peatlands.jl")
 include("cases/case12_marram_dunes.jl")
 include("cases/case13_aquaadapt_charr.jl")
 include("cases/case14_portfolio_governance.jl")
+include("cases/case15_resilience_side_effects.jl")
 
 # Optional extension hook stubs (implemented in ext/ when optional packages are loaded)
 """
@@ -104,7 +106,9 @@ function couple_qtlsim_genetics end
 export VALID_EVIDENCE_GRADES, LiteratureParameter, KnowledgeGap, CaseStudySpec,
     CaseStudyResult, list_case_studies, case_study_spec, parameter_value,
     parameter_interval, knowledge_gaps_for, evidence_table, knowledge_gap_table,
-    verify_provenance, certify_case_study, couple_ash_dieback_simulator,
+    verify_provenance, ResilienceGuardrail, ProxyChannelSpec, ProxyChannelReport,
+    ResilienceSideEffectAudit, audit_resilience_side_effects, shadow_cost_curve,
+    resilience_audit_table, certify_case_study, couple_ash_dieback_simulator,
     couple_aeolis_dune_simulator, couple_powdery_mildew_simulator,
     couple_chytrid_simulator, couple_qtlsim_genetics,
     # Case 01
@@ -136,6 +140,9 @@ export VALID_EVIDENCE_GRADES, LiteratureParameter, KnowledgeGap, CaseStudySpec,
     # Case 13
     aquaadapt_charr_spec, aquaadapt_charr_scenario, run_aquaadapt_charr,
     # Case 14
-    portfolio_governance_spec, portfolio_governance_scenario, run_portfolio_governance
+    portfolio_governance_spec, portfolio_governance_scenario, run_portfolio_governance,
+    # Case 15
+    resilience_side_effects_spec, resilience_side_effects_scenario,
+    run_resilience_side_effects
 
 end # module EcologicalCaseStudies

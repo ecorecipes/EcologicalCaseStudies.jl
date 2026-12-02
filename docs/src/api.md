@@ -18,6 +18,18 @@ knowledge_gap_table
 verify_provenance
 ```
 
+## Latent-Resilience Side-Effect Audit
+
+```@docs
+ResilienceGuardrail
+ProxyChannelSpec
+ProxyChannelReport
+ResilienceSideEffectAudit
+audit_resilience_side_effects
+shadow_cost_curve
+resilience_audit_table
+```
+
 ## Case Studies 01–07
 
 ```@docs
@@ -44,7 +56,7 @@ octopus_blue_crab_scenario
 run_octopus_blue_crab
 ```
 
-## Case Studies 08–14
+## Case Studies 08–15
 
 ```@docs
 yellowstone_wolves_spec
@@ -68,6 +80,9 @@ run_aquaadapt_charr
 portfolio_governance_spec
 portfolio_governance_scenario
 run_portfolio_governance
+resilience_side_effects_spec
+resilience_side_effects_scenario
+run_resilience_side_effects
 ```
 
 ## Optional Weak-Dependency Hooks

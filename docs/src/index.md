@@ -2,7 +2,7 @@
 
 *Literature-backed, full-loop ecological case studies across the `ecorecipes` Julia 1.13 ecosystem — with explicit provenance grading and quantified knowledge gaps.*
 
-`EcologicalCaseStudies.jl` integrates 23 pure-MIT `ecorecipes` packages (plus 6 optional weak-dependency extensions) into **14 end-to-end ecological case studies** spanning individual species, populations, communities, ecosystems, and socio-ecological governance. Every scenario is deterministic, runnable in seconds via a typed Julia API, accompanied by an executed Quarto tutorial (Markdown, standalone HTML, and LuaLaTeX PDF), and anchored by a machine-checked primary-source bibliography (`329` verified BibTeX entries).
+`EcologicalCaseStudies.jl` integrates 23 pure-MIT `ecorecipes` packages (plus 6 optional weak-dependency extensions) into **15 end-to-end ecological case studies** spanning individual species, populations, communities, ecosystems, and socio-ecological governance. Every scenario is deterministic, runnable in seconds via a typed Julia API, accompanied by an executed Quarto tutorial (Markdown, standalone HTML, and LuaLaTeX PDF), and anchored by a machine-checked primary-source bibliography (`338` verified BibTeX entries).
 
 ## Design Principles
 
@@ -10,7 +10,7 @@
 2. **Explicit knowledge gaps priced by Value of Information:** Every genuine empirical, mechanistic, or governance unknown is registered in a [`KnowledgeGap`](@ref) record, displayed in every case study's tutorial, and stressed via credal intervals, structural-hypothesis contrasts, or `DecisionAnalysis.evpi`/`evppi`/`evsi` to reveal which gaps actually alter management decisions.
 3. **Pure-MIT core with clean optional bridges:** Core `[deps]` are strictly MIT-licensed and free of heavy copyleft or symbolic-algebra stacks. Optional weak-dependency extensions unlock live couplings to [`CategoricalEcology.jl`](https://github.com/ecorecipes/CategoricalEcology.jl) (exact rational certificates), [`AshDieback.jl`](https://github.com/ecorecipes/AshDieback.jl) (CeCILL v2.1), [`Aeolis.jl`](https://github.com/ecorecipes/Aeolis.jl) (GPLv3+), [`QTLSim.jl`](https://github.com/ecorecipes/QTLSim.jl) (GPLv3+), [`PowderyMildew.jl`](https://github.com/ecorecipes/PowderyMildew.jl), and [`Chytridiomycosis.jl`](https://github.com/ecorecipes/Chytridiomycosis.jl).
 
-## The 14 Case Studies
+## The 15 Case Studies
 
 | # | Case Study | System & Programme Alignment | Core Pipeline |
 |---:|---|---|---|
@@ -28,6 +28,7 @@
 | 12 | `marram_dunes` | Climate-resilient coastal dunes & marram grass (*Calamagrostis arenaria*) *(ARIA Marram & TA5)* | `DynamicalResilience` + `BiodiversityMetrics` + `EffectivePopulationSize` + `PopulationViability` + `SocioEcologicalGames` → `DecisionAnalysis` |
 | 13 | `aquaadapt_charr` | Arctic charr (*Salvelinus alpinus*) thermal adaptation & surrogate broodstock *(ARIA AquaAdapt)* | `MatrixProjectionModels` + `EffectivePopulationSize` + `PopulationViability` + `EcologicalMonitoring` → `DecisionAnalysis` |
 | 14 | `portfolio_governance` | Governing an accelerated adaptation portfolio under plural value frames, verification triage & trial design *(ARIA TA3 MERGE / TA4 / TA5)* | `ExpertElicitation` + `SocioEcologicalGames` + `ConservationPlanning` + `EcologicalMonitoring` → `DecisionAnalysis` |
+| 15 | `resilience_side_effects` | Observable outcomes vs. latent resilience side-effects, coerced resilience, chance-constrained guardrails & proxy deficiency *(Cross-Programme ARIA Synthesis)* | `DynamicalResilience` + `ResilienceCore` + `EffectivePopulationSize` + `PopulationViability` + `DecisionAnalysis` (`constrained_policy_model`, `deficiency`, `prim_boxes`, `value_of_waiting`) |
 
 ## Installation
 

@@ -4,7 +4,7 @@
 [![Docs](https://img.shields.io/badge/docs-stable-blue.svg)](https://ecorecipes.github.io/EcologicalCaseStudies.jl/stable/)
 [![Dev Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://ecorecipes.github.io/EcologicalCaseStudies.jl/dev/)
 
-**14 literature-backed, full-loop ecological case studies** spanning individual species, populations, communities, ecosystems, and socio-ecological governance across the [`ecorecipes`](https://ecorecipes.github.io/) Julia 1.13 suite, including systems aligned with ARIA's Accelerated Adaptation programme.
+**15 literature-backed, full-loop ecological case studies** spanning individual species, populations, communities, ecosystems, and socio-ecological governance across the [`ecorecipes`](https://ecorecipes.github.io/) Julia 1.13 suite, including systems aligned with ARIA's Accelerated Adaptation programme and a cross-programme `ResilienceSideEffectAudit` layer separating observable outcomes from latent resilience guardrails.
 
 Every case study enforces explicit parameter provenance (`:empirical`, `:meta_analysis`, `:proxy_taxon`, `:expert_elicitation`, `:knowledge_gap`), links every empirical claim to verified primary literature in [`vignettes/references.bib`](vignettes/references.bib), documents unresolved knowledge gaps explicitly in code and prose, and prices those gaps via sensitivity sweeps, credal intervals, and Value of Information (`evpi` / `evppi` / `evsi`).
 
@@ -24,6 +24,7 @@ Every case study enforces explicit parameter provenance (`:empirical`, `:meta_an
 12. **`12_marram_coastal_dunes`** — Climate-resilient coastal dunes & marram grass (*Calamagrostis arenaria*), root-pathogen feedbacks, genomic-prediction decay & TA5 plural value frames *(ARIA Marram & TA5)*.
 13. **`13_aquaadapt_arctic_charr`** — Arctic charr (*Salvelinus alpinus*) thermal adaptation, surrogate broodstock donor selection & Ryman–Laikre lineage-return genetic dilution *(ARIA AquaAdapt)*.
 14. **`14_adaptation_portfolio_governance`** — Governing an accelerated adaptation portfolio under plural value frames, verification triage & adaptive trial design *(ARIA TA3 MERGE / TA4 / TA5)*.
+15. **`15_resilience_side_effects`** — Observable outcomes vs. latent resilience side-effects in accelerated adaptation: coerced resilience, Freidlin–Wentzell barriers, transient reactivity, Ryman–Laikre dilution, Blackwell proxy deficiency, chance-constrained Safe Minimum Standards & shadow-cost curves *(ARIA Cross-Programme Synthesis)*.
 
 ## Installation & Quick Start
 

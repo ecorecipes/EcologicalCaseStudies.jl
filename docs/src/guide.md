@@ -2,7 +2,7 @@
 
 ## Uniform Case-Study Interface
 
-Every one of the 14 case studies exposes three consistently named functions:
+Every one of the 15 case studies exposes three consistently named functions:
 
 1. `<name>_spec()::CaseStudySpec` — returns the literature metadata, verified BibTeX keys, [`LiteratureParameter`](@ref) evidence ledger, and explicit [`KnowledgeGap`](@ref) register.
 2. `<name>_scenario(; kwargs...)` — builds a deterministic scenario structure containing literature-grounded inputs ready to pass into the underlying `ecorecipes` packages (accepting keyword overrides for counterfactual stress tests).
@@ -29,10 +29,16 @@ To keep core installation pure MIT and fast to load, six optional specialist bri
 - **Amphibian *Bd*/*Bsal* probiotic dynamics (`Chytridiomycosis.jl`, MIT):** load `using Chytridiomycosis` and call [`couple_chytrid_simulator`](@ref) with `wildlife_disease_shield_scenario()`.
 - **Individual-based quantitative genetics (`QTLSim.jl`, GPLv3+):** load `using QTLSim` and call [`couple_qtlsim_genetics`](@ref) with a conservation-genetics scenario (e.g. `aquaadapt_charr_scenario()` or `yellowstone_wolves_scenario()`).
 
+## Auditing Observable Outcomes vs. Latent Resilience Side-Effects
+
+Resilience is latent, plural (*"of what, to what?"*), and vulnerable to **coerced resilience** when interventions are optimised solely on measurable short-term outcomes. Rather than putting unobservable resilience into a scalar utility function, [`audit_resilience_side_effects`](@ref) keeps the objective strictly in measurable outcome units (`PayoffTable`), enforces probabilistic Safe Minimum Standards ([`ResilienceGuardrail`](@ref)) via `DecisionAnalysis.constrained_policy_model`, reports the exact mixed and pure **shadow cost of resilience** ([`shadow_cost_curve`](@ref)), and audits monitoring proxies (`ProxyChannelSpec`) via Blackwell `deficiency`, `is_garbling`, and `evsi`.
+
+ARIA Cases `04`, `11`, `12`, `13`, `14`, and the flagship synthesis Case `15` (`:resilience_side_effects`) all populate `result.stages.resilience_audit::ResilienceSideEffectAudit` and `:audit_*` entries in `result.metrics`.
+
 ## Reproducing Tutorials and Citation Audits
 
 ```sh
-julia +1.13 scripts/render_vignettes.jl          # execute all 14 Quarto tutorials (.md, .html, .pdf)
+julia +1.13 scripts/render_vignettes.jl          # execute all 15 Quarto tutorials (.md, .html, .pdf)
 julia +1.13 scripts/sync_vignettes.jl            # sync Markdown & figures into docs/src/tutorials/
 julia +1.13 --project=. scripts/check_citations.jl  # fail-closed BibTeX & provenance audit
 ```

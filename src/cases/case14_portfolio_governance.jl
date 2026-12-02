@@ -1170,6 +1170,95 @@ function run_portfolio_governance(; seed::Integer = 2026, kwargs...)
     evppi_corr = Float64(DecisionAnalysis.evppi(dp_gov, corr_part))
     evppi_prec = Float64(DecisionAnalysis.evppi(dp_gov, prec_part))
 
+    # Observable-outcome vs. latent-resilience side-effect audit at programme governance level:
+    # Contrasts observable short-term instrumental output (where :instrumental_high_leverage
+    # dominates calm-regime KPIs) against systemic shock resilience (gov_payoff) and
+    # cross-frame plural legitimacy stability (derived from Stage 2 PROMETHEE II flows).
+    Q_gov_obs = Float64[
+        46.0 42.0 40.0 34.0;   # status_quo_unverified
+        86.0 80.0 74.0 66.0;   # instrumental_high_leverage (best short-term headline KPIs!)
+        54.0 52.0 52.0 50.0;   # precautionary_moratorium
+        74.0 70.0 66.0 60.0;   # cvar_diversified_baci_triage
+        76.0 73.0 70.0 66.0    # plural_adaptive_gated_portfolio
+    ]
+    pt_gov_obs = DecisionAnalysis.PayoffTable(gov_actions, gov_states, Q_gov_obs)
+
+    # Worst-frame legitimacy resilience floor across the 4 IPBES/Mace value frames
+    audit_frames = (:instrumental, :nature_centric, :precautionary, :balanced)
+    min_phi_edit = minimum(promethee_by_frame[f].phi_net[1] for f in audit_frames)
+    min_phi_plant = minimum(promethee_by_frame[f].phi_net[4] for f in audit_frames)
+    min_phi_div = minimum(promethee_by_frame[f].phi_net[5] for f in audit_frames)
+    Q_gov_legit = Float64[
+        -0.15 -0.2 -0.35 -0.45;
+        min_phi_edit (min_phi_edit - 0.05) (min_phi_edit - 0.15) (min_phi_edit - 0.25);
+        min_phi_plant min_phi_plant (min_phi_plant - 0.02) (min_phi_plant - 0.05);
+        0.08 0.04 -0.04 -0.1;
+        min_phi_div (min_phi_div - 0.02) (min_phi_div - 0.04) (min_phi_div - 0.08)
+    ]
+    pt_gov_legit = DecisionAnalysis.PayoffTable(gov_actions, gov_states, Q_gov_legit)
+
+    # Programme-level audit channels on the 4 systemic governance states
+    L_deep_gov = Float64[
+        0.85 0.05 0.05 0.05;
+        0.05 0.85 0.05 0.05;
+        0.05 0.05 0.85 0.05;
+        0.05 0.05 0.05 0.85
+    ]
+    exp_deep_gov = DecisionAnalysis.Experiment(
+        L_deep_gov;
+        signals = [:sig_lo_ind, :sig_hi_ind, :sig_lo_prec, :sig_hi_prec],
+        states = gov_states,
+        cost = 2.0
+    )
+    # Goodhart-decayed automated KPI screen is a strict garbling of deep reanalysis
+    G_gov_auto = Float64[
+        0.62 0.54 0.48 0.42;
+        0.38 0.46 0.52 0.58
+    ]
+    exp_auto_gov = DecisionAnalysis.garble(
+        exp_deep_gov, G_gov_auto;
+        signals = [:kpi_green, :kpi_amber]
+    )
+
+    resilience_audit = audit_resilience_side_effects(
+        pt_gov_obs,
+        gov_belief,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :systemic_shock_floor,
+                "Portfolio performance floor under correlated climate & precedent shocks",
+                gov_payoff;
+                threshold = 55.0,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.PersistenceResilience()
+            ),
+            ResilienceGuardrail(
+                :plural_legitimacy_floor,
+                "Minimum cross-frame social-licence flow across IPBES/Mace frames",
+                pt_gov_legit;
+                threshold = 0.0,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.StructuralStabilityResilience()
+            ),
+        ];
+        observable_name = :headline_instrumental_kpi,
+        baseline = :status_quo_unverified,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :automated_kpi_upload,
+                "Automated upload & headline KPI screen",
+                exp_auto_gov
+            ),
+            ProxyChannelSpec(
+                :deep_ta4_reanalysis,
+                "TA4 deep statistical & systemic-risk reanalysis",
+                exp_deep_gov
+            ),
+        ],
+        reference_experiment = exp_deep_gov,
+        primary_resilience_axis = :systemic_shock_floor
+    )
+
     stage_governance = (;
         payoff = gov_payoff,
         belief = gov_belief,
@@ -1213,7 +1302,15 @@ function run_portfolio_governance(; seed::Integer = 2026, kwargs...)
         :goodhart_evsi_cycle5 => evsi_auto_by_cycle[end],
         :gov_meu_utility => maximum(gov_meu.scores),
         :gov_info_gap_best_horizon =>
-            maximum(gov_infogap.robustness)
+            maximum(gov_infogap.robustness),
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1242,6 +1339,7 @@ function run_portfolio_governance(; seed::Integer = 2026, kwargs...)
         portfolio = stage_portfolio,
         verification = stage_verification,
         governance = stage_governance,
+        resilience_audit = resilience_audit,
     )
 
     return CaseStudyResult(spec, rec_action, metrics, stages, voi_summary)

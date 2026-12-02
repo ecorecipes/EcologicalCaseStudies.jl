@@ -1026,6 +1026,82 @@ function run_pollinator_tipping(; seed::Integer = 2026, kwargs...)
     evsi_arena = Float64(DecisionAnalysis.evsi(dp_bombus, exp_arena))
     enbs_arena = Float64(DecisionAnalysis.enbs(dp_bombus, exp_arena))
 
+    # Observable-outcome vs. latent-resilience side-effect audit:
+    # A manager optimising observable crop pollination service (pt_service) faces latent
+    # side-effects on wild Bombus persistence (pt_bombus) and mutualistic network
+    # structural stability / transient reactivity margin (pt_net_resil).
+    Q_net_resil = Matrix{Float64}(undef, length(actions), length(state_names))
+    omega_base = res_struct_base.value
+    omega_hab = res_struct_hab.value
+    react_pen_base = max(0.0, res_react_base.value)
+    for (j, st) in enumerate(state_meta)
+        rewire_shift = st.rewire < 0.25 ? 0.0 : 0.06
+        Q_net_resil[1, j] = omega_base - 0.12 * react_pen_base + rewire_shift
+        Q_net_resil[2, j] = omega_hab + 0.08 * (cthr_hab - cthr_base) + rewire_shift
+        Q_net_resil[3, j] = omega_base + 0.09 * (cthr_pest - cthr_base) + 0.04 + rewire_shift
+        # Transmissible DIP does not enlarge mutualistic structural stability and degrades
+        # network margin if virulence escape/recombination occurs
+        Q_net_resil[4, j] = omega_base - 0.12 * react_pen_base -
+            0.35 * st.dip_escape * (1.0 + st.dip_trans) + 0.5 * rewire_shift
+        # HLA release boosts wild Bombus adaptive capacity when allele cost is low, but
+        # high fitness cost + CSD narrows wild pollinator abundance and network buffer
+        Q_net_resil[5, j] = omega_base + 0.1 * (1.0 - 2.5 * st.allele_cost) +
+            0.6 * rewire_shift
+        Q_net_resil[6, j] = omega_hab + 0.08 * (cthr_hab - cthr_base) +
+            (st.floral_dominant ? 0.05 : 0.02) + rewire_shift
+    end
+    pt_net_resil = DecisionAnalysis.PayoffTable(actions, state_names, Q_net_resil)
+
+    # Noisy field flower-visitation proxy: strict garbling of the contained flight-arena +
+    # HLA cage experiment (sees aggregate visitation well, blind to DIP escape & allele cost)
+    G_visit = Float64[
+        0.58 0.52 0.55 0.5 0.44 0.4 0.46 0.42;
+        0.42 0.48 0.45 0.5 0.56 0.6 0.54 0.58
+    ]
+    exp_visitation = DecisionAnalysis.garble(
+        exp_arena, G_visit;
+        signals = [:high_visitation_obs, :low_visitation_obs]
+    )
+
+    resilience_audit = audit_resilience_side_effects(
+        pt_service,
+        belief_base,
+        ResilienceGuardrail[
+            ResilienceGuardrail(
+                :wild_bombus_persistence,
+                "Wild Bombus persistence and genetic viability",
+                pt_bombus;
+                threshold = 54.0,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.PersistenceResilience()
+            ),
+            ResilienceGuardrail(
+                :network_structural_margin,
+                "Mutualistic network structural stability and reactivity margin",
+                pt_net_resil;
+                threshold = omega_base + 0.02,
+                min_prob = 0.75,
+                definition = EcologicalInterfaces.StructuralStabilityResilience()
+            ),
+        ];
+        observable_name = :pollination_service,
+        baseline = :no_intervention,
+        proxy_experiments = ProxyChannelSpec[
+            ProxyChannelSpec(
+                :field_visitation_only,
+                "Field flower-visitation count proxy",
+                exp_visitation
+            ),
+            ProxyChannelSpec(
+                :contained_arena_and_cage,
+                "Contained DIP passage + HLA cage stress trial",
+                exp_arena
+            ),
+        ],
+        reference_experiment = exp_arena,
+        primary_resilience_axis = :wild_bombus_persistence
+    )
+
     metrics = Dict{Symbol, Float64}(
         :network_nodf => nodf_res.total,
         :network_wnodf => wnodf_res.total,
@@ -1082,7 +1158,15 @@ function run_pollinator_tipping(; seed::Integer = 2026, kwargs...)
         :expected_utility_service_best =>
             maximum(meu_service.scores),
         :expected_gain_over_baseline =>
-            maximum(DecisionAnalysis.expected_gain_over_baseline(dp_bombus))
+            maximum(DecisionAnalysis.expected_gain_over_baseline(dp_bombus)),
+        :audit_coerced_resilience =>
+            resilience_audit.coerced_resilience_detected ? 1.0 : 0.0,
+        :audit_guardrailed_feasible =>
+            resilience_audit.guardrailed_feasible ? 1.0 : 0.0,
+        :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
+        :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
+        :audit_proxy_deficiency =>
+            resilience_audit.proxy_channels[1].blackwell_deficiency
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1124,6 +1208,7 @@ function run_pollinator_tipping(; seed::Integer = 2026, kwargs...)
             credal_problem = dp_credal, meu_bombus, meu_service, pareto_res,
             gamma_res, regret_res, exp_arena, rob_evpi,
         ),
+        resilience_audit = resilience_audit,
     )
 
     return CaseStudyResult(spec, recommended, metrics, stages, voi_summary)
