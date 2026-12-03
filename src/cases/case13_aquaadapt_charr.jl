@@ -1173,6 +1173,15 @@ function run_aquaadapt_charr(;
         exp_do_survey,
     )
 
+    # ------------------------------------------------------------------
+    # Stage 6: IDEA Expert Workshop -> PERT/Metalog -> 2D Monte Carlo (mc2d)
+    #          -> Decoupled V/U Tornado & Continuous Epistemic EVPPI
+    # ------------------------------------------------------------------
+    stage_elicitation_mc2d = _run_charr_idea_mc2d(
+        scen, bn_split_refuge.cumulative_retention, bn_single_extant.cumulative_retention,
+        bn_status_quo.cumulative_retention, Int(seed)
+    )
+
     rec_action = _require_choice(res_meu)
 
     metrics = Dict{Symbol, Float64}(
@@ -1215,7 +1224,18 @@ function run_aquaadapt_charr(;
         :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
         :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
         :audit_proxy_deficiency =>
-            resilience_audit.proxy_channels[1].blackwell_deficiency
+            resilience_audit.proxy_channels[1].blackwell_deficiency,
+        :idea_cooke_h2_median => stage_elicitation_mc2d.h2_cooke_median,
+        :idea_cooke_outb_median => stage_elicitation_mc2d.outb_cooke_median,
+        :idea_cooke_fry_median => stage_elicitation_mc2d.fry_cooke_median,
+        :mc2d_p_low_persist_single_median =>
+            stage_elicitation_mc2d.prob_low_single.median,
+        :mc2d_p_low_persist_integrated_median =>
+            stage_elicitation_mc2d.prob_low_integrated.median,
+        :mc2d_evpi_sub => stage_elicitation_mc2d.evpi_sub,
+        :mc2d_evppi_h2 => stage_elicitation_mc2d.evppi_h2,
+        :mc2d_evppi_outb => stage_elicitation_mc2d.evppi_outb,
+        :mc2d_evppi_fry_surv => stage_elicitation_mc2d.evppi_fry
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1229,7 +1249,11 @@ function run_aquaadapt_charr(;
         :enbs_thermal_assay =>
             evsi_h2 - exp_thermal_assay.cost,
         :enbs_f2_cross_trial => evsi_f2 - exp_f2_trial.cost,
-        :enbs_do_edna_survey => evsi_do - exp_do_survey.cost
+        :enbs_do_edna_survey => evsi_do - exp_do_survey.cost,
+        :mc2d_epistemic_evpi_sub => stage_elicitation_mc2d.evpi_sub,
+        :mc2d_epistemic_evppi_h2 => stage_elicitation_mc2d.evppi_h2,
+        :mc2d_epistemic_evppi_outb => stage_elicitation_mc2d.evppi_outb,
+        :mc2d_epistemic_evppi_fry_surv => stage_elicitation_mc2d.evppi_fry
     )
 
     stages = (;
@@ -1240,7 +1264,371 @@ function run_aquaadapt_charr(;
         monitoring = stage_monitoring,
         decision = stage_decision,
         resilience_audit = resilience_audit,
+        elicitation_mc2d = stage_elicitation_mc2d,
     )
 
     return CaseStudyResult(spec, rec_action, metrics, stages, voi_summary)
+end
+
+function _charr_mc2d_persist(
+        warm_c::Float64, hypox::Float64, thermal_gain_c::Float64,
+        fry_mult::Float64, hypox_scale::Float64
+    )::Float64
+    eff_warm = max(0.0, warm_c - thermal_gain_c)
+    eff_hyp = hypox_scale * hypox
+    # Fast smooth surrogate calibrated directly to _build_charr_leslie lambda(warm, hypox)
+    lam = 1.111 - 0.112 * eff_warm - 0.148 * eff_hyp +
+        0.045 * log(max(0.2, fry_mult))
+    return clamp(1.0 / (1.0 + exp(-28.0 * (lam - 0.97))), 0.02, 0.99)
+end
+
+function _run_charr_idea_mc2d(
+        scen, ret_split::Float64, ret_single::Float64, ret_sq::Float64, seed::Int
+    )
+    # 1. Two-round IDEA expert workshop across 4 empirical UK charr calibration seeds
+    #    and 3 epistemic AquaAdapt knowledge-gap targets (Hemming et al. 2018).
+    questions = ExpertElicitation.ElicitationQuestion[
+        ExpertElicitation.ElicitationQuestion(
+            :seed_egg_topt,
+            "Optimal UK Arctic charr egg incubation temperature (Elliott 2010)";
+            units = "degC", lower = 2.0, upper = 14.0,
+            target_confidence = 0.8, is_seed = true, realization = 7.0
+        ),
+        ExpertElicitation.ElicitationQuestion(
+            :seed_lt50_7d,
+            "Windermere juvenile Arctic charr 7-day upper incipient lethal temperature (Baroudy 1994a)";
+            units = "degC", lower = 15.0, upper = 27.0,
+            target_confidence = 0.8, is_seed = true, realization = 21.5
+        ),
+        ExpertElicitation.ElicitationQuestion(
+            :seed_do_avoid,
+            "Hypolimnetic dissolved oxygen avoidance threshold in Windermere (Jones 2008)";
+            units = "mg/L", lower = 0.5, upper = 8.0,
+            target_confidence = 0.8, is_seed = true, realization = 2.7
+        ),
+        ExpertElicitation.ElicitationQuestion(
+            :seed_warming_rate,
+            "Global mean summer lake surface warming trend (O'Reilly 2015)";
+            units = "degC/decade", lower = 0.0, upper = 1.0,
+            target_confidence = 0.8, is_seed = true, realization = 0.34
+        ),
+        ExpertElicitation.ElicitationQuestion(
+            :wild_h2_ctmax,
+            "Realised narrow-sense heritability (h^2) of CTmax in wild warm-acclimated Scottish charr";
+            units = "dimensionless", lower = 0.0, upper = 0.55,
+            target_confidence = 0.8, is_seed = false
+        ),
+        ExpertElicitation.ElicitationQuestion(
+            :f2_outbreeding_penalty,
+            "Fractional F2 hybrid survival reduction under inter-loch crossing (negative = heterosis)";
+            units = "dimensionless", lower = -0.1, upper = 0.8,
+            target_confidence = 0.8, is_seed = false
+        ),
+        ExpertElicitation.ElicitationQuestion(
+            :surrogate_fry_survival,
+            "Relative first-year wild survival of brook-trout-surrogate charr fry";
+            units = "dimensionless", lower = 0.05, upper = 0.9,
+            target_confidence = 0.8, is_seed = false
+        ),
+    ]
+    experts = ExpertElicitation.ExpertProfile[
+        ExpertElicitation.ExpertProfile(:e1_salmonid_gen; domain = "Salmonid quantitative genetics"),
+        ExpertElicitation.ExpertProfile(:e2_loch_eco; domain = "Scottish loch limnology"),
+        ExpertElicitation.ExpertProfile(:e3_cryo_hatch; domain = "Surrogate broodstock & cryo"),
+        ExpertElicitation.ExpertProfile(:e4_evo_eco; domain = "Evolutionary conservation biology"),
+        ExpertElicitation.ExpertProfile(:e5_fish_mgr; domain = "Freshwater fisheries management"),
+    ]
+    ws = ExpertElicitation.ElicitationWorkshop(
+        "AquaAdapt Scottish Arctic Charr Knowledge-Gap IDEA Workshop",
+        questions; experts = experts, protocol = :IDEA
+    )
+
+    # Seed responses (Round 1 & carried to Round 2) — e1 & e2 well calibrated, e5 overconfident
+    seed_rows = [
+        (:e1_salmonid_gen, :seed_egg_topt, 5.5, 8.2, 6.8, 0.8),
+        (:e1_salmonid_gen, :seed_lt50_7d, 19.8, 22.8, 21.3, 0.8),
+        (:e1_salmonid_gen, :seed_do_avoid, 2.1, 3.4, 2.8, 0.8),
+        (:e1_salmonid_gen, :seed_warming_rate, 0.22, 0.48, 0.35, 0.8),
+        (:e2_loch_eco, :seed_egg_topt, 5.2, 8.6, 7.1, 0.8),
+        (:e2_loch_eco, :seed_lt50_7d, 19.2, 23.0, 21.0, 0.8),
+        (:e2_loch_eco, :seed_do_avoid, 2.2, 3.2, 2.7, 0.8),
+        (:e2_loch_eco, :seed_warming_rate, 0.2, 0.5, 0.33, 0.8),
+        (:e3_cryo_hatch, :seed_egg_topt, 4.5, 9.5, 6.5, 0.8),
+        (:e3_cryo_hatch, :seed_lt50_7d, 18.5, 24.5, 22.0, 0.8),
+        (:e3_cryo_hatch, :seed_do_avoid, 1.5, 4.2, 2.5, 0.8),
+        (:e3_cryo_hatch, :seed_warming_rate, 0.15, 0.6, 0.38, 0.8),
+        (:e4_evo_eco, :seed_egg_topt, 4.0, 10.0, 7.2, 0.8),
+        (:e4_evo_eco, :seed_lt50_7d, 17.5, 25.0, 21.2, 0.8),
+        (:e4_evo_eco, :seed_do_avoid, 1.2, 4.8, 3.0, 0.8),
+        (:e4_evo_eco, :seed_warming_rate, 0.12, 0.65, 0.36, 0.8),
+        (:e5_fish_mgr, :seed_egg_topt, 8.0, 10.5, 9.2, 0.85),
+        (:e5_fish_mgr, :seed_lt50_7d, 22.5, 24.8, 23.6, 0.85),
+        (:e5_fish_mgr, :seed_do_avoid, 3.5, 5.2, 4.2, 0.85),
+        (:e5_fish_mgr, :seed_warming_rate, 0.45, 0.72, 0.58, 0.85),
+    ]
+    for (ex, qid, lo, hi, best, conf) in seed_rows
+        for rnd in (1, 2)
+            ExpertElicitation.record_response!(
+                ws,
+                ExpertElicitation.IDEAEstimate(
+                    lo, hi, best, conf; expert = ex, round = rnd, variable = qid
+                )
+            )
+        end
+    end
+
+    # Round 1 target judgements (wider initial divergence before discussion)
+    r1_targets = [
+        (:e1_salmonid_gen, :wild_h2_ctmax, 0.08, 0.36, 0.21, 0.8),
+        (:e2_loch_eco, :wild_h2_ctmax, 0.06, 0.32, 0.18, 0.8),
+        (:e3_cryo_hatch, :wild_h2_ctmax, 0.16, 0.46, 0.34, 0.8),
+        (:e4_evo_eco, :wild_h2_ctmax, 0.04, 0.3, 0.16, 0.8),
+        (:e5_fish_mgr, :wild_h2_ctmax, 0.3, 0.5, 0.42, 0.85),
+        (:e1_salmonid_gen, :f2_outbreeding_penalty, 0.02, 0.52, 0.24, 0.8),
+        (:e2_loch_eco, :f2_outbreeding_penalty, 0.06, 0.58, 0.3, 0.8),
+        (:e3_cryo_hatch, :f2_outbreeding_penalty, -0.05, 0.35, 0.12, 0.8),
+        (:e4_evo_eco, :f2_outbreeding_penalty, 0.08, 0.62, 0.34, 0.8),
+        (:e5_fish_mgr, :f2_outbreeding_penalty, -0.06, 0.18, 0.05, 0.85),
+        (:e1_salmonid_gen, :surrogate_fry_survival, 0.2, 0.68, 0.44, 0.8),
+        (:e2_loch_eco, :surrogate_fry_survival, 0.18, 0.62, 0.38, 0.8),
+        (:e3_cryo_hatch, :surrogate_fry_survival, 0.35, 0.8, 0.58, 0.8),
+        (:e4_evo_eco, :surrogate_fry_survival, 0.14, 0.58, 0.35, 0.8),
+        (:e5_fish_mgr, :surrogate_fry_survival, 0.55, 0.84, 0.72, 0.85),
+    ]
+    for (ex, qid, lo, hi, best, conf) in r1_targets
+        ExpertElicitation.record_response!(
+            ws,
+            ExpertElicitation.IDEAEstimate(
+                lo, hi, best, conf; expert = ex, round = 1, variable = qid
+            )
+        )
+    end
+
+    # Round 2 post-discussion target judgements (narrowed after sharing Debes2021 / Gharrett1999)
+    r2_targets = [
+        (:e1_salmonid_gen, :wild_h2_ctmax, 0.08, 0.35, 0.22, 0.8),
+        (:e2_loch_eco, :wild_h2_ctmax, 0.07, 0.33, 0.2, 0.8),
+        (:e3_cryo_hatch, :wild_h2_ctmax, 0.12, 0.4, 0.28, 0.8),
+        (:e4_evo_eco, :wild_h2_ctmax, 0.06, 0.31, 0.19, 0.8),
+        (:e5_fish_mgr, :wild_h2_ctmax, 0.24, 0.45, 0.35, 0.85),
+        (:e1_salmonid_gen, :f2_outbreeding_penalty, 0.03, 0.5, 0.26, 0.8),
+        (:e2_loch_eco, :f2_outbreeding_penalty, 0.05, 0.54, 0.29, 0.8),
+        (:e3_cryo_hatch, :f2_outbreeding_penalty, -0.02, 0.42, 0.18, 0.8),
+        (:e4_evo_eco, :f2_outbreeding_penalty, 0.06, 0.56, 0.31, 0.8),
+        (:e5_fish_mgr, :f2_outbreeding_penalty, -0.02, 0.25, 0.1, 0.85),
+        (:e1_salmonid_gen, :surrogate_fry_survival, 0.22, 0.66, 0.45, 0.8),
+        (:e2_loch_eco, :surrogate_fry_survival, 0.2, 0.62, 0.41, 0.8),
+        (:e3_cryo_hatch, :surrogate_fry_survival, 0.28, 0.72, 0.52, 0.8),
+        (:e4_evo_eco, :surrogate_fry_survival, 0.18, 0.6, 0.39, 0.8),
+        (:e5_fish_mgr, :surrogate_fry_survival, 0.45, 0.78, 0.62, 0.85),
+    ]
+    for (ex, qid, lo, hi, best, conf) in r2_targets
+        ExpertElicitation.record_response!(
+            ws,
+            ExpertElicitation.IDEAEstimate(
+                lo, hi, best, conf; expert = ex, round = 2, variable = qid
+            )
+        )
+    end
+
+    feedback_h2_r1 = ExpertElicitation.facilitator_feedback_report(
+        ws, :wild_h2_ctmax; round = 1
+    )
+    scorecard = ExpertElicitation.score_idea_panel(ws; round = 2)
+    tc_h2 = scorecard.target_comparisons[1]
+    tc_outb = scorecard.target_comparisons[2]
+    tc_fry = scorecard.target_comparisons[3]
+
+    # 2. Quantile-anchored bounded PERT and Keelin Metalog fits on Cooke-weighted R2 quantiles
+    pert_h2 = ExpertElicitation.fit_pert_quantiles(
+        tc_h2.perf_weighted_low, tc_h2.perf_weighted_best, tc_h2.perf_weighted_high;
+        confidence = 0.8, lambda = 4.0, center = :median,
+        lower = 0.0, upper = 0.55, expert = :cooke_dm, variable = :wild_h2_ctmax
+    )
+    pert_outb = ExpertElicitation.fit_pert_quantiles(
+        tc_outb.perf_weighted_low, tc_outb.perf_weighted_best, tc_outb.perf_weighted_high;
+        confidence = 0.8, lambda = 4.0, center = :median,
+        lower = -0.1, upper = 0.8, expert = :cooke_dm, variable = :f2_outbreeding_penalty
+    )
+    pert_fry = ExpertElicitation.fit_pert_quantiles(
+        tc_fry.perf_weighted_low, tc_fry.perf_weighted_best, tc_fry.perf_weighted_high;
+        confidence = 0.8, lambda = 4.0, center = :median,
+        lower = 0.05, upper = 0.9, expert = :cooke_dm, variable = :surrogate_fry_survival
+    )
+    metalog_h2 = ExpertElicitation.fit_metalog(
+        [0.1, 0.5, 0.9],
+        [tc_h2.perf_weighted_low, tc_h2.perf_weighted_best, tc_h2.perf_weighted_high];
+        lower = 0.0, upper = 0.55, expert = :cooke_dm, variable = :wild_h2_ctmax
+    )
+    metalog_outb = ExpertElicitation.fit_metalog(
+        [0.1, 0.5, 0.9],
+        [tc_outb.perf_weighted_low, tc_outb.perf_weighted_best, tc_outb.perf_weighted_high];
+        lower = -0.1, upper = 0.8, expert = :cooke_dm, variable = :f2_outbreeding_penalty
+    )
+
+    # 3. Two-dimensional (second-order) Monte Carlo (mc2d):
+    #    V = inter-annual loch warming & hypolimnetic oxygen variability (correlated via Iman-Conover)
+    #    U = reducible biological epistemic uncertainty from Cooke-weighted IDEA posteriors
+    nsv = 120
+    nsu = 160
+    h2_U = ExpertElicitation.mc_stoc(
+        pert_h2.distribution, :U; nsu = nsu, lhs = true, rng = Xoshiro(UInt64(seed) + 601)
+    )
+    outb_U = ExpertElicitation.mc_stoc(
+        pert_outb.distribution, :U; nsu = nsu, lhs = true, rng = Xoshiro(UInt64(seed) + 602)
+    )
+    fry_U = ExpertElicitation.mc_stoc(
+        pert_fry.distribution, :U; nsu = nsu, lhs = true, rng = Xoshiro(UInt64(seed) + 603)
+    )
+    warm_raw_V = ExpertElicitation.mc_stoc(
+        ExpertElicitation.PERT(0.75, scen.cumulative_warming_c, 2.35, 4.0),
+        :V; nsv = nsv, lhs = true, rng = Xoshiro(UInt64(seed) + 604)
+    )
+    hypox_raw_V = ExpertElicitation.mc_stoc(
+        ExpertElicitation.PERT(0.1, scen.hypoxia_severity, 0.85, 4.0),
+        :V; nsv = nsv, lhs = true, rng = Xoshiro(UInt64(seed) + 605)
+    )
+    warm_V, hypox_V = ExpertElicitation.cor_nodes(
+        warm_raw_V, hypox_raw_V; target = 0.55, method = :spearman,
+        rng = Xoshiro(UInt64(seed) + 606)
+    )
+
+    persist_no_VU = ExpertElicitation.mc_apply(
+        (w, h) -> _charr_mc2d_persist(w, h, 0.0, 1.0, 1.0),
+        warm_V, hypox_V
+    )
+    persist_rem_VU = ExpertElicitation.mc_apply(
+        (w, h) -> _charr_mc2d_persist(w, h, 0.0, 1.0, 0.1),
+        warm_V, hypox_V
+    )
+    persist_single_VU = ExpertElicitation.mc_apply(
+        (w, h, h2v, obv, fryv) -> begin
+            tg = clamp(2.1 * h2v * (0.55 + 0.45 * fryv), 0.0, 1.15)
+            f2m = clamp(1.0 - max(0.0, obv) * 0.75 + max(0.0, -obv) * 0.3, 0.25, 1.15)
+            return _charr_mc2d_persist(w, h, 1.15 * tg, f2m, 1.0)
+        end,
+        warm_V, hypox_V, h2_U, outb_U, fry_U
+    )
+    persist_int_VU = ExpertElicitation.mc_apply(
+        (w, h, h2v, obv, fryv) -> begin
+            tg = clamp(2.1 * h2v * (0.55 + 0.45 * fryv), 0.0, 1.15)
+            f2m = clamp(1.0 - max(0.0, obv) * 0.75 + max(0.0, -obv) * 0.3, 0.25, 1.15)
+            p_focal = _charr_mc2d_persist(w, h, 0.9 * tg, 0.88 + 0.12 * f2m, 0.12)
+            p_ref = _charr_mc2d_persist(0.45 * w, h, 0.65 * tg, 0.75 + 0.25 * fryv, 0.2)
+            return 1.0 - (1.0 - p_focal) * (1.0 - p_ref)
+        end,
+        warm_V, hypox_V, h2_U, outb_U, fry_U
+    )
+
+    u_no_VU = ExpertElicitation.mc_apply(p -> 100.0 * p * ret_sq, persist_no_VU)
+    u_rem_VU = ExpertElicitation.mc_apply(p -> 100.0 * p * 0.96 - 10.5, persist_rem_VU)
+    u_single_VU = ExpertElicitation.mc_apply(
+        (p, obv) -> begin
+            div_s = (obv <= 0.0 ? ret_split : ret_single) * (1.0 - 0.35 * max(0.0, obv))
+            return 100.0 * p * div_s - 8.5
+        end,
+        persist_single_VU, outb_U
+    )
+    u_int_VU = ExpertElicitation.mc_apply(
+        p -> 100.0 * p * ret_split - 24.0, persist_int_VU
+    )
+
+    mc_model = ExpertElicitation.MCModel(
+        :h2_wild => h2_U,
+        :f2_outbreeding => outb_U,
+        :surrogate_fry_survival => fry_U,
+        :summer_warm => warm_V,
+        :hypoxia => hypox_V,
+        :persist_no_action => persist_no_VU,
+        :persist_remediation => persist_rem_VU,
+        :persist_single => persist_single_VU,
+        :persist_integrated => persist_int_VU,
+        :u_no_action => u_no_VU,
+        :u_remediation => u_rem_VU,
+        :u_single_loch => u_single_VU,
+        :u_integrated => u_int_VU
+    )
+
+    sum_single = ExpertElicitation.mc_summary(
+        mc_model[:persist_single]; probs = [0.1, 0.5, 0.9], name = :persist_single
+    )
+    sum_integrated = ExpertElicitation.mc_summary(
+        mc_model[:persist_integrated]; probs = [0.1, 0.5, 0.9], name = :persist_integrated
+    )
+    prob_low_single = ExpertElicitation.mc_prob(
+        mc_model[:persist_single], 0.5; direction = :lt
+    )
+    prob_low_integrated = ExpertElicitation.mc_prob(
+        mc_model[:persist_integrated], 0.5; direction = :lt
+    )
+    tornado_var = ExpertElicitation.tornado_variability(
+        mc_model, :u_single_loch; inputs = [:summer_warm, :hypoxia]
+    )
+    tornado_unc = ExpertElicitation.tornado_uncertainty(
+        mc_model, :u_single_loch;
+        inputs = [:h2_wild, :f2_outbreeding, :surrogate_fry_survival],
+        probs = [0.1, 0.5, 0.9]
+    )
+
+    # 4. Bridge epistemic U draws into DecisionAnalysis.SampleBelief for continuous EVPI / EVPPI
+    #    on the budget-constrained 3-action trade-off (no_intervention vs remediation vs single_loch)
+    sb = ExpertElicitation.mc_to_sample_belief(
+        mc_model;
+        inputs = [
+            :h2_wild, :f2_outbreeding, :surrogate_fry_survival,
+            :u_no_action, :u_remediation, :u_single_loch, :u_integrated,
+        ],
+        stat = :mean
+    )
+    sub_actions = Symbol[
+        :no_intervention, :habitat_phosphorus_remediation, :single_loch_surrogate_extant,
+    ]
+    Q_sub = Matrix{Float64}(undef, 3, nsu)
+    for u in 1:nsu
+        Q_sub[1, u] = sb.draws.u_no_action[u]
+        Q_sub[2, u] = sb.draws.u_remediation[u]
+        Q_sub[3, u] = sb.draws.u_single_loch[u]
+    end
+    pt_sub = DecisionAnalysis.PayoffTable(sub_actions, sb.states, Q_sub)
+    dp_sub = DecisionAnalysis.DecisionProblem(pt_sub, sb; baseline = :no_intervention)
+    evpi_sub_res = DecisionAnalysis.evpi(dp_sub, DecisionAnalysis.SampleAverage())
+    evppi_h2_res = DecisionAnalysis.evppi(
+        dp_sub, :h2_wild, DecisionAnalysis.SplineRegression()
+    )
+    evppi_outb_res = DecisionAnalysis.evppi(
+        dp_sub, :f2_outbreeding, DecisionAnalysis.SplineRegression()
+    )
+    evppi_fry_res = DecisionAnalysis.evppi(
+        dp_sub, :surrogate_fry_survival, DecisionAnalysis.SplineRegression()
+    )
+
+    return (;
+        workshop = ws,
+        feedback_h2_r1,
+        scorecard,
+        pert_h2,
+        pert_outb,
+        pert_fry,
+        metalog_h2,
+        metalog_outb,
+        metalog_h2_feasible = ExpertElicitation.is_feasible_metalog(metalog_h2.distribution),
+        metalog_outb_feasible = ExpertElicitation.is_feasible_metalog(metalog_outb.distribution),
+        h2_cooke_median = tc_h2.perf_weighted_best,
+        outb_cooke_median = tc_outb.perf_weighted_best,
+        fry_cooke_median = tc_fry.perf_weighted_best,
+        mc_model,
+        summary_single = sum_single,
+        summary_integrated = sum_integrated,
+        prob_low_single,
+        prob_low_integrated,
+        tornado_variability = tornado_var,
+        tornado_uncertainty = tornado_unc,
+        sample_belief = sb,
+        dp_sub,
+        evpi_sub = max(0.0, Float64(evpi_sub_res.value)),
+        evpi_sub_se = Float64(evpi_sub_res.standard_error),
+        evppi_h2 = max(0.0, Float64(evppi_h2_res.value)),
+        evppi_outb = max(0.0, Float64(evppi_outb_res.value)),
+        evppi_fry = max(0.0, Float64(evppi_fry_res.value)),
+    )
 end

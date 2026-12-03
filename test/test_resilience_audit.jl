@@ -189,6 +189,25 @@ using EcologicalInterfaces
     @test occursin("(breach)", tbl_md)
     @test occursin("`guardrailed_mix`", tbl_md)
 
+    # Exact rational Lean 4.30 guardrail certificate export (chance-only guardrails)
+    audit_chance = audit_resilience_side_effects(
+        pt_obs, belief, [g_basin];
+        observable_name = :annual_yield,
+        baseline = :baseline
+    )
+    cert_txt = sprint(io -> export_resilience_guardrail_certificate(io, audit_chance; digits = 4))
+    @test occursin("\"guardrail-certificate/1\"", cert_txt)
+    @test occursin("\"basin_stability\"", cert_txt)
+    mktempdir() do dir
+        cpath = export_resilience_guardrail_certificate(
+            joinpath(dir, "resil_cert.json"), audit_chance; digits = 4
+        )
+        @test isfile(cpath)
+        @test occursin("\"guardrail-certificate/1\"", read(cpath, String))
+    end
+    # Rejects expectation-floor guardrails cleanly
+    @test_throws ArgumentError sprint(io -> export_resilience_guardrail_certificate(io, audit))
+
     # Input validation
     @test_throws ArgumentError ResilienceGuardrail(:bad, "Bad", pt_basin; threshold = 0.5, min_prob = 1.5)
     @test_throws ArgumentError audit_resilience_side_effects(pt_obs, belief, ResilienceGuardrail[])

@@ -28,6 +28,7 @@ ResilienceSideEffectAudit
 audit_resilience_side_effects
 shadow_cost_curve
 resilience_audit_table
+export_resilience_guardrail_certificate
 ```
 
 ## Case Studies 01–07

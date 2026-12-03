@@ -108,7 +108,7 @@ export VALID_EVIDENCE_GRADES, LiteratureParameter, KnowledgeGap, CaseStudySpec,
     parameter_interval, knowledge_gaps_for, evidence_table, knowledge_gap_table,
     verify_provenance, ResilienceGuardrail, ProxyChannelSpec, ProxyChannelReport,
     ResilienceSideEffectAudit, audit_resilience_side_effects, shadow_cost_curve,
-    resilience_audit_table, certify_case_study, couple_ash_dieback_simulator,
+    resilience_audit_table, export_resilience_guardrail_certificate, certify_case_study, couple_ash_dieback_simulator,
     couple_aeolis_dune_simulator, couple_powdery_mildew_simulator,
     couple_chytrid_simulator, couple_qtlsim_genetics,
     # Case 01

@@ -187,6 +187,8 @@ struct ResilienceSideEffectAudit
     naive_is_pareto::Bool
     proxy_channels::Vector{ProxyChannelReport}
     guardrails::Vector{ResilienceGuardrail}
+    observable_payoff::DecisionAnalysis.PayoffTable
+    belief::DecisionAnalysis.FiniteBelief
 end
 
 """
@@ -423,7 +425,145 @@ function audit_resilience_side_effects(
         pareto_actions,
         naive_is_pareto,
         proxy_reports,
-        gvec
+        gvec,
+        observable_payoff,
+        belief
+    )
+end
+
+function _rationalize_big(x::Real, tol::Float64)::Rational{BigInt}
+    xf = Float64(x)
+    isfinite(xf) || throw(ArgumentError("cannot rationalise non-finite value $x"))
+    return rationalize(BigInt, xf; tol = tol)
+end
+
+function _rationalize_prob_vector(
+        probs::AbstractVector{<:Real}, tol::Float64
+    )::Vector{Rational{BigInt}}
+    n = length(probs)
+    n >= 1 || throw(ArgumentError("probability vector cannot be empty"))
+    # Scale to exact common denominator D = round(Int, 1 / tol) so all entries stay nonnegative
+    # and sum identically to 1 // 1 without rounding drift on the final entry.
+    D = BigInt(max(10, round(Int64, inv(tol))))
+    raw = Float64[Float64(p) for p in probs]
+    total = sum(raw)
+    total > 0.0 || throw(ArgumentError("probability vector must have positive sum"))
+    normed = raw ./ total
+    ints = BigInt[floor(BigInt, normed[i] * Float64(D)) for i in 1:n]
+    rem_mass = D - sum(ints)
+    if rem_mass > 0
+        fracs = Float64[normed[i] * Float64(D) - Float64(ints[i]) for i in 1:n]
+        order = sortperm(fracs; rev = true)
+        for k in 1:Int(rem_mass)
+            ints[order[k]] += 1
+        end
+    end
+    return Rational{BigInt}[ints[i] // D for i in 1:n]
+end
+
+"""
+    export_resilience_guardrail_certificate(io::IO, observable_payoff, belief, guardrails;
+                                            digits=4, optimizer=nothing)
+    export_resilience_guardrail_certificate(path::AbstractString, observable_payoff, belief,
+                                            guardrails; digits=4, optimizer=nothing)
+    export_resilience_guardrail_certificate(io_or_path, audit::ResilienceSideEffectAudit;
+                                            digits=4, optimizer=nothing)
+
+Export a self-contained, independently checkable Lean 4.30 `"guardrail-certificate/1"`
+JSON certificate for a latent-resilience Safe Minimum Standard guardrail problem.
+
+Rationalises `observable_payoff`, `belief` (preserving exact `sum(p) == 1//1`), and every
+chance-only [`ResilienceGuardrail`](@ref) payoff table, threshold, and confidence level to
+exact `Rational{BigInt}` arithmetic (`tol = 10.0^(-digits)`), then delegates to
+`DecisionAnalysis.export_guardrail_certificate` (defaulting to exact rational simplex via
+`optimizer = nothing`) which certifies primal feasibility, dual feasibility, zero LP duality
+gap, and exact mixed shadow cost before writing JSON.
+"""
+function export_resilience_guardrail_certificate(
+        io::IO,
+        observable_payoff::DecisionAnalysis.PayoffTable,
+        belief::DecisionAnalysis.FiniteBelief,
+        guardrails::AbstractVector{ResilienceGuardrail};
+        digits::Integer = 4,
+        optimizer = nothing
+    )
+    digits >= 1 || throw(ArgumentError("digits must be >= 1, got $digits"))
+    isempty(guardrails) &&
+        throw(ArgumentError("export_resilience_guardrail_certificate requires at least one guardrail"))
+    tol = 10.0^(-Int(digits))
+    actions = Symbol[Symbol(a) for a in DecisionAnalysis.action_labels(observable_payoff)]
+    states = Symbol[Symbol(s) for s in DecisionAnalysis.state_labels(observable_payoff)]
+
+    Q_rat = Matrix{Rational{BigInt}}(undef, size(observable_payoff.Q))
+    for idx in eachindex(observable_payoff.Q)
+        Q_rat[idx] = _rationalize_big(observable_payoff.Q[idx], tol)
+    end
+    pt_obs_rat = DecisionAnalysis.PayoffTable(actions, states, Q_rat)
+    p_rat = _rationalize_prob_vector(belief.probabilities, tol)
+    belief_rat = DecisionAnalysis.FiniteBelief(states, p_rat)
+    dp_rat = DecisionAnalysis.DecisionProblem(pt_obs_rat, belief_rat)
+
+    da_gs = DecisionAnalysis.ChanceGuardrail{Rational{BigInt}}[]
+    for g in guardrails
+        g.min_expected === nothing ||
+            throw(
+            ArgumentError(
+                "export_resilience_guardrail_certificate supports chance-only guardrails " *
+                    "(got min_expected = $(g.min_expected) on :$(g.name))"
+            )
+        )
+        M_rat = Matrix{Rational{BigInt}}(undef, size(g.payoff.Q))
+        for idx in eachindex(g.payoff.Q)
+            M_rat[idx] = _rationalize_big(g.payoff.Q[idx], tol)
+        end
+        pt_g_rat = DecisionAnalysis.PayoffTable(actions, states, M_rat)
+        thr_rat = _rationalize_big(g.threshold, tol)
+        mp_rat = _rationalize_big(g.min_prob, tol)
+        push!(da_gs, DecisionAnalysis.ChanceGuardrail(g.name, pt_g_rat, thr_rat, mp_rat))
+    end
+    return DecisionAnalysis.export_guardrail_certificate(
+        io, dp_rat, da_gs; optimizer = optimizer
+    )
+end
+
+function export_resilience_guardrail_certificate(
+        path::AbstractString,
+        observable_payoff::DecisionAnalysis.PayoffTable,
+        belief::DecisionAnalysis.FiniteBelief,
+        guardrails::AbstractVector{ResilienceGuardrail};
+        digits::Integer = 4,
+        optimizer = nothing
+    )
+    open(path, "w") do io
+        return export_resilience_guardrail_certificate(
+            io, observable_payoff, belief, guardrails;
+            digits = digits, optimizer = optimizer
+        )
+    end
+    return String(path)
+end
+
+function export_resilience_guardrail_certificate(
+        io::IO,
+        audit::ResilienceSideEffectAudit;
+        digits::Integer = 4,
+        optimizer = nothing
+    )
+    return export_resilience_guardrail_certificate(
+        io, audit.observable_payoff, audit.belief, audit.guardrails;
+        digits = digits, optimizer = optimizer
+    )
+end
+
+function export_resilience_guardrail_certificate(
+        path::AbstractString,
+        audit::ResilienceSideEffectAudit;
+        digits::Integer = 4,
+        optimizer = nothing
+    )
+    return export_resilience_guardrail_certificate(
+        path, audit.observable_payoff, audit.belief, audit.guardrails;
+        digits = digits, optimizer = optimizer
     )
 end
 

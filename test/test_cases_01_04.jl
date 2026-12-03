@@ -170,6 +170,11 @@ end
         @test 10.0 <= m[:bsal_thermal_topt_c] <= 15.0
         @test m[:bsal_r0_no_action] > m[:bsal_r0_biosecurity] > m[:bsal_r0_shield]
         @test m[:bsal_r0_shield] < 1.0 < m[:bsal_r0_no_action]
+        @test m[:bsal_r0_cold_consortium] < 1.0
+        @test m[:triturus_survival_180d_cold_consortium] > m[:triturus_survival_180d_native]
+        @test m[:pva_extinction_prob_cold_consortium] < m[:pva_extinction_prob_biosecurity]
+        @test res.stages.resilience_audit.guardrailed_pure_action ===
+            :cold_adapted_native_consortium
         @test m[:triturus_survival_180d_no_action] <
             m[:triturus_survival_180d_biosecurity] <
             m[:triturus_survival_180d_shield]
@@ -308,6 +313,13 @@ end
         @test m[:ne_bottleneck_exact] < m[:ne_haplodiploid]
         @test 0.0 < m[:csd_diploid_male_fraction] < 1.0
         @test m[:critical_speed_hla] > m[:critical_speed_wild] > 0.0
+
+        # Case 04 resilience audit: wildflower habitat restoration improves both axes over
+        # baseline (guardrail_shortfall under shared-flower spillover, NOT active_erosion)
+        aud04 = res.stages.resilience_audit
+        @test aud04.divergence_class === :guardrail_shortfall
+        @test !aud04.baseline_erosion_detected
+        @test aud04.naive_side_effects_vs_baseline[:network_structural_margin] > 0.0
         @test m[:mo_persistence_hla_low_cost] > m[:mo_persistence_hla_high_cost]
         @test m[:mo_persistence_hla_base] > m[:mo_persistence_wild]
         @test m[:mo_persistence_hab_pest] > m[:mo_persistence_wild]

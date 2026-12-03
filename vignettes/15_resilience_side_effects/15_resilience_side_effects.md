@@ -620,7 +620,7 @@ md_table(
 
 | Case study | Naive observable choice | Guardrailed pure choice | Divergence class | Breaches | Pure shadow cost (%) | Passive proxy deficiency |
 |:---|---:|---:|---:|---:|---:|---:|
-| Case 04: Pollinator/HLA | `floral_habitat_restoration` | `pesticide_reduction` | `active_erosion` | 1 | 13.09 | 0.66 |
+| Case 04: Pollinator/HLA | `floral_habitat_restoration` | `pesticide_reduction` | `guardrail_shortfall` | 1 | 13.09 | 0.66 |
 | Case 11: FutureMoss | `wild_selected_plugs` | `assisted_crossing` | `guardrail_shortfall` | 1 | 17.99 | 0.3 |
 | Case 12: Marram Dunes | `genomic_hybrid_vigorous` | `local_marram_stock` | `active_erosion` | 2 | 21.37 | 0.3 |
 | Case 13: AquaAdapt Charr | `single_loch_surrogate_extant` | `integrated_remediation_and_split_surrogate` | `active_erosion` | 2 | 23 | 0.34 |
@@ -636,13 +636,17 @@ while passive single-indicator proxies suffer Blackwell deficiencies of
 shortfall** (`:guardrail_shortfall`, improving over `no_intervention`
 without clearing the SMS floor) shows that this is a property of *naive
 single-metric deployment*, not of accelerated adaptation per se: in Case
-`11` (`FutureMoss`) narrow wild plugs suffer a diversity shortfall
-resolved by ARIA’s `assisted_crossing` (`P = 1.0`), and in Case `13`
-(`AquaAdapt`) only naive single-loch stocking erodes genetic retention
-via Ryman–Laikre dilution (`-0.15`), whereas
-`integrated_remediation_and_split_surrogate` thermally tolerant Arctic
-charr achieve self-sustaining, non-coerced resilience (`P = 1.0` on both
-axes).
+`04` (`Pollinator/HLA`) unbuffered wildflower habitat restoration
+improves network stability over `no_intervention` yet misses the
+spillover-safe floor, in Case `11` (`FutureMoss`) narrow wild plugs
+suffer a diversity shortfall resolved by ARIA’s `assisted_crossing`
+(`P = 1.0`), and in Case `13` (`AquaAdapt`) only naive single-loch
+stocking erodes genetic retention via Ryman–Laikre dilution (`-0.15`),
+whereas `integrated_remediation_and_split_surrogate` thermally tolerant
+Arctic charr achieve self-sustaining, non-coerced resilience (`P = 1.0`
+on both axes). Every audited case can also export an exact rational Lean
+4.30 `"guardrail-certificate/1"` witness in one call via
+`export_resilience_guardrail_certificate(path, aud)`.
 
 ``` julia
 sd = res.stages.scenario_discovery

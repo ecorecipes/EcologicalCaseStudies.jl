@@ -1164,7 +1164,7 @@ Case Study <code>15</code>:</p>
 <td style="text-align: left;">Case 04: Pollinator/HLA</td>
 <td style="text-align: right;"><code>floral_habitat_restoration</code></td>
 <td style="text-align: right;"><code>pesticide_reduction</code></td>
-<td style="text-align: right;"><code>active_erosion</code></td>
+<td style="text-align: right;"><code>guardrail_shortfall</code></td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">13.09</td>
 <td style="text-align: right;">0.66</td>
@@ -1226,7 +1226,10 @@ strict coerced resilience) from <strong>guardrail shortfall</strong>
 (<code>:guardrail_shortfall</code>, improving over
 <code>no_intervention</code> without clearing the SMS floor) shows that
 this is a property of <em>naive single-metric deployment</em>, not of
-accelerated adaptation per se: in Case <code>11</code>
+accelerated adaptation per se: in Case <code>04</code>
+(<code>Pollinator/HLA</code>) unbuffered wildflower habitat restoration
+improves network stability over <code>no_intervention</code> yet misses
+the spillover-safe floor, in Case <code>11</code>
 (<code>FutureMoss</code>) narrow wild plugs suffer a diversity shortfall
 resolved by ARIA’s <code>assisted_crossing</code>
 (<code>P = 1.0</code>), and in Case <code>13</code>
@@ -1234,7 +1237,10 @@ resolved by ARIA’s <code>assisted_crossing</code>
 retention via Ryman–Laikre dilution (<code>-0.15</code>), whereas
 <code>integrated_remediation_and_split_surrogate</code> thermally
 tolerant Arctic charr achieve self-sustaining, non-coerced resilience
-(<code>P = 1.0</code> on both axes).</p>
+(<code>P = 1.0</code> on both axes). Every audited case can also export
+an exact rational Lean 4.30 <code>&quot;guardrail-certificate/1&quot;</code>
+witness in one call via
+<code>export_resilience_guardrail_certificate(path, aud)</code>.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>sd <span class="op">=</span> res.stages.scenario_discovery</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>er_all <span class="op">=</span> sd.sample_belief.draws.coerced_erosion</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>sh_all <span class="op">=</span> sd.sample_belief.draws.shock_sigma</span>

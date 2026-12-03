@@ -695,6 +695,15 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
     bsal_tpc_norm = bsal_topt_curve.rmax
     # Mesophilic probiotic TPC (Muletz-Wolz 2017 J. lividum peaking near 20 degC)
     probiotic_tpc = WildlifeEpidemiology.GaussianTPC(1.0, 20.0, 5.2)
+    # Psychrotolerant native skin-bacteria consortium matched to Bsal's cool-pond niche (13 degC)
+    cold_consortium_tpc = WildlifeEpidemiology.GaussianTPC(1.0, 13.0, 4.5)
+    cold_mismatch_pond = WildlifeEpidemiology.thermal_mismatch(
+        bsal_tpc_raw,
+        cold_consortium_tpc,
+        sc.pond_temp_c
+    )
+    cold_perf_pond = cold_mismatch_pond.probiotic_performance
+    cold_eff_mult = clamp(1.0 - 0.35 * (1.0 - cold_perf_pond), 0.4, 1.0)
 
     thermal_mismatch_pond = WildlifeEpidemiology.thermal_mismatch(
         bsal_tpc_raw,
@@ -745,10 +754,23 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
         probiotic_treat = 0.042 * shield_cov_base
     )
 
+    # Psychrotolerant native skin-bacteria consortium + pond biosecurity: eliminates the
+    # cool-pond thermal refuge without engineered horizontal transfer or microbiome disruption
+    epi_cold_consortium = _build_bsal_multihost_model(;
+        n_triturus = sc.n_triturus,
+        n_lissotriton = sc.n_lissotriton,
+        ttd_newt = ttd_newt, spore_days = spore_days,
+        temp_scale = temp_scale_pond,
+        biosecurity_reduction = 0.55,
+        probiotic_vacc = 0.036 * cold_eff_mult,
+        probiotic_treat = 0.028 * cold_eff_mult
+    )
+
     ngm_none = WildlifeEpidemiology.multihost_ngm(epi_none)
     ngm_biosec = WildlifeEpidemiology.multihost_ngm(epi_biosec)
     ngm_native = WildlifeEpidemiology.multihost_ngm(epi_native)
     ngm_shield = WildlifeEpidemiology.multihost_ngm(epi_shield)
+    ngm_cold = WildlifeEpidemiology.multihost_ngm(epi_cold_consortium)
 
     sim_none = WildlifeEpidemiology.simulate_multihost(epi_none; tspan = (0.0, 180.0), dt = 0.5)
     sim_biosec = WildlifeEpidemiology.simulate_multihost(
@@ -761,6 +783,10 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
     )
     sim_shield = WildlifeEpidemiology.simulate_multihost(
         epi_shield; tspan = (0.0, 180.0),
+        dt = 0.5
+    )
+    sim_cold = WildlifeEpidemiology.simulate_multihost(
+        epi_cold_consortium; tspan = (0.0, 180.0),
         dt = 0.5
     )
 
@@ -791,6 +817,7 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
     surv_trit_biosec = _trit_surv(sim_biosec)
     surv_trit_native = _trit_surv(sim_native)
     surv_trit_shield = _trit_surv(sim_shield)
+    surv_trit_cold = _trit_surv(sim_cold)
 
     # ==========================================================================
     # Stage 4: EcologicalMonitoring — False-Positive Swabs, Dynamic Occ & eDNA
@@ -902,6 +929,27 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
         allee_type = :weak
     )
 
+    pva_cold = PopulationViability.StochasticPVAModel(
+        U_newt, F_newt;
+        stage_names = [
+            :juvenile, :subadult,
+            :adult,
+        ],
+        env_sd_survival = 0.18,
+        env_sd_fecundity = 0.2,
+        catastrophe_prob = 0.06,
+        catastrophe_survival_mult = clamp(
+            surv_trit_cold,
+            0.35,
+            0.96
+        ),
+        catastrophe_fecundity_mult = 0.82,
+        density_dependence = :beverton_holt,
+        carrying_capacity = 260.0,
+        allee_threshold = 10.0,
+        allee_type = :weak
+    )
+
     pva_res_none = PopulationViability.simulate_pva(
         pva_none; n0 = sc.n_triturus,
         horizon = sc.pva_horizon,
@@ -918,6 +966,13 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
     )
     pva_res_shield = PopulationViability.simulate_pva(
         pva_shield; n0 = sc.n_triturus,
+        horizon = sc.pva_horizon,
+        n_reps = sc.pva_reps,
+        quasi_extinction_threshold = 20.0,
+        rng = Xoshiro(UInt64(seed) + 301)
+    )
+    pva_res_cold = PopulationViability.simulate_pva(
+        pva_cold; n0 = sc.n_triturus,
         horizon = sc.pva_horizon,
         n_reps = sc.pva_reps,
         quasi_extinction_threshold = 20.0,
@@ -1021,11 +1076,12 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
     pbvi_action_b0 = AdaptiveManagement.alpha_action(pbvi_pol, b0)
 
     # ==========================================================================
-    # Stage 7: DecisionAnalysis — 5 Actions × 16 SHIELD Knowledge-Gap States + VOI
+    # Stage 7: DecisionAnalysis — 6 Actions × 16 SHIELD Knowledge-Gap States + VOI
     # ==========================================================================
     actions = Symbol[
         :no_intervention, :strict_biosecurity_only, :ex_situ_assurance_colony,
         :swab_triggered_native_probiotic, :shield_engineered_holobiont,
+        :cold_adapted_native_consortium,
     ]
 
     # 16 states crossing the 4 core SHIELD uncertainty axes
@@ -1066,6 +1122,10 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
     # Ex-situ assurance colony preserves genetic lineage (high insurance floor) at higher ongoing cost
     u_exsitu_base = 100.0 * (0.45 * surv_trit_biosec + 0.45) - 24.0
     u_native_base = 100.0 * surv_trit_native - 14.0 * max(0.0, ngm_native.r0 - 1.0) - 14.5
+    # Psychrotolerant native consortium + biosecurity: higher upfront isolation & pond-biosecurity
+    # cost than single-strain mesophilic dosing, but closes the cool-pond Bsal thermal refuge
+    # in situ without ongoing captive subsidies or engineered HGT risk.
+    u_cold_base = 100.0 * surv_trit_cold - 14.0 * max(0.0, ngm_cold.r0 - 1.0) - 45.0
 
     for (j, st) in enumerate(state_meta)
         # Thermal mismatch penalty coupled to persistence regime (cool spring pond 12.5 degC)
@@ -1105,6 +1165,7 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
         Q[3, j] = u_exsitu_base
         Q[4, j] = u_native_base + native_adj
         Q[5, j] = shield_score
+        Q[6, j] = u_cold_base + 0.5 * native_adj
 
         # Short-term observable 180-d outbreak KPI net of direct cost (blind to microbiome biosafety risk)
         Q_obs[1, j] = u_none_base
@@ -1112,6 +1173,7 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
         Q_obs[3, j] = u_exsitu_base
         Q_obs[4, j] = u_native_base + native_adj
         Q_obs[5, j] = 100.0 * surv_s - 14.0 * max(0.0, ngm_s.r0 - 1.0) - 10.5 - redose_cost
+        Q_obs[6, j] = u_cold_base + 0.5 * native_adj
 
         # Latent axis 1: Resident amphibian skin-microbiome intactness & containment safety
         Q_micro[1, j] = 1.0
@@ -1119,6 +1181,7 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
         Q_micro[3, j] = 1.0
         Q_micro[4, j] = 0.94
         Q_micro[5, j] = clamp(1.0 - st.disruption * (1.0 + 1.8 * st.horiz_rate), 0.1, 1.0)
+        Q_micro[6, j] = 0.97
 
         # Latent axis 2: Multi-decade Triturus cristatus lineage persistence floor
         Q_persist[1, j] = clamp(surv_trit_none * (1.0 - pva_res_none.final_extinction_prob), 0.0, 1.0)
@@ -1126,6 +1189,7 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
         Q_persist[3, j] = 0.92
         Q_persist[4, j] = clamp(0.55 * surv_trit_native + 0.45 * (1.0 - pva_res_biosec.final_extinction_prob), 0.0, 1.0)
         Q_persist[5, j] = clamp(surv_s * (1.0 - 0.55 * st.disruption), 0.05, 0.98)
+        Q_persist[6, j] = clamp(0.55 * surv_trit_cold + 0.45 * (1.0 - pva_res_cold.final_extinction_prob), 0.0, 1.0)
     end
 
     # Construct 16-state beliefs from Cooke PW-DM, Equal-Weight DM, cautious herpetologist, and optimistic engineer
@@ -1292,6 +1356,7 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
         :bsal_r0_biosecurity => ngm_biosec.r0,
         :bsal_r0_native_probiotic => ngm_native.r0,
         :bsal_r0_shield => ngm_shield.r0,
+        :bsal_r0_cold_consortium => ngm_cold.r0,
         :bsal_thermal_topt_c => thermal_curve.Topt,
         :bsal_thermal_r0_max => thermal_curve.r0_max,
         :probiotic_thermal_perf_at_pond => probiotic_perf_pond,
@@ -1303,6 +1368,7 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
         :triturus_survival_180d_biosecurity => surv_trit_biosec,
         :triturus_survival_180d_native => surv_trit_native,
         :triturus_survival_180d_shield => surv_trit_shield,
+        :triturus_survival_180d_cold_consortium => surv_trit_cold,
         :swab_naive_occupancy => fp_fit.naive_occupancy,
         :swab_corrected_occupancy => fp_fit.psi,
         :swab_false_positive_rate => fp_fit.p10,
@@ -1315,6 +1381,8 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
             pva_res_biosec.final_extinction_prob,
         :pva_extinction_prob_shield =>
             pva_res_shield.final_extinction_prob,
+        :pva_extinction_prob_cold_consortium =>
+            pva_res_cold.final_extinction_prob,
         :persistence_resilience_no_action => persist_none.value,
         :persistence_resilience_shield => persist_shield.value,
         :pomdp_qmdp_value => qmdp_val_b0,

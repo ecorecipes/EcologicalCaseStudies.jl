@@ -109,6 +109,21 @@ using EffectivePopulationSize: EffectivePopulationSize
         @test res.recommended_action in res.stages.decision.payoff.actions
         @test all(isfinite, values(res.metrics))
         @test all(isfinite, values(res.voi_summary))
+
+        # Stage 6: IDEA expert workshop -> PERT/Metalog -> 2D Monte Carlo (mc2d) -> Epistemic EVPPI
+        em = res.stages.elicitation_mc2d
+        @test em.metalog_h2_feasible
+        @test em.metalog_outb_feasible
+        @test 0.0 < em.h2_cooke_median < 0.55
+        @test -0.1 < em.outb_cooke_median < 0.8
+        @test 0.05 < em.fry_cooke_median < 0.9
+        @test em.prob_low_integrated.median < em.prob_low_single.median
+        @test length(em.tornado_variability.inputs) == 2
+        @test length(em.tornado_uncertainty.inputs) == 3
+        @test em.evpi_sub >= 0.0
+        @test 0.0 <= em.evppi_h2 <= em.evpi_sub + 1.0
+        @test 0.0 <= em.evppi_outb <= em.evpi_sub + 1.0
+        @test 0.0 <= em.evppi_fry <= em.evpi_sub + 1.0
     end
 
     @testset "Case 14: portfolio_governance provenance & scenario" begin

@@ -424,6 +424,11 @@ function run_pollinator_tipping(; seed::Integer = 2026, kwargs...)
         model_hab; n_samples = 2000,
         rng = Xoshiro(UInt64(seed) + 15)
     )
+    res_struct_pest = EcologicalInterfaces.evaluate_resilience(
+        EcologicalInterfaces.StructuralStabilityResilience(),
+        model_pest; n_samples = 2000,
+        rng = Xoshiro(UInt64(seed) + 15)
+    )
     res_asym_base = EcologicalInterfaces.evaluate_resilience(
         EcologicalInterfaces.AsymptoticResilience(),
         model_base; eq = eq_base.u
@@ -1028,17 +1033,30 @@ function run_pollinator_tipping(; seed::Integer = 2026, kwargs...)
 
     # Observable-outcome vs. latent-resilience side-effect audit:
     # A manager optimising observable crop pollination service (pt_service) faces latent
-    # side-effects on wild Bombus persistence (pt_bombus) and mutualistic network
-    # structural stability / transient reactivity margin (pt_net_resil).
+    # side-effects on wild Bombus persistence (pt_bombus) and nonlinear mutualistic network
+    # stability (combining Rohr feasibility cone omega, fold-collapse threshold margin,
+    # and hysteresis shrinkage so wildflower restoration's nonlinear tipping benefit is
+    # properly credited alongside shared-flower Apis DWV spillover pressure).
     Q_net_resil = Matrix{Float64}(undef, length(actions), length(state_names))
     omega_base = res_struct_base.value
     omega_hab = res_struct_hab.value
+    omega_pest = res_struct_pest.value
+    hyst_base = tip_base.hysteresis_area
+    hyst_hab = tip_hab.hysteresis_area
+    hyst_pest = tip_pest.hysteresis_area
     react_pen_base = max(0.0, res_react_base.value)
     for (j, st) in enumerate(state_meta)
         rewire_shift = st.rewire < 0.25 ? 0.0 : 0.06
         Q_net_resil[1, j] = omega_base - 0.12 * react_pen_base + rewire_shift
-        Q_net_resil[2, j] = omega_hab + 0.08 * (cthr_hab - cthr_base) + rewire_shift
-        Q_net_resil[3, j] = omega_base + 0.09 * (cthr_pest - cthr_base) + 0.04 + rewire_shift
+        # Wildflower restoration raises the nonlinear fold-collapse threshold (+0.24) and
+        # cuts hysteresis by ~74%, strictly improving network stability over no_intervention;
+        # without apiary biosecurity, shared-flower Apis spillover trims the margin when
+        # floral transmission dominates (Alger 2019; Furst 2014).
+        Q_net_resil[2, j] = omega_hab + 0.3 * (cthr_hab - cthr_base) +
+            0.04 * max(0.0, hyst_base - hyst_hab) + rewire_shift -
+            (st.floral_dominant ? 0.04 : 0.0)
+        Q_net_resil[3, j] = omega_pest + 0.3 * (cthr_pest - cthr_base) +
+            0.04 * max(0.0, hyst_base - hyst_pest) + rewire_shift
         # Transmissible DIP does not enlarge mutualistic structural stability and degrades
         # network margin if virulence escape/recombination occurs
         Q_net_resil[4, j] = omega_base - 0.12 * react_pen_base -
@@ -1047,8 +1065,9 @@ function run_pollinator_tipping(; seed::Integer = 2026, kwargs...)
         # high fitness cost + CSD narrows wild pollinator abundance and network buffer
         Q_net_resil[5, j] = omega_base + 0.1 * (1.0 - 2.5 * st.allele_cost) +
             0.6 * rewire_shift
-        Q_net_resil[6, j] = omega_hab + 0.08 * (cthr_hab - cthr_base) +
-            (st.floral_dominant ? 0.05 : 0.02) + rewire_shift
+        Q_net_resil[6, j] = omega_hab + 0.3 * (cthr_hab - cthr_base) +
+            0.04 * max(0.0, hyst_base - hyst_hab) +
+            (st.floral_dominant ? 0.04 : 0.01) + rewire_shift
     end
     pt_net_resil = DecisionAnalysis.PayoffTable(actions, state_names, Q_net_resil)
 
@@ -1077,9 +1096,9 @@ function run_pollinator_tipping(; seed::Integer = 2026, kwargs...)
             ),
             ResilienceGuardrail(
                 :network_structural_margin,
-                "Mutualistic network structural stability and reactivity margin",
+                "Nonlinear mutualistic network tipping and structural stability margin",
                 pt_net_resil;
-                threshold = omega_base + 0.02,
+                threshold = omega_base + 0.06,
                 min_prob = 0.75,
                 definition = EcologicalInterfaces.StructuralStabilityResilience()
             ),

@@ -19,6 +19,9 @@ Simon Frost
     Hooks](#stage-5-multi-action-decision-analysis--optional-extension-hooks)
 - [Explicit Knowledge Gaps, Sensitivity & Value of
   Information](#explicit-knowledge-gaps-sensitivity--value-of-information)
+  - [Stage 6: IDEA Expert Workshop, PERT/Metalog Fitting, & 2D Monte
+    Carlo (`mc2d`) Epistemic
+    EVPPI](#stage-6-idea-expert-workshop-pertmetalog-fitting--2d-monte-carlo-mc2d-epistemic-evppi)
 - [References](#references)
 
 ## Ecological Context & Management Problem
@@ -706,14 +709,127 @@ EVSI.
 
 </div>
 
+### Stage 6: IDEA Expert Workshop, PERT/Metalog Fitting, & 2D Monte Carlo (`mc2d`) Epistemic EVPPI
+
+To separate **irreducible inter-annual lake variability ($V$)**
+(heatwave warming anomalies and correlated hypolimnetic oxygen squeeze)
+from **reducible scientific epistemic uncertainty ($U$)** across
+AquaAdapt’s three biological knowledge gaps (`:wild_h2_ctmax`,
+`:f2_outbreeding_penalty`, and `:surrogate_fry_survival`), Stage 6
+chains `ExpertElicitation.jl`’s structured two-round **IDEA** workshop
+(`ElicitationWorkshop`, `facilitator_feedback_report`,
+`score_idea_panel` across 4 UK charr empirical calibration seeds),
+quantile-anchored `PERT` and Keelin `Metalog` fitting
+(`fit_pert_quantiles`, `fit_metalog`), Iman–Conover correlated
+two-dimensional Monte Carlo (`mc_stoc`, `cor_nodes`, `mc_apply`,
+`MCModel`, `mc_prob`, `tornado_variability`, `tornado_uncertainty`), and
+direct `mc_to_sample_belief` epistemic VOI in `DecisionAnalysis.jl`:
+
+``` julia
+em = res.stages.elicitation_mc2d
+
+mc2d_rows = [
+    ["Cooke-weighted R2 wild CTmax h^2 (median)", em.h2_cooke_median,
+     "Bounded PERT & feasible Metalog ($(em.metalog_h2_feasible))"],
+    ["Cooke-weighted R2 F2 outbreeding penalty (median)", em.outb_cooke_median,
+     "Bounded PERT & feasible Metalog ($(em.metalog_outb_feasible))"],
+    ["Cooke-weighted R2 surrogate fry wild survival (median)", em.fry_cooke_median,
+     "Bounded PERT on [0.05, 0.90]"],
+    ["P(persist < 0.50 | single-loch stocking) [95% U CI]",
+     em.prob_low_single.median,
+     "[$(round(em.prob_low_single.lower; digits=3)), $(round(em.prob_low_single.upper; digits=3))] across inter-annual V"],
+    ["P(persist < 0.50 | integrated + split refuge) [95% U CI]",
+     em.prob_low_integrated.median,
+     "[$(round(em.prob_low_integrated.lower; digits=3)), $(round(em.prob_low_integrated.upper; digits=3))] across inter-annual V"],
+    ["Continuous epistemic EVPI (3-action sub-problem)", em.evpi_sub,
+     "SE = $(round(em.evpi_sub_se; digits=3)) via SampleAverage()"],
+    ["Epistemic EVPPI: wild CTmax h^2 (SplineRegression)", em.evppi_h2,
+     "Dominant reducible research priority ($(round(100 * em.evppi_h2 / max(em.evpi_sub, 1e-9); digits=1))% of EVPI)"],
+]
+
+md_table(["IDEA / 2D-MC (mc2d) Diagnostic", "Estimate", "Interpretation"],
+         mc2d_rows; digits=3)
+```
+
+| IDEA / 2D-MC (mc2d) Diagnostic | Estimate | Interpretation |
+|:---|---:|---:|
+| Cooke-weighted R2 wild CTmax h^2 (median) | 0.216 | Bounded PERT & feasible Metalog (true) |
+| Cooke-weighted R2 F2 outbreeding penalty (median) | 0.265 | Bounded PERT & feasible Metalog (true) |
+| Cooke-weighted R2 surrogate fry wild survival (median) | 0.438 | Bounded PERT on \[0.05, 0.90\] |
+| P(persist \< 0.50 | single-loch stocking) \[95% U CI\] | 0.858 |
+| P(persist \< 0.50 | integrated + split refuge) \[95% U CI\] | 0.0 |
+| Continuous epistemic EVPI (3-action sub-problem) | 0.646 | SE = 0.187 via SampleAverage() |
+| Epistemic EVPPI: wild CTmax h^2 (SplineRegression) | 0.381 | Dominant reducible research priority (59.0% of EVPI) |
+
+``` julia
+tv = em.tornado_variability
+tu = em.tornado_uncertainty
+n_v = length(tv.inputs)
+n_u = length(tu.inputs)
+y_u = collect(1:n_u)
+y_v = collect((n_u + 1.6):1.0:(n_u + 0.6 + n_v))
+y_all = vcat(y_u, y_v)
+lbl_all = vcat([String(tu.inputs[i]) for i in reverse(1:n_u)],
+               [String(tv.inputs[i]) for i in reverse(1:n_v)])
+
+p_tor = plot(; xlabel="Spearman rank correlation with single-loch utility",
+             yticks=(y_all, lbl_all), xlims=(-1.05, 1.05),
+             ylims=(0.3, maximum(y_v) + 0.9),
+             legend=:topright, legendfontsize=8,
+             title="Decoupled 2D-MC Tornado (V vs. U)")
+vline!(p_tor, [0.0]; color=:black, linewidth=1.0, label="")
+hline!(p_tor, [n_u + 0.8]; color=:gray65, linestyle=:dash, linewidth=1.0, label="")
+bar!(p_tor, y_v, [tv.median[i] for i in reverse(1:n_v)];
+     orientation=:h, bar_width=0.55, color=:teal, alpha=0.88, label="Aleatory V")
+for (k, idx) in enumerate(reverse(1:n_v))
+    plot!(p_tor, [tv.lower[idx], tv.upper[idx]], [y_v[k], y_v[k]];
+          color=:black, linewidth=1.6, label="")
+end
+bar!(p_tor, y_u, [tu.correlations[i, 1] for i in reverse(1:n_u)];
+     orientation=:h, bar_width=0.55, color=:crimson, alpha=0.85, label="Epistemic U")
+
+u_names = ["Wild CTmax\nh^2", "F2 outbreed.\npenalty", "Surrogate\nfry surv.", "Full 3-act\nEVPI"]
+u_vals = [em.evppi_h2, em.evppi_outb, em.evppi_fry, em.evpi_sub]
+p_evppi = bar(1:4, u_vals; xticks=(1:4, u_names), xtickfontsize=8,
+              color=[:navy, :steelblue, :steelblue, :forestgreen],
+              alpha=0.88, bar_width=0.58, legend=false,
+              ylabel="Continuous epistemic VOI (utility pts)",
+              title="mc2d Epistemic EVPPI vs. EVPI Ceiling",
+              ylims=(0.0, max(0.85, 1.25 * em.evpi_sub)))
+for (i, v) in enumerate(u_vals)
+    annotate!(p_evppi, i, v + 0.03, text(string(round(v; digits=3)), 8, :center))
+end
+
+p4 = plot(p_tor, p_evppi; layout=(1, 2), size=(960, 390), margin=5Plots.mm)
+png_figure(p4)
+```
+
+<div id="fig-idea-mc2d-tornado">
+
+![](13_aquaadapt_arctic_charr_files/figure-commonmark/fig-idea-mc2d-tornado-output-1.png)
+
+Figure 4: Left: Decoupled second-order Monte Carlo sensitivity
+(ExpertElicitation.tornado_variability vs. tornado_uncertainty) on
+single-loch surrogate utility, separating irreducible inter-annual
+climate/hypoxia variability (V, teal, with 95% epistemic whiskers) from
+reducible biological uncertainty (U, crimson). Right: Continuous
+epistemic EVPPI (SplineRegression on mc_to_sample_belief) versus the
+SampleAverage EVPI ceiling across AquaAdapt’s three empirical knowledge
+gaps.
+
+</div>
+
 In summary, AquaAdapt’s mechanistic synthesis demonstrates that
 **protecting Scotland’s glacial-relict Arctic charr requires decoupling
 ecological and genetic risks**: remediating catchment phosphorus and
 hypolimnetic oxygen in extant lochs while routing cryopreserved,
 surrogate-accelerated thermal lineages into eDNA-verified cool or
 extirpated refuge lochs avoids both the Ryman–Laikre $N_e$ trap and F2
-hybrid breakdown, delivering a strategy that strictly dominates across
-every plausible biological hypothesis and prior belief.
+hybrid breakdown, delivering a self-sustaining, non-coerced strategy
+(`P = 1.0` on both latent resilience guardrails and `0.0%` probability
+of low persistence across second-order climate variability) that
+strictly dominates across every plausible biological hypothesis and
+prior belief.
 
 ## References
 
