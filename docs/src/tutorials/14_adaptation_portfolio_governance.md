@@ -804,436 +804,344 @@ info-gap-robust national strategy.
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-AndoMallory2012" class="csl-entry">
+<div id="ref-AndoMallory2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ando, Amy W., and Mindy L. Mallory. 2012. “Optimal Portfolio Design to
-Reduce Climate-Related Conservation Uncertainty in the Prairie Pothole
-Region.” *Proceedings of the National Academy of Sciences* 109 (17):
-6484–89. <https://doi.org/10.1073/pnas.1114653109>.
+Ando, Amy W., and Mindy L. Mallory. 2012. “Optimal Portfolio Design to Reduce Climate-Related Conservation Uncertainty in the Prairie Pothole Region.” *Proceedings of the National Academy of Sciences* 109 (17): 6484–89. <https://doi.org/10.1073/pnas.1114653109>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Baker2016" class="csl-entry">
+<div id="ref-Baker2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Baker, Monya. 2016. “1,500 Scientists Lift the Lid on Reproducibility.”
-*Nature* 533 (7604): 452–54. <https://doi.org/10.1038/533452a>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-BenHaim2006" class="csl-entry">
-```
-
-Ben-Haim, Yakov. 2006. *Info-Gap Decision Theory: Decisions Under Severe
-Uncertainty*. 2nd ed. Academic Press.
-<https://doi.org/10.1016/B978-0-12-373552-2.X5000-0>.
+Baker, Monya. 2016. “1,500 Scientists Lift the Lid on Reproducibility.” *Nature* 533 (7604): 452–54. <https://doi.org/10.1038/533452a>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Button2013" class="csl-entry">
+<div id="ref-BenHaim2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Button, Katherine S., John P. A. Ioannidis, Claire Mokrysz, et al. 2013.
-“Power Failure: Why Small Sample Size Undermines the Reliability of
-Neuroscience.” *Nature Reviews Neuroscience* 14 (5): 365–76.
-<https://doi.org/10.1038/nrn3475>.
+Ben-Haim, Yakov. 2006. *Info-Gap Decision Theory: Decisions Under Severe Uncertainty*. 2nd ed. Academic Press. <https://doi.org/10.1016/B978-0-12-373552-2.X5000-0>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Canessa2015" class="csl-entry">
+<div id="ref-Button2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et
-al. 2015. “When Do We Need More Data? A Primer on Calculating the Value
-of Information for Applied Ecologists.” *Methods in Ecology and
-Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
+Button, Katherine S., John P. A. Ioannidis, Claire Mokrysz, et al. 2013. “Power Failure: Why Small Sample Size Undermines the Reliability of Neuroscience.” *Nature Reviews Neuroscience* 14 (5): 365–76. <https://doi.org/10.1038/nrn3475>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Christie2019" class="csl-entry">
+<div id="ref-Canessa2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Christie, Alec P., Tatsuya Amano, Philip A. Martin, Gorm E. Shackelford,
-Benno I. Simmons, and William J. Sutherland. 2019. “Simple Study Designs
-in Ecology Produce Inaccurate Estimates of Biodiversity Responses.”
-*Journal of Applied Ecology* 56 (12): 2742–54.
-<https://doi.org/10.1111/1365-2664.13499>.
+Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et al. 2015. “When Do We Need More Data? A Primer on Calculating the Value of Information for Applied Ecologists.” *Methods in Ecology and Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Donohue2016" class="csl-entry">
+<div id="ref-Christie2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Donohue, Ian, Helmut Hillebrand, José M. Montoya,
-et al. 2016. “Navigating the Complexity of Ecological Stability.”
-*Ecology Letters* 19 (9): 1172–85. <https://doi.org/10.1111/ele.12648>.
+Christie, Alec P., Tatsuya Amano, Philip A. Martin, Gorm E. Shackelford, Benno I. Simmons, and William J. Sutherland. 2019. “Simple Study Designs in Ecology Produce Inaccurate Estimates of Biodiversity Responses.” *Journal of Applied Ecology* 56 (12): 2742–54. <https://doi.org/10.1111/1365-2664.13499>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Fraser2018" class="csl-entry">
+<div id="ref-Donohue2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Fraser, Hannah, Tim Parker, Shinichi Nakagawa, Ashley Barnett, and Fiona
-Fidler. 2018. “Questionable Research Practices in Ecology and
-Evolution.” *PLOS ONE* 13 (7): e0200303.
-<https://doi.org/10.1371/journal.pone.0200303>.
+Donohue, Ian, Helmut Hillebrand, José M. Montoya, et al. 2016. “Navigating the Complexity of Ecological Stability.” *Ecology Letters* 19 (9): 1172–85. <https://doi.org/10.1111/ele.12648>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Gregory2012" class="csl-entry">
+<div id="ref-Fraser2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Gregory, Robin, Lee Failing, Michael Harstone, Graham Long, Tim
-McDaniels, and Dan Ohlson. 2012. *Structured Decision Making: A
-Practical Guide to Environmental Management Choices*. Wiley-Blackwell.
-<https://doi.org/10.1002/9781444398557>.
+Fraser, Hannah, Tim Parker, Shinichi Nakagawa, Ashley Barnett, and Fiona Fidler. 2018. “Questionable Research Practices in Ecology and Evolution.” *PLOS ONE* 13 (7): e0200303. <https://doi.org/10.1371/journal.pone.0200303>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-GuilleraArroita2012" class="csl-entry">
+<div id="ref-Gregory2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Guillera-Arroita, Gurutzeta, and José J. Lahoz-Monfort. 2012. “Designing
-Studies to Detect Differences in Species Occupancy: Power Analysis Under
-Imperfect Detection.” *Methods in Ecology and Evolution* 3 (5): 860–69.
-<https://doi.org/10.1111/j.2041-210X.2012.00225.x>.
+Gregory, Robin, Lee Failing, Michael Harstone, Graham Long, Tim McDaniels, and Dan Ohlson. 2012. *Structured Decision Making: A Practical Guide to Environmental Management Choices*. Wiley-Blackwell. <https://doi.org/10.1002/9781444398557>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Ioannidis2005" class="csl-entry">
+<div id="ref-GuilleraArroita2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ioannidis, John P. A. 2005. “Why Most Published Research Findings Are
-False.” *PLoS Medicine* 2 (8): e124.
-<https://doi.org/10.1371/journal.pmed.0020124>.
+Guillera-Arroita, Gurutzeta, and José J. Lahoz-Monfort. 2012. “Designing Studies to Detect Differences in Species Occupancy: Power Analysis Under Imperfect Detection.” *Methods in Ecology and Evolution* 3 (5): 860–69. <https://doi.org/10.1111/j.2041-210X.2012.00225.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-IPBES2022" class="csl-entry">
+<div id="ref-Ioannidis2005" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-IPBES. 2022. *Methodological Assessment Report on the Diverse Values and
-Valuation of Nature of the Intergovernmental Science-Policy Platform on
-Biodiversity and Ecosystem Services*. Edited by Patricia Balvanera, Unai
-Pascual, Michael Christie, Brigitte Baptiste, and David
-González-Jiménez. IPBES Secretariat.
-<https://doi.org/10.5281/zenodo.6522522>.
+Ioannidis, John P. A. 2005. “Why Most Published Research Findings Are False.” *PLoS Medicine* 2 (8): e124. <https://doi.org/10.1371/journal.pmed.0020124>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-KeeneyRaiffa1993" class="csl-entry">
+<div id="ref-IPBES2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Keeney, Ralph L., and Howard Raiffa. 1993. *Decisions with Multiple
-Objectives: Preferences and Value Trade-Offs*. Cambridge University
-Press. <https://doi.org/10.1017/CBO9781139174084>.
+IPBES. 2022. *Methodological Assessment Report on the Diverse Values and Valuation of Nature of the Intergovernmental Science-Policy Platform on Biodiversity and Ecosystem Services*. Edited by Patricia Balvanera, Unai Pascual, Michael Christie, Brigitte Baptiste, and David González-Jiménez. IPBES Secretariat. <https://doi.org/10.5281/zenodo.6522522>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-LeggNagy2006" class="csl-entry">
+<div id="ref-KeeneyRaiffa1993" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Legg, Colin J., and Laszlo Nagy. 2006. “Why Most Conservation Monitoring
-Is, but Need Not Be, a Waste of Time.” *Journal of Environmental
-Management* 78 (2): 194–99.
-<https://doi.org/10.1016/j.jenvman.2005.04.016>.
+Keeney, Ralph L., and Howard Raiffa. 1993. *Decisions with Multiple Objectives: Preferences and Value Trade-Offs*. Cambridge University Press. <https://doi.org/10.1017/CBO9781139174084>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mace2014" class="csl-entry">
+<div id="ref-LeggNagy2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Mace, Georgina M. 2014. “Whose Conservation?” *Science* 345 (6204):
-1558–60. <https://doi.org/10.1126/science.1254704>.
+Legg, Colin J., and Laszlo Nagy. 2006. “Why Most Conservation Monitoring Is, but Need Not Be, a Waste of Time.” *Journal of Environmental Management* 78 (2): 194–99. <https://doi.org/10.1016/j.jenvman.2005.04.016>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Maxwell2015" class="csl-entry">
+<div id="ref-Mace2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Maxwell, Sean L., Jonathan R. Rhodes, Michael C. Runge, Hugh P.
-Possingham, Chooi Fei Ng, and Eve McDonald-Madden. 2015. “How Much Is
-New Information Worth? Evaluating the Financial Benefit of Resolving
-Management Uncertainty.” *Journal of Applied Ecology* 52 (1): 12–20.
-<https://doi.org/10.1111/1365-2664.12373>.
+Mace, Georgina M. 2014. “Whose Conservation?” *Science* 345 (6204): 1558–60. <https://doi.org/10.1126/science.1254704>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-McDonaldMadden2010" class="csl-entry">
+<div id="ref-Maxwell2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-McDonald-Madden, Eve, Peter W. J. Baxter, Richard A. Fuller, et al.
-2010. “Monitoring Does Not Always Count.” *Trends in Ecology &
-Evolution* 25 (10): 547–50.
-<https://doi.org/10.1016/j.tree.2010.07.002>.
+Maxwell, Sean L., Jonathan R. Rhodes, Michael C. Runge, Hugh P. Possingham, Chooi Fei Ng, and Eve McDonald-Madden. 2015. “How Much Is New Information Worth? Evaluating the Financial Benefit of Resolving Management Uncertainty.” *Journal of Applied Ecology* 52 (1): 12–20. <https://doi.org/10.1111/1365-2664.12373>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Meurisse2022" class="csl-entry">
+<div id="ref-McDonaldMadden2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Meurisse, Nicolas, Bruce G. Marcot, Owen Woodberry, Barbara I. P.
-Barratt, and Jacqui H. Todd. 2022. “Risk Analysis Frameworks Used in
-Biological Control and Introduction of a Novel Bayesian Network Tool.”
-*Risk Analysis* 42 (6): 1255–76. <https://doi.org/10.1111/risa.13812>.
+McDonald-Madden, Eve, Peter W. J. Baxter, Richard A. Fuller, et al. 2010. “Monitoring Does Not Always Count.” *Trends in Ecology & Evolution* 25 (10): 547–50. <https://doi.org/10.1016/j.tree.2010.07.002>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Michener2015" class="csl-entry">
+<div id="ref-Meurisse2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Michener, William K. 2015. “Ecological Data Sharing.” *Ecological
-Informatics* 29: 33–44. <https://doi.org/10.1016/j.ecoinf.2015.06.010>.
+Meurisse, Nicolas, Bruce G. Marcot, Owen Woodberry, Barbara I. P. Barratt, and Jacqui H. Todd. 2022. “Risk Analysis Frameworks Used in Biological Control and Introduction of a Novel Bayesian Network Tool.” *Risk Analysis* 42 (6): 1255–76. <https://doi.org/10.1111/risa.13812>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Morey2016" class="csl-entry">
+<div id="ref-Michener2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Morey, Richard D., Christopher D. Chambers, Peter J. Etchells, et al.
-2016. “The Peer Reviewers’ Openness Initiative: Incentivizing Open
-Research Practices Through Peer Review.” *Royal Society Open Science* 3
-(1): 150547. <https://doi.org/10.1098/rsos.150547>.
+Michener, William K. 2015. “Ecological Data Sharing.” *Ecological Informatics* 29: 33–44. <https://doi.org/10.1016/j.ecoinf.2015.06.010>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Nosek2015" class="csl-entry">
+<div id="ref-Morey2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Nosek, Brian A., George Alter, George C. Banks, et
-al. 2015. “Promoting an Open Research Culture.” *Science* 348
-(6242): 1422–25. <https://doi.org/10.1126/science.aab2374>.
+Morey, Richard D., Christopher D. Chambers, Peter J. Etchells, et al. 2016. “The Peer Reviewers’ Openness Initiative: Incentivizing Open Research Practices Through Peer Review.” *Royal Society Open Science* 3 (1): 150547. <https://doi.org/10.1098/rsos.150547>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-OpenScienceCollaboration2015" class="csl-entry">
+<div id="ref-Nosek2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Open Science Collaboration. 2015. “Estimating the Reproducibility of
-Psychological Science.” *Science* 349 (6251): aac4716.
-<https://doi.org/10.1126/science.aac4716>.
+Nosek, Brian A., George Alter, George C. Banks, et al. 2015. “Promoting an Open Research Culture.” *Science* 348 (6242): 1422–25. <https://doi.org/10.1126/science.aab2374>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Pascual2023" class="csl-entry">
+<div id="ref-OpenScienceCollaboration2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Pascual, Unai, Patricia Balvanera, Christopher B.
-Anderson, et al. 2023. “Diverse Values of Nature for
-Sustainability.” *Nature* 620 (7975): 813–23.
-<https://doi.org/10.1038/s41586-023-06406-9>.
+Open Science Collaboration. 2015. “Estimating the Reproducibility of Psychological Science.” *Science* 349 (6251): aac4716. <https://doi.org/10.1126/science.aac4716>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-PullinKnight2009" class="csl-entry">
+<div id="ref-Pascual2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Pullin, Andrew S., and Teri M. Knight. 2009. “Doing More Good Than Harm:
-Building an Evidence-Base for Conservation and Environmental
-Management.” *Biological Conservation* 142 (5): 931–34.
-<https://doi.org/10.1016/j.biocon.2009.01.010>.
+Pascual, Unai, Patricia Balvanera, Christopher B. Anderson, et al. 2023. “Diverse Values of Nature for Sustainability.” *Nature* 620 (7975): 813–23. <https://doi.org/10.1038/s41586-023-06406-9>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Pullin2004" class="csl-entry">
+<div id="ref-PullinKnight2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Pullin, Andrew S., Teri M. Knight, David A. Stone, and Kevin Charman.
-2004. “Do Conservation Managers Use Scientific Evidence to Support Their
-Decision-Making?” *Biological Conservation* 119 (2): 245–52.
-<https://doi.org/10.1016/j.biocon.2003.11.007>.
+Pullin, Andrew S., and Teri M. Knight. 2009. “Doing More Good Than Harm: Building an Evidence-Base for Conservation and Environmental Management.” *Biological Conservation* 142 (5): 931–34. <https://doi.org/10.1016/j.biocon.2009.01.010>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Rassweiler2021" class="csl-entry">
+<div id="ref-Pullin2004" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Rassweiler, Andrew, Daniel K. Okamoto, Daniel C. Reed, David J. Kushner,
-Donna M. Schroeder, and Kevin D. Lafferty. 2021. “Improving the Ability
-of a BACI Design to Detect Impacts Within a Kelp-Forest Community.”
-*Ecological Applications* 31 (4): e02304.
-<https://doi.org/10.1002/eap.2304>.
+Pullin, Andrew S., Teri M. Knight, David A. Stone, and Kevin Charman. 2004. “Do Conservation Managers Use Scientific Evidence to Support Their Decision-Making?” *Biological Conservation* 119 (2): 245–52. <https://doi.org/10.1016/j.biocon.2003.11.007>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Redford2013" class="csl-entry">
+<div id="ref-Rassweiler2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Redford, Kent H., William Adams, and Georgina M. Mace. 2013. “Synthetic
-Biology and Conservation of Nature: Wicked Problems and Wicked
-Solutions.” *PLoS Biology* 11 (4): e1001530.
-<https://doi.org/10.1371/journal.pbio.1001530>.
+Rassweiler, Andrew, Daniel K. Okamoto, Daniel C. Reed, David J. Kushner, Donna M. Schroeder, and Kevin D. Lafferty. 2021. “Improving the Ability of a BACI Design to Detect Impacts Within a Kelp-Forest Community.” *Ecological Applications* 31 (4): e02304. <https://doi.org/10.1002/eap.2304>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Regan2005" class="csl-entry">
+<div id="ref-Redford2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Regan, Helen M., Yakov Ben-Haim, Bill Langford, et al. 2005. “Robust
-Decision-Making Under Severe Uncertainty for Conservation Management.”
-*Ecological Applications* 15 (4): 1471–77.
-<https://doi.org/10.1890/03-5419>.
+Redford, Kent H., William Adams, and Georgina M. Mace. 2013. “Synthetic Biology and Conservation of Nature: Wicked Problems and Wicked Solutions.” *PLoS Biology* 11 (4): e1001530. <https://doi.org/10.1371/journal.pbio.1001530>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RockafellarUryasev2000" class="csl-entry">
+<div id="ref-Regan2005" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Rockafellar, R. Tyrrell, and Stanislav Uryasev. 2000. “Optimization of
-Conditional Value-at-Risk.” *The Journal of Risk* 2 (3): 21–41.
-<https://doi.org/10.21314/JOR.2000.038>.
+Regan, Helen M., Yakov Ben-Haim, Bill Langford, et al. 2005. “Robust Decision-Making Under Severe Uncertainty for Conservation Management.” *Ecological Applications* 15 (4): 1471–77. <https://doi.org/10.1890/03-5419>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Runge2011" class="csl-entry">
+<div id="ref-RockafellarUryasev2000" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Runge, Michael C., Sarah J. Converse, and James E. Lyons. 2011. “Which
-Uncertainty? Using Expert Elicitation and Expected Value of Information
-to Design an Adaptive Program.” *Biological Conservation* 144 (4):
-1214–23. <https://doi.org/10.1016/j.biocon.2010.12.020>.
+Rockafellar, R. Tyrrell, and Stanislav Uryasev. 2000. “Optimization of Conditional Value-at-Risk.” *The Journal of Risk* 2 (3): 21–41. <https://doi.org/10.21314/JOR.2000.038>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Stirling2008" class="csl-entry">
+<div id="ref-Runge2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Stirling, Andy. 2008. “‘Opening up’ and ‘Closing down’: Power,
-Participation, and Pluralism in the Social Appraisal of Technology.”
-*Science, Technology, & Human Values* 33 (2): 262–94.
-<https://doi.org/10.1177/0162243907311265>.
+Runge, Michael C., Sarah J. Converse, and James E. Lyons. 2011. “Which Uncertainty? Using Expert Elicitation and Expected Value of Information to Design an Adaptive Program.” *Biological Conservation* 144 (4): 1214–23. <https://doi.org/10.1016/j.biocon.2010.12.020>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Stirling2010" class="csl-entry">
+<div id="ref-Stirling2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Stirling, Andy. 2010. “Keep It Complex.” *Nature* 468 (7327): 1029–31.
-<https://doi.org/10.1038/4681029a>.
+Stirling, Andy. 2008. “‘Opening up’ and ‘Closing down’: Power, Participation, and Pluralism in the Social Appraisal of Technology.” *Science, Technology, & Human Values* 33 (2): 262–94. <https://doi.org/10.1177/0162243907311265>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Sutherland2004" class="csl-entry">
+<div id="ref-Stirling2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Sutherland, William J., Andrew S. Pullin, Paul M. Dolman, and Teri M.
-Knight. 2004. “The Need for Evidence-Based Conservation.” *Trends in
-Ecology & Evolution* 19 (6): 305–8.
-<https://doi.org/10.1016/j.tree.2004.03.018>.
+Stirling, Andy. 2010. “Keep It Complex.” *Nature* 468 (7327): 1029–31. <https://doi.org/10.1038/4681029a>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Wilkinson2016" class="csl-entry">
+<div id="ref-Sutherland2004" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Wilkinson, Mark D., Michel Dumontier, IJsbrand Jan
-Aalbersberg, et al. 2016. “The FAIR Guiding Principles for
-Scientific Data Management and Stewardship.” *Scientific Data* 3:
-160018. <https://doi.org/10.1038/sdata.2016.18>.
+Sutherland, William J., Andrew S. Pullin, Paul M. Dolman, and Teri M. Knight. 2004. “The Need for Evidence-Based Conservation.” *Trends in Ecology & Evolution* 19 (6): 305–8. <https://doi.org/10.1016/j.tree.2004.03.018>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Wilkinson2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+```
+
+Wilkinson, Mark D., Michel Dumontier, IJsbrand Jan Aalbersberg, et al. 2016. “The FAIR Guiding Principles for Scientific Data Management and Stewardship.” *Scientific Data* 3: 160018. <https://doi.org/10.1038/sdata.2016.18>.
 
 ```@raw html
 </div>

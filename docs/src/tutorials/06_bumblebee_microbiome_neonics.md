@@ -472,374 +472,284 @@ png_figure(fig3)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Baron2017" class="csl-entry">
+<div id="ref-Baron2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Baron, Gemma L., Vincent A. A. Jansen, Mark J. F. Brown, and Nigel E.
-Raine. 2017. “Pesticide Reduces Bumblebee Colony Initiation and
-Increases Probability of Population Extinction.” *Nature Ecology &
-Evolution* 1 (9): 1308–16. <https://doi.org/10.1038/s41559-017-0260-1>.
+Baron, Gemma L., Vincent A. A. Jansen, Mark J. F. Brown, and Nigel E. Raine. 2017. “Pesticide Reduces Bumblebee Colony Initiation and Increases Probability of Population Extinction.” *Nature Ecology & Evolution* 1 (9): 1308–16. <https://doi.org/10.1038/s41559-017-0260-1>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-BenHaim2006" class="csl-entry">
+<div id="ref-BenHaim2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ben-Haim, Yakov. 2006. *Info-Gap Decision Theory: Decisions Under Severe
-Uncertainty*. 2nd ed. Academic Press.
-<https://doi.org/10.1016/B978-0-12-373552-2.X5000-0>.
+Ben-Haim, Yakov. 2006. *Info-Gap Decision Theory: Decisions Under Severe Uncertainty*. 2nd ed. Academic Press. <https://doi.org/10.1016/B978-0-12-373552-2.X5000-0>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Botias2021" class="csl-entry">
+<div id="ref-Botias2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Botías, Cristina, Julia C. Jones, Tobias Pamminger, Ignasi Bartomeus,
-William O. H. Hughes, and Dave Goulson. 2021. “Multiple Stressors
-Interact to Impair the Performance of Bumblebee
-Bombus terrestris Colonies.” *Journal of
-Animal Ecology* 90 (2): 415–31.
-<https://doi.org/10.1111/1365-2656.13375>.
+Botías, Cristina, Julia C. Jones, Tobias Pamminger, Ignasi Bartomeus, William O. H. Hughes, and Dave Goulson. 2021. “Multiple Stressors Interact to Impair the Performance of Bumblebee Bombus terrestris Colonies.” *Journal of Animal Ecology* 90 (2): 415–31. <https://doi.org/10.1111/1365-2656.13375>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Chhun2024" class="csl-entry">
+<div id="ref-Chhun2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Chhun, Audam, Silvia Moriano-Gutierrez, Florian Zoppi, Amélie Cabirol,
-Philipp Engel, and Yolanda Schaerli. 2024. “An Engineered Bacterial
-Symbiont Allows Noninvasive Biosensing of the Honey Bee Gut
-Environment.” *PLOS Biology* 22 (3): e3002523.
-<https://doi.org/10.1371/journal.pbio.3002523>.
+Chhun, Audam, Silvia Moriano-Gutierrez, Florian Zoppi, Amélie Cabirol, Philipp Engel, and Yolanda Schaerli. 2024. “An Engineered Bacterial Symbiont Allows Noninvasive Biosensing of the Honey Bee Gut Environment.” *PLOS Biology* 22 (3): e3002523. <https://doi.org/10.1371/journal.pbio.3002523>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Chhun2026" class="csl-entry">
+<div id="ref-Chhun2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Chhun, Audam, Alex Quinn, Ana Isabel Pérez-Lorente, et al. 2026. “An
-Engineered Bacterial Symbiont Maps Micron-Scale Sugar Gradients in the
-Honeybee Gut.” *PLOS Biology* 24 (9): e3003997.
-<https://doi.org/10.1371/journal.pbio.3003997>.
+Chhun, Audam, Alex Quinn, Ana Isabel Pérez-Lorente, et al. 2026. “An Engineered Bacterial Symbiont Maps Micron-Scale Sugar Gradients in the Honeybee Gut.” *PLOS Biology* 24 (9): e3003997. <https://doi.org/10.1371/journal.pbio.3003997>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Cooke1991" class="csl-entry">
+<div id="ref-Cooke1991" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Cooke, Roger M. 1991. *Experts in Uncertainty: Opinion and Subjective
-Probability in Science*. Oxford University Press.
+Cooke, Roger M. 1991. *Experts in Uncertainty: Opinion and Subjective Probability in Science*. Oxford University Press.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Gill2012" class="csl-entry">
+<div id="ref-Gill2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Gill, Richard J., Oscar Ramos-Rodriguez, and Nigel E. Raine. 2012.
-“Combined Pesticide Exposure Severely Affects Individual- and
-Colony-Level Traits in Bees.” *Nature* 491: 105–8.
-<https://doi.org/10.1038/nature11585>.
+Gill, Richard J., Oscar Ramos-Rodriguez, and Nigel E. Raine. 2012. “Combined Pesticide Exposure Severely Affects Individual- and Colony-Level Traits in Bees.” *Nature* 491: 105–8. <https://doi.org/10.1038/nature11585>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Goulson2015" class="csl-entry">
+<div id="ref-Goulson2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Goulson, Dave, Elizabeth Nicholls, Cristina Botías, and Ellen L.
-Rotheray. 2015. “Bee Declines Driven by Combined Stress from Parasites,
-Pesticides, and Lack of Flowers.” *Science* 347 (6229): 1255957.
-<https://doi.org/10.1126/science.1255957>.
+Goulson, Dave, Elizabeth Nicholls, Cristina Botías, and Ellen L. Rotheray. 2015. “Bee Declines Driven by Combined Stress from Parasites, Pesticides, and Lack of Flowers.” *Science* 347 (6229): 1255957. <https://doi.org/10.1126/science.1255957>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Hotchkiss2022" class="csl-entry">
+<div id="ref-Hotchkiss2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Hotchkiss, Michelle Z., Alexandre J. Poulain, and Jessica R. K. Forrest.
-2022. “Pesticide-Induced Disturbances of Bee Gut Microbiotas.” *FEMS
-Microbiology Reviews* 46 (2): fuab056.
-<https://doi.org/10.1093/femsre/fuab056>.
+Hotchkiss, Michelle Z., Alexandre J. Poulain, and Jessica R. K. Forrest. 2022. “Pesticide-Induced Disturbances of Bee Gut Microbiotas.” *FEMS Microbiology Reviews* 46 (2): fuab056. <https://doi.org/10.1093/femsre/fuab056>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Koch2011" class="csl-entry">
+<div id="ref-Koch2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Koch, Hauke, and Paul Schmid-Hempel. 2011. “Socially Transmitted Gut
-Microbiota Protect Bumble Bees Against an Intestinal Parasite.”
-*Proceedings of the National Academy of Sciences* 108 (48): 19288–92.
-<https://doi.org/10.1073/pnas.1110474108>.
+Koch, Hauke, and Paul Schmid-Hempel. 2011. “Socially Transmitted Gut Microbiota Protect Bumble Bees Against an Intestinal Parasite.” *Proceedings of the National Academy of Sciences* 108 (48): 19288–92. <https://doi.org/10.1073/pnas.1110474108>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Kraus2009" class="csl-entry">
+<div id="ref-Kraus2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Kraus, F. B., S. Wolf, and R. F. A. Moritz. 2009. “Male Flight Distance
-and Population Substructure in the Bumblebee Bombus
-terrestris.” *Journal of Animal Ecology* 78 (1): 247–52.
-<https://doi.org/10.1111/j.1365-2656.2008.01479.x>.
+Kraus, F. B., S. Wolf, and R. F. A. Moritz. 2009. “Male Flight Distance and Population Substructure in the Bumblebee Bombus terrestris.” *Journal of Animal Ecology* 78 (1): 247–52. <https://doi.org/10.1111/j.1365-2656.2008.01479.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Kwong2016" class="csl-entry">
+<div id="ref-Kwong2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Kwong, Waldan K., and Nancy A. Moran. 2016. “Gut Microbial Communities
-of Social Bees.” *Nature Reviews Microbiology* 14 (6): 374–84.
-<https://doi.org/10.1038/nrmicro.2016.43>.
+Kwong, Waldan K., and Nancy A. Moran. 2016. “Gut Microbial Communities of Social Bees.” *Nature Reviews Microbiology* 14 (6): 374–84. <https://doi.org/10.1038/nrmicro.2016.43>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Lariviere2024" class="csl-entry">
+<div id="ref-Lariviere2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Lariviere, Patrick J., A. H. M. Zuberi Ashraf, Lucio Navarro-Escalante,
-et al. 2024. “One-Step Genome Engineering in Bee Gut Bacterial
-Symbionts.” *mBio* 15 (9): e01392–24.
-<https://doi.org/10.1128/mbio.01392-24>.
+Lariviere, Patrick J., A. H. M. Zuberi Ashraf, Lucio Navarro-Escalante, et al. 2024. “One-Step Genome Engineering in Bee Gut Bacterial Symbionts.” *mBio* 15 (9): e01392–24. <https://doi.org/10.1128/mbio.01392-24>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Leonard2018" class="csl-entry">
+<div id="ref-Leonard2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Leonard, Sean P., Jiri Perutka, J. Elijah Powell, et al. 2018. “Genetic
-Engineering of Bee Gut Microbiome Bacteria with a Toolkit for Modular
-Assembly of Broad-Host-Range Plasmids.” *ACS Synthetic Biology* 7 (5):
-1279–90. <https://doi.org/10.1021/acssynbio.7b00399>.
+Leonard, Sean P., Jiri Perutka, J. Elijah Powell, et al. 2018. “Genetic Engineering of Bee Gut Microbiome Bacteria with a Toolkit for Modular Assembly of Broad-Host-Range Plasmids.” *ACS Synthetic Biology* 7 (5): 1279–90. <https://doi.org/10.1021/acssynbio.7b00399>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Leonard2020" class="csl-entry">
+<div id="ref-Leonard2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Leonard, Sean P., J. Elijah Powell, Jiri Perutka, et al. 2020.
-“Engineered Symbionts Activate Honey Bee Immunity and Limit Pathogens.”
-*Science* 367 (6477): 573–76. <https://doi.org/10.1126/science.aax9039>.
+Leonard, Sean P., J. Elijah Powell, Jiri Perutka, et al. 2020. “Engineered Symbionts Activate Honey Bee Immunity and Limit Pathogens.” *Science* 367 (6477): 573–76. <https://doi.org/10.1126/science.aax9039>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Lu2016" class="csl-entry">
+<div id="ref-Lu2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Lu, T. Q., S. Y. Mao, S. L. Sun, W. L. Yang, F. Ge, and Y. J. Dai. 2016.
-“Regulation of Hydroxylation and Nitroreduction Pathways During
-Metabolism of the Neonicotinoid Insecticide Imidacloprid by
-Pseudomonas putida.” *Journal of
-Agricultural and Food Chemistry* 64 (24): 4866–75.
-<https://doi.org/10.1021/acs.jafc.6b01376>.
+Lu, T. Q., S. Y. Mao, S. L. Sun, W. L. Yang, F. Ge, and Y. J. Dai. 2016. “Regulation of Hydroxylation and Nitroreduction Pathways During Metabolism of the Neonicotinoid Insecticide Imidacloprid by Pseudomonas putida.” *Journal of Agricultural and Food Chemistry* 64 (24): 4866–75. <https://doi.org/10.1021/acs.jafc.6b01376>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Manjon2018" class="csl-entry">
+<div id="ref-Manjon2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Manjon, Cristina, Bartlomiej J. Troczka, Marion
-Zaworra, et al. 2018. “Unravelling the Molecular Determinants of
-Bee Sensitivity to Neonicotinoid Insecticides.” *Current Biology* 28
-(7): 1137–43. <https://doi.org/10.1016/j.cub.2018.02.045>.
+Manjon, Cristina, Bartlomiej J. Troczka, Marion Zaworra, et al. 2018. “Unravelling the Molecular Determinants of Bee Sensitivity to Neonicotinoid Insecticides.” *Current Biology* 28 (7): 1137–43. <https://doi.org/10.1016/j.cub.2018.02.045>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mori2021" class="csl-entry">
+<div id="ref-Mori2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Mori, Toshio, Haruka Ohno, Hirofumi Ichinose, Hirokazu Kawagishi, and
-Hirofumi Hirai. 2021. “White-Rot Fungus
-Phanerochaete chrysosporium Metabolizes
-Chloropyridinyl-Type Neonicotinoid Insecticides by an N-Dealkylation
-Reaction Catalyzed by Two Cytochrome P450s.” *Journal of Hazardous
-Materials* 402: 123831. <https://doi.org/10.1016/j.jhazmat.2020.123831>.
+Mori, Toshio, Haruka Ohno, Hirofumi Ichinose, Hirokazu Kawagishi, and Hirofumi Hirai. 2021. “White-Rot Fungus Phanerochaete chrysosporium Metabolizes Chloropyridinyl-Type Neonicotinoid Insecticides by an N-Dealkylation Reaction Catalyzed by Two Cytochrome P450s.” *Journal of Hazardous Materials* 402: 123831. <https://doi.org/10.1016/j.jhazmat.2020.123831>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Motta2018" class="csl-entry">
+<div id="ref-Motta2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Motta, Erick V. S., Kasie Raymann, and Nancy A. Moran. 2018. “Glyphosate
-Perturbs the Gut Microbiota of Honey Bees.” *Proceedings of the National
-Academy of Sciences* 115 (41): 10305–10.
-<https://doi.org/10.1073/pnas.1803880115>.
+Motta, Erick V. S., Kasie Raymann, and Nancy A. Moran. 2018. “Glyphosate Perturbs the Gut Microbiota of Honey Bees.” *Proceedings of the National Academy of Sciences* 115 (41): 10305–10. <https://doi.org/10.1073/pnas.1803880115>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Pascual2023" class="csl-entry">
+<div id="ref-Pascual2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Pascual, Unai, Patricia Balvanera, Christopher B.
-Anderson, et al. 2023. “Diverse Values of Nature for
-Sustainability.” *Nature* 620 (7975): 813–23.
-<https://doi.org/10.1038/s41586-023-06406-9>.
+Pascual, Unai, Patricia Balvanera, Christopher B. Anderson, et al. 2023. “Diverse Values of Nature for Sustainability.” *Nature* 620 (7975): 813–23. <https://doi.org/10.1038/s41586-023-06406-9>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Phugare2015" class="csl-entry">
+<div id="ref-Phugare2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Phugare, Sachin S., and Jyoti P. Jadhav. 2015. “Biodegradation of
-Acetamiprid by Isolated Bacterial Strain Rhodococcus Sp. BCH2 and
-Toxicological Analysis of Its Metabolites in Silkworm
-(Bombyx mori).” *CLEAN – Soil, Air, Water*
-43 (2): 296–304. <https://doi.org/10.1002/clen.201200563>.
+Phugare, Sachin S., and Jyoti P. Jadhav. 2015. “Biodegradation of Acetamiprid by Isolated Bacterial Strain Rhodococcus Sp. BCH2 and Toxicological Analysis of Its Metabolites in Silkworm (Bombyx mori).” *CLEAN – Soil, Air, Water* 43 (2): 296–304. <https://doi.org/10.1002/clen.201200563>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Redford2013" class="csl-entry">
+<div id="ref-Redford2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Redford, Kent H., William Adams, and Georgina M. Mace. 2013. “Synthetic
-Biology and Conservation of Nature: Wicked Problems and Wicked
-Solutions.” *PLoS Biology* 11 (4): e1001530.
-<https://doi.org/10.1371/journal.pbio.1001530>.
+Redford, Kent H., William Adams, and Georgina M. Mace. 2013. “Synthetic Biology and Conservation of Nature: Wicked Problems and Wicked Solutions.” *PLoS Biology* 11 (4): e1001530. <https://doi.org/10.1371/journal.pbio.1001530>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Rothman2019" class="csl-entry">
+<div id="ref-Rothman2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Rothman, Jason A., Laura Leger, Peter Graystock, Kaleigh A. Russell, and
-Quinn S. McFrederick. 2019. “The Bumble Bee Microbiome Increases
-Survival of Bees Exposed to Selenate Toxicity.” *Environmental
-Microbiology* 21 (9): 3417–29.
-<https://doi.org/10.1111/1462-2920.14641>.
+Rothman, Jason A., Laura Leger, Peter Graystock, Kaleigh A. Russell, and Quinn S. McFrederick. 2019. “The Bumble Bee Microbiome Increases Survival of Bees Exposed to Selenate Toxicity.” *Environmental Microbiology* 21 (9): 3417–29. <https://doi.org/10.1111/1462-2920.14641>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Rothman2020" class="csl-entry">
+<div id="ref-Rothman2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Rothman, Jason A., Kaleigh A. Russell, Laura Leger, Quinn S.
-McFrederick, and Peter Graystock. 2020. “The Direct and Indirect Effects
-of Environmental Toxicants on the Health of Bumblebees and Their
-Microbiomes.” *Proceedings of the Royal Society B: Biological Sciences*
-287 (1937): 20200980. <https://doi.org/10.1098/rspb.2020.0980>.
+Rothman, Jason A., Kaleigh A. Russell, Laura Leger, Quinn S. McFrederick, and Peter Graystock. 2020. “The Direct and Indirect Effects of Environmental Toxicants on the Health of Bumblebees and Their Microbiomes.” *Proceedings of the Royal Society B: Biological Sciences* 287 (1937): 20200980. <https://doi.org/10.1098/rspb.2020.0980>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Rundlof2015" class="csl-entry">
+<div id="ref-Rundlof2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Rundlöf, Maj, Georg K. S. Andersson, Riccardo Bommarco, et al. 2015.
-“Seed Coating with a Neonicotinoid Insecticide Negatively Affects Wild
-Bees.” *Nature* 521 (7550): 77–80.
-<https://doi.org/10.1038/nature14420>.
+Rundlöf, Maj, Georg K. S. Andersson, Riccardo Bommarco, et al. 2015. “Seed Coating with a Neonicotinoid Insecticide Negatively Affects Wild Bees.” *Nature* 521 (7550): 77–80. <https://doi.org/10.1038/nature14420>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Whitehorn2012" class="csl-entry">
+<div id="ref-Whitehorn2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Whitehorn, Penelope R., Stephanie O’Connor, Felix L. Wäckers, and Dave
-Goulson. 2012. “Neonicotinoid Pesticide Reduces Bumble Bee Colony Growth
-and Queen Production.” *Science* 336 (6079): 351–52.
-<https://doi.org/10.1126/science.1215025>.
+Whitehorn, Penelope R., Stephanie O’Connor, Felix L. Wäckers, and Dave Goulson. 2012. “Neonicotinoid Pesticide Reduces Bumble Bee Colony Growth and Queen Production.” *Science* 336 (6079): 351–52. <https://doi.org/10.1126/science.1215025>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Woodcock2017" class="csl-entry">
+<div id="ref-Woodcock2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Woodcock, B. A., J. M. Bullock, R. F. Shore, et al. 2017.
-“Country-Specific Effects of Neonicotinoid Pesticides on Honey Bees and
-Wild Bees.” *Science* 356 (6345): 1393–95.
-<https://doi.org/10.1126/science.aaa1190>.
+Woodcock, B. A., J. M. Bullock, R. F. Shore, et al. 2017. “Country-Specific Effects of Neonicotinoid Pesticides on Honey Bees and Wild Bees.” *Science* 356 (6345): 1393–95. <https://doi.org/10.1126/science.aaa1190>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Zhou2013" class="csl-entry">
+<div id="ref-Zhou2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Zhou, Guang-Can, Ying Wang, Shan Zhai, et al. 2013. “Biodegradation of
-the Neonicotinoid Insecticide Thiamethoxam by the Nitrogen-Fixing and
-Plant-Growth-Promoting Rhizobacterium Ensifer
-adhaerens Strain TMX-23.” *Applied Microbiology and
-Biotechnology* 97: 4065–74. <https://doi.org/10.1007/s00253-012-4638-3>.
+Zhou, Guang-Can, Ying Wang, Shan Zhai, et al. 2013. “Biodegradation of the Neonicotinoid Insecticide Thiamethoxam by the Nitrogen-Fixing and Plant-Growth-Promoting Rhizobacterium Ensifer adhaerens Strain TMX-23.” *Applied Microbiology and Biotechnology* 97: 4065–74. <https://doi.org/10.1007/s00253-012-4638-3>.
 
 ```@raw html
 </div>

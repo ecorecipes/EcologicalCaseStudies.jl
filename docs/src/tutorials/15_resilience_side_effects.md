@@ -762,242 +762,194 @@ Blackwell deficiency across Cases 04, 11, 12, 13, 14, and 15.
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Arnoldi2016" class="csl-entry">
+<div id="ref-Arnoldi2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Arnoldi, Jean-François, Michel Loreau, and Bart Haegeman. 2016.
-“Resilience, Reactivity and Variability: A Mathematical Comparison of
-Ecological Stability Measures.” *Journal of Theoretical Biology* 389:
-47–59. <https://doi.org/10.1016/j.jtbi.2015.10.012>.
+Arnoldi, Jean-François, Michel Loreau, and Bart Haegeman. 2016. “Resilience, Reactivity and Variability: A Mathematical Comparison of Ecological Stability Measures.” *Journal of Theoretical Biology* 389: 47–59. <https://doi.org/10.1016/j.jtbi.2015.10.012>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-BenHaim2006" class="csl-entry">
+<div id="ref-BenHaim2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ben-Haim, Yakov. 2006. *Info-Gap Decision Theory: Decisions Under Severe
-Uncertainty*. 2nd ed. Academic Press.
-<https://doi.org/10.1016/B978-0-12-373552-2.X5000-0>.
+Ben-Haim, Yakov. 2006. *Info-Gap Decision Theory: Decisions Under Severe Uncertainty*. 2nd ed. Academic Press. <https://doi.org/10.1016/B978-0-12-373552-2.X5000-0>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Bishop1978" class="csl-entry">
+<div id="ref-Bishop1978" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bishop, Richard C. 1978. “Endangered Species and Uncertainty: The
-Economics of a Safe Minimum Standard.” *American Journal of Agricultural
-Economics* 60 (1): 10–18. <https://doi.org/10.2307/1240156>.
+Bishop, Richard C. 1978. “Endangered Species and Uncertainty: The Economics of a Safe Minimum Standard.” *American Journal of Agricultural Economics* 60 (1): 10–18. <https://doi.org/10.2307/1240156>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-BoettigerHastings2012" class="csl-entry">
+<div id="ref-BoettigerHastings2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Boettiger, Carl, and Alan Hastings. 2012. “Quantifying Limits to
-Detection of Early Warning for Critical Transitions.” *Journal of the
-Royal Society Interface* 9 (75): 2527–39.
-<https://doi.org/10.1098/rsif.2012.0125>.
+Boettiger, Carl, and Alan Hastings. 2012. “Quantifying Limits to Detection of Early Warning for Critical Transitions.” *Journal of the Royal Society Interface* 9 (75): 2527–39. <https://doi.org/10.1098/rsif.2012.0125>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-BurgerLynch1995" class="csl-entry">
+<div id="ref-BurgerLynch1995" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bürger, Reinhard, and Michael Lynch. 1995. “Evolution and Extinction in
-a Changing Environment: A Quantitative-Genetic Analysis.” *Evolution* 49
-(1): 151–63. <https://doi.org/10.1111/j.1558-5646.1995.tb05967.x>.
+Bürger, Reinhard, and Michael Lynch. 1995. “Evolution and Extinction in a Changing Environment: A Quantitative-Genetic Analysis.” *Evolution* 49 (1): 151–63. <https://doi.org/10.1111/j.1558-5646.1995.tb05967.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Burthe2016" class="csl-entry">
+<div id="ref-Burthe2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Burthe, Sarah J., Peter A. Henrys, Ian D. Mackay, et al. 2016. “Do Early
-Warning Indicators Consistently Predict Nonlinear Change in Long-Term
-Ecological Data?” *Journal of Applied Ecology* 53 (3): 666–76.
-<https://doi.org/10.1111/1365-2664.12519>.
+Burthe, Sarah J., Peter A. Henrys, Ian D. Mackay, et al. 2016. “Do Early Warning Indicators Consistently Predict Nonlinear Change in Long-Term Ecological Data?” *Journal of Applied Ecology* 53 (3): 666–76. <https://doi.org/10.1111/1365-2664.12519>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Canessa2015" class="csl-entry">
+<div id="ref-Canessa2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et
-al. 2015. “When Do We Need More Data? A Primer on Calculating the Value
-of Information for Applied Ecologists.” *Methods in Ecology and
-Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
+Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et al. 2015. “When Do We Need More Data? A Primer on Calculating the Value of Information for Applied Ecologists.” *Methods in Ecology and Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Carpenter2001" class="csl-entry">
+<div id="ref-Carpenter2001" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Carpenter, Stephen, Brian Walker, J. Marty Anderies, and Nick Abel.
-2001. “From Metaphor to Measurement: Resilience of What to What?”
-*Ecosystems* 4 (8): 765–81. <https://doi.org/10.1007/s10021-001-0045-9>.
+Carpenter, Stephen, Brian Walker, J. Marty Anderies, and Nick Abel. 2001. “From Metaphor to Measurement: Resilience of What to What?” *Ecosystems* 4 (8): 765–81. <https://doi.org/10.1007/s10021-001-0045-9>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Dakos2012" class="csl-entry">
+<div id="ref-Dakos2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Dakos, Vasilis, Stephen R. Carpenter, William A. Brock, et al. 2012.
-“Methods for Detecting Early Warnings of Critical Transitions in Time
-Series Illustrated Using Simulated Ecological Data.” *PLOS ONE* 7 (7):
-e41010. <https://doi.org/10.1371/journal.pone.0041010>.
+Dakos, Vasilis, Stephen R. Carpenter, William A. Brock, et al. 2012. “Methods for Detecting Early Warnings of Critical Transitions in Time Series Illustrated Using Simulated Ecological Data.” *PLOS ONE* 7 (7): e41010. <https://doi.org/10.1371/journal.pone.0041010>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Donohue2016" class="csl-entry">
+<div id="ref-Donohue2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Donohue, Ian, Helmut Hillebrand, José M. Montoya,
-et al. 2016. “Navigating the Complexity of Ecological Stability.”
-*Ecology Letters* 19 (9): 1172–85. <https://doi.org/10.1111/ele.12648>.
+Donohue, Ian, Helmut Hillebrand, José M. Montoya, et al. 2016. “Navigating the Complexity of Ecological Stability.” *Ecology Letters* 19 (9): 1172–85. <https://doi.org/10.1111/ele.12648>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-HollingMeffe1996" class="csl-entry">
+<div id="ref-HollingMeffe1996" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Holling, C. S., and Gary K. Meffe. 1996. “Command and Control and the
-Pathology of Natural Resource Management.” *Conservation Biology* 10
-(2): 328–37. <https://doi.org/10.1046/j.1523-1739.1996.10020328.x>.
+Holling, C. S., and Gary K. Meffe. 1996. “Command and Control and the Pathology of Natural Resource Management.” *Conservation Biology* 10 (2): 328–37. <https://doi.org/10.1046/j.1523-1739.1996.10020328.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-NeubertCaswell1997" class="csl-entry">
+<div id="ref-NeubertCaswell1997" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Neubert, Michael G., and Hal Caswell. 1997. “Alternatives to Resilience
-for Measuring the Responses of Ecological Systems to Perturbations.”
-*Ecology* 78 (3): 653–65.
-[https://doi.org/10.1890/0012-9658(1997)078\[0653:ATRFMT\]2.0.CO;2](https://doi.org/10.1890/0012-9658(1997)078[0653:ATRFMT]2.0.CO;2).
+Neubert, Michael G., and Hal Caswell. 1997. “Alternatives to Resilience for Measuring the Responses of Ecological Systems to Perturbations.” *Ecology* 78 (3): 653–65. [https://doi.org/10.1890/0012-9658(1997)078\[0653:ATRFMT\]2.0.CO;2](https://doi.org/10.1890/0012-9658(1997)078[0653:ATRFMT]2.0.CO;2).
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Regan2005" class="csl-entry">
+<div id="ref-Regan2005" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Regan, Helen M., Yakov Ben-Haim, Bill Langford, et al. 2005. “Robust
-Decision-Making Under Severe Uncertainty for Conservation Management.”
-*Ecological Applications* 15 (4): 1471–77.
-<https://doi.org/10.1890/03-5419>.
+Regan, Helen M., Yakov Ben-Haim, Bill Langford, et al. 2005. “Robust Decision-Making Under Severe Uncertainty for Conservation Management.” *Ecological Applications* 15 (4): 1471–77. <https://doi.org/10.1890/03-5419>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Rist2014" class="csl-entry">
+<div id="ref-Rist2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Rist, Lucy, Adam Felton, Magnus Nyström, et al. 2014. “Applying
-Resilience Thinking to Production Ecosystems.” *Ecosphere* 5 (6): art73.
-<https://doi.org/10.1890/ES13-00330.1>.
+Rist, Lucy, Adam Felton, Magnus Nyström, et al. 2014. “Applying Resilience Thinking to Production Ecosystems.” *Ecosphere* 5 (6): art73. <https://doi.org/10.1890/ES13-00330.1>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RockafellarUryasev2000" class="csl-entry">
+<div id="ref-RockafellarUryasev2000" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Rockafellar, R. Tyrrell, and Stanislav Uryasev. 2000. “Optimization of
-Conditional Value-at-Risk.” *The Journal of Risk* 2 (3): 21–41.
-<https://doi.org/10.21314/JOR.2000.038>.
+Rockafellar, R. Tyrrell, and Stanislav Uryasev. 2000. “Optimization of Conditional Value-at-Risk.” *The Journal of Risk* 2 (3): 21–41. <https://doi.org/10.21314/JOR.2000.038>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Runge2011" class="csl-entry">
+<div id="ref-Runge2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Runge, Michael C., Sarah J. Converse, and James E. Lyons. 2011. “Which
-Uncertainty? Using Expert Elicitation and Expected Value of Information
-to Design an Adaptive Program.” *Biological Conservation* 144 (4):
-1214–23. <https://doi.org/10.1016/j.biocon.2010.12.020>.
+Runge, Michael C., Sarah J. Converse, and James E. Lyons. 2011. “Which Uncertainty? Using Expert Elicitation and Expected Value of Information to Design an Adaptive Program.” *Biological Conservation* 144 (4): 1214–23. <https://doi.org/10.1016/j.biocon.2010.12.020>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RymanLaikre1991" class="csl-entry">
+<div id="ref-RymanLaikre1991" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ryman, Nils, and Linda Laikre. 1991. “Effects of Supportive Breeding on
-the Genetically Effective Population Size.” *Conservation Biology* 5
-(3): 325–29. <https://doi.org/10.1111/j.1523-1739.1991.tb00144.x>.
+Ryman, Nils, and Linda Laikre. 1991. “Effects of Supportive Breeding on the Genetically Effective Population Size.” *Conservation Biology* 5 (3): 325–29. <https://doi.org/10.1111/j.1523-1739.1991.tb00144.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Scheffer2015" class="csl-entry">
+<div id="ref-Scheffer2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Scheffer, Marten, Stephen R. Carpenter, Vasilis Dakos, and Egbert H. van
-Nes. 2015. “Generic Indicators of Ecological Resilience: Inferring the
-Chance of a Critical Transition.” *Annual Review of Ecology, Evolution,
-and Systematics* 46: 145–67.
-<https://doi.org/10.1146/annurev-ecolsys-112414-054242>.
+Scheffer, Marten, Stephen R. Carpenter, Vasilis Dakos, and Egbert H. van Nes. 2015. “Generic Indicators of Ecological Resilience: Inferring the Chance of a Critical Transition.” *Annual Review of Ecology, Evolution, and Systematics* 46: 145–67. <https://doi.org/10.1146/annurev-ecolsys-112414-054242>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Scheffer2001" class="csl-entry">
+<div id="ref-Scheffer2001" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Scheffer, Marten, Steve Carpenter, Jonathan A. Foley, Carl Folke, and
-Brian Walker. 2001. “Catastrophic Shifts in Ecosystems.” *Nature* 413
-(6856): 591–96. <https://doi.org/10.1038/35098000>.
+Scheffer, Marten, Steve Carpenter, Jonathan A. Foley, Carl Folke, and Brian Walker. 2001. “Catastrophic Shifts in Ecosystems.” *Nature* 413 (6856): 591–96. <https://doi.org/10.1038/35098000>.
 
 ```@raw html
 </div>

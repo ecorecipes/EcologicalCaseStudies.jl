@@ -468,225 +468,174 @@ agricultural conflict-cost interval \[200, 5000\] GBP/territory/yr
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Auster2021" class="csl-entry">
+<div id="ref-Auster2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Auster, Roger E., Stewart W. Barr, and Richard E. Brazier. 2021.
-“Improving Engagement in Managing Reintroduction Conflicts: Learning
-from Beaver Reintroduction.” *Journal of Environmental Planning and
-Management* 64 (10): 1713–34.
-<https://doi.org/10.1080/09640568.2020.1837089>.
+Auster, Roger E., Stewart W. Barr, and Richard E. Brazier. 2021. “Improving Engagement in Managing Reintroduction Conflicts: Learning from Beaver Reintroduction.” *Journal of Environmental Planning and Management* 64 (10): 1713–34. <https://doi.org/10.1080/09640568.2020.1837089>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Brazier2020" class="csl-entry">
+<div id="ref-Brazier2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Brazier, Richard E., Mark Elliott, Emily Andison, et al. 2020. *River
-Otter Beaver Trial: Science and Evidence Report*. University of Exeter.
+Brazier, Richard E., Mark Elliott, Emily Andison, et al. 2020. *River Otter Beaver Trial: Science and Evidence Report*. University of Exeter.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Brazier2021" class="csl-entry">
+<div id="ref-Brazier2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Brazier, Richard E., Alan Puttock, Hugh A. Graham, Roger E. Auster, Kye
-H. Davies, and Chryssa M. L. Brown. 2021. “Beaver: Nature’s Ecosystem
-Engineers.” *WIREs Water* 8 (1): e1494.
-<https://doi.org/10.1002/wat2.1494>.
+Brazier, Richard E., Alan Puttock, Hugh A. Graham, Roger E. Auster, Kye H. Davies, and Chryssa M. L. Brown. 2021. “Beaver: Nature’s Ecosystem Engineers.” *WIREs Water* 8 (1): e1494. <https://doi.org/10.1002/wat2.1494>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-CampbellPalmer2016" class="csl-entry">
+<div id="ref-CampbellPalmer2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Campbell-Palmer, Róisín, Derek Gow, Ruairidh Campbell, et al. 2016. *The
-Eurasian Beaver Handbook: Ecology and Management of *Castor Fiber**.
-Pelagic Publishing.
+Campbell-Palmer, Róisín, Derek Gow, Ruairidh Campbell, et al. 2016. *The Eurasian Beaver Handbook: Ecology and Management of *Castor Fiber**. Pelagic Publishing.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-CampbellPalmer2021" class="csl-entry">
+<div id="ref-CampbellPalmer2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Campbell-Palmer, Róisín, Alan Puttock, Robert N. Needham, K. Wilson,
-Hugh A. Graham, and Richard E. Brazier. 2021. *Survey of the Tayside
-Area Beaver Population 2020–2021*. NatureScot Research Report 1274.
-NatureScot.
+Campbell-Palmer, Róisín, Alan Puttock, Robert N. Needham, K. Wilson, Hugh A. Graham, and Richard E. Brazier. 2021. *Survey of the Tayside Area Beaver Population 2020–2021*. NatureScot Research Report 1274. NatureScot.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-CampbellPalmer2020" class="csl-entry">
+<div id="ref-CampbellPalmer2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Campbell-Palmer, Róisín, Helen Senn, Simon Girling, et al. 2020. “Beaver
-Genetic Surveillance in Britain.” *Global Ecology and Conservation* 24:
-e01275. <https://doi.org/10.1016/j.gecco.2020.e01275>.
+Campbell-Palmer, Róisín, Helen Senn, Simon Girling, et al. 2020. “Beaver Genetic Surveillance in Britain.” *Global Ecology and Conservation* 24: e01275. <https://doi.org/10.1016/j.gecco.2020.e01275>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Gaywood2018" class="csl-entry">
+<div id="ref-Gaywood2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Gaywood, Martin J. 2018. “Reintroducing the Eurasian Beaver *Castor
-Fiber* to Scotland.” *Mammal Review* 48 (1): 48–61.
-<https://doi.org/10.1111/mam.12113>.
+Gaywood, Martin J. 2018. “Reintroducing the Eurasian Beaver *Castor Fiber* to Scotland.” *Mammal Review* 48 (1): 48–61. <https://doi.org/10.1111/mam.12113>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Jones2009" class="csl-entry">
+<div id="ref-Jones2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Jones, Katie, David Gilvear, Nigel Willby, and Martin Gaywood. 2009.
-“Willow (*Salix* Spp.) and Aspen (*Populus Tremula*) Regrowth After
-Felling by the Eurasian Beaver (*Castor Fiber*): Implications for
-Riparian Woodland Conservation in Scotland.” *Aquatic Conservation:
-Marine and Freshwater Ecosystems* 19 (1): 75–87.
-<https://doi.org/10.1002/aqc.981>.
+Jones, Katie, David Gilvear, Nigel Willby, and Martin Gaywood. 2009. “Willow (*Salix* Spp.) and Aspen (*Populus Tremula*) Regrowth After Felling by the Eurasian Beaver (*Castor Fiber*): Implications for Riparian Woodland Conservation in Scotland.” *Aquatic Conservation: Marine and Freshwater Ecosystems* 19 (1): 75–87. <https://doi.org/10.1002/aqc.981>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Kemp2012" class="csl-entry">
+<div id="ref-Kemp2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Kemp, Paul S., Thomas A. Worthington, Terence E. L. Langford, Angus R.
-J. Tree, and Martin J. Gaywood. 2012. “Qualitative and Quantitative
-Effects of Reintroduced Beavers on Stream Fish.” *Fish and Fisheries* 13
-(2): 158–81. <https://doi.org/10.1111/j.1467-2979.2011.00421.x>.
+Kemp, Paul S., Thomas A. Worthington, Terence E. L. Langford, Angus R. J. Tree, and Martin J. Gaywood. 2012. “Qualitative and Quantitative Effects of Reintroduced Beavers on Stream Fish.” *Fish and Fisheries* 13 (2): 158–81. <https://doi.org/10.1111/j.1467-2979.2011.00421.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Law2017" class="csl-entry">
+<div id="ref-Law2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Law, Alan, Martin J. Gaywood, Kevin C. Jones, Peter Ramsay, and Nigel J.
-Willby. 2017. “Using Ecosystem Engineers as Tools in Habitat Restoration
-and Rewilding: Beaver and Wetlands.” *Science of the Total Environment*
-605–606: 1021–30. <https://doi.org/10.1016/j.scitotenv.2017.06.173>.
+Law, Alan, Martin J. Gaywood, Kevin C. Jones, Peter Ramsay, and Nigel J. Willby. 2017. “Using Ecosystem Engineers as Tools in Habitat Restoration and Rewilding: Beaver and Wetlands.” *Science of the Total Environment* 605–606: 1021–30. <https://doi.org/10.1016/j.scitotenv.2017.06.173>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Law2016" class="csl-entry">
+<div id="ref-Law2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Law, Alan, Fiona McLean, and Nigel J. Willby. 2016. “Habitat Engineering
-by Beaver Benefits Aquatic Biodiversity and Ecosystem Processes in
-Agricultural Streams.” *Freshwater Biology* 61 (4): 486–99.
-<https://doi.org/10.1111/fwb.12721>.
+Law, Alan, Fiona McLean, and Nigel J. Willby. 2016. “Habitat Engineering by Beaver Benefits Aquatic Biodiversity and Ecosystem Processes in Agricultural Streams.” *Freshwater Biology* 61 (4): 486–99. <https://doi.org/10.1111/fwb.12721>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-NaturalEngland2025" class="csl-entry">
+<div id="ref-NaturalEngland2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Natural England, and Department for Environment, Food and Rural Affairs.
-2025. *Beavers: Criteria for Wild Release (A69 Wild-Release Licensing
-Framework)*. UK Government Statutory Guidance, GOV.UK (published 28
-February 2025).
-<https://www.gov.uk/guidance/beavers-criteria-for-wild-release>.
+Natural England, and Department for Environment, Food and Rural Affairs. 2025. *Beavers: Criteria for Wild Release (A69 Wild-Release Licensing Framework)*. UK Government Statutory Guidance, GOV.UK (published 28 February 2025). <https://www.gov.uk/guidance/beavers-criteria-for-wild-release>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Puttock2021" class="csl-entry">
+<div id="ref-Puttock2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Puttock, Alan, Hugh A. Graham, Josie Ashe, David J. Luscombe, and
-Richard E. Brazier. 2021. “Beaver Dams Attenuate Flow: A Multi-Site
-Study.” *Hydrological Processes* 35 (2): e14017.
-<https://doi.org/10.1002/hyp.14017>.
+Puttock, Alan, Hugh A. Graham, Josie Ashe, David J. Luscombe, and Richard E. Brazier. 2021. “Beaver Dams Attenuate Flow: A Multi-Site Study.” *Hydrological Processes* 35 (2): e14017. <https://doi.org/10.1002/hyp.14017>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Puttock2018" class="csl-entry">
+<div id="ref-Puttock2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Puttock, Alan, Hugh A. Graham, Donna Carless, and Richard E. Brazier.
-2018. “Sediment and Nutrient Storage in a Beaver Engineered Wetland.”
-*Earth Surface Processes and Landforms* 43 (11): 2358–70.
-<https://doi.org/10.1002/esp.4398>.
+Puttock, Alan, Hugh A. Graham, Donna Carless, and Richard E. Brazier. 2018. “Sediment and Nutrient Storage in a Beaver Engineered Wetland.” *Earth Surface Processes and Landforms* 43 (11): 2358–70. <https://doi.org/10.1002/esp.4398>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Puttock2017" class="csl-entry">
+<div id="ref-Puttock2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Puttock, Alan, Hugh A. Graham, Andrew M. Cunliffe, Mark Elliott, and
-Richard E. Brazier. 2017. “Eurasian Beaver Activity Increases Water
-Storage, Attenuates Flow and Mitigates Diffuse Pollution from
-Intensively-Managed Grasslands.” *Science of the Total Environment* 576:
-430–43. <https://doi.org/10.1016/j.scitotenv.2016.10.137>.
+Puttock, Alan, Hugh A. Graham, Andrew M. Cunliffe, Mark Elliott, and Richard E. Brazier. 2017. “Eurasian Beaver Activity Increases Water Storage, Attenuates Flow and Mitigates Diffuse Pollution from Intensively-Managed Grasslands.” *Science of the Total Environment* 576: 430–43. <https://doi.org/10.1016/j.scitotenv.2016.10.137>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Senn2014" class="csl-entry">
+<div id="ref-Senn2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Senn, Helen, Rob Ogden, Christiane Frosch, et al. 2014. “Nuclear and
-Mitochondrial Genetic Structure in the Eurasian Beaver (*Castor Fiber*)
-– Implications for Future Reintroductions.” *Evolutionary Applications*
-7 (6): 645–62. <https://doi.org/10.1111/eva.12162>.
+Senn, Helen, Rob Ogden, Christiane Frosch, et al. 2014. “Nuclear and Mitochondrial Genetic Structure in the Eurasian Beaver (*Castor Fiber*) – Implications for Future Reintroductions.” *Evolutionary Applications* 7 (6): 645–62. <https://doi.org/10.1111/eva.12162>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-StringerGaywood2016" class="csl-entry">
+<div id="ref-StringerGaywood2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Stringer, Andrew P., and Martin J. Gaywood. 2016. “The Impacts of
-Beavers *Castor* Spp. On Biodiversity and the Ecological Basis for Their
-Reintroduction to Scotland, UK.” *Mammal Review* 46 (4): 270–83.
-<https://doi.org/10.1111/mam.12068>.
+Stringer, Andrew P., and Martin J. Gaywood. 2016. “The Impacts of Beavers *Castor* Spp. On Biodiversity and the Ecological Basis for Their Reintroduction to Scotland, UK.” *Mammal Review* 46 (4): 270–83. <https://doi.org/10.1111/mam.12068>.
 
 ```@raw html
 </div>

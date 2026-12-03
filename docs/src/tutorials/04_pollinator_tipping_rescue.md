@@ -550,354 +550,274 @@ png_figure(fig3)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Alger2019" class="csl-entry">
+<div id="ref-Alger2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Alger, Samantha A., P. Alexander Burnham, Humberto F. Boncristiani, and
-Alison K. Brody. 2019. “RNA Virus Spillover from Managed Honeybees
-(Apis mellifera) to Wild Bumblebees (Bombus
-Spp.).” *PLOS ONE* 14 (6): e0217822.
-<https://doi.org/10.1371/journal.pone.0217822>.
+Alger, Samantha A., P. Alexander Burnham, Humberto F. Boncristiani, and Alison K. Brody. 2019. “RNA Virus Spillover from Managed Honeybees (Apis mellifera) to Wild Bumblebees (Bombus Spp.).” *PLOS ONE* 14 (6): e0217822. <https://doi.org/10.1371/journal.pone.0217822>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Baron2017" class="csl-entry">
+<div id="ref-Baron2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Baron, Gemma L., Vincent A. A. Jansen, Mark J. F. Brown, and Nigel E.
-Raine. 2017. “Pesticide Reduces Bumblebee Colony Initiation and
-Increases Probability of Population Extinction.” *Nature Ecology &
-Evolution* 1 (9): 1308–16. <https://doi.org/10.1038/s41559-017-0260-1>.
+Baron, Gemma L., Vincent A. A. Jansen, Mark J. F. Brown, and Nigel E. Raine. 2017. “Pesticide Reduces Bumblebee Colony Initiation and Increases Probability of Population Extinction.” *Nature Ecology & Evolution* 1 (9): 1308–16. <https://doi.org/10.1038/s41559-017-0260-1>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Bastolla2009" class="csl-entry">
+<div id="ref-Bastolla2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bastolla, Ugo, Miguel A. Fortuna, Alberto Pascual-García, Antonio
-Ferrera, Bartolo Luque, and Jordi Bascompte. 2009. “The Architecture of
-Mutualistic Networks Minimizes Competition and Increases Biodiversity.”
-*Nature* 458 (7241): 1018–20. <https://doi.org/10.1038/nature07950>.
+Bastolla, Ugo, Miguel A. Fortuna, Alberto Pascual-García, Antonio Ferrera, Bartolo Luque, and Jordi Bascompte. 2009. “The Architecture of Mutualistic Networks Minimizes Competition and Increases Biodiversity.” *Nature* 458 (7241): 1018–20. <https://doi.org/10.1038/nature07950>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Botias2021" class="csl-entry">
+<div id="ref-Botias2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Botías, Cristina, Julia C. Jones, Tobias Pamminger, Ignasi Bartomeus,
-William O. H. Hughes, and Dave Goulson. 2021. “Multiple Stressors
-Interact to Impair the Performance of Bumblebee
-Bombus terrestris Colonies.” *Journal of
-Animal Ecology* 90 (2): 415–31.
-<https://doi.org/10.1111/1365-2656.13375>.
+Botías, Cristina, Julia C. Jones, Tobias Pamminger, Ignasi Bartomeus, William O. H. Hughes, and Dave Goulson. 2021. “Multiple Stressors Interact to Impair the Performance of Bumblebee Bombus terrestris Colonies.” *Journal of Animal Ecology* 90 (2): 415–31. <https://doi.org/10.1111/1365-2656.13375>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-BurgerLynch1995" class="csl-entry">
+<div id="ref-BurgerLynch1995" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bürger, Reinhard, and Michael Lynch. 1995. “Evolution and Extinction in
-a Changing Environment: A Quantitative-Genetic Analysis.” *Evolution* 49
-(1): 151–63. <https://doi.org/10.1111/j.1558-5646.1995.tb05967.x>.
+Bürger, Reinhard, and Michael Lynch. 1995. “Evolution and Extinction in a Changing Environment: A Quantitative-Genetic Analysis.” *Evolution* 49 (1): 151–63. <https://doi.org/10.1111/j.1558-5646.1995.tb05967.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Chaturvedi2021" class="csl-entry">
+<div id="ref-Chaturvedi2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Chaturvedi, Sonali, Gustavo Vasen, Michael Pablo, et al. 2021.
-“Identification of a Therapeutic Interfering Particle—a Single-Dose
-SARS-CoV-2 Antiviral Intervention with a High Barrier to Resistance.”
-*Cell* 184 (25): 6022–6036.e18.
-<https://doi.org/10.1016/j.cell.2021.11.004>.
+Chaturvedi, Sonali, Gustavo Vasen, Michael Pablo, et al. 2021. “Identification of a Therapeutic Interfering Particle—a Single-Dose SARS-CoV-2 Antiviral Intervention with a High Barrier to Resistance.” *Cell* 184 (25): 6022–6036.e18. <https://doi.org/10.1016/j.cell.2021.11.004>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Ellis2006" class="csl-entry">
+<div id="ref-Ellis2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ellis, J. S., M. E. Knight, B. Darvill, and D. Goulson. 2006. “Extremely
-Low Effective Population Sizes, Genetic Structuring and Reduced Genetic
-Diversity in a Threatened Bumblebee Species, Bombus
-sylvarum (Hymenoptera: Apidae).” *Molecular Ecology* 15 (14):
-4375–86. <https://doi.org/10.1111/j.1365-294X.2006.03121.x>.
+Ellis, J. S., M. E. Knight, B. Darvill, and D. Goulson. 2006. “Extremely Low Effective Population Sizes, Genetic Structuring and Reduced Genetic Diversity in a Threatened Bumblebee Species, Bombus sylvarum (Hymenoptera: Apidae).” *Molecular Ecology* 15 (14): 4375–86. <https://doi.org/10.1111/j.1365-294X.2006.03121.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Furst2014" class="csl-entry">
+<div id="ref-Furst2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Fürst, M. A., D. P. McMahon, J. L. Osborne, R. J. Paxton, and M. J. F.
-Brown. 2014. “Disease Associations Between Honeybees and Bumblebees as a
-Threat to Wild Pollinators.” *Nature* 506 (7488): 364–66.
-<https://doi.org/10.1038/nature12977>.
+Fürst, M. A., D. P. McMahon, J. L. Osborne, R. J. Paxton, and M. J. F. Brown. 2014. “Disease Associations Between Honeybees and Bumblebees as a Threat to Wild Pollinators.” *Nature* 506 (7488): 364–66. <https://doi.org/10.1038/nature12977>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-GomulkiewiczHolt1995" class="csl-entry">
+<div id="ref-GomulkiewiczHolt1995" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Gomulkiewicz, Richard, and Robert D. Holt. 1995. “When Does Evolution by
-Natural Selection Prevent Extinction?” *Evolution* 49 (1): 201–7.
-<https://doi.org/10.1111/j.1558-5646.1995.tb05971.x>.
+Gomulkiewicz, Richard, and Robert D. Holt. 1995. “When Does Evolution by Natural Selection Prevent Extinction?” *Evolution* 49 (1): 201–7. <https://doi.org/10.1111/j.1558-5646.1995.tb05971.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Goulson2015" class="csl-entry">
+<div id="ref-Goulson2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Goulson, Dave, Elizabeth Nicholls, Cristina Botías, and Ellen L.
-Rotheray. 2015. “Bee Declines Driven by Combined Stress from Parasites,
-Pesticides, and Lack of Flowers.” *Science* 347 (6229): 1255957.
-<https://doi.org/10.1126/science.1255957>.
+Goulson, Dave, Elizabeth Nicholls, Cristina Botías, and Ellen L. Rotheray. 2015. “Bee Declines Driven by Combined Stress from Parasites, Pesticides, and Lack of Flowers.” *Science* 347 (6229): 1255957. <https://doi.org/10.1126/science.1255957>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Gusachenko2020" class="csl-entry">
+<div id="ref-Gusachenko2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Gusachenko, Olesya N., Luke Woodford, Katharin Balbirnie-Cumming, Eugene
-V. Ryabov, and David J. Evans. 2020. “Evidence for and Against Deformed
-Wing Virus Spillover from Honey Bees to Bumble Bees: A Reverse Genetic
-Analysis.” *Scientific Reports* 10 (1).
-<https://doi.org/10.1038/s41598-020-73809-3>.
+Gusachenko, Olesya N., Luke Woodford, Katharin Balbirnie-Cumming, Eugene V. Ryabov, and David J. Evans. 2020. “Evidence for and Against Deformed Wing Virus Spillover from Honey Bees to Bumble Bees: A Reverse Genetic Analysis.” *Scientific Reports* 10 (1). <https://doi.org/10.1038/s41598-020-73809-3>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-HansonLemaitre2020" class="csl-entry">
+<div id="ref-HansonLemaitre2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Hanson, Mark A., and Bruno Lemaitre. 2020. “New Insights on Drosophila
-Antimicrobial Peptide Function in Host Defense and Beyond.” *Current
-Opinion in Immunology* 62: 22–30.
-<https://doi.org/10.1016/j.coi.2019.11.008>.
+Hanson, Mark A., and Bruno Lemaitre. 2020. “New Insights on Drosophila Antimicrobial Peptide Function in Host Defense and Beyond.” *Current Opinion in Immunology* 62: 22–30. <https://doi.org/10.1016/j.coi.2019.11.008>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-KliotGhanim2012" class="csl-entry">
+<div id="ref-KliotGhanim2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Kliot, Adi, and Murad Ghanim. 2012. “Fitness Costs Associated with
-Insecticide Resistance.” *Pest Management Science* 68 (11): 1431–37.
-<https://doi.org/10.1002/ps.3395>.
+Kliot, Adi, and Murad Ghanim. 2012. “Fitness Costs Associated with Insecticide Resistance.” *Pest Management Science* 68 (11): 1431–37. <https://doi.org/10.1002/ps.3395>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Kraus2009" class="csl-entry">
+<div id="ref-Kraus2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Kraus, F. B., S. Wolf, and R. F. A. Moritz. 2009. “Male Flight Distance
-and Population Substructure in the Bumblebee Bombus
-terrestris.” *Journal of Animal Ecology* 78 (1): 247–52.
-<https://doi.org/10.1111/j.1365-2656.2008.01479.x>.
+Kraus, F. B., S. Wolf, and R. F. A. Moritz. 2009. “Male Flight Distance and Population Substructure in the Bumblebee Bombus terrestris.” *Journal of Animal Ecology* 78 (1): 247–52. <https://doi.org/10.1111/j.1365-2656.2008.01479.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Lever2014" class="csl-entry">
+<div id="ref-Lever2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Lever, J. Jelle, Egbert H. van Nes, Marten Scheffer, and Jordi
-Bascompte. 2014. “The Sudden Collapse of Pollinator Communities.”
-*Ecology Letters* 17 (3): 350–59. <https://doi.org/10.1111/ele.12236>.
+Lever, J. Jelle, Egbert H. van Nes, Marten Scheffer, and Jordi Bascompte. 2014. “The Sudden Collapse of Pollinator Communities.” *Ecology Letters* 17 (3): 350–59. <https://doi.org/10.1111/ele.12236>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Manjon2018" class="csl-entry">
+<div id="ref-Manjon2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Manjon, Cristina, Bartlomiej J. Troczka, Marion
-Zaworra, et al. 2018. “Unravelling the Molecular Determinants of
-Bee Sensitivity to Neonicotinoid Insecticides.” *Current Biology* 28
-(7): 1137–43. <https://doi.org/10.1016/j.cub.2018.02.045>.
+Manjon, Cristina, Bartlomiej J. Troczka, Marion Zaworra, et al. 2018. “Unravelling the Molecular Determinants of Bee Sensitivity to Neonicotinoid Insecticides.” *Current Biology* 28 (7): 1137–43. <https://doi.org/10.1016/j.cub.2018.02.045>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Manley2015" class="csl-entry">
+<div id="ref-Manley2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Manley, Robyn, Michael Boots, and Lena Wilfert. 2015. “Emerging Viral
-Disease Risk to Pollinating Insects: Ecological, Evolutionary and
-Anthropogenic Factors.” *Journal of Applied Ecology* 52 (2): 331–40.
-<https://doi.org/10.1111/1365-2664.12385>.
+Manley, Robyn, Michael Boots, and Lena Wilfert. 2015. “Emerging Viral Disease Risk to Pollinating Insects: Ecological, Evolutionary and Anthropogenic Factors.” *Journal of Applied Ecology* 52 (2): 331–40. <https://doi.org/10.1111/1365-2664.12385>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Manley2019" class="csl-entry">
+<div id="ref-Manley2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Manley, Robyn, Ben Temperton, Toby Doyle, et al. 2019. “Knock-on
-Community Impacts of a Novel Vector: Spillover of Emerging DWV-B from
-Varroa-Infested Honeybees to Wild Bumblebees.” *Ecology Letters* 22 (8):
-1306–15. <https://doi.org/10.1111/ele.13323>.
+Manley, Robyn, Ben Temperton, Toby Doyle, et al. 2019. “Knock-on Community Impacts of a Novel Vector: Spillover of Emerging DWV-B from Varroa-Infested Honeybees to Wild Bumblebees.” *Ecology Letters* 22 (8): 1306–15. <https://doi.org/10.1111/ele.13323>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-McMahon2016" class="csl-entry">
+<div id="ref-McMahon2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-McMahon, Dino P., Myrsini E. Natsopoulou, Vincent Doublet, et al. 2016.
-“Elevated Virulence of an Emerging Viral Genotype as a Driver of
-Honeybee Loss.” *Proceedings of the Royal Society B: Biological
-Sciences* 283 (1833): 20160811.
-<https://doi.org/10.1098/rspb.2016.0811>.
+McMahon, Dino P., Myrsini E. Natsopoulou, Vincent Doublet, et al. 2016. “Elevated Virulence of an Emerging Viral Genotype as a Driver of Honeybee Loss.” *Proceedings of the Royal Society B: Biological Sciences* 283 (1833): 20160811. <https://doi.org/10.1098/rspb.2016.0811>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Memmott2004" class="csl-entry">
+<div id="ref-Memmott2004" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Memmott, Jane, Nickolas M. Waser, and Mary V. Price. 2004. “Tolerance of
-Pollination Networks to Species Extinctions.” *Proceedings of the Royal
-Society B: Biological Sciences* 271 (1557): 2605–11.
-<https://doi.org/10.1098/rspb.2004.2909>.
+Memmott, Jane, Nickolas M. Waser, and Mary V. Price. 2004. “Tolerance of Pollination Networks to Species Extinctions.” *Proceedings of the Royal Society B: Biological Sciences* 271 (1557): 2605–11. <https://doi.org/10.1098/rspb.2004.2909>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Nuismer2020" class="csl-entry">
+<div id="ref-Nuismer2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Nuismer, Scott L., and James J. Bull. 2020. “Self-Disseminating Vaccines
-to Suppress Zoonoses.” *Nature Ecology & Evolution* 4 (9): 1168–73.
-<https://doi.org/10.1038/s41559-020-1254-y>.
+Nuismer, Scott L., and James J. Bull. 2020. “Self-Disseminating Vaccines to Suppress Zoonoses.” *Nature Ecology & Evolution* 4 (9): 1168–73. <https://doi.org/10.1038/s41559-020-1254-y>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Rast2016" class="csl-entry">
+<div id="ref-Rast2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Rast, Luke I., Igor M. Rouzine, Ganna Rozhnova, Lisa Bishop, Ariel D.
-Weinberger, and Leor S. Weinberger. 2016. “Conflicting Selection
-Pressures Will Constrain Viral Escape from Interfering Particles:
-Principles for Designing Resistance-Proof Antivirals.” *PLOS
-Computational Biology* 12 (5): e1004799.
-<https://doi.org/10.1371/journal.pcbi.1004799>.
+Rast, Luke I., Igor M. Rouzine, Ganna Rozhnova, Lisa Bishop, Ariel D. Weinberger, and Leor S. Weinberger. 2016. “Conflicting Selection Pressures Will Constrain Viral Escape from Interfering Particles: Principles for Designing Resistance-Proof Antivirals.” *PLOS Computational Biology* 12 (5): e1004799. <https://doi.org/10.1371/journal.pcbi.1004799>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Rohr2014" class="csl-entry">
+<div id="ref-Rohr2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Rohr, Rudolf P., Serguei Saavedra, and Jordi Bascompte. 2014. “On the
-Structural Stability of Mutualistic Systems.” *Science* 345 (6195):
-1253497. <https://doi.org/10.1126/science.1253497>.
+Rohr, Rudolf P., Serguei Saavedra, and Jordi Bascompte. 2014. “On the Structural Stability of Mutualistic Systems.” *Science* 345 (6195): 1253497. <https://doi.org/10.1126/science.1253497>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Vignuzzi2019" class="csl-entry">
+<div id="ref-Vignuzzi2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Vignuzzi, Marco, and Carolina B. López. 2019. “Defective Viral Genomes
-Are Key Drivers of the Virus–Host Interaction.” *Nature Microbiology* 4
-(7): 1075–87. <https://doi.org/10.1038/s41564-019-0465-y>.
+Vignuzzi, Marco, and Carolina B. López. 2019. “Defective Viral Genomes Are Key Drivers of the Virus–Host Interaction.” *Nature Microbiology* 4 (7): 1075–87. <https://doi.org/10.1038/s41564-019-0465-y>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Wilfert2016" class="csl-entry">
+<div id="ref-Wilfert2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Wilfert, L., G. Long, H. C. Leggett, et al. 2016. “Deformed Wing Virus
-Is a Recent Global Epidemic in Honeybees Driven by Varroa Mites.”
-*Science* 351 (6273): 594–97. <https://doi.org/10.1126/science.aac9976>.
+Wilfert, L., G. Long, H. C. Leggett, et al. 2016. “Deformed Wing Virus Is a Recent Global Epidemic in Honeybees Driven by Varroa Mites.” *Science* 351 (6273): 594–97. <https://doi.org/10.1126/science.aac9976>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Zayed2009" class="csl-entry">
+<div id="ref-Zayed2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Zayed, Amro. 2009. “Bee Genetics and Conservation.” *Apidologie* 40 (3):
-237–62. <https://doi.org/10.1051/apido/2009026>.
+Zayed, Amro. 2009. “Bee Genetics and Conservation.” *Apidologie* 40 (3): 237–62. <https://doi.org/10.1051/apido/2009026>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-ZayedPacker2005" class="csl-entry">
+<div id="ref-ZayedPacker2005" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Zayed, Amro, and Laurence Packer. 2005. “Complementary Sex Determination
-Substantially Increases Extinction Proneness of Haplodiploid
-Populations.” *Proceedings of the National Academy of Sciences* 102
-(30): 10742–46. <https://doi.org/10.1073/pnas.0502271102>.
+Zayed, Amro, and Laurence Packer. 2005. “Complementary Sex Determination Substantially Increases Extinction Proneness of Haplodiploid Populations.” *Proceedings of the National Academy of Sciences* 102 (30): 10742–46. <https://doi.org/10.1073/pnas.0502271102>.
 
 ```@raw html
 </div>

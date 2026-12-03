@@ -209,8 +209,7 @@ md_table(["Expert", "Calibration score", "Seed information", "Global weight (PW-
 | `e4_synbio_opt` | 0.0 | 0.8433 | 0.0 |
 | `e5_herpetologist_caut` | 0.0 | 0.9436 | 0.0 |
 
-Coupling the Brière thermal performance curve of *Bsal* (Martel et al.
-2013) against a mesophilic probiotic Gaussian curve peaking near
+Coupling the Brière thermal performance curve of *Bsal* (Martel et al. 2013) against a mesophilic probiotic Gaussian curve peaking near
 $20\,^\circ\mathrm{C}$ (Muletz-Wolz et al. 2017) quantifies the seasonal
 UK breeding-pond mismatch. In our two-host (*T. cristatus* $N_0 = 180$
 plus tolerant carrier *L. helveticus* $N_0 = 260$) plus encysted
@@ -536,309 +535,234 @@ png_figure(fig3)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Bates2018" class="csl-entry">
+<div id="ref-Bates2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bates, Kieran A., Frances C. Clare, Simon O’Hanlon, et al. 2018.
-“Amphibian Chytridiomycosis Outbreak Dynamics Are Linked with Host Skin
-Bacterial Community Structure.” *Nature Communications* 9: 693.
-<https://doi.org/10.1038/s41467-018-02967-w>.
+Bates, Kieran A., Frances C. Clare, Simon O’Hanlon, et al. 2018. “Amphibian Chytridiomycosis Outbreak Dynamics Are Linked with Host Skin Bacterial Community Structure.” *Nature Communications* 9: 693. <https://doi.org/10.1038/s41467-018-02967-w>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Bletz2013" class="csl-entry">
+<div id="ref-Bletz2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bletz, Molly C., Andrew H. Loudon, Matthew H. Becker, et al. 2013.
-“Mitigating Amphibian Chytridiomycosis with Bioaugmentation:
-Characteristics of Effective Probiotics and Strategies for Their
-Selection and Use.” *Ecology Letters* 16 (6): 807–20.
-<https://doi.org/10.1111/ele.12099>.
+Bletz, Molly C., Andrew H. Loudon, Matthew H. Becker, et al. 2013. “Mitigating Amphibian Chytridiomycosis with Bioaugmentation: Characteristics of Effective Probiotics and Strategies for Their Selection and Use.” *Ecology Letters* 16 (6): 807–20. <https://doi.org/10.1111/ele.12099>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Boyle2004" class="csl-entry">
+<div id="ref-Boyle2004" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Boyle, D. G., D. B. Boyle, V. Olsen, J. A. T. Morgan, and A. D. Hyatt.
-2004. “Rapid Quantitative Detection of Chytridiomycosis
-(Batrachochytrium dendrobatidis) in
-Amphibian Samples Using Real-Time Taqman PCR Assay.” *Diseases of
-Aquatic Organisms* 60: 141–48. <https://doi.org/10.3354/dao060141>.
+Boyle, D. G., D. B. Boyle, V. Olsen, J. A. T. Morgan, and A. D. Hyatt. 2004. “Rapid Quantitative Detection of Chytridiomycosis (Batrachochytrium dendrobatidis) in Amphibian Samples Using Real-Time Taqman PCR Assay.” *Diseases of Aquatic Organisms* 60: 141–48. <https://doi.org/10.3354/dao060141>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Canessa2018" class="csl-entry">
+<div id="ref-Canessa2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Canessa, Stefano, Claudio Bozzuto, Evan H. Campbell Grant, et al. 2018.
-“Decision-Making for Mitigating Wildlife Diseases: From Theory to
-Practice for an Emerging Fungal Pathogen of Amphibians.” *Journal of
-Applied Ecology* 55 (4): 1987–96.
-<https://doi.org/10.1111/1365-2664.13089>.
+Canessa, Stefano, Claudio Bozzuto, Evan H. Campbell Grant, et al. 2018. “Decision-Making for Mitigating Wildlife Diseases: From Theory to Practice for an Emerging Fungal Pathogen of Amphibians.” *Journal of Applied Ecology* 55 (4): 1987–96. <https://doi.org/10.1111/1365-2664.13089>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Canessa2015" class="csl-entry">
+<div id="ref-Canessa2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et
-al. 2015. “When Do We Need More Data? A Primer on Calculating the Value
-of Information for Applied Ecologists.” *Methods in Ecology and
-Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
+Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et al. 2015. “When Do We Need More Data? A Primer on Calculating the Value of Information for Applied Ecologists.” *Methods in Ecology and Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Chestnut2014" class="csl-entry">
+<div id="ref-Chestnut2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Chestnut, T., C. Anderson, R. Popa, et al. 2014. “Heterogeneous
-Occupancy and Density Estimates of the Pathogenic Fungus
-Batrachochytrium dendrobatidis in Waters of
-North America.” *PLOS ONE* 9 (9): e106790.
-<https://doi.org/10.1371/journal.pone.0106790>.
+Chestnut, T., C. Anderson, R. Popa, et al. 2014. “Heterogeneous Occupancy and Density Estimates of the Pathogenic Fungus Batrachochytrium dendrobatidis in Waters of North America.” *PLOS ONE* 9 (9): e106790. <https://doi.org/10.1371/journal.pone.0106790>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Cooke1991" class="csl-entry">
+<div id="ref-Cooke1991" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Cooke, Roger M. 1991. *Experts in Uncertainty: Opinion and Subjective
-Probability in Science*. Oxford University Press.
+Cooke, Roger M. 1991. *Experts in Uncertainty: Opinion and Subjective Probability in Science*. Oxford University Press.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-DiRenzo2018" class="csl-entry">
+<div id="ref-DiRenzo2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-DiRenzo, Graziella V., Evan H. Campbell Grant, Ana V. Longo, Christian
-Che-Castaldo, Kelly R. Zamudio, and Karen R. Lips. 2018. “Imperfect
-Pathogen Detection from Non-Invasive Skin Swabs Biases Disease
-Inference.” *Methods in Ecology and Evolution* 9 (2): 380–89.
-<https://doi.org/10.1111/2041-210X.12868>.
+DiRenzo, Graziella V., Evan H. Campbell Grant, Ana V. Longo, Christian Che-Castaldo, Kelly R. Zamudio, and Karen R. Lips. 2018. “Imperfect Pathogen Detection from Non-Invasive Skin Swabs Biases Disease Inference.” *Methods in Ecology and Evolution* 9 (2): 380–89. <https://doi.org/10.1111/2041-210X.12868>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Farrer2017" class="csl-entry">
+<div id="ref-Farrer2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Farrer, Rhys A., An Martel, Elin Verbrugghe, et al. 2017. “Genomic
-Innovations Linked to Infection Strategies Across Emerging Pathogenic
-Chytrid Fungi.” *Nature Communications* 8 (1): 14742.
-<https://doi.org/10.1038/ncomms14742>.
+Farrer, Rhys A., An Martel, Elin Verbrugghe, et al. 2017. “Genomic Innovations Linked to Infection Strategies Across Emerging Pathogenic Chytrid Fungi.” *Nature Communications* 8 (1): 14742. <https://doi.org/10.1038/ncomms14742>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Fisher2020" class="csl-entry">
+<div id="ref-Fisher2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Fisher, Matthew C., and Trenton W. J. Garner. 2020. “Chytrid Fungi and
-Global Amphibian Declines.” *Nature Reviews Microbiology* 18 (6):
-332–43. <https://doi.org/10.1038/s41579-020-0335-x>.
+Fisher, Matthew C., and Trenton W. J. Garner. 2020. “Chytrid Fungi and Global Amphibian Declines.” *Nature Reviews Microbiology* 18 (6): 332–43. <https://doi.org/10.1038/s41579-020-0335-x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Fitzpatrick2018" class="csl-entry">
+<div id="ref-Fitzpatrick2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Fitzpatrick, Liam D., Frank Pasmans, An Martel, and Andrew A.
-Cunningham. 2018. “Epidemiological Tracing of
-Batrachochytrium salamandrivorans Identifies
-Widespread Infection and Associated Mortalities in Private Amphibian
-Collections.” *Scientific Reports* 8: 13845.
-<https://doi.org/10.1038/s41598-018-31800-z>.
+Fitzpatrick, Liam D., Frank Pasmans, An Martel, and Andrew A. Cunningham. 2018. “Epidemiological Tracing of Batrachochytrium salamandrivorans Identifies Widespread Infection and Associated Mortalities in Private Amphibian Collections.” *Scientific Reports* 8: 13845. <https://doi.org/10.1038/s41598-018-31800-z>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Harris2009" class="csl-entry">
+<div id="ref-Harris2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Harris, Reid N., Robert M. Brucker, Jenifer B. Walke, et al. 2009. “Skin
-Microbes on Frogs Prevent Morbidity and Mortality Caused by a Lethal
-Skin Fungus.” *The ISME Journal* 3 (7): 818–24.
-<https://doi.org/10.1038/ismej.2009.27>.
+Harris, Reid N., Robert M. Brucker, Jenifer B. Walke, et al. 2009. “Skin Microbes on Frogs Prevent Morbidity and Mortality Caused by a Lethal Skin Fungus.” *The ISME Journal* 3 (7): 818–24. <https://doi.org/10.1038/ismej.2009.27>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Kueneman2016" class="csl-entry">
+<div id="ref-Kueneman2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Kueneman, Jordan G., Douglas C. Woodhams, Reid Harris, Holly M. Archer,
-Rob Knight, and Valerie J. McKenzie. 2016. “Probiotic Treatment Restores
-Protection Against Lethal Fungal Infection Lost During Amphibian
-Captivity.” *Proceedings of the Royal Society B: Biological Sciences*
-283 (1839): 20161553. <https://doi.org/10.1098/rspb.2016.1553>.
+Kueneman, Jordan G., Douglas C. Woodhams, Reid Harris, Holly M. Archer, Rob Knight, and Valerie J. McKenzie. 2016. “Probiotic Treatment Restores Protection Against Lethal Fungal Infection Lost During Amphibian Captivity.” *Proceedings of the Royal Society B: Biological Sciences* 283 (1839): 20161553. <https://doi.org/10.1098/rspb.2016.1553>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-MacKenzie2002" class="csl-entry">
+<div id="ref-MacKenzie2002" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-MacKenzie, Darryl I., James D. Nichols, Gideon B. Lachman, Sam Droege,
-J. Andrew Royle, and Catherine A. Langtimm. 2002. “Estimating Site
-Occupancy Rates When Detection Probabilities Are Less Than One.”
-*Ecology* 83 (8): 2248–55.
-[https://doi.org/10.1890/0012-9658(2002)083\[2248:ESORWD\]2.0.CO;2](https://doi.org/10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2).
+MacKenzie, Darryl I., James D. Nichols, Gideon B. Lachman, Sam Droege, J. Andrew Royle, and Catherine A. Langtimm. 2002. “Estimating Site Occupancy Rates When Detection Probabilities Are Less Than One.” *Ecology* 83 (8): 2248–55. [https://doi.org/10.1890/0012-9658(2002)083\[2248:ESORWD\]2.0.CO;2](https://doi.org/10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2).
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Martel2014" class="csl-entry">
+<div id="ref-Martel2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Martel, A. et al. 2014. “Recent Introduction
-of a Chytrid Fungus Endangers Western Palearctic Salamanders.” *Science*
-346 (6209): 630–31. <https://doi.org/10.1126/science.1258268>.
+Martel, A. et al. 2014. “Recent Introduction of a Chytrid Fungus Endangers Western Palearctic Salamanders.” *Science* 346 (6209): 630–31. <https://doi.org/10.1126/science.1258268>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Martel2013" class="csl-entry">
+<div id="ref-Martel2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Martel, An, Annemarieke Spitzen-van der Sluijs, Mark Blooi, et al. 2013.
-“Batrachochytrium salamandrivorans Sp. Nov.
-Causes Lethal Chytridiomycosis in Amphibians.” *Proceedings of the
-National Academy of Sciences* 110 (38): 15325–29.
-<https://doi.org/10.1073/pnas.1307356110>.
+Martel, An, Annemarieke Spitzen-van der Sluijs, Mark Blooi, et al. 2013. “Batrachochytrium salamandrivorans Sp. Nov. Causes Lethal Chytridiomycosis in Amphibians.” *Proceedings of the National Academy of Sciences* 110 (38): 15325–29. <https://doi.org/10.1073/pnas.1307356110>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-MuletzWolz2017" class="csl-entry">
+<div id="ref-MuletzWolz2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Muletz-Wolz, Carly R., Jose G. Almario, Samuel E. Barnett, et al. 2017.
-“Inhibition of Fungal Pathogens Across Genotypes and Temperatures by
-Amphibian Skin Bacteria.” *Frontiers in Microbiology* 8: 1551.
-<https://doi.org/10.3389/fmicb.2017.01551>.
+Muletz-Wolz, Carly R., Jose G. Almario, Samuel E. Barnett, et al. 2017. “Inhibition of Fungal Pathogens Across Genotypes and Temperatures by Amphibian Skin Bacteria.” *Frontiers in Microbiology* 8: 1551. <https://doi.org/10.3389/fmicb.2017.01551>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Runge2011" class="csl-entry">
+<div id="ref-Runge2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Runge, Michael C., Sarah J. Converse, and James E. Lyons. 2011. “Which
-Uncertainty? Using Expert Elicitation and Expected Value of Information
-to Design an Adaptive Program.” *Biological Conservation* 144 (4):
-1214–23. <https://doi.org/10.1016/j.biocon.2010.12.020>.
+Runge, Michael C., Sarah J. Converse, and James E. Lyons. 2011. “Which Uncertainty? Using Expert Elicitation and Expected Value of Information to Design an Adaptive Program.” *Biological Conservation* 144 (4): 1214–23. <https://doi.org/10.1016/j.biocon.2010.12.020>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-SabinoPinto2019" class="csl-entry">
+<div id="ref-SabinoPinto2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Sabino-Pinto, Joana, Eva T. Krause, Molly C. Bletz, et al. 2019.
-“Detectability Vs. Time and Costs in Pooled DNA Extraction of Cutaneous
-Swabs: A Study on the Amphibian Chytrid Fungi.” *Amphibia-Reptilia* 40
-(1): 29–39. <https://doi.org/10.1163/15685381-20181011>.
+Sabino-Pinto, Joana, Eva T. Krause, Molly C. Bletz, et al. 2019. “Detectability Vs. Time and Costs in Pooled DNA Extraction of Cutaneous Swabs: A Study on the Amphibian Chytrid Fungi.” *Amphibia-Reptilia* 40 (1): 29–39. <https://doi.org/10.1163/15685381-20181011>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Scheele2019" class="csl-entry">
+<div id="ref-Scheele2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Scheele, Ben C. et al. 2019. “Amphibian
-Fungal Panzootic Causes Catastrophic and Ongoing Loss of Biodiversity.”
-*Science* 363 (6434): 1459–63.
-<https://doi.org/10.1126/science.aav0379>.
+Scheele, Ben C. et al. 2019. “Amphibian Fungal Panzootic Causes Catastrophic and Ongoing Loss of Biodiversity.” *Science* 363 (6434): 1459–63. <https://doi.org/10.1126/science.aav0379>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Stegen2017" class="csl-entry">
+<div id="ref-Stegen2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Stegen, Gwij, Frank Pasmans, Benedikt R. Schmidt, et al. 2017. “Drivers
-of Salamander Extirpation Mediated by
-Batrachochytrium salamandrivorans.” *Nature*
-544 (7650): 353–56. <https://doi.org/10.1038/nature22059>.
+Stegen, Gwij, Frank Pasmans, Benedikt R. Schmidt, et al. 2017. “Drivers of Salamander Extirpation Mediated by Batrachochytrium salamandrivorans.” *Nature* 544 (7650): 353–56. <https://doi.org/10.1038/nature22059>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Woodhams2016" class="csl-entry">
+<div id="ref-Woodhams2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Woodhams, Douglas C., Molly Bletz, Jordan Kueneman, and Valerie
-McKenzie. 2016. “Managing Amphibian Disease with Skin Microbiota.”
-*Trends in Microbiology* 24 (3): 161–64.
-<https://doi.org/10.1016/j.tim.2015.12.010>.
+Woodhams, Douglas C., Molly Bletz, Jordan Kueneman, and Valerie McKenzie. 2016. “Managing Amphibian Disease with Skin Microbiota.” *Trends in Microbiology* 24 (3): 161–64. <https://doi.org/10.1016/j.tim.2015.12.010>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Woodhams2014" class="csl-entry">
+<div id="ref-Woodhams2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Woodhams, Douglas C., Hannelore Brandt, Simone Baumgartner, et al. 2014.
-“Interacting Symbionts and Immunity in the Amphibian Skin Mucosome
-Predict Disease Risk and Probiotic Effectiveness.” *PLOS ONE* 9 (4):
-e96375. <https://doi.org/10.1371/journal.pone.0096375>.
+Woodhams, Douglas C., Hannelore Brandt, Simone Baumgartner, et al. 2014. “Interacting Symbionts and Immunity in the Amphibian Skin Mucosome Predict Disease Risk and Probiotic Effectiveness.” *PLOS ONE* 9 (4): e96375. <https://doi.org/10.1371/journal.pone.0096375>.
 
 ```@raw html
 </div>

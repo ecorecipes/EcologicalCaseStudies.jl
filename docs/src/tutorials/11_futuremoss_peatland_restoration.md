@@ -446,308 +446,244 @@ statutory governance dialogue (right).
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Artz2019a" class="csl-entry">
+<div id="ref-Artz2019a" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Artz, Rebekka R. E., Chris Evans, Ian Crosher, et al. 2019. *The State
-of UK Peatlands: An Update*. IUCN UK Peatland Programme.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Artz2019b" class="csl-entry">
-```
-
-Artz, Rebekka R. E., Sarah Johnson, Patricia Bruneau, et al. 2019. “The
-Potential for Modelling Peatland Habitat Condition in Scotland Using
-Long-Term MODIS Data.” *Science of the Total Environment* 660: 429–42.
-<https://doi.org/10.1016/j.scitotenv.2018.12.327>.
+Artz, Rebekka R. E., Chris Evans, Ian Crosher, et al. 2019. *The State of UK Peatlands: An Update*. IUCN UK Peatland Programme.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Bengtsson2020" class="csl-entry">
+<div id="ref-Artz2019b" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bengtsson, Fia, Gustaf Granath, Nils Cronberg, and Håkan Rydin. 2020.
-“Mechanisms Behind Species-Specific Water Economy Responses to Water
-Level Drawdown in Peat Mosses.” *Annals of Botany* 126 (2): 219–30.
-<https://doi.org/10.1093/aob/mcaa033>.
+Artz, Rebekka R. E., Sarah Johnson, Patricia Bruneau, et al. 2019. “The Potential for Modelling Peatland Habitat Condition in Scotland Using Long-Term MODIS Data.” *Science of the Total Environment* 660: 429–42. <https://doi.org/10.1016/j.scitotenv.2018.12.327>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Bengtsson2016" class="csl-entry">
+<div id="ref-Bengtsson2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bengtsson, Fia, Gustaf Granath, and Håkan Rydin. 2016. “Photosynthesis,
-Growth, and Decay Traits in *Sphagnum* – a Multispecies Comparison.”
-*Ecology and Evolution* 6 (10): 3325–41.
-<https://doi.org/10.1002/ece3.2119>.
+Bengtsson, Fia, Gustaf Granath, Nils Cronberg, and Håkan Rydin. 2020. “Mechanisms Behind Species-Specific Water Economy Responses to Water Level Drawdown in Peat Mosses.” *Annals of Botany* 126 (2): 219–30. <https://doi.org/10.1093/aob/mcaa033>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Bengtsson2021" class="csl-entry">
+<div id="ref-Bengtsson2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bengtsson, Fia, Håkan Rydin, Jennifer L. Baltzer,
-et al. 2021. “Environmental Drivers of *Sphagnum* Growth in
-Peatlands Across the Holarctic Region.” *Journal of Ecology* 109 (1):
-417–31. <https://doi.org/10.1111/1365-2745.13499>.
+Bengtsson, Fia, Gustaf Granath, and Håkan Rydin. 2016. “Photosynthesis, Growth, and Decay Traits in *Sphagnum* – a Multispecies Comparison.” *Ecology and Evolution* 6 (10): 3325–41. <https://doi.org/10.1002/ece3.2119>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Bragazza2008" class="csl-entry">
+<div id="ref-Bengtsson2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bragazza, Luca. 2008. “A Climatic Threshold Triggers the Die-Off of Peat
-Mosses During an Extreme Heat Wave.” *Global Change Biology* 14 (11):
-2688–95. <https://doi.org/10.1111/j.1365-2486.2008.01699.x>.
+Bengtsson, Fia, Håkan Rydin, Jennifer L. Baltzer, et al. 2021. “Environmental Drivers of *Sphagnum* Growth in Peatlands Across the Holarctic Region.” *Journal of Ecology* 109 (1): 417–31. <https://doi.org/10.1111/1365-2745.13499>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Caporn2018" class="csl-entry">
+<div id="ref-Bragazza2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Caporn, Simon J. M., A. E. Rosenburgh, A. T. Keightley, et al. 2018.
-“*Sphagnum* Restoration on Degraded Blanket and Raised Bogs in the UK
-Using Micropropagated Source Material: A Review of Progress.” *Mires and
-Peat* 20 (09): 1–17. <https://doi.org/10.19189/MaP.2017.OMB.306>.
+Bragazza, Luca. 2008. “A Climatic Threshold Triggers the Die-Off of Peat Mosses During an Extreme Heat Wave.” *Global Change Biology* 14 (11): 2688–95. <https://doi.org/10.1111/j.1365-2486.2008.01699.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Clymo1984" class="csl-entry">
+<div id="ref-Caporn2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Clymo, R. S. 1984. “The Limits to Peat Bog Growth.” *Philosophical
-Transactions of the Royal Society of London. B, Biological Sciences* 303
-(1117): 605–54. <https://doi.org/10.1098/rstb.1984.0002>.
+Caporn, Simon J. M., A. E. Rosenburgh, A. T. Keightley, et al. 2018. “*Sphagnum* Restoration on Degraded Blanket and Raised Bogs in the UK Using Micropropagated Source Material: A Review of Progress.” *Mires and Peat* 20 (09): 1–17. <https://doi.org/10.19189/MaP.2017.OMB.306>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Dieleman2015" class="csl-entry">
+<div id="ref-Clymo1984" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Dieleman, Catherine M., Brian A. Branfireun, James W. McLaughlin, and
-Zoë Lindo. 2015. “Climate Change Drives a Shift in Peatland Ecosystem
-Plant Community: Implications for Ecosystem Function and Stability.”
-*Global Change Biology* 21 (1): 388–95.
-<https://doi.org/10.1111/gcb.12643>.
+Clymo, R. S. 1984. “The Limits to Peat Bog Growth.” *Philosophical Transactions of the Royal Society of London. B, Biological Sciences* 303 (1117): 605–54. <https://doi.org/10.1098/rstb.1984.0002>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Evans2021" class="csl-entry">
+<div id="ref-Dieleman2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Evans, Chris D., Mike Peacock, Andy J. Baird, et
-al. 2021. “Overriding Water Table Control on Managed Peatland
-Greenhouse Gas Emissions.” *Nature* 593 (7860): 548–52.
-<https://doi.org/10.1038/s41586-021-03523-1>.
+Dieleman, Catherine M., Brian A. Branfireun, James W. McLaughlin, and Zoë Lindo. 2015. “Climate Change Drives a Shift in Peatland Ecosystem Plant Community: Implications for Ecosystem Function and Stability.” *Global Change Biology* 21 (1): 388–95. <https://doi.org/10.1111/gcb.12643>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-FennerFreeman2011" class="csl-entry">
+<div id="ref-Evans2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Fenner, Nathalie, and Chris Freeman. 2011. “Drought-Induced Carbon Loss
-in Peatlands.” *Nature Geoscience* 4 (12): 895–900.
-<https://doi.org/10.1038/ngeo1323>.
+Evans, Chris D., Mike Peacock, Andy J. Baird, et al. 2021. “Overriding Water Table Control on Managed Peatland Greenhouse Gas Emissions.” *Nature* 593 (7860): 548–52. <https://doi.org/10.1038/s41586-021-03523-1>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Freeman2001" class="csl-entry">
+<div id="ref-FennerFreeman2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Freeman, Chris, Nick Ostle, and Hojeong Kang. 2001. “An Enzymic ‘Latch’
-on a Global Carbon Store.” *Nature* 409 (6817): 149.
-<https://doi.org/10.1038/35051650>.
+Fenner, Nathalie, and Chris Freeman. 2011. “Drought-Induced Carbon Loss in Peatlands.” *Nature Geoscience* 4 (12): 895–900. <https://doi.org/10.1038/ngeo1323>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-GallegoSala2010" class="csl-entry">
+<div id="ref-Freeman2001" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Gallego-Sala, Angela V., Joanna M. Clark, Joanna I. House, et al. 2010.
-“Bioclimatic Envelope Model of Climate Change Impacts on Blanket
-Peatland Distribution in Great Britain.” *Climate Research* 45: 151–62.
-<https://doi.org/10.3354/cr00911>.
+Freeman, Chris, Nick Ostle, and Hojeong Kang. 2001. “An Enzymic ‘Latch’ on a Global Carbon Store.” *Nature* 409 (6817): 149. <https://doi.org/10.1038/35051650>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-GallegoSala2013" class="csl-entry">
+<div id="ref-GallegoSala2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Gallego-Sala, Angela V., and I. Colin Prentice. 2013. “Blanket Peat
-Biome Endangered by Climate Change.” *Nature Climate Change* 3 (2):
-152–55. <https://doi.org/10.1038/nclimate1672>.
+Gallego-Sala, Angela V., Joanna M. Clark, Joanna I. House, et al. 2010. “Bioclimatic Envelope Model of Climate Change Impacts on Blanket Peatland Distribution in Great Britain.” *Climate Research* 45: 151–62. <https://doi.org/10.3354/cr00911>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Gaudig2018" class="csl-entry">
+<div id="ref-GallegoSala2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Gaudig, Greta, Matthias Krebs, Anja Prager, Sabine
-Wichmann, et al. 2018. “*Sphagnum* Farming from Species Selection
-to the Production of Growing Media: A Review.” *Mires and Peat* 20 (13):
-1–30. <https://doi.org/10.19189/MaP.2018.OMB.340>.
+Gallego-Sala, Angela V., and I. Colin Prentice. 2013. “Blanket Peat Biome Endangered by Climate Change.” *Nature Climate Change* 3 (2): 152–55. <https://doi.org/10.1038/nclimate1672>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-HajekBeckett2008" class="csl-entry">
+<div id="ref-Gaudig2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Hájek, Tomáš, and Richard P. Beckett. 2008. “Effect of Water Content
-Components on Desiccation and Recovery in *Sphagnum* Mosses.” *Annals of
-Botany* 101 (1): 165–73. <https://doi.org/10.1093/aob/mcm287>.
+Gaudig, Greta, Matthias Krebs, Anja Prager, Sabine Wichmann, et al. 2018. “*Sphagnum* Farming from Species Selection to the Production of Growing Media: A Review.” *Mires and Peat* 20 (13): 1–30. <https://doi.org/10.19189/MaP.2018.OMB.340>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Hajek2014" class="csl-entry">
+<div id="ref-HajekBeckett2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Hájek, Tomáš, and Eliška Vicherová. 2014. “Desiccation Tolerance of
-*Sphagnum* Revisited: A Puzzle Resolved.” *Plant Biology* 16 (4):
-765–73. <https://doi.org/10.1111/plb.12126>.
+Hájek, Tomáš, and Richard P. Beckett. 2008. “Effect of Water Content Components on Desiccation and Recovery in *Sphagnum* Mosses.” *Annals of Botany* 101 (1): 165–73. <https://doi.org/10.1093/aob/mcm287>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Keane2025a" class="csl-entry">
+<div id="ref-Hajek2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Keane, Ben, Danielle M. Alderson, Gareth D. Clay, et al. 2025. “The
-Effects of Drought on *Sphagnum* Moss Species and the Implications for
-Hydrology in Peatlands.” *New Phytologist* 247: 2003–21.
-<https://doi.org/10.1111/nph.70361>.
+Hájek, Tomáš, and Eliška Vicherová. 2014. “Desiccation Tolerance of *Sphagnum* Revisited: A Puzzle Resolved.” *Plant Biology* 16 (4): 765–73. <https://doi.org/10.1111/plb.12126>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Keane2025b" class="csl-entry">
+<div id="ref-Keane2025a" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Keane, Ben, Emma L. Shuttleworth, Martin G. Evans, et al. 2025.
-“Recovery of *Sphagnum* from Drought Is Controlled by Species-Specific
-Moisture Thresholds.” *Scientific Reports* 15: 22167.
-<https://doi.org/10.1038/s41598-025-05348-8>.
+Keane, Ben, Danielle M. Alderson, Gareth D. Clay, et al. 2025. “The Effects of Drought on *Sphagnum* Moss Species and the Implications for Hydrology in Peatlands.” *New Phytologist* 247: 2003–21. <https://doi.org/10.1111/nph.70361>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Lees2019" class="csl-entry">
+<div id="ref-Keane2025b" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Lees, Kirsty J., Joanna M. Clark, Tristan Quaife, Myroslava Khomik, and
-Rebekka R. E. Artz. 2019. “Changes in Carbon Flux and Spectral
-Reflectance of *Sphagnum* Mosses as a Result of Simulated Drought.”
-*Ecohydrology* 12 (6): e2123. <https://doi.org/10.1002/eco.2123>.
+Keane, Ben, Emma L. Shuttleworth, Martin G. Evans, et al. 2025. “Recovery of *Sphagnum* from Drought Is Controlled by Species-Specific Moisture Thresholds.” *Scientific Reports* 15: 22167. <https://doi.org/10.1038/s41598-025-05348-8>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mannisto2024" class="csl-entry">
+<div id="ref-Lees2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Männistö, Elisa, Henni Ylänne, Nicola Kokkonen, et al. 2024. “Impact of
-Severe Drought on Biogenic Volatile Organic Compounds Emissions from
-*Sphagnum* Mosses in Boreal Peatlands.” *Science of the Total
-Environment* 951: 175738.
-<https://doi.org/10.1016/j.scitotenv.2024.175738>.
+Lees, Kirsty J., Joanna M. Clark, Tristan Quaife, Myroslava Khomik, and Rebekka R. E. Artz. 2019. “Changes in Carbon Flux and Spectral Reflectance of *Sphagnum* Mosses as a Result of Simulated Drought.” *Ecohydrology* 12 (6): e2123. <https://doi.org/10.1002/eco.2123>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RydinJeglum2013" class="csl-entry">
+<div id="ref-Mannisto2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Rydin, Håkan, and John K. Jeglum. 2013. *The Biology of Peatlands*. 2nd
-ed. Oxford University Press.
-<https://doi.org/10.1093/acprof:osobl/9780199602995.001.0001>.
+Männistö, Elisa, Henni Ylänne, Nicola Kokkonen, et al. 2024. “Impact of Severe Drought on Biogenic Volatile Organic Compounds Emissions from *Sphagnum* Mosses in Boreal Peatlands.” *Science of the Total Environment* 951: 175738. <https://doi.org/10.1016/j.scitotenv.2024.175738>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Sundberg2002" class="csl-entry">
+<div id="ref-RydinJeglum2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Sundberg, Sebastian. 2002. “Sporophyte Production and Spore Dispersal
-Phenology in *Sphagnum*: The Importance of Summer Moisture and Patch
-Characteristics.” *Canadian Journal of Botany* 80 (5): 543–56.
-<https://doi.org/10.1139/b02-060>.
+Rydin, Håkan, and John K. Jeglum. 2013. *The Biology of Peatlands*. 2nd ed. Oxford University Press. <https://doi.org/10.1093/acprof:osobl/9780199602995.001.0001>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Turetsky2025" class="csl-entry">
+<div id="ref-Sundberg2002" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Turetsky, Merritt R., David J. Weston, William D. Cox, Caitlin Petro,
-and A. Jonathan Shaw. 2025. “The Challenging but Unique Eco-Evolutionary
-Aspects of *Sphagnum* Moss.” *New Phytologist* 247: 1608–21.
-<https://doi.org/10.1111/nph.70233>.
+Sundberg, Sebastian. 2002. “Sporophyte Production and Spore Dispersal Phenology in *Sphagnum*: The Importance of Summer Moisture and Patch Characteristics.” *Canadian Journal of Botany* 80 (5): 543–56. <https://doi.org/10.1139/b02-060>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Turetsky2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+```
+
+Turetsky, Merritt R., David J. Weston, William D. Cox, Caitlin Petro, and A. Jonathan Shaw. 2025. “The Challenging but Unique Eco-Evolutionary Aspects of *Sphagnum* Moss.” *New Phytologist* 247: 1608–21. <https://doi.org/10.1111/nph.70233>.
 
 ```@raw html
 </div>

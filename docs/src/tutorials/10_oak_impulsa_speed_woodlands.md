@@ -443,312 +443,234 @@ coupled = couple_powdery_mildew_simulator(res; n_seasons=3, early_flush_shift_da
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Barres2024" class="csl-entry">
+<div id="ref-Barres2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Barrès, Benoit, Cyril Dutech, Gilles Saint-Jean, et al. 2024.
-“Demographic and Genetic Impacts of Powdery Mildew in a Young Oak
-(Quercus robur L.) Cohort.” *Annals of
-Forest Science* 81: 44. <https://doi.org/10.1186/s13595-024-01259-2>.
+Barrès, Benoit, Cyril Dutech, Gilles Saint-Jean, et al. 2024. “Demographic and Genetic Impacts of Powdery Mildew in a Young Oak (Quercus robur L.) Cohort.” *Annals of Forest Science* 81: 44. <https://doi.org/10.1186/s13595-024-01259-2>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Conrath2015" class="csl-entry">
+<div id="ref-Conrath2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Conrath, Uwe, Gerold J. M. Beckers, Caspar J. G. Langenbach, and Michal
-R. Jaskiewicz. 2015. “Priming for Enhanced Defense.” *Annual Review of
-Phytopathology* 53 (1): 97–119.
-<https://doi.org/10.1146/annurev-phyto-080614-120132>.
+Conrath, Uwe, Gerold J. M. Beckers, Caspar J. G. Langenbach, and Michal R. Jaskiewicz. 2015. “Priming for Enhanced Defense.” *Annual Review of Phytopathology* 53 (1): 97–119. <https://doi.org/10.1146/annurev-phyto-080614-120132>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-CrawleyLong1995" class="csl-entry">
+<div id="ref-CrawleyLong1995" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Crawley, Michael J., and Charles R. Long. 1995. “Alternate Bearing,
-Predator Satiation and Seedling Recruitment in *Quercus Robur* L.”
-*Journal of Ecology* 83 (4): 683–96. <https://doi.org/10.2307/2261636>.
+Crawley, Michael J., and Charles R. Long. 1995. “Alternate Bearing, Predator Satiation and Seedling Recruitment in *Quercus Robur* L.” *Journal of Ecology* 83 (4): 683–96. <https://doi.org/10.2307/2261636>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Dantec2015" class="csl-entry">
+<div id="ref-Dantec2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Dantec, Cécile Françoise, Hugo Ducasse, Xavier Capdevielle, Olivier
-Fabreguettes, Sylvain Delzon, and Marie-Laure Desprez-Loustau. 2015.
-“Escape of Spring Frost and Disease Through Phenological Variations in
-Oak Populations Along Elevation Gradients.” *Journal of Ecology* 103
-(4): 1044–56. <https://doi.org/10.1111/1365-2745.12403>.
+Dantec, Cécile Françoise, Hugo Ducasse, Xavier Capdevielle, Olivier Fabreguettes, Sylvain Delzon, and Marie-Laure Desprez-Loustau. 2015. “Escape of Spring Frost and Disease Through Phenological Variations in Oak Populations Along Elevation Gradients.” *Journal of Ecology* 103 (4): 1044–56. <https://doi.org/10.1111/1365-2745.12403>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-DesprezLoustau2011" class="csl-entry">
+<div id="ref-DesprezLoustau2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Desprez-Loustau, Marie-Laure, Nicolas Feau, Amira Mougou-Hamdane, and
-Cyril Dutech. 2011. “Interspecific and Intraspecific Diversity in Oak
-Powdery Mildews in Europe: Coevolution History and Adaptation to Their
-Hosts.” *Mycoscience* 52 (3): 165–73.
-<https://doi.org/10.1007/s10267-010-0100-5>.
+Desprez-Loustau, Marie-Laure, Nicolas Feau, Amira Mougou-Hamdane, and Cyril Dutech. 2011. “Interspecific and Intraspecific Diversity in Oak Powdery Mildews in Europe: Coevolution History and Adaptation to Their Hosts.” *Mycoscience* 52 (3): 165–73. <https://doi.org/10.1007/s10267-010-0100-5>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-DesprezLoustau2018" class="csl-entry">
+<div id="ref-DesprezLoustau2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Desprez-Loustau, Marie-Laure, Marie Massot, Maude
-Toı̈go, et al. 2018. “From Leaf to Continent: The Multi-Scale
-Distribution of an Invasive Cryptic Pathogen Complex on Oak.” *Fungal
-Ecology* 36: 39–50. <https://doi.org/10.1016/j.funeco.2018.08.001>.
+Desprez-Loustau, Marie-Laure, Marie Massot, Maude Toı̈go, et al. 2018. “From Leaf to Continent: The Multi-Scale Distribution of an Invasive Cryptic Pathogen Complex on Oak.” *Fungal Ecology* 36: 39–50. <https://doi.org/10.1016/j.funeco.2018.08.001>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-FinchSavage1992" class="csl-entry">
+<div id="ref-FinchSavage1992" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Finch-Savage, W. E. 1992. “Embryo Water Status and Survival in the
-Recalcitrant Species *Quercus Robur* L.: Evidence for a Critical
-Moisture Content.” *Journal of Experimental Botany* 43 (5): 663–69.
-<https://doi.org/10.1093/jxb/43.5.663>.
+Finch-Savage, W. E. 1992. “Embryo Water Status and Survival in the Recalcitrant Species *Quercus Robur* L.: Evidence for a Critical Moisture Content.” *Journal of Experimental Botany* 43 (5): 663–69. <https://doi.org/10.1093/jxb/43.5.663>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Flachowsky2011" class="csl-entry">
+<div id="ref-Flachowsky2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Flachowsky, Henryk, Pierre-Marie Le Roux, Andreas Peil, Andrea Patocchi,
-Klaus Richter, and Magda-Viola Hanke. 2011. “Application of a High-Speed
-Breeding Technology to Apple (Malus $\times$
-domestica) Based on Transgenic Early
-Flowering Plants and Marker-Assisted Selection.” *New Phytologist* 192
-(2): 364–77. <https://doi.org/10.1111/j.1469-8137.2011.03813.x>.
+Flachowsky, Henryk, Pierre-Marie Le Roux, Andreas Peil, Andrea Patocchi, Klaus Richter, and Magda-Viola Hanke. 2011. “Application of a High-Speed Breeding Technology to Apple (Malus $\times$ domestica) Based on Transgenic Early Flowering Plants and Marker-Assisted Selection.” *New Phytologist* 192 (2): 364–77. <https://doi.org/10.1111/j.1469-8137.2011.03813.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Hamelin2016" class="csl-entry">
+<div id="ref-Hamelin2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Hamelin, Frédéric M., Anne Bisson, Marie-Laure Desprez-Loustau, Frédéric
-Fabre, and Ludovic Mailleret. 2016. “Temporal Niche Differentiation of
-Parasites Sharing the Same Plant Host: Oak Powdery Mildew as a Case
-Study.” *Ecosphere* 7 (11): e01517. <https://doi.org/10.1002/ecs2.1517>.
+Hamelin, Frédéric M., Anne Bisson, Marie-Laure Desprez-Loustau, Frédéric Fabre, and Ludovic Mailleret. 2016. “Temporal Niche Differentiation of Parasites Sharing the Same Plant Host: Oak Powdery Mildew as a Case Study.” *Ecosphere* 7 (11): e01517. <https://doi.org/10.1002/ecs2.1517>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Huot2014" class="csl-entry">
+<div id="ref-Huot2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Huot, Bethany, Jian Yao, Beronda L. Montgomery, and Sheng Yang He. 2014.
-“Growth–Defense Tradeoffs in Plants: A Balancing Act to Optimize
-Fitness.” *Molecular Plant* 7 (8): 1267–87.
-<https://doi.org/10.1093/mp/ssu049>.
+Huot, Bethany, Jian Yao, Beronda L. Montgomery, and Sheng Yang He. 2014. “Growth–Defense Tradeoffs in Plants: A Balancing Act to Optimize Fitness.” *Molecular Plant* 7 (8): 1267–87. <https://doi.org/10.1093/mp/ssu049>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Hussain2015" class="csl-entry">
+<div id="ref-Hussain2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Hussain, Saddam, Manman Zheng, Fahad Khan, et al. 2015. “Benefits of
-Rice Seed Priming Are Offset Permanently by Prolonged Storage and the
-Storage Conditions.” *Scientific Reports* 5: 8101.
-<https://doi.org/10.1038/srep08101>.
+Hussain, Saddam, Manman Zheng, Fahad Khan, et al. 2015. “Benefits of Rice Seed Priming Are Offset Permanently by Prolonged Storage and the Storage Conditions.” *Scientific Reports* 5: 8101. <https://doi.org/10.1038/srep08101>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Luna2012" class="csl-entry">
+<div id="ref-Luna2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Luna, Estrella, Toby J. A. Bruce, Michael R. Roberts, Victor Flors, and
-Jurriaan Ton. 2012. “Next-Generation Systemic Acquired Resistance.”
-*Plant Physiology* 158 (2): 844–53.
-<https://doi.org/10.1104/pp.111.187468>.
+Luna, Estrella, Toby J. A. Bruce, Michael R. Roberts, Victor Flors, and Jurriaan Ton. 2012. “Next-Generation Systemic Acquired Resistance.” *Plant Physiology* 158 (2): 844–53. <https://doi.org/10.1104/pp.111.187468>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Luna2014" class="csl-entry">
+<div id="ref-Luna2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Luna, Estrella, Marieke van Hulten, Yuhua Zhang, et
-al. 2014. “Plant Perception of $\beta$-Aminobutyric Acid Is
-Mediated by an Aspartyl-tRNA Synthetase.”
-*Nature Chemical Biology* 10 (6): 450–56.
-<https://doi.org/10.1038/nchembio.1520>.
+Luna, Estrella, Marieke van Hulten, Yuhua Zhang, et al. 2014. “Plant Perception of $\beta$-Aminobutyric Acid Is Mediated by an Aspartyl-tRNA Synthetase.” *Nature Chemical Biology* 10 (6): 450–56. <https://doi.org/10.1038/nchembio.1520>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Marcais2014" class="csl-entry">
+<div id="ref-Marcais2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Marçais, Benoı̂t, and Marie-Laure Desprez-Loustau. 2014. “European Oak
-Powdery Mildew: Impact on Trees, Effects of Environmental Factors, and
-Potential Effects of Climate Change.” *Annals of Forest Science* 71 (6):
-633–42. <https://doi.org/10.1007/s13595-012-0252-x>.
+Marçais, Benoı̂t, and Marie-Laure Desprez-Loustau. 2014. “European Oak Powdery Mildew: Impact on Trees, Effects of Environmental Factors, and Potential Effects of Climate Change.” *Annals of Forest Science* 71 (6): 633–42. <https://doi.org/10.1007/s13595-012-0252-x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Marcais2009" class="csl-entry">
+<div id="ref-Marcais2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Marçais, Benoı̂t, Miloslava Kavkova, and Marie-Laure Desprez-Loustau.
-2009. “Phenotypic Variation in the Phenology of Ascospore Production
-Between European Populations of Oak Powdery Mildew.” *Annals of Forest
-Science* 66 (8): 814. <https://doi.org/10.1051/forest/2009077>.
+Marçais, Benoı̂t, Miloslava Kavkova, and Marie-Laure Desprez-Loustau. 2009. “Phenotypic Variation in the Phenology of Ascospore Production Between European Populations of Oak Powdery Mildew.” *Annals of Forest Science* 66 (8): 814. <https://doi.org/10.1051/forest/2009077>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-MauchMani2017" class="csl-entry">
+<div id="ref-MauchMani2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Mauch-Mani, Brigitte, Ivan Baccelli, Estrella Luna, and Victor Flors.
-2017. “Defense Priming: An Adaptive Part of Induced Resistance.” *Annual
-Review of Plant Biology* 68 (1): 485–512.
-<https://doi.org/10.1146/annurev-arplant-042916-041132>.
+Mauch-Mani, Brigitte, Ivan Baccelli, Estrella Luna, and Victor Flors. 2017. “Defense Priming: An Adaptive Part of Induced Resistance.” *Annual Review of Plant Biology* 68 (1): 485–512. <https://doi.org/10.1146/annurev-arplant-042916-041132>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Paparella2015" class="csl-entry">
+<div id="ref-Paparella2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Paparella, S., S. S. Araújo, G. Rossi, M. Wijayasinghe, D. Carbonera,
-and A. Balestrazzi. 2015. “Seed Priming: State of the Art and New
-Perspectives.” *Plant Cell Reports* 34 (8): 1281–93.
-<https://doi.org/10.1007/s00299-015-1784-y>.
+Paparella, S., S. S. Araújo, G. Rossi, M. Wijayasinghe, D. Carbonera, and A. Balestrazzi. 2015. “Seed Priming: State of the Art and New Perspectives.” *Plant Cell Reports* 34 (8): 1281–93. <https://doi.org/10.1007/s00299-015-1784-y>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Pena2001" class="csl-entry">
+<div id="ref-Pena2001" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Peña, Leandro, Mar Martı́n-Trillo, José Juárez, José A. Pina, Luis
-Navarro, and José M. Martı́nez-Zapater. 2001. “Constitutive Expression of
-Arabidopsis LEAFY or APETALA1 Genes in Citrus Reduces Their Generation
-Time.” *Nature Biotechnology* 19 (3): 263–67.
-<https://doi.org/10.1038/85719>.
+Peña, Leandro, Mar Martı́n-Trillo, José Juárez, José A. Pina, Luis Navarro, and José M. Martı́nez-Zapater. 2001. “Constitutive Expression of Arabidopsis LEAFY or APETALA1 Genes in Citrus Reduces Their Generation Time.” *Nature Biotechnology* 19 (3): 263–67. <https://doi.org/10.1038/85719>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Pritchard2022" class="csl-entry">
+<div id="ref-Pritchard2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Pritchard, Hugh W., Sershen, Fui Ying Tsan, et al. 2022. “Regeneration
-in Recalcitrant-Seeded Species and Risks from Climate Change.” In *Plant
-Regeneration from Seeds: A Global Warming Perspective*, edited by Carol
-C. Baskin and Jerry M. Baskin. Academic Press.
-<https://doi.org/10.1016/B978-0-12-823731-1.00014-7>.
+Pritchard, Hugh W., Sershen, Fui Ying Tsan, et al. 2022. “Regeneration in Recalcitrant-Seeded Species and Risks from Climate Change.” In *Plant Regeneration from Seeds: A Global Warming Perspective*, edited by Carol C. Baskin and Jerry M. Baskin. Academic Press. <https://doi.org/10.1016/B978-0-12-823731-1.00014-7>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Puertolas2024" class="csl-entry">
+<div id="ref-Puertolas2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Puértolas, Jaime, Pedro Villar-Salvador, Enrique Andivia, et al. 2024.
-“Die-Hard Seedlings. A Global Meta-Analysis on the Factors Determining
-the Effectiveness of Drought Hardening on Growth and Survival of Forest
-Plantations.” *Forest Ecology and Management* 572: 122300.
-<https://doi.org/10.1016/j.foreco.2024.122300>.
+Puértolas, Jaime, Pedro Villar-Salvador, Enrique Andivia, et al. 2024. “Die-Hard Seedlings. A Global Meta-Analysis on the Factors Determining the Effectiveness of Drought Hardening on Growth and Survival of Forest Plantations.” *Forest Ecology and Management* 572: 122300. <https://doi.org/10.1016/j.foreco.2024.122300>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-SanchezLucas2025" class="csl-entry">
+<div id="ref-SanchezLucas2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Sanchez-Lucas, Rosa, Jack L. Bosanquet, James Henderson, Marco Catoni,
-Victoria Pastor, and Estrella Luna. 2025. “Elicitor Specific Mechanisms
-of Defence Priming in Oak Seedlings Against Powdery Mildew.” *Plant,
-Cell & Environment* 48 (6): 4455–74.
-<https://doi.org/10.1111/pce.15419>.
+Sanchez-Lucas, Rosa, Jack L. Bosanquet, James Henderson, Marco Catoni, Victoria Pastor, and Estrella Luna. 2025. “Elicitor Specific Mechanisms of Defence Priming in Oak Seedlings Against Powdery Mildew.” *Plant, Cell & Environment* 48 (6): 4455–74. <https://doi.org/10.1111/pce.15419>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-VanHulten2006" class="csl-entry">
+<div id="ref-VanHulten2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-van Hulten, Marieke, Maaike Pelser, L. C. van Loon,
-Corné M. J. Pieterse, and Jurriaan Ton. 2006. “Costs and Benefits
-of Priming for Defense in Arabidopsis.” *Proceedings of the National
-Academy of Sciences* 103 (14): 5602–7.
-<https://doi.org/10.1073/pnas.0510213103>.
+van Hulten, Marieke, Maaike Pelser, L. C. van Loon, Corné M. J. Pieterse, and Jurriaan Ton. 2006. “Costs and Benefits of Priming for Defense in Arabidopsis.” *Proceedings of the National Academy of Sciences* 103 (14): 5602–7. <https://doi.org/10.1073/pnas.0510213103>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Wilkinson2019" class="csl-entry">
+<div id="ref-Wilkinson2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Wilkinson, Samuel W., Melissa H. Magerøy, Ana López Sánchez, et al.
-2019. “Surviving in a Hostile World: Plant Strategies to Resist Pests
-and Diseases.” *Annual Review of Phytopathology* 57: 505–29.
-<https://doi.org/10.1146/annurev-phyto-082718-095959>.
+Wilkinson, Samuel W., Melissa H. Magerøy, Ana López Sánchez, et al. 2019. “Surviving in a Hostile World: Plant Strategies to Resist Pests and Diseases.” *Annual Review of Phytopathology* 57: 505–29. <https://doi.org/10.1146/annurev-phyto-082718-095959>.
 
 ```@raw html
 </div>

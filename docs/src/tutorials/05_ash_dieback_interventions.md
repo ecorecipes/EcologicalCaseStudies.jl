@@ -525,396 +525,294 @@ png_figure(fig3)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Canessa2015" class="csl-entry">
+<div id="ref-Canessa2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et
-al. 2015. “When Do We Need More Data? A Primer on Calculating the Value
-of Information for Applied Ecologists.” *Methods in Ecology and
-Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
+Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et al. 2015. “When Do We Need More Data? A Primer on Calculating the Value of Information for Applied Ecologists.” *Methods in Ecology and Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Capuana2007" class="csl-entry">
+<div id="ref-Capuana2007" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Capuana, M., G. Petrini, A. Di Marco, and R. Giannini. 2007. “Plant
-Regeneration of Common Ash (Fraxinus
-excelsior L.) by Somatic Embryogenesis.” *In Vitro Cellular &
-Developmental Biology - Plant* 43 (2): 101–10.
-<https://doi.org/10.1007/s11627-007-9030-0>.
+Capuana, M., G. Petrini, A. Di Marco, and R. Giannini. 2007. “Plant Regeneration of Common Ash (Fraxinus excelsior L.) by Somatic Embryogenesis.” *In Vitro Cellular & Developmental Biology - Plant* 43 (2): 101–10. <https://doi.org/10.1007/s11627-007-9030-0>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Coker2019" class="csl-entry">
+<div id="ref-Coker2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Coker, Tim L. R., Jiřı́ Rozsypálek, Anne Edwards, Tony P. Harwood, Louise
-Butfoy, and Richard J. A. Buggs. 2019. “Estimating Mortality Rates of
-European Ash (Fraxinus excelsior) Under the
-Ash Dieback (Hymenoscyphus fraxineus)
-Epidemic.” *Plants, People, Planet* 1 (1): 48–58.
-<https://doi.org/10.1002/ppp3.11>.
+Coker, Tim L. R., Jiřı́ Rozsypálek, Anne Edwards, Tony P. Harwood, Louise Butfoy, and Richard J. A. Buggs. 2019. “Estimating Mortality Rates of European Ash (Fraxinus excelsior) Under the Ash Dieback (Hymenoscyphus fraxineus) Epidemic.” *Plants, People, Planet* 1 (1): 48–58. <https://doi.org/10.1002/ppp3.11>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Combes2024" class="csl-entry">
+<div id="ref-Combes2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Combes, Matt, Joan Webber, and Lynne Boddy. 2024. “Current Understanding
-and Future Prospects for Ash Dieback Disease with a Focus on Britain.”
-*Forestry* 97 (5): 678–91. <https://doi.org/10.1093/forestry/cpae040>.
+Combes, Matt, Joan Webber, and Lynne Boddy. 2024. “Current Understanding and Future Prospects for Ash Dieback Disease with a Focus on Britain.” *Forestry* 97 (5): 678–91. <https://doi.org/10.1093/forestry/cpae040>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Cross2017" class="csl-entry">
+<div id="ref-Cross2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Cross, Hugh, Jørn Henrik Sønstebø, Nina E. Nagy, et al. 2017. “Fungal
-Diversity and Seasonal Succession in Ash Leaves Infected by the Invasive
-Ascomycete Hymenoscyphus fraxineus.” *New
-Phytologist* 213 (3): 1405–17. <https://doi.org/10.1111/nph.14204>.
+Cross, Hugh, Jørn Henrik Sønstebø, Nina E. Nagy, et al. 2017. “Fungal Diversity and Seasonal Succession in Ash Leaves Infected by the Invasive Ascomycete Hymenoscyphus fraxineus.” *New Phytologist* 213 (3): 1405–17. <https://doi.org/10.1111/nph.14204>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Dalakouras2020" class="csl-entry">
+<div id="ref-Dalakouras2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Dalakouras, Athanasios, Michael Wassenegger, Elena Dadami, Ioannis
-Ganopoulos, Maria L. Pappas, and Kalliope Papadopoulou. 2020.
-“Genetically Modified Organism-Free RNA Interference: Exogenous
-Application of RNA Molecules in Plants.” *Plant Physiology* 182 (1):
-38–50. <https://doi.org/10.1104/pp.19.00570>.
+Dalakouras, Athanasios, Michael Wassenegger, Elena Dadami, Ioannis Ganopoulos, Maria L. Pappas, and Kalliope Papadopoulou. 2020. “Genetically Modified Organism-Free RNA Interference: Exogenous Application of RNA Molecules in Plants.” *Plant Physiology* 182 (1): 38–50. <https://doi.org/10.1104/pp.19.00570>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Dubelman2014" class="csl-entry">
+<div id="ref-Dubelman2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Dubelman, Samuel, Joshua Fischer, Fatima Zapata, et al. 2014.
-“Environmental Fate of Double-Stranded RNA in Agricultural Soils.” *PLoS
-ONE* 9 (3): e93155. <https://doi.org/10.1371/journal.pone.0093155>.
+Dubelman, Samuel, Joshua Fischer, Fatima Zapata, et al. 2014. “Environmental Fate of Double-Stranded RNA in Agricultural Soils.” *PLoS ONE* 9 (3): e93155. <https://doi.org/10.1371/journal.pone.0093155>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Flachowsky2011" class="csl-entry">
+<div id="ref-Flachowsky2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Flachowsky, Henryk, Pierre-Marie Le Roux, Andreas Peil, Andrea Patocchi,
-Klaus Richter, and Magda-Viola Hanke. 2011. “Application of a High-Speed
-Breeding Technology to Apple (Malus $\times$
-domestica) Based on Transgenic Early
-Flowering Plants and Marker-Assisted Selection.” *New Phytologist* 192
-(2): 364–77. <https://doi.org/10.1111/j.1469-8137.2011.03813.x>.
+Flachowsky, Henryk, Pierre-Marie Le Roux, Andreas Peil, Andrea Patocchi, Klaus Richter, and Magda-Viola Hanke. 2011. “Application of a High-Speed Breeding Technology to Apple (Malus $\times$ domestica) Based on Transgenic Early Flowering Plants and Marker-Assisted Selection.” *New Phytologist* 192 (2): 364–77. <https://doi.org/10.1111/j.1469-8137.2011.03813.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Fritsch2026" class="csl-entry">
+<div id="ref-Fritsch2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Fritsch, Coralie, Marie Grosdidier, Anne Gégout-Petit, and Benoı̂t
-Marçais. 2026. “Mechanistic-Statistical Model for the Expansion of Ash
-Dieback.” *Theoretical Population Biology* 171: 1–21.
-<https://doi.org/10.1016/j.tpb.2026.06.006>.
+Fritsch, Coralie, Marie Grosdidier, Anne Gégout-Petit, and Benoı̂t Marçais. 2026. “Mechanistic-Statistical Model for the Expansion of Ash Dieback.” *Theoretical Population Biology* 171: 1–21. <https://doi.org/10.1016/j.tpb.2026.06.006>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Gross2014" class="csl-entry">
+<div id="ref-Gross2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Gross, Andrin, Ottmar Holdenrieder, Marco Pautasso, Valentin Queloz, and
-Thomas Niklaus Sieber. 2014. “Hymenoscyphus
-pseudoalbidus, the Causal Agent of European Ash Dieback.”
-*Molecular Plant Pathology* 15 (1): 5–21.
-<https://doi.org/10.1111/mpp.12073>.
+Gross, Andrin, Ottmar Holdenrieder, Marco Pautasso, Valentin Queloz, and Thomas Niklaus Sieber. 2014. “Hymenoscyphus pseudoalbidus, the Causal Agent of European Ash Dieback.” *Molecular Plant Pathology* 15 (1): 5–21. <https://doi.org/10.1111/mpp.12073>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Harper2016" class="csl-entry">
+<div id="ref-Harper2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Harper, Andrea L., Lea Vig McKinney, Lene Rostgaard Nielsen, et al.
-2016. “Molecular Markers for Tolerance of European Ash
-(Fraxinus excelsior) to Dieback Disease
-Identified Using Associative Transcriptomics.” *Scientific Reports* 6:
-19335. <https://doi.org/10.1038/srep19335>.
+Harper, Andrea L., Lea Vig McKinney, Lene Rostgaard Nielsen, et al. 2016. “Molecular Markers for Tolerance of European Ash (Fraxinus excelsior) to Dieback Disease Identified Using Associative Transcriptomics.” *Scientific Reports* 6: 19335. <https://doi.org/10.1038/srep19335>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Hill2019" class="csl-entry">
+<div id="ref-Hill2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Hill, Louise, Glyn Jones, Nick Atkinson, Andy Hector, Gabriel Hemery,
-and Nick Brown. 2019. “The £15 Billion Cost of Ash Dieback in Britain.”
-*Current Biology* 29 (9): R315–16.
-<https://doi.org/10.1016/j.cub.2019.03.033>.
+Hill, Louise, Glyn Jones, Nick Atkinson, Andy Hector, Gabriel Hemery, and Nick Brown. 2019. “The £15 Billion Cost of Ash Dieback in Britain.” *Current Biology* 29 (9): R315–16. <https://doi.org/10.1016/j.cub.2019.03.033>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Koch2016" class="csl-entry">
+<div id="ref-Koch2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Koch, Aline, Dagmar Biedenkopf, Alexandra Furch, et al. 2016. “An
-RNAi-Based Control of Fusarium graminearum
-Infections Through Spraying of Long dsRNAs
-Involves a Plant Passage and Is Controlled by the Fungal Silencing
-Machinery.” *PLOS Pathogens* 12 (10): e1005901.
-<https://doi.org/10.1371/journal.ppat.1005901>.
+Koch, Aline, Dagmar Biedenkopf, Alexandra Furch, et al. 2016. “An RNAi-Based Control of Fusarium graminearum Infections Through Spraying of Long dsRNAs Involves a Plant Passage and Is Controlled by the Fungal Silencing Machinery.” *PLOS Pathogens* 12 (10): e1005901. <https://doi.org/10.1371/journal.ppat.1005901>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Kosawang2023" class="csl-entry">
+<div id="ref-Kosawang2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Kosawang, Chatchai, Isabella Børja, Maria-Luz Herrero, et al. 2023.
-“Fungal Succession in Decomposing Ash Leaves Colonized by the Ash
-Dieback Pathogen Hymenoscyphus fraxineus or
-Its Harmless Relative Hymenoscyphus
-albidus.” *Frontiers in Microbiology* 14: 1154344.
-<https://doi.org/10.3389/fmicb.2023.1154344>.
+Kosawang, Chatchai, Isabella Børja, Maria-Luz Herrero, et al. 2023. “Fungal Succession in Decomposing Ash Leaves Colonized by the Ash Dieback Pathogen Hymenoscyphus fraxineus or Its Harmless Relative Hymenoscyphus albidus.” *Frontiers in Microbiology* 14: 1154344. <https://doi.org/10.3389/fmicb.2023.1154344>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Laubray2024" class="csl-entry">
+<div id="ref-Laubray2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Laubray, Simon, Marc Buée, and Benoı̂t Marçais. 2024.
-“Hymenoscyphus fraxineus Persistence in the
-Ash Litter.” *Plant Pathology* 73 (7): 1937–46.
-<https://doi.org/10.1111/ppa.13948>.
+Laubray, Simon, Marc Buée, and Benoı̂t Marçais. 2024. “Hymenoscyphus fraxineus Persistence in the Ash Litter.” *Plant Pathology* 73 (7): 1937–46. <https://doi.org/10.1111/ppa.13948>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Marcais2023" class="csl-entry">
+<div id="ref-Marcais2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Marçais, Benoı̂t, Arnaud Giraudel, and Claude Husson. 2023. “Ability of
-the Ash Dieback Pathogen to Reproduce and to Induce Damage on Its Host
-Are Controlled by Different Environmental Parameters.” *PLOS Pathogens*
-19 (4): e1010558. <https://doi.org/10.1371/journal.ppat.1010558>.
+Marçais, Benoı̂t, Arnaud Giraudel, and Claude Husson. 2023. “Ability of the Ash Dieback Pathogen to Reproduce and to Induce Damage on Its Host Are Controlled by Different Environmental Parameters.” *PLOS Pathogens* 19 (4): e1010558. <https://doi.org/10.1371/journal.ppat.1010558>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Metheringham2025" class="csl-entry">
+<div id="ref-Metheringham2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Metheringham, Carey L., William J. Plumb, William R. M. Flynn, et al.
-2025. “Rapid Polygenic Adaptation in a Wild Population of Ash Trees
-Under a Novel Fungal Epidemic.” *Science* 388 (6754): 1422–25.
-<https://doi.org/10.1126/science.adp2990>.
+Metheringham, Carey L., William J. Plumb, William R. M. Flynn, et al. 2025. “Rapid Polygenic Adaptation in a Wild Population of Ash Trees Under a Novel Fungal Epidemic.” *Science* 388 (6754): 1422–25. <https://doi.org/10.1126/science.adp2990>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mitchell2014" class="csl-entry">
+<div id="ref-Mitchell2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Mitchell, R. J., J. K. Beaton, P. E. Bellamy, et al. 2014. “Ash Dieback
-in the UK: A Review of the Ecological and Conservation Implications and
-Potential Management Options.” *Biological Conservation* 175: 95–109.
-<https://doi.org/10.1016/j.biocon.2014.04.019>.
+Mitchell, R. J., J. K. Beaton, P. E. Bellamy, et al. 2014. “Ash Dieback in the UK: A Review of the Ecological and Conservation Implications and Potential Management Options.” *Biological Conservation* 175: 95–109. <https://doi.org/10.1016/j.biocon.2014.04.019>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Parker2019" class="csl-entry">
+<div id="ref-Parker2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Parker, Kimberly M., Verónica Barragán Borrero, Daniël M. van Leeuwen,
-Mark A. Lever, Bogdan Mateescu, and Michael Sander. 2019. “Environmental
-Fate of RNA Interference Pesticides: Adsorption and Degradation of
-Double-Stranded RNA Molecules in Agricultural Soils.” *Environmental
-Science & Technology* 53 (6): 3027–36.
-<https://doi.org/10.1021/acs.est.8b05576>.
+Parker, Kimberly M., Verónica Barragán Borrero, Daniël M. van Leeuwen, Mark A. Lever, Bogdan Mateescu, and Michael Sander. 2019. “Environmental Fate of RNA Interference Pesticides: Adsorption and Degradation of Double-Stranded RNA Molecules in Agricultural Soils.” *Environmental Science & Technology* 53 (6): 3027–36. <https://doi.org/10.1021/acs.est.8b05576>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Pascual2023" class="csl-entry">
+<div id="ref-Pascual2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Pascual, Unai, Patricia Balvanera, Christopher B.
-Anderson, et al. 2023. “Diverse Values of Nature for
-Sustainability.” *Nature* 620 (7975): 813–23.
-<https://doi.org/10.1038/s41586-023-06406-9>.
+Pascual, Unai, Patricia Balvanera, Christopher B. Anderson, et al. 2023. “Diverse Values of Nature for Sustainability.” *Nature* 620 (7975): 813–23. <https://doi.org/10.1038/s41586-023-06406-9>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Pena2001" class="csl-entry">
+<div id="ref-Pena2001" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Peña, Leandro, Mar Martı́n-Trillo, José Juárez, José A. Pina, Luis
-Navarro, and José M. Martı́nez-Zapater. 2001. “Constitutive Expression of
-Arabidopsis LEAFY or APETALA1 Genes in Citrus Reduces Their Generation
-Time.” *Nature Biotechnology* 19 (3): 263–67.
-<https://doi.org/10.1038/85719>.
+Peña, Leandro, Mar Martı́n-Trillo, José Juárez, José A. Pina, Luis Navarro, and José M. Martı́nez-Zapater. 2001. “Constitutive Expression of Arabidopsis LEAFY or APETALA1 Genes in Citrus Reduces Their Generation Time.” *Nature Biotechnology* 19 (3): 263–67. <https://doi.org/10.1038/85719>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Pliura2011" class="csl-entry">
+<div id="ref-Pliura2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Pliūra, Alfas, Vaidotas Lygis, Vytautas Suchockas, and Edmundas
-Bartkevičius. 2011. “Performance of Twenty-Four European
-Fraxinus excelsior Populations in Three
-Lithuanian Progeny Trials with a Special Emphasis on Resistance to
-Chalara fraxinea.” *Baltic Forestry* 17 (1):
-17–34.
+Pliūra, Alfas, Vaidotas Lygis, Vytautas Suchockas, and Edmundas Bartkevičius. 2011. “Performance of Twenty-Four European Fraxinus excelsior Populations in Three Lithuanian Progeny Trials with a Special Emphasis on Resistance to Chalara fraxinea.” *Baltic Forestry* 17 (1): 17–34.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Qiao2021" class="csl-entry">
+<div id="ref-Qiao2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Qiao, Lulu, Chi Lan, Luca Capriotti, et al. 2021. “Spray-Induced Gene
-Silencing for Disease Control Is Dependent on the Efficiency of Pathogen
-RNA Uptake.” *Plant Biotechnology Journal* 19 (9): 1756–68.
-<https://doi.org/10.1111/pbi.13589>.
+Qiao, Lulu, Chi Lan, Luca Capriotti, et al. 2021. “Spray-Induced Gene Silencing for Disease Control Is Dependent on the Efficiency of Pathogen RNA Uptake.” *Plant Biotechnology Journal* 19 (9): 1756–68. <https://doi.org/10.1111/pbi.13589>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Redford2013" class="csl-entry">
+<div id="ref-Redford2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Redford, Kent H., William Adams, and Georgina M. Mace. 2013. “Synthetic
-Biology and Conservation of Nature: Wicked Problems and Wicked
-Solutions.” *PLoS Biology* 11 (4): e1001530.
-<https://doi.org/10.1371/journal.pbio.1001530>.
+Redford, Kent H., William Adams, and Georgina M. Mace. 2013. “Synthetic Biology and Conservation of Nature: Wicked Problems and Wicked Solutions.” *PLoS Biology* 11 (4): e1001530. <https://doi.org/10.1371/journal.pbio.1001530>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Roberts2015" class="csl-entry">
+<div id="ref-Roberts2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Roberts, Andrew F., Yann Devos, Godwin N. Y. Lemgo, and Xuguo Zhou.
-2015. “Biosafety Research for Non-Target Organism Risk Assessment of
-RNAi-Based GE Plants.” *Frontiers in Plant Science* 6: 958.
-<https://doi.org/10.3389/fpls.2015.00958>.
+Roberts, Andrew F., Yann Devos, Godwin N. Y. Lemgo, and Xuguo Zhou. 2015. “Biosafety Research for Non-Target Organism Risk Assessment of RNAi-Based GE Plants.” *Frontiers in Plant Science* 6: 958. <https://doi.org/10.3389/fpls.2015.00958>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Stocks2019" class="csl-entry">
+<div id="ref-Stocks2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Stocks, Jonathan J., Carey L. Metheringham, William J. Plumb, et al.
-2019. “Genomic Basis of European Ash Tree Resistance to Ash Dieback
-Fungus.” *Nature Ecology & Evolution* 3 (12): 1686–96.
-<https://doi.org/10.1038/s41559-019-1036-6>.
+Stocks, Jonathan J., Carey L. Metheringham, William J. Plumb, et al. 2019. “Genomic Basis of European Ash Tree Resistance to Ash Dieback Fungus.” *Nature Ecology & Evolution* 3 (12): 1686–96. <https://doi.org/10.1038/s41559-019-1036-6>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Turczanski2021" class="csl-entry">
+<div id="ref-Turczanski2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Turczański, Krzysztof, Marcin K. Dyderski, and Paweł Rutkowski. 2021.
-“Ash Dieback, Soil and Deer Browsing Influence Natural Regeneration of
-European Ash (Fraxinus excelsior L.).”
-*Science of the Total Environment* 752: 141787.
-<https://doi.org/10.1016/j.scitotenv.2020.141787>.
+Turczański, Krzysztof, Marcin K. Dyderski, and Paweł Rutkowski. 2021. “Ash Dieback, Soil and Deer Browsing Influence Natural Regeneration of European Ash (Fraxinus excelsior L.).” *Science of the Total Environment* 752: 141787. <https://doi.org/10.1016/j.scitotenv.2020.141787>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Wang2016" class="csl-entry">
+<div id="ref-Wang2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Wang, Ming, Arne Weiberg, Feng-Mao Lin, Bart P. H. J. Thomma, Hsien-Da
-Huang, and Hailing Jin. 2016. “Bidirectional Cross-Kingdom RNAi and
-Fungal Uptake of External RNAs Confer Plant Protection.” *Nature Plants*
-2 (10): 16151. <https://doi.org/10.1038/nplants.2016.151>.
+Wang, Ming, Arne Weiberg, Feng-Mao Lin, Bart P. H. J. Thomma, Hsien-Da Huang, and Hailing Jin. 2016. “Bidirectional Cross-Kingdom RNAi and Fungal Uptake of External RNAs Confer Plant Protection.” *Nature Plants* 2 (10): 16151. <https://doi.org/10.1038/nplants.2016.151>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-WeigelNilsson1995" class="csl-entry">
+<div id="ref-WeigelNilsson1995" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Weigel, Detlef, and Ove Nilsson. 1995. “A Developmental Switch
-Sufficient for Flower Initiation in Diverse Plants.” *Nature* 377
-(6549): 495–500. <https://doi.org/10.1038/377495a0>.
+Weigel, Detlef, and Ove Nilsson. 1995. “A Developmental Switch Sufficient for Flower Initiation in Diverse Plants.” *Nature* 377 (6549): 495–500. <https://doi.org/10.1038/377495a0>.
 
 ```@raw html
 </div>

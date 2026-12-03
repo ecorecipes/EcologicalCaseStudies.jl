@@ -467,389 +467,284 @@ png_figure(fig3)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Abrams2009" class="csl-entry">
+<div id="ref-Abrams2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Abrams, Peter A. 2009. “When Does Greater Mortality Increase Population
-Size? The Long History and Diverse Mechanisms Underlying the Hydra
-Effect.” *Ecology Letters* 12 (5): 462–74.
-<https://doi.org/10.1111/j.1461-0248.2009.01282.x>.
+Abrams, Peter A. 2009. “When Does Greater Mortality Increase Population Size? The Long History and Diverse Mechanisms Underlying the Hydra Effect.” *Ecology Letters* 12 (5): 462–74. <https://doi.org/10.1111/j.1461-0248.2009.01282.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-ArechavalaLopez2019" class="csl-entry">
+<div id="ref-ArechavalaLopez2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Arechavala-Lopez, Pablo, Mario Minguito-Frutos, Guillermo Follana-Berná,
-and Miquel Palmer. 2019. “Common Octopus Settled in Human-Altered
-Mediterranean Coastal Waters: From Individual Home Range to Population
-Dynamics.” *ICES Journal of Marine Science* 76 (2): 585–97.
-<https://doi.org/10.1093/icesjms/fsy014>.
+Arechavala-Lopez, Pablo, Mario Minguito-Frutos, Guillermo Follana-Berná, and Miquel Palmer. 2019. “Common Octopus Settled in Human-Altered Mediterranean Coastal Waters: From Individual Home Range to Population Dynamics.” *ICES Journal of Marine Science* 76 (2): 585–97. <https://doi.org/10.1093/icesjms/fsy014>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Baba2024" class="csl-entry">
+<div id="ref-Baba2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Baba, Nossaiba, Imane Agmour, Youssef El Foutayeni, and Naceur Achtaich.
-2024. “Real-Case Study of the Moroccan Tri-Trophic Model with
-Alternative Food.” *International Journal of Computational Biology and
-Drug Design* 16 (2): 125–46.
-<https://doi.org/10.1504/IJCBDD.2024.142284>.
+Baba, Nossaiba, Imane Agmour, Youssef El Foutayeni, and Naceur Achtaich. 2024. “Real-Case Study of the Moroccan Tri-Trophic Model with Alternative Food.” *International Journal of Computational Biology and Drug Design* 16 (2): 125–46. <https://doi.org/10.1504/IJCBDD.2024.142284>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Canessa2015" class="csl-entry">
+<div id="ref-Canessa2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et
-al. 2015. “When Do We Need More Data? A Primer on Calculating the Value
-of Information for Applied Ecologists.” *Methods in Ecology and
-Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
+Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et al. 2015. “When Do We Need More Data? A Primer on Calculating the Value of Information for Applied Ecologists.” *Methods in Ecology and Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Cannarozzi2023" class="csl-entry">
+<div id="ref-Cannarozzi2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Cannarozzi, Laura, Chiara Paoli, Paolo Vassallo, et al. 2023.
-“Donor-Side and User-Side Evaluation of the Atlantic Blue Crab Invasion
-on a Mediterranean Lagoon.” *Marine Pollution Bulletin* 189: 114758.
-<https://doi.org/10.1016/j.marpolbul.2023.114758>.
+Cannarozzi, Laura, Chiara Paoli, Paolo Vassallo, et al. 2023. “Donor-Side and User-Side Evaluation of the Atlantic Blue Crab Invasion on a Mediterranean Lagoon.” *Marine Pollution Bulletin* 189: 114758. <https://doi.org/10.1016/j.marpolbul.2023.114758>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Castriota2022" class="csl-entry">
+<div id="ref-Castriota2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Castriota, Luca, Manuela Falautano, Teresa Maggio, and Patrizia Perzia.
-2022. “The Blue Swimming Crab Portunus
-segnis in the Mediterranean Sea: Invasion Paths, Impacts and
-Management Measures.” *Biology* 11 (10): 1473.
-<https://doi.org/10.3390/biology11101473>.
+Castriota, Luca, Manuela Falautano, Teresa Maggio, and Patrizia Perzia. 2022. “The Blue Swimming Crab Portunus segnis in the Mediterranean Sea: Invasion Paths, Impacts and Management Measures.” *Biology* 11 (10): 1473. <https://doi.org/10.3390/biology11101473>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Castriota2024" class="csl-entry">
+<div id="ref-Castriota2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Castriota, Luca, Manuela Falautano, and Patrizia Perzia. 2024. “When
-Nature Requires a Resource to Be Used—the Case of
-Callinectes sapidus: Distribution,
-Aggregation Patterns, and Spatial Structure in Northwest Europe, the
-Mediterranean Sea, and Adjacent Waters.” *Biology* 13 (4): 279.
-<https://doi.org/10.3390/biology13040279>.
+Castriota, Luca, Manuela Falautano, and Patrizia Perzia. 2024. “When Nature Requires a Resource to Be Used—the Case of Callinectes sapidus: Distribution, Aggregation Patterns, and Spatial Structure in Northwest Europe, the Mediterranean Sea, and Adjacent Waters.” *Biology* 13 (4): 279. <https://doi.org/10.3390/biology13040279>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Cilenti2024" class="csl-entry">
+<div id="ref-Cilenti2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Cilenti, Lucrezia, Nicola Lago, Antonio Oscar Lillo, Daniel Li Veli,
-Tommaso Scirocco, and Giorgio Mancinelli. 2024. “Soft-Shell Production
-of the Invasive Atlantic Blue Crab Callinectes
-sapidus in the Lesina Lagoon (SE Italy): A First Assessment.”
-*Journal of Marine Science and Engineering* 12 (2): 310.
-<https://doi.org/10.3390/jmse12020310>.
+Cilenti, Lucrezia, Nicola Lago, Antonio Oscar Lillo, Daniel Li Veli, Tommaso Scirocco, and Giorgio Mancinelli. 2024. “Soft-Shell Production of the Invasive Atlantic Blue Crab Callinectes sapidus in the Lesina Lagoon (SE Italy): A First Assessment.” *Journal of Marine Science and Engineering* 12 (2): 310. <https://doi.org/10.3390/jmse12020310>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Clavero2022" class="csl-entry">
+<div id="ref-Clavero2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Clavero, Miguel, Nati Franch, Rubén Bernardo-Madrid, et al. 2022.
-“Severe, Rapid and Widespread Impacts of an Atlantic Blue Crab
-Invasion.” *Marine Pollution Bulletin* 176: 113479.
-<https://doi.org/10.1016/j.marpolbul.2022.113479>.
+Clavero, Miguel, Nati Franch, Rubén Bernardo-Madrid, et al. 2022. “Severe, Rapid and Widespread Impacts of an Atlantic Blue Crab Invasion.” *Marine Pollution Bulletin* 176: 113479. <https://doi.org/10.1016/j.marpolbul.2022.113479>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Falco2025" class="csl-entry">
+<div id="ref-Falco2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Falco, Silvia, Miguel Rodilla, José Luis Crespo-Picazo, Daniel
-Garcı́a-Párraga, Ignasi Gairin, and Patricia Prado. 2025. “Predation by
-Native Mediterranean Species on the Invasive Blue Crab: Experimental
-Evidence from the Common Octopus and the Loggerhead Sea Turtle.”
-*Animals* 15 (24): 3566. <https://doi.org/10.3390/ani15243566>.
+Falco, Silvia, Miguel Rodilla, José Luis Crespo-Picazo, Daniel Garcı́a-Párraga, Ignasi Gairin, and Patricia Prado. 2025. “Predation by Native Mediterranean Species on the Invasive Blue Crab: Experimental Evidence from the Common Octopus and the Loggerhead Sea Turtle.” *Animals* 15 (24): 3566. <https://doi.org/10.3390/ani15243566>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Fernandez2025" class="csl-entry">
+<div id="ref-Fernandez2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Fernández, Julio, Ignacio Gestoso, Hidde Juijn, Miguel
-Cabanellas-Reboredo, and Jorge Hernández-Urcera. 2025. “First Records of
-Wild Octopus (Octopus vulgaris) Preying on
-Adult Invasive Blue Crabs (Callinectes
-sapidus).” *Ecology and Evolution* 15 (2): e70989.
-<https://doi.org/10.1002/ece3.70989>.
+Fernández, Julio, Ignacio Gestoso, Hidde Juijn, Miguel Cabanellas-Reboredo, and Jorge Hernández-Urcera. 2025. “First Records of Wild Octopus (Octopus vulgaris) Preying on Adult Invasive Blue Crabs (Callinectes sapidus).” *Ecology and Evolution* 15 (2): e70989. <https://doi.org/10.1002/ece3.70989>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Garside2015" class="csl-entry">
+<div id="ref-Garside2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Garside, Clifford J., Melinda A. Coleman, Brendan P. Kelaher, and
-Melanie J. Bishop. 2015. “Putative Predators of
-Carcinus maenas in Eastern Australia.”
-*Estuaries and Coasts* 38 (5): 1557–68.
-<https://doi.org/10.1007/s12237-014-9895-1>.
+Garside, Clifford J., Melinda A. Coleman, Brendan P. Kelaher, and Melanie J. Bishop. 2015. “Putative Predators of Carcinus maenas in Eastern Australia.” *Estuaries and Coasts* 38 (5): 1557–68. <https://doi.org/10.1007/s12237-014-9895-1>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Grosholz2021" class="csl-entry">
+<div id="ref-Grosholz2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Grosholz, Edwin, Gail Ashton, Marko Bradley, et al. 2021.
-“Stage-Specific Overcompensation, the Hydra Effect, and the Failure to
-Eradicate an Invasive Predator.” *Proceedings of the National Academy of
-Sciences* 118 (12): e2003955118.
-<https://doi.org/10.1073/pnas.2003955118>.
+Grosholz, Edwin, Gail Ashton, Marko Bradley, et al. 2021. “Stage-Specific Overcompensation, the Hydra Effect, and the Failure to Eradicate an Invasive Predator.” *Proceedings of the National Academy of Sciences* 118 (12): e2003955118. <https://doi.org/10.1073/pnas.2003955118>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Hines2007" class="csl-entry">
+<div id="ref-Hines2007" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Hines, Anson H. 2007. “Ecology of Juvenile and Adult Blue Crabs.” In
-*The Blue Crab: Callinectes sapidus*, edited
-by Victor S. Kennedy and L. Eugene Cronin. Maryland Sea Grant College
-Program.
+Hines, Anson H. 2007. “Ecology of Juvenile and Adult Blue Crabs.” In *The Blue Crab: Callinectes sapidus*, edited by Victor S. Kennedy and L. Eugene Cronin. Maryland Sea Grant College Program.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Katsanevakis2006" class="csl-entry">
+<div id="ref-Katsanevakis2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Katsanevakis, Stelios, and George Verriopoulos. 2006. “Seasonal
-Population Dynamics of Octopus vulgaris in
-the Eastern Mediterranean.” *ICES Journal of Marine Science* 63 (1):
-151–60. <https://doi.org/10.1016/j.icesjms.2005.07.004>.
+Katsanevakis, Stelios, and George Verriopoulos. 2006. “Seasonal Population Dynamics of Octopus vulgaris in the Eastern Mediterranean.” *ICES Journal of Marine Science* 63 (1): 151–60. <https://doi.org/10.1016/j.icesjms.2005.07.004>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Livore2025" class="csl-entry">
+<div id="ref-Livore2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Livore, Juan Pablo, Marı́a Martha Mendez, Silvina Van der Molen, Marı́a
-Lara Segade, and Nicolás Ortiz. 2025. “Predator-Prey Interaction Between
-a Native Octopus and an Invasive Crab: Habitat and Size Dependent
-Effects on Consumption and Behaviour.” *Estuarine, Coastal and Shelf
-Science* 319: 109253. <https://doi.org/10.1016/j.ecss.2025.109253>.
+Livore, Juan Pablo, Marı́a Martha Mendez, Silvina Van der Molen, Marı́a Lara Segade, and Nicolás Ortiz. 2025. “Predator-Prey Interaction Between a Native Octopus and an Invasive Crab: Habitat and Size Dependent Effects on Consumption and Behaviour.” *Estuarine, Coastal and Shelf Science* 319: 109253. <https://doi.org/10.1016/j.ecss.2025.109253>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mancinelli2021" class="csl-entry">
+<div id="ref-Mancinelli2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Mancinelli, Giorgio, Roberta Bardelli, and Argyro Zenetos. 2021. “A
-Global Occurrence Database of the Atlantic Blue Crab
-Callinectes sapidus.” *Scientific Data* 8:
-111. <https://doi.org/10.1038/s41597-021-00888-w>.
+Mancinelli, Giorgio, Roberta Bardelli, and Argyro Zenetos. 2021. “A Global Occurrence Database of the Atlantic Blue Crab Callinectes sapidus.” *Scientific Data* 8: 111. <https://doi.org/10.1038/s41597-021-00888-w>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mancinelli2017" class="csl-entry">
+<div id="ref-Mancinelli2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Mancinelli, Giorgio, Paula Chainho, Lucrezia Cilenti, et al. 2017. “On
-the Atlantic Blue Crab (Callinectes sapidus
-Rathbun 1896) in Southern European Coastal Waters: Time to Turn a Threat
-into a Resource?” *Fisheries Research* 194: 1–8.
-<https://doi.org/10.1016/j.fishres.2017.05.002>.
+Mancinelli, Giorgio, Paula Chainho, Lucrezia Cilenti, et al. 2017. “On the Atlantic Blue Crab (Callinectes sapidus Rathbun 1896) in Southern European Coastal Waters: Time to Turn a Threat into a Resource?” *Fisheries Research* 194: 1–8. <https://doi.org/10.1016/j.fishres.2017.05.002>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mancinelli2024" class="csl-entry">
+<div id="ref-Mancinelli2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Mancinelli, Giorgio, Nicola Lago, Tommaso Scirocco, et al. 2024.
-“Abundance, Size Structure, and Growth of the Invasive Blue Crab
-Callinectes sapidus in the Lesina Lagoon,
-Southern Adriatic Sea.” *Biology* 13 (12): 1051.
-<https://doi.org/10.3390/biology13121051>.
+Mancinelli, Giorgio, Nicola Lago, Tommaso Scirocco, et al. 2024. “Abundance, Size Structure, and Growth of the Invasive Blue Crab Callinectes sapidus in the Lesina Lagoon, Southern Adriatic Sea.” *Biology* 13 (12): 1051. <https://doi.org/10.3390/biology13121051>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mangold1983" class="csl-entry">
+<div id="ref-Mangold1983" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Mangold, Katharina. 1983. “Octopus
-vulgaris.” In *Cephalopod Life Cycles, Volume 1: Species
-Accounts*, edited by P. R. Boyle. Academic Press.
+Mangold, Katharina. 1983. “Octopus vulgaris.” In *Cephalopod Life Cycles, Volume 1: Species Accounts*, edited by P. R. Boyle. Academic Press.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Marchessaux2023" class="csl-entry">
+<div id="ref-Marchessaux2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Marchessaux, Guillaume, Vojsava Gjoni, and Gianluca Sarà. 2023.
-“Environmental Drivers of Size-Based Population Structure, Sexual
-Maturity and Fecundity of Invasive Blue Crab in the Mediterranean Sea.”
-*PLoS ONE* 18 (8): e0289611.
-<https://doi.org/10.1371/journal.pone.0289611>.
+Marchessaux, Guillaume, Vojsava Gjoni, and Gianluca Sarà. 2023. “Environmental Drivers of Size-Based Population Structure, Sexual Maturity and Fecundity of Invasive Blue Crab in the Mediterranean Sea.” *PLoS ONE* 18 (8): e0289611. <https://doi.org/10.1371/journal.pone.0289611>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Noe2018" class="csl-entry">
+<div id="ref-Noe2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Noè, Simona, Paolo Gianguzza, Fabio Di Trapani, et al. 2018. “Native
-Predators Control the Population of an Invasive Crab in No-Take Marine
-Protected Areas.” *Aquatic Conservation: Marine and Freshwater
-Ecosystems* 28: 1229–37. <https://doi.org/10.1002/aqc.2921>.
+Noè, Simona, Paolo Gianguzza, Fabio Di Trapani, et al. 2018. “Native Predators Control the Population of an Invasive Crab in No-Take Marine Protected Areas.” *Aquatic Conservation: Marine and Freshwater Ecosystems* 28: 1229–37. <https://doi.org/10.1002/aqc.2921>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Powell2022" class="csl-entry">
+<div id="ref-Powell2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Powell, Ashley L. 2022. “Octopus Aquaculture: Welfare Practices and
-Challenges.” *The Canadian Veterinary Journal* 63 (10): 1072–74.
-<https://pmc.ncbi.nlm.nih.gov/articles/PMC9484201/>.
+Powell, Ashley L. 2022. “Octopus Aquaculture: Welfare Practices and Challenges.” *The Canadian Veterinary Journal* 63 (10): 1072–74. <https://pmc.ncbi.nlm.nih.gov/articles/PMC9484201/>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Prado2024" class="csl-entry">
+<div id="ref-Prado2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Prado, Patricia, Marc Baeta, Estel Mestre, et al. 2024. “Trophic Role
-and Predatory Interactions Between the Blue Crab,
-Callinectes sapidus, and Native Species in
-Open Waters of the Ebro Delta.” *Estuarine, Coastal and Shelf Science*
-298: 108638. <https://doi.org/10.1016/j.ecss.2024.108638>.
+Prado, Patricia, Marc Baeta, Estel Mestre, et al. 2024. “Trophic Role and Predatory Interactions Between the Blue Crab, Callinectes sapidus, and Native Species in Open Waters of the Ebro Delta.” *Estuarine, Coastal and Shelf Science* 298: 108638. <https://doi.org/10.1016/j.ecss.2024.108638>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Raymond2020" class="csl-entry">
+<div id="ref-Raymond2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Raymond, Carolyn V., Li Wen, Neil Mitchell, Luciana Möller, Luciano B.
-Beheregaray, and Ayesha I. T. Tulloch. 2020. “Combining Species
-Distribution Models and Value of Information Analysis for Spatial
-Allocation of Conservation Resources.” *Journal of Applied Ecology* 57
-(4): 819–30. <https://doi.org/10.1111/1365-2664.13580>.
+Raymond, Carolyn V., Li Wen, Neil Mitchell, Luciana Möller, Luciano B. Beheregaray, and Ayesha I. T. Tulloch. 2020. “Combining Species Distribution Models and Value of Information Analysis for Spatial Allocation of Conservation Resources.” *Journal of Applied Ecology* 57 (4): 819–30. <https://doi.org/10.1111/1365-2664.13580>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RoaUreta2021" class="csl-entry">
+<div id="ref-RoaUreta2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Roa-Ureta, Rubén H., M. del Pino Fernández-Rueda, José Luis Acuña,
-Antonella Rivera, Ricardo González-Gil, and Lucı́a Garcı́a-Flórez. 2021.
-“Estimation of the Spawning Stock and Recruitment Relationship of
-Octopus vulgaris in Asturias (Bay of Biscay)
-with Generalized Depletion Models: Implications for the Applicability of
-MSY.” *ICES Journal of Marine Science* 78 (6): 2256–70.
-<https://doi.org/10.1093/icesjms/fsab113>.
+Roa-Ureta, Rubén H., M. del Pino Fernández-Rueda, José Luis Acuña, Antonella Rivera, Ricardo González-Gil, and Lucı́a Garcı́a-Flórez. 2021. “Estimation of the Spawning Stock and Recruitment Relationship of Octopus vulgaris in Asturias (Bay of Biscay) with Generalized Depletion Models: Implications for the Applicability of MSY.” *ICES Journal of Marine Science* 78 (6): 2256–70. <https://doi.org/10.1093/icesjms/fsab113>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Shauer2026" class="csl-entry">
+<div id="ref-Shauer2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Shauer, Mahallelah, Marco Rainò, Pietro Antolini,
-et al. 2026. “Heterogeneity of Atlantic Blue Crab
-(Callinectes sapidus) Invasion Stages and
-Population Structure in the Adriatic Sea.” *Frontiers in Marine Science*
-13: 1852490. <https://doi.org/10.3389/fmars.2026.1852490>.
+Shauer, Mahallelah, Marco Rainò, Pietro Antolini, et al. 2026. “Heterogeneity of Atlantic Blue Crab (Callinectes sapidus) Invasion Stages and Population Structure in the Adriatic Sea.” *Frontiers in Marine Science* 13: 1852490. <https://doi.org/10.3389/fmars.2026.1852490>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Zaragoza2026" class="csl-entry">
+<div id="ref-Zaragoza2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Zaragoza, Núria, Maria Valls, Beatriz Guijarro, Alba Serrat, Francesc
-Ordines, and Antoni Quetglas. 2026. “Life-History Traits of the Common
-Octopus (Octopus vulgaris) from the Balearic
-Islands (Western Mediterranean Sea).” *Fishes* 11 (8): 463.
-<https://doi.org/10.3390/fishes11080463>.
+Zaragoza, Núria, Maria Valls, Beatriz Guijarro, Alba Serrat, Francesc Ordines, and Antoni Quetglas. 2026. “Life-History Traits of the Common Octopus (Octopus vulgaris) from the Balearic Islands (Western Mediterranean Sea).” *Fishes* 11 (8): 463. <https://doi.org/10.3390/fishes11080463>.
 
 ```@raw html
 </div>

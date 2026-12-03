@@ -485,219 +485,164 @@ png_figure(fig3)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-BangsFritts1996" class="csl-entry">
+<div id="ref-BangsFritts1996" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bangs, Edward E., and Steven H. Fritts. 1996. “Reintroducing the Gray
-Wolf to Central Idaho and Yellowstone National Park.” *Wildlife Society
-Bulletin* 24 (3): 402–13.
+Bangs, Edward E., and Steven H. Fritts. 1996. “Reintroducing the Gray Wolf to Central Idaho and Yellowstone National Park.” *Wildlife Society Bulletin* 24 (3): 402–13.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Canessa2015" class="csl-entry">
+<div id="ref-Canessa2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et
-al. 2015. “When Do We Need More Data? A Primer on Calculating the Value
-of Information for Applied Ecologists.” *Methods in Ecology and
-Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
+Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et al. 2015. “When Do We Need More Data? A Primer on Calculating the Value of Information for Applied Ecologists.” *Methods in Ecology and Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Hobbs2024" class="csl-entry">
+<div id="ref-Hobbs2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Hobbs, N. Thompson, Danielle B. Johnston, Kristin N. Marshall, Evan C.
-Wolf, and David J. Cooper. 2024. “Does Restoring Apex Predators to Food
-Webs Restore Ecosystems? Large Carnivores in Yellowstone as a Model
-System.” *Ecological Monographs* 94 (2): e1598.
-<https://doi.org/10.1002/ecm.1598>.
+Hobbs, N. Thompson, Danielle B. Johnston, Kristin N. Marshall, Evan C. Wolf, and David J. Cooper. 2024. “Does Restoring Apex Predators to Food Webs Restore Ecosystems? Large Carnivores in Yellowstone as a Model System.” *Ecological Monographs* 94 (2): e1598. <https://doi.org/10.1002/ecm.1598>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Kauffman2010" class="csl-entry">
+<div id="ref-Kauffman2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Kauffman, Matthew J., Jedediah F. Brodie, and Erik S. Jules. 2010. “Are
-Wolves Saving Yellowstone’s Aspen? A Landscape-Level Test of a
-Behaviorally Mediated Trophic Cascade.” *Ecology* 91 (9): 2742–55.
-<https://doi.org/10.1890/09-1949.1>.
+Kauffman, Matthew J., Jedediah F. Brodie, and Erik S. Jules. 2010. “Are Wolves Saving Yellowstone’s Aspen? A Landscape-Level Test of a Behaviorally Mediated Trophic Cascade.” *Ecology* 91 (9): 2742–55. <https://doi.org/10.1890/09-1949.1>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-MacNulty2020" class="csl-entry">
+<div id="ref-MacNulty2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-MacNulty, D. R., D. R. Stahler, T. Wyman, et al. 2020. “Population
-Dynamics of Northern Yellowstone Elk After Wolf Reintroduction.” In
-*Yellowstone Wolves: Science and Discovery in the World’s First National
-Park*, edited by Douglas W. Smith, Daniel R. Stahler, and Daniel R.
-MacNulty. University of Chicago Press.
-<https://doi.org/10.7208/chicago/9780226728483.001.0001>.
+MacNulty, D. R., D. R. Stahler, T. Wyman, et al. 2020. “Population Dynamics of Northern Yellowstone Elk After Wolf Reintroduction.” In *Yellowstone Wolves: Science and Discovery in the World’s First National Park*, edited by Douglas W. Smith, Daniel R. Stahler, and Daniel R. MacNulty. University of Chicago Press. <https://doi.org/10.7208/chicago/9780226728483.001.0001>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-MacNulty2014" class="csl-entry">
+<div id="ref-MacNulty2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-MacNulty, Daniel R., Aimee Tallian, Daniel R. Stahler, and Douglas W.
-Smith. 2014. “Influence of Group Size on the Success of Wolves Hunting
-Bison.” *PLoS ONE* 9 (11): e112884.
-<https://doi.org/10.1371/journal.pone.0112884>.
+MacNulty, Daniel R., Aimee Tallian, Daniel R. Stahler, and Douglas W. Smith. 2014. “Influence of Group Size on the Success of Wolves Hunting Bison.” *PLoS ONE* 9 (11): e112884. <https://doi.org/10.1371/journal.pone.0112884>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Marshall2013" class="csl-entry">
+<div id="ref-Marshall2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Marshall, Kristin N., N. Thompson Hobbs, and David J. Cooper. 2013.
-“Stream Hydrology Limits Recovery of Riparian Ecosystems After Wolf
-Reintroduction.” *Proceedings of the Royal Society B: Biological
-Sciences* 280 (1756): 20122977.
-<https://doi.org/10.1098/rspb.2012.2977>.
+Marshall, Kristin N., N. Thompson Hobbs, and David J. Cooper. 2013. “Stream Hydrology Limits Recovery of Riparian Ecosystems After Wolf Reintroduction.” *Proceedings of the Royal Society B: Biological Sciences* 280 (1756): 20122977. <https://doi.org/10.1098/rspb.2012.2977>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-MuhlyMusiani2009" class="csl-entry">
+<div id="ref-MuhlyMusiani2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Muhly, Tyler B., and Marco Musiani. 2009. “Livestock Depredation by
-Wolves and the Ranching Economy in the Northwestern U.S.” *Ecological
-Economics* 68 (8–9): 2439–50.
-<https://doi.org/10.1016/j.ecolecon.2009.04.008>.
+Muhly, Tyler B., and Marco Musiani. 2009. “Livestock Depredation by Wolves and the Ranching Economy in the Northwestern U.S.” *Ecological Economics* 68 (8–9): 2439–50. <https://doi.org/10.1016/j.ecolecon.2009.04.008>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Nyhus2005" class="csl-entry">
+<div id="ref-Nyhus2005" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Nyhus, Philip J., Steven A. Osofsky, Paul Ferraro, Francine Madden, and
-Hank Fischer. 2005. “Bearing the Costs of Human–Wildlife Conflict: The
-Challenges of Compensation Schemes.” In *People and Wildlife: Conflict
-or Coexistence?*, edited by Rosie Woodroffe, Simon Thirgood, and Alan
-Rabinowitz. Conservation Biology 9. Cambridge University Press.
-<https://doi.org/10.1017/CBO9780511614774.008>.
+Nyhus, Philip J., Steven A. Osofsky, Paul Ferraro, Francine Madden, and Hank Fischer. 2005. “Bearing the Costs of Human–Wildlife Conflict: The Challenges of Compensation Schemes.” In *People and Wildlife: Conflict or Coexistence?*, edited by Rosie Woodroffe, Simon Thirgood, and Alan Rabinowitz. Conservation Biology 9. Cambridge University Press. <https://doi.org/10.1017/CBO9780511614774.008>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RippleBeschta2004" class="csl-entry">
+<div id="ref-RippleBeschta2004" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ripple, William J., and Robert L. Beschta. 2004. “Wolves and the Ecology
-of Fear: Can Predation Risk Structure Ecosystems?” *BioScience* 54 (8):
-755–66.
-[https://doi.org/10.1641/0006-3568(2004)054\[0755:WATEOF\]2.0.CO;2](https://doi.org/10.1641/0006-3568(2004)054[0755:WATEOF]2.0.CO;2).
+Ripple, William J., and Robert L. Beschta. 2004. “Wolves and the Ecology of Fear: Can Predation Risk Structure Ecosystems?” *BioScience* 54 (8): 755–66. [https://doi.org/10.1641/0006-3568(2004)054\[0755:WATEOF\]2.0.CO;2](https://doi.org/10.1641/0006-3568(2004)054[0755:WATEOF]2.0.CO;2).
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RippleBeschta2012" class="csl-entry">
+<div id="ref-RippleBeschta2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ripple, William J., and Robert L. Beschta. 2012. “Trophic Cascades in
-Yellowstone: The First 15 Years After Wolf Reintroduction.” *Biological
-Conservation* 145 (1): 205–13.
-<https://doi.org/10.1016/j.biocon.2011.11.005>.
+Ripple, William J., and Robert L. Beschta. 2012. “Trophic Cascades in Yellowstone: The First 15 Years After Wolf Reintroduction.” *Biological Conservation* 145 (1): 205–13. <https://doi.org/10.1016/j.biocon.2011.11.005>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Smith2003" class="csl-entry">
+<div id="ref-Smith2003" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Smith, Douglas W., Rolf O. Peterson, and Douglas B. Houston. 2003.
-“Yellowstone After Wolves.” *BioScience* 53 (4): 330–40.
-[https://doi.org/10.1641/0006-3568(2003)053\[0330:YAW\]2.0.CO;2](https://doi.org/10.1641/0006-3568(2003)053[0330:YAW]2.0.CO;2).
+Smith, Douglas W., Rolf O. Peterson, and Douglas B. Houston. 2003. “Yellowstone After Wolves.” *BioScience* 53 (4): 330–40. [https://doi.org/10.1641/0006-3568(2003)053\[0330:YAW\]2.0.CO;2](https://doi.org/10.1641/0006-3568(2003)053[0330:YAW]2.0.CO;2).
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Smith2020" class="csl-entry">
+<div id="ref-Smith2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Smith, Douglas W., Daniel R. Stahler, and Daniel R. MacNulty, eds. 2020.
-*Yellowstone Wolves: Science and Discovery in the World’s First National
-Park*. University of Chicago Press.
-<https://doi.org/10.7208/chicago/9780226728483.001.0001>.
+Smith, Douglas W., Daniel R. Stahler, and Daniel R. MacNulty, eds. 2020. *Yellowstone Wolves: Science and Discovery in the World’s First National Park*. University of Chicago Press. <https://doi.org/10.7208/chicago/9780226728483.001.0001>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-vonHoldt2024" class="csl-entry">
+<div id="ref-vonHoldt2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-vonHoldt, Bridgett M., Alexandra L. DeCandia, Kira
-A. Cassidy, et al. 2024. “Patterns of Reproduction and
-Autozygosity Distinguish the Breeding from Nonbreeding Gray Wolves of
-Yellowstone National Park.” *Journal of Heredity* 115 (4): 327–38.
-<https://doi.org/10.1093/jhered/esad062>.
+vonHoldt, Bridgett M., Alexandra L. DeCandia, Kira A. Cassidy, et al. 2024. “Patterns of Reproduction and Autozygosity Distinguish the Breeding from Nonbreeding Gray Wolves of Yellowstone National Park.” *Journal of Heredity* 115 (4): 327–38. <https://doi.org/10.1093/jhered/esad062>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-vonHoldt2010" class="csl-entry">
+<div id="ref-vonHoldt2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-vonHoldt, Bridgett M., Daniel R. Stahler, Edward E.
-Bangs, et al. 2010. “A Novel Assessment of Population Structure
-and Gene Flow in Grey Wolf Populations of the Northern Rocky Mountains
-of the United States.” *Molecular Ecology* 19 (20): 4412–27.
-<https://doi.org/10.1111/j.1365-294X.2010.04769.x>.
+vonHoldt, Bridgett M., Daniel R. Stahler, Edward E. Bangs, et al. 2010. “A Novel Assessment of Population Structure and Gene Flow in Grey Wolf Populations of the Northern Rocky Mountains of the United States.” *Molecular Ecology* 19 (20): 4412–27. <https://doi.org/10.1111/j.1365-294X.2010.04769.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-vonHoldt2008" class="csl-entry">
+<div id="ref-vonHoldt2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-vonHoldt, Bridgett M., Daniel R. Stahler, Douglas
-W. Smith, Dent A. Earl, John P. Pollinger, and Robert K. Wayne.
-2008. “The Genealogy and Genetic Viability of Reintroduced Yellowstone
-Grey Wolves.” *Molecular Ecology* 17 (1): 252–74.
-<https://doi.org/10.1111/j.1365-294X.2007.03468.x>.
+vonHoldt, Bridgett M., Daniel R. Stahler, Douglas W. Smith, Dent A. Earl, John P. Pollinger, and Robert K. Wayne. 2008. “The Genealogy and Genetic Viability of Reintroduced Yellowstone Grey Wolves.” *Molecular Ecology* 17 (1): 252–74. <https://doi.org/10.1111/j.1365-294X.2007.03468.x>.
 
 ```@raw html
 </div>

@@ -531,216 +531,174 @@ png_figure(fig3)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-ChristensenWalters2004" class="csl-entry">
+<div id="ref-ChristensenWalters2004" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Christensen, Villy, and Carl J. Walters. 2004. “Ecopath with Ecosim:
-Methods, Capabilities and Limitations.” *Ecological Modelling* 172
-(2–4): 109–39. <https://doi.org/10.1016/j.ecolmodel.2003.09.003>.
+Christensen, Villy, and Carl J. Walters. 2004. “Ecopath with Ecosim: Methods, Capabilities and Limitations.” *Ecological Modelling* 172 (2–4): 109–39. <https://doi.org/10.1016/j.ecolmodel.2003.09.003>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Cury2011" class="csl-entry">
+<div id="ref-Cury2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Cury, Philippe M., Ian L. Boyd, Sylvain Bonhommeau, et al. 2011. “Global
-Seabird Response to Forage Fish Depletion—One-Third for the Birds.”
-*Science* 334 (6063): 1703–6. <https://doi.org/10.1126/science.1212928>.
+Cury, Philippe M., Ian L. Boyd, Sylvain Bonhommeau, et al. 2011. “Global Seabird Response to Forage Fish Depletion—One-Third for the Birds.” *Science* 334 (6063): 1703–6. <https://doi.org/10.1126/science.1212928>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Cury2000" class="csl-entry">
+<div id="ref-Cury2000" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Cury, Philippe, Andrew Bakun, Robert J. M. Crawford, et al. 2000. “Small
-Pelagics in Upwelling Systems: Patterns of Interaction and Structural
-Changes in ‘Wasp-Waist’ Ecosystems.” *ICES Journal of Marine Science* 57
-(3): 603–18. <https://doi.org/10.1006/jmsc.2000.0712>.
+Cury, Philippe, Andrew Bakun, Robert J. M. Crawford, et al. 2000. “Small Pelagics in Upwelling Systems: Patterns of Interaction and Structural Changes in ‘Wasp-Waist’ Ecosystems.” *ICES Journal of Marine Science* 57 (3): 603–18. <https://doi.org/10.1006/jmsc.2000.0712>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Dakos2012" class="csl-entry">
+<div id="ref-Dakos2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Dakos, Vasilis, Stephen R. Carpenter, William A. Brock, et al. 2012.
-“Methods for Detecting Early Warnings of Critical Transitions in Time
-Series Illustrated Using Simulated Ecological Data.” *PLOS ONE* 7 (7):
-e41010. <https://doi.org/10.1371/journal.pone.0041010>.
+Dakos, Vasilis, Stephen R. Carpenter, William A. Brock, et al. 2012. “Methods for Detecting Early Warnings of Critical Transitions in Time Series Illustrated Using Simulated Ecological Data.” *PLOS ONE* 7 (7): e41010. <https://doi.org/10.1371/journal.pone.0041010>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Free2019" class="csl-entry">
+<div id="ref-Free2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Free, Christopher M., James T. Thorson, Malin L. Pinsky, Kiva L. Oken,
-John Wiedenmann, and Olaf P. Jensen. 2019. “Impacts of Historical
-Warming on Marine Fisheries Production.” *Science* 363 (6430): 979–83.
-<https://doi.org/10.1126/science.aau1758>.
+Free, Christopher M., James T. Thorson, Malin L. Pinsky, Kiva L. Oken, John Wiedenmann, and Olaf P. Jensen. 2019. “Impacts of Historical Warming on Marine Fisheries Production.” *Science* 363 (6430): 979–83. <https://doi.org/10.1126/science.aau1758>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-LevhariMirman1980" class="csl-entry">
+<div id="ref-LevhariMirman1980" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Levhari, David, and Leonard J. Mirman. 1980. “The Great Fish War: An
-Example Using a Dynamic Cournot–Nash Solution.” *The Bell Journal of
-Economics* 11 (1): 322–34. <https://doi.org/10.2307/3003395>.
+Levhari, David, and Leonard J. Mirman. 1980. “The Great Fish War: An Example Using a Dynamic Cournot–Nash Solution.” *The Bell Journal of Economics* 11 (1): 322–34. <https://doi.org/10.2307/3003395>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Munro1979" class="csl-entry">
+<div id="ref-Munro1979" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Munro, Gordon R. 1979. “The Optimal Management of Transboundary
-Renewable Resources.” *Canadian Journal of Economics* 12 (3): 355–76.
-<https://doi.org/10.2307/134727>.
+Munro, Gordon R. 1979. “The Optimal Management of Transboundary Renewable Resources.” *Canadian Journal of Economics* 12 (3): 355–76. <https://doi.org/10.2307/134727>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-PalaciosAbrantes2020" class="csl-entry">
+<div id="ref-PalaciosAbrantes2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Palacios-Abrantes, Juliano, Gabriel Reygondeau, Colette C. C. Wabnitz,
-and William W. L. Cheung. 2020. “The Transboundary Nature of the World’s
-Exploited Marine Species.” *Scientific Reports* 10: 17668.
-<https://doi.org/10.1038/s41598-020-74644-2>.
+Palacios-Abrantes, Juliano, Gabriel Reygondeau, Colette C. C. Wabnitz, and William W. L. Cheung. 2020. “The Transboundary Nature of the World’s Exploited Marine Species.” *Scientific Reports* 10: 17668. <https://doi.org/10.1038/s41598-020-74644-2>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Punt2016" class="csl-entry">
+<div id="ref-Punt2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Punt, André E., Doug S. Butterworth, Carryn L. de Moor, José A. A. De
-Oliveira, and Malcolm Haddon. 2016. “Management Strategy Evaluation:
-Best Practices.” *Fish and Fisheries* 17 (2): 303–34.
-<https://doi.org/10.1111/faf.12104>.
+Punt, André E., Doug S. Butterworth, Carryn L. de Moor, José A. A. De Oliveira, and Malcolm Haddon. 2016. “Management Strategy Evaluation: Best Practices.” *Fish and Fisheries* 17 (2): 303–34. <https://doi.org/10.1111/faf.12104>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Scheffer2001" class="csl-entry">
+<div id="ref-Scheffer2001" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Scheffer, Marten, Steve Carpenter, Jonathan A. Foley, Carl Folke, and
-Brian Walker. 2001. “Catastrophic Shifts in Ecosystems.” *Nature* 413
-(6856): 591–96. <https://doi.org/10.1038/35098000>.
+Scheffer, Marten, Steve Carpenter, Jonathan A. Foley, Carl Folke, and Brian Walker. 2001. “Catastrophic Shifts in Ecosystems.” *Nature* 413 (6856): 591–96. <https://doi.org/10.1038/35098000>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Shannon2003" class="csl-entry">
+<div id="ref-Shannon2003" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Shannon, Lynne J., Coleen L. Moloney, Astrid Jarre, and John G. Field.
-2003. “Trophic Flows in the Southern Benguela During the 1980s and
-1990s.” *Journal of Marine Systems* 39 (1–2): 83–116.
-<https://doi.org/10.1016/S0924-7963(02)00250-6>.
+Shannon, Lynne J., Coleen L. Moloney, Astrid Jarre, and John G. Field. 2003. “Trophic Flows in the Southern Benguela During the 1980s and 1990s.” *Journal of Marine Systems* 39 (1–2): 83–116. <https://doi.org/10.1016/S0924-7963(02)00250-6>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Sumaila2020" class="csl-entry">
+<div id="ref-Sumaila2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Sumaila, U. Rashid, Dirk Zeller, Lynette Hood, Maria Lourdes D.
-Palomares, Vicky Li, and Daniel Pauly. 2020. “Illicit Trade in Marine
-Fish Catch and Its Effects on Ecosystems and People Worldwide.” *Science
-Advances* 6 (9): eaaz3801. <https://doi.org/10.1126/sciadv.aaz3801>.
+Sumaila, U. Rashid, Dirk Zeller, Lynette Hood, Maria Lourdes D. Palomares, Vicky Li, and Daniel Pauly. 2020. “Illicit Trade in Marine Fish Catch and Its Effects on Ecosystems and People Worldwide.” *Science Advances* 6 (9): eaaz3801. <https://doi.org/10.1126/sciadv.aaz3801>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Ulanowicz1986" class="csl-entry">
+<div id="ref-Ulanowicz1986" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ulanowicz, Robert E. 1986. *Growth and Development: Ecosystems
-Phenomenology*. Springer-Verlag.
-<https://doi.org/10.1007/978-1-4612-4916-0>.
+Ulanowicz, Robert E. 1986. *Growth and Development: Ecosystems Phenomenology*. Springer-Verlag. <https://doi.org/10.1007/978-1-4612-4916-0>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Ulanowicz2004" class="csl-entry">
+<div id="ref-Ulanowicz2004" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ulanowicz, Robert E. 2004. “Quantitative Methods for Ecological Network
-Analysis.” *Computational Biology and Chemistry* 28 (5–6): 321–39.
-<https://doi.org/10.1016/j.compbiolchem.2004.09.001>.
+Ulanowicz, Robert E. 2004. “Quantitative Methods for Ecological Network Analysis.” *Computational Biology and Chemistry* 28 (5–6): 321–39. <https://doi.org/10.1016/j.compbiolchem.2004.09.001>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Ulanowicz2009" class="csl-entry">
+<div id="ref-Ulanowicz2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ulanowicz, Robert E., Sally J. Goerner, Bernard Lietaer, and Rocio
-Gomez. 2009. “Quantifying Sustainability: Resilience, Efficiency and the
-Return of Information Theory.” *Ecological Complexity* 6 (1): 27–36.
-<https://doi.org/10.1016/j.ecocom.2008.10.005>.
+Ulanowicz, Robert E., Sally J. Goerner, Bernard Lietaer, and Rocio Gomez. 2009. “Quantifying Sustainability: Resilience, Efficiency and the Return of Information Theory.” *Ecological Complexity* 6 (1): 27–36. <https://doi.org/10.1016/j.ecocom.2008.10.005>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Worm2006" class="csl-entry">
+<div id="ref-Worm2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Worm, Boris, Edward B. Barbier, Nicola Beaumont, et al. 2006. “Impacts
-of Biodiversity Loss on Ocean Ecosystem Services.” *Science* 314 (5800):
-787–90. <https://doi.org/10.1126/science.1132294>.
+Worm, Boris, Edward B. Barbier, Nicola Beaumont, et al. 2006. “Impacts of Biodiversity Loss on Ocean Ecosystem Services.” *Science* 314 (5800): 787–90. <https://doi.org/10.1126/science.1132294>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Worm2009" class="csl-entry">
+<div id="ref-Worm2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Worm, Boris, Ray Hilborn, Julia K. Baum, et al. 2009. “Rebuilding Global
-Fisheries.” *Science* 325 (5940): 578–85.
-<https://doi.org/10.1126/science.1173146>.
+Worm, Boris, Ray Hilborn, Julia K. Baum, et al. 2009. “Rebuilding Global Fisheries.” *Science* 325 (5940): 578–85. <https://doi.org/10.1126/science.1173146>.
 
 ```@raw html
 </div>

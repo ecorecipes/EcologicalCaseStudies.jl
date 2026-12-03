@@ -730,460 +730,344 @@ every plausible biological hypothesis and prior belief.
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-AitkenWhitlock2013" class="csl-entry">
+<div id="ref-AitkenWhitlock2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Aitken, Sally N., and Michael C. Whitlock. 2013. “Assisted Gene Flow to
-Facilitate Local Adaptation to Climate Change.” *Annual Review of
-Ecology, Evolution, and Systematics* 44: 367–88.
-<https://doi.org/10.1146/annurev-ecolsys-110512-135747>.
+Aitken, Sally N., and Michael C. Whitlock. 2013. “Assisted Gene Flow to Facilitate Local Adaptation to Climate Change.” *Annual Review of Ecology, Evolution, and Systematics* 44: 367–88. <https://doi.org/10.1146/annurev-ecolsys-110512-135747>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Anttila2013" class="csl-entry">
+<div id="ref-Anttila2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Anttila, Katja, Rashpal S. Dhillon, Elizabeth G. Boulding, et al. 2013.
-“Variation in Temperature Tolerance Among Families of Atlantic Salmon
-(Salmo salar) Is Associated with Hypoxia
-Tolerance, Ventricle Size and Myoglobin Level.” *Journal of Experimental
-Biology* 216 (7): 1183–90. <https://doi.org/10.1242/jeb.080556>.
+Anttila, Katja, Rashpal S. Dhillon, Elizabeth G. Boulding, et al. 2013. “Variation in Temperature Tolerance Among Families of Atlantic Salmon (Salmo salar) Is Associated with Hypoxia Tolerance, Ventricle Size and Myoglobin Level.” *Journal of Experimental Biology* 216 (7): 1183–90. <https://doi.org/10.1242/jeb.080556>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Baroudy1994b" class="csl-entry">
+<div id="ref-Baroudy1994b" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Baroudy, E., and J. M. Elliott. 1994a. “Racial Differences in Eggs and
-Juveniles of Windermere Charr, Salvelinus
-alpinus.” *Journal of Fish Biology* 45 (3): 407–15.
-<https://doi.org/10.1111/j.1095-8649.1994.tb01323.x>.
+Baroudy, E., and J. M. Elliott. 1994a. “Racial Differences in Eggs and Juveniles of Windermere Charr, Salvelinus alpinus.” *Journal of Fish Biology* 45 (3): 407–15. <https://doi.org/10.1111/j.1095-8649.1994.tb01323.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Baroudy1994a" class="csl-entry">
+<div id="ref-Baroudy1994a" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Baroudy, E., and J. M. Elliott. 1994b. “The Critical Thermal Limits for
-Juvenile Arctic Charr Salvelinus alpinus.”
-*Journal of Fish Biology* 45 (6): 1041–53.
-<https://doi.org/10.1111/j.1095-8649.1994.tb01071.x>.
+Baroudy, E., and J. M. Elliott. 1994b. “The Critical Thermal Limits for Juvenile Arctic Charr Salvelinus alpinus.” *Journal of Fish Biology* 45 (6): 1041–53. <https://doi.org/10.1111/j.1095-8649.1994.tb01071.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Bell2025" class="csl-entry">
+<div id="ref-Bell2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bell, Donovan A., Kellie J. Carim, Ryan P. Kovach, et al. 2025. “Genomic
-Insights into Inbreeding and Adaptive Divergence of Trout Populations to
-Inform Genetic Rescue.” *Evolutionary Applications* 18 (3): e70090.
-<https://doi.org/10.1111/eva.70090>.
+Bell, Donovan A., Kellie J. Carim, Ryan P. Kovach, et al. 2025. “Genomic Insights into Inbreeding and Adaptive Divergence of Trout Populations to Inform Genetic Rescue.” *Evolutionary Applications* 18 (3): e70090. <https://doi.org/10.1111/eva.70090>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Bryce2016" class="csl-entry">
+<div id="ref-Bryce2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bryce, Carolyn, Alicia Fraser, Rune Knudsen, Ron Greer, and Colin Adams.
-2016. “Divergent Functional Traits in Three Sympatric Arctic Charr
-Salvelinus alpinus Morphs Are Not Coupled
-with the Age of the Lineage Divergence.” *Hydrobiologia* 783 (1):
-177–89. <https://doi.org/10.1007/s10750-016-2964-7>.
+Bryce, Carolyn, Alicia Fraser, Rune Knudsen, Ron Greer, and Colin Adams. 2016. “Divergent Functional Traits in Three Sympatric Arctic Charr Salvelinus alpinus Morphs Are Not Coupled with the Age of the Lineage Divergence.” *Hydrobiologia* 783 (1): 177–89. <https://doi.org/10.1007/s10750-016-2964-7>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Chen2015" class="csl-entry">
+<div id="ref-Chen2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Chen, Zhongqi, Michael Snow, Craig S. Lawrence, et al. 2015. “Selection
-for Upper Thermal Tolerance in Rainbow Trout
-(Oncorhynchus mykiss Walbaum).” *Journal of
-Experimental Biology* 218 (5): 803–12.
-<https://doi.org/10.1242/jeb.113993>.
+Chen, Zhongqi, Michael Snow, Craig S. Lawrence, et al. 2015. “Selection for Upper Thermal Tolerance in Rainbow Trout (Oncorhynchus mykiss Walbaum).” *Journal of Experimental Biology* 218 (5): 803–12. <https://doi.org/10.1242/jeb.113993>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Christie2012" class="csl-entry">
+<div id="ref-Christie2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Christie, M. R., M. L. Marine, R. A. French, R. S. Waples, and M. S.
-Blouin. 2012. “Effective Size of a Wild Salmonid Population Is Greatly
-Reduced by Hatchery Supplementation.” *Heredity* 109 (4): 254–60.
-<https://doi.org/10.1038/hdy.2012.39>.
+Christie, M. R., M. L. Marine, R. A. French, R. S. Waples, and M. S. Blouin. 2012. “Effective Size of a Wild Salmonid Population Is Greatly Reduced by Hatchery Supplementation.” *Heredity* 109 (4): 254–60. <https://doi.org/10.1038/hdy.2012.39>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Debes2021" class="csl-entry">
+<div id="ref-Debes2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Debes, Paul V., Monica F. Solberg, Ivar H. Matre, Lise Dyrhovden, and
-Kevin A. Glover. 2021. “Genetic Variation for Upper Thermal Tolerance
-Diminishes Within and Between Populations with Increasing Acclimation
-Temperature in Atlantic Salmon.” *Heredity* 127 (5): 455–66.
-<https://doi.org/10.1038/s41437-021-00469-y>.
+Debes, Paul V., Monica F. Solberg, Ivar H. Matre, Lise Dyrhovden, and Kevin A. Glover. 2021. “Genetic Variation for Upper Thermal Tolerance Diminishes Within and Between Populations with Increasing Acclimation Temperature in Atlantic Salmon.” *Heredity* 127 (5): 455–66. <https://doi.org/10.1038/s41437-021-00469-y>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Elliott2010" class="csl-entry">
+<div id="ref-Elliott2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Elliott, J. M., and J. A. Elliott. 2010. “Temperature Requirements of
-Atlantic Salmon Salmo salar, Brown Trout
-Salmo trutta and Arctic Charr
-Salvelinus alpinus: Predicting the Effects
-of Climate Change.” *Journal of Fish Biology* 77 (8): 1793–817.
-<https://doi.org/10.1111/j.1095-8649.2010.02762.x>.
+Elliott, J. M., and J. A. Elliott. 2010. “Temperature Requirements of Atlantic Salmon Salmo salar, Brown Trout Salmo trutta and Arctic Charr Salvelinus alpinus: Predicting the Effects of Climate Change.” *Journal of Fish Biology* 77 (8): 1793–817. <https://doi.org/10.1111/j.1095-8649.2010.02762.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Frankham2011" class="csl-entry">
+<div id="ref-Frankham2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Frankham, Richard, Jonathan D. Ballou, Mark D. B. Eldridge, et al. 2011.
-“Predicting the Probability of Outbreeding Depression.” *Conservation
-Biology* 25 (3): 465–75.
-<https://doi.org/10.1111/j.1523-1739.2011.01662.x>.
+Frankham, Richard, Jonathan D. Ballou, Mark D. B. Eldridge, et al. 2011. “Predicting the Probability of Outbreeding Depression.” *Conservation Biology* 25 (3): 465–75. <https://doi.org/10.1111/j.1523-1739.2011.01662.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Frost1965" class="csl-entry">
+<div id="ref-Frost1965" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Frost, Winifred E. 1965. “Breeding Habits of Windermere Charr,
-Salvelinus willughbii (Günther), and Their
-Bearing on Speciation of These Fish.” *Proceedings of the Royal Society
-of London. Series B, Biological Sciences* 163 (991): 232–84.
-<https://doi.org/10.1098/rspb.1965.0070>.
+Frost, Winifred E. 1965. “Breeding Habits of Windermere Charr, Salvelinus willughbii (Günther), and Their Bearing on Speciation of These Fish.” *Proceedings of the Royal Society of London. Series B, Biological Sciences* 163 (991): 232–84. <https://doi.org/10.1098/rspb.1965.0070>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Gharrett1999" class="csl-entry">
+<div id="ref-Gharrett1999" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Gharrett, A. J., W. W. Smoker, R. R. Reisenbichler, and S. G. Taylor.
-1999. “Outbreeding Depression in Hybrids Between Odd- and Even-Broodyear
-Pink Salmon.” *Aquaculture* 173 (1–4): 117–29.
-<https://doi.org/10.1016/S0044-8486(98)00480-3>.
+Gharrett, A. J., W. W. Smoker, R. R. Reisenbichler, and S. G. Taylor. 1999. “Outbreeding Depression in Hybrids Between Odd- and Even-Broodyear Pink Salmon.” *Aquaculture* 173 (1–4): 117–29. <https://doi.org/10.1016/S0044-8486(98)00480-3>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Houston2020" class="csl-entry">
+<div id="ref-Houston2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Houston, Ross D., Tim P. Bean, Daniel J. Macqueen, et al. 2020.
-“Harnessing Genomics to Fast-Track Genetic Improvement in Aquaculture.”
-*Nature Reviews Genetics* 21 (7): 389–409.
-<https://doi.org/10.1038/s41576-020-0227-y>.
+Houston, Ross D., Tim P. Bean, Daniel J. Macqueen, et al. 2020. “Harnessing Genomics to Fast-Track Genetic Improvement in Aquaculture.” *Nature Reviews Genetics* 21 (7): 389–409. <https://doi.org/10.1038/s41576-020-0227-y>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Hutchings1993" class="csl-entry">
+<div id="ref-Hutchings1993" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Hutchings, Jeffrey A. 1993. “Adaptive Life Histories Effected by
-Age-Specific Survival and Growth Rate.” *Ecology* 74 (3): 673–84.
-<https://doi.org/10.2307/1940795>.
+Hutchings, Jeffrey A. 1993. “Adaptive Life Histories Effected by Age-Specific Survival and Growth Rate.” *Ecology* 74 (3): 673–84. <https://doi.org/10.2307/1940795>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Jones2008" class="csl-entry">
+<div id="ref-Jones2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Jones, Ian D., Ian J. Winfield, and Fiona Carse. 2008. “Assessment of
-Long-Term Changes in Habitat Availability for Arctic Charr
-(Salvelinus alpinus) in a Temperate Lake
-Using Oxygen Profiles and Hydroacoustic Surveys.” *Freshwater Biology*
-53 (2): 393–402. <https://doi.org/10.1111/j.1365-2427.2007.01902.x>.
+Jones, Ian D., Ian J. Winfield, and Fiona Carse. 2008. “Assessment of Long-Term Changes in Habitat Availability for Arctic Charr (Salvelinus alpinus) in a Temperate Lake Using Oxygen Profiles and Hydroacoustic Surveys.” *Freshwater Biology* 53 (2): 393–402. <https://doi.org/10.1111/j.1365-2427.2007.01902.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Klemetsen2003" class="csl-entry">
+<div id="ref-Klemetsen2003" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Klemetsen, A., P.-A. Amundsen, J. B. Dempson, et al. 2003. “Atlantic
-Salmon Salmo salar L., Brown Trout
-Salmo trutta L. And Arctic Charr
-Salvelinus alpinus (L.): A Review of Aspects
-of Their Life Histories.” *Ecology of Freshwater Fish* 12 (1): 1–59.
-<https://doi.org/10.1034/j.1600-0633.2003.00010.x>.
+Klemetsen, A., P.-A. Amundsen, J. B. Dempson, et al. 2003. “Atlantic Salmon Salmo salar L., Brown Trout Salmo trutta L. And Arctic Charr Salvelinus alpinus (L.): A Review of Aspects of Their Life Histories.” *Ecology of Freshwater Fish* 12 (1): 1–59. <https://doi.org/10.1034/j.1600-0633.2003.00010.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Klemetsen2010" class="csl-entry">
+<div id="ref-Klemetsen2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Klemetsen, Anders. 2010. “The Charr Problem Revisited: Exceptional
-Phenotypic Plasticity Promotes Ecological Speciation in Postglacial
-Lakes.” *Freshwater Reviews* 3 (1): 49–74.
-<https://doi.org/10.1608/FRJ-3.1.3>.
+Klemetsen, Anders. 2010. “The Charr Problem Revisited: Exceptional Phenotypic Plasticity Promotes Ecological Speciation in Postglacial Lakes.” *Freshwater Reviews* 3 (1): 49–74. <https://doi.org/10.1608/FRJ-3.1.3>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Lee2013" class="csl-entry">
+<div id="ref-Lee2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Lee, Seungki, Yoshiko Iwasaki, Shinya Shikina, and Goro Yoshizaki. 2013.
-“Generation of Functional Eggs and Sperm from Cryopreserved Whole
-Testes.” *Proceedings of the National Academy of Sciences* 110 (5):
-1640–45. <https://doi.org/10.1073/pnas.1218468110>.
+Lee, Seungki, Yoshiko Iwasaki, Shinya Shikina, and Goro Yoshizaki. 2013. “Generation of Functional Eggs and Sperm from Cryopreserved Whole Testes.” *Proceedings of the National Academy of Sciences* 110 (5): 1640–45. <https://doi.org/10.1073/pnas.1218468110>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Maitland2007" class="csl-entry">
+<div id="ref-Maitland2007" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Maitland, Peter S., Ian J. Winfield, Ian D. McCarthy, and F. Igoe. 2007.
-“The Status of Arctic Charr Salvelinus
-alpinus in Britain and Ireland.” *Ecology of Freshwater Fish* 16
-(1): 6–19. <https://doi.org/10.1111/j.1600-0633.2006.00167.x>.
+Maitland, Peter S., Ian J. Winfield, Ian D. McCarthy, and F. Igoe. 2007. “The Status of Arctic Charr Salvelinus alpinus in Britain and Ireland.” *Ecology of Freshwater Fish* 16 (1): 6–19. <https://doi.org/10.1111/j.1600-0633.2006.00167.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Meuwissen2001" class="csl-entry">
+<div id="ref-Meuwissen2001" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Meuwissen, T. H. E., B. J. Hayes, and M. E. Goddard. 2001. “Prediction
-of Total Genetic Value Using Genome-Wide Dense Marker Maps.” *Genetics*
-157 (4): 1819–29. <https://doi.org/10.1093/genetics/157.4.1819>.
+Meuwissen, T. H. E., B. J. Hayes, and M. E. Goddard. 2001. “Prediction of Total Genetic Value Using Genome-Wide Dense Marker Maps.” *Genetics* 157 (4): 1819–29. <https://doi.org/10.1093/genetics/157.4.1819>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Munoz2015" class="csl-entry">
+<div id="ref-Munoz2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Muñoz, Nicolas J., Anthony P. Farrell, John W. Heath, and Bryan D. Neff.
-2015. “Adaptive Potential of a Pacific Salmon Challenged by Climate
-Change.” *Nature Climate Change* 5 (2): 163–66.
-<https://doi.org/10.1038/nclimate2473>.
+Muñoz, Nicolas J., Anthony P. Farrell, John W. Heath, and Bryan D. Neff. 2015. “Adaptive Potential of a Pacific Salmon Challenged by Climate Change.” *Nature Climate Change* 5 (2): 163–66. <https://doi.org/10.1038/nclimate2473>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-OReilly2015" class="csl-entry">
+<div id="ref-OReilly2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-O’Reilly, Catherine M., Sapna Sharma, Derek K.
-Gray, et al. 2015. “Rapid and Highly Variable Warming of Lake
-Surface Waters Around the Globe.” *Geophysical Research Letters* 42
-(24): 10773–81. <https://doi.org/10.1002/2015GL066235>.
+O’Reilly, Catherine M., Sapna Sharma, Derek K. Gray, et al. 2015. “Rapid and Highly Variable Warming of Lake Surface Waters Around the Globe.” *Geophysical Research Letters* 42 (24): 10773–81. <https://doi.org/10.1002/2015GL066235>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Okutsu2007" class="csl-entry">
+<div id="ref-Okutsu2007" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Okutsu, Tomoyuki, Shinya Shikina, Megumi Kanno, Yutaka Takeuchi, and
-Goro Yoshizaki. 2007. “Production of Trout Offspring from Triploid
-Salmon Parents.” *Science* 317 (5844): 1517.
-<https://doi.org/10.1126/science.1145626>.
+Okutsu, Tomoyuki, Shinya Shikina, Megumi Kanno, Yutaka Takeuchi, and Goro Yoshizaki. 2007. “Production of Trout Offspring from Triploid Salmon Parents.” *Science* 317 (5844): 1517. <https://doi.org/10.1126/science.1145626>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Perry2005" class="csl-entry">
+<div id="ref-Perry2005" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Perry, G. M. L., C. M. Martyniuk, M. M. Ferguson, and R. G. Danzmann.
-2005. “Genetic Parameters for Upper Thermal Tolerance and Growth-Related
-Traits in Rainbow Trout (Oncorhynchus
-mykiss).” *Aquaculture* 250 (1–2): 120–28.
-<https://doi.org/10.1016/j.aquaculture.2005.04.042>.
+Perry, G. M. L., C. M. Martyniuk, M. M. Ferguson, and R. G. Danzmann. 2005. “Genetic Parameters for Upper Thermal Tolerance and Growth-Related Traits in Rainbow Trout (Oncorhynchus mykiss).” *Aquaculture* 250 (1–2): 120–28. <https://doi.org/10.1016/j.aquaculture.2005.04.042>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RymanLaikre1991" class="csl-entry">
+<div id="ref-RymanLaikre1991" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ryman, Nils, and Linda Laikre. 1991. “Effects of Supportive Breeding on
-the Genetically Effective Population Size.” *Conservation Biology* 5
-(3): 325–29. <https://doi.org/10.1111/j.1523-1739.1991.tb00144.x>.
+Ryman, Nils, and Linda Laikre. 1991. “Effects of Supportive Breeding on the Genetically Effective Population Size.” *Conservation Biology* 5 (3): 325–29. <https://doi.org/10.1111/j.1523-1739.1991.tb00144.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Sgro2011" class="csl-entry">
+<div id="ref-Sgro2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Sgrò, Carla M., Andrew J. Lowe, and Ary A. Hoffmann. 2011. “Building
-Evolutionary Resilience for Conserving Biodiversity Under Climate
-Change.” *Evolutionary Applications* 4 (2): 326–37.
-<https://doi.org/10.1111/j.1752-4571.2010.00157.x>.
+Sgrò, Carla M., Andrew J. Lowe, and Ary A. Hoffmann. 2011. “Building Evolutionary Resilience for Conserving Biodiversity Under Climate Change.” *Evolutionary Applications* 4 (2): 326–37. <https://doi.org/10.1111/j.1752-4571.2010.00157.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Somorjai2003" class="csl-entry">
+<div id="ref-Somorjai2003" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Somorjai, I. M. L., R. G. Danzmann, and M. M. Ferguson. 2003.
-“Distribution of Temperature Tolerance Quantitative Trait Loci in Arctic
-Charr (Salvelinus alpinus) and Inferred
-Homologies in Rainbow Trout (Oncorhynchus
-mykiss).” *Genetics* 165 (3): 1443–56.
-<https://doi.org/10.1093/genetics/165.3.1443>.
+Somorjai, I. M. L., R. G. Danzmann, and M. M. Ferguson. 2003. “Distribution of Temperature Tolerance Quantitative Trait Loci in Arctic Charr (Salvelinus alpinus) and Inferred Homologies in Rainbow Trout (Oncorhynchus mykiss).” *Genetics* 165 (3): 1443–56. <https://doi.org/10.1093/genetics/165.3.1443>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Takeuchi2004" class="csl-entry">
+<div id="ref-Takeuchi2004" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Takeuchi, Yutaka, Goro Yoshizaki, and Toshio Takeuchi. 2004.
-“Biotechnology: Surrogate Broodstock Produces Salmonids.” *Nature* 430
-(7000): 629–30. <https://doi.org/10.1038/430629a>.
+Takeuchi, Yutaka, Goro Yoshizaki, and Toshio Takeuchi. 2004. “Biotechnology: Surrogate Broodstock Produces Salmonids.” *Nature* 430 (7000): 629–30. <https://doi.org/10.1038/430629a>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Ulvan2011" class="csl-entry">
+<div id="ref-Ulvan2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ulvan, Eva M., Anders G. Finstad, Ola Ugedal, and Ole Kristian Berg.
-2011. “Direct and Indirect Climatic Drivers of Biotic Interactions:
-Ice-Cover and Carbon Runoff Shaping Arctic Char
-Salvelinus alpinus and Brown Trout
-Salmo trutta Competitive Asymmetries.”
-*Oecologia* 168 (1): 277–87.
-<https://doi.org/10.1007/s00442-011-2074-1>.
+Ulvan, Eva M., Anders G. Finstad, Ola Ugedal, and Ole Kristian Berg. 2011. “Direct and Indirect Climatic Drivers of Biotic Interactions: Ice-Cover and Carbon Runoff Shaping Arctic Char Salvelinus alpinus and Brown Trout Salmo trutta Competitive Asymmetries.” *Oecologia* 168 (1): 277–87. <https://doi.org/10.1007/s00442-011-2074-1>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Whiteley2015" class="csl-entry">
+<div id="ref-Whiteley2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Whiteley, Andrew R., Sarah W. Fitzpatrick, W. Chris Funk, and David A.
-Tallmon. 2015. “Genetic Rescue to the Rescue.” *Trends in Ecology &
-Evolution* 30 (1): 42–49. <https://doi.org/10.1016/j.tree.2014.10.009>.
+Whiteley, Andrew R., Sarah W. Fitzpatrick, W. Chris Funk, and David A. Tallmon. 2015. “Genetic Rescue to the Rescue.” *Trends in Ecology & Evolution* 30 (1): 42–49. <https://doi.org/10.1016/j.tree.2014.10.009>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Winfield2008" class="csl-entry">
+<div id="ref-Winfield2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Winfield, Ian J., Janice M. Fletcher, and J. Ben James. 2008. “The
-Arctic Charr (Salvelinus alpinus)
-Populations of Windermere, U.K.: Population Trends Associated with
-Eutrophication, Climate Change and Increased Abundance of Roach
-(Rutilus rutilus).” *Environmental Biology
-of Fishes* 83 (1): 25–35. <https://doi.org/10.1007/s10641-007-9235-4>.
+Winfield, Ian J., Janice M. Fletcher, and J. Ben James. 2008. “The Arctic Charr (Salvelinus alpinus) Populations of Windermere, U.K.: Population Trends Associated with Eutrophication, Climate Change and Increased Abundance of Roach (Rutilus rutilus).” *Environmental Biology of Fishes* 83 (1): 25–35. <https://doi.org/10.1007/s10641-007-9235-4>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Winfield2010" class="csl-entry">
+<div id="ref-Winfield2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Winfield, Ian J., Jon Hateley, Janice M. Fletcher, J. Ben James, Colin
-W. Bean, and Peter Clabburn. 2010. “Population Trends of Arctic Charr
-(Salvelinus alpinus) in the UK: Assessing
-the Evidence for a Widespread Decline in Response to Climate Change.”
-*Hydrobiologia* 650 (1): 55–65.
-<https://doi.org/10.1007/s10750-009-0078-1>.
+Winfield, Ian J., Jon Hateley, Janice M. Fletcher, J. Ben James, Colin W. Bean, and Peter Clabburn. 2010. “Population Trends of Arctic Charr (Salvelinus alpinus) in the UK: Assessing the Evidence for a Widespread Decline in Response to Climate Change.” *Hydrobiologia* 650 (1): 55–65. <https://doi.org/10.1007/s10750-009-0078-1>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Yoshizaki2019" class="csl-entry">
+<div id="ref-Yoshizaki2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Yoshizaki, Goro, and Ryosuke Yazawa. 2019. “Application of Surrogate
-Broodstock Technology in Aquaculture.” *Fisheries Science* 85 (3):
-429–37. <https://doi.org/10.1007/s12562-019-01299-y>.
+Yoshizaki, Goro, and Ryosuke Yazawa. 2019. “Application of Surrogate Broodstock Technology in Aquaculture.” *Fisheries Science* 85 (3): 429–37. <https://doi.org/10.1007/s12562-019-01299-y>.
 
 ```@raw html
 </div>

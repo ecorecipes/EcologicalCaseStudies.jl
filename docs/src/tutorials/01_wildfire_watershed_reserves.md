@@ -62,8 +62,7 @@ vortex.
 Watershed managers therefore face a coupled physical, biological, and
 economic decision problem. Protecting salmonid refugia requires
 prioritising compact, fire-resilient reserve portfolios via exact
-integer linear programming (Margules and Pressey 2000; Beyer et al.
-2016) while procuring strategic fuel breaks and prescribed-thinning
+integer linear programming (Margules and Pressey 2000; Beyer et al. 2016) while procuring strategic fuel breaks and prescribed-thinning
 easements from private forest landowners whose private opportunity costs
 are hidden (Latacz-Lohmann and Van der Hamsvoort 1997; Stoneham et al.
 2003; Ferraro 2008). In this vignette we execute the complete
@@ -541,252 +540,194 @@ png_figure(fig3)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Anderson1982" class="csl-entry">
+<div id="ref-Anderson1982" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Anderson, Hal E. 1982. *Aids to Determining Fuel Models for Estimating
-Fire Behavior*. General Technical Report INT-122. USDA Forest Service,
-Intermountain Forest; Range Experiment Station.
-<https://doi.org/10.2737/INT-GTR-122>.
+Anderson, Hal E. 1982. *Aids to Determining Fuel Models for Estimating Fire Behavior*. General Technical Report INT-122. USDA Forest Service, Intermountain Forest; Range Experiment Station. <https://doi.org/10.2737/INT-GTR-122>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Beyer2016" class="csl-entry">
+<div id="ref-Beyer2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Beyer, Hawthorne L., Yann Dujardin, Matthew E. Watts, and Hugh P.
-Possingham. 2016. “Solving Conservation Planning Problems with Integer
-Linear Programming.” *Ecological Modelling* 328: 14–22.
-<https://doi.org/10.1016/j.ecolmodel.2016.02.005>.
+Beyer, Hawthorne L., Yann Dujardin, Matthew E. Watts, and Hugh P. Possingham. 2016. “Solving Conservation Planning Problems with Integer Linear Programming.” *Ecological Modelling* 328: 14–22. <https://doi.org/10.1016/j.ecolmodel.2016.02.005>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Dunham2003" class="csl-entry">
+<div id="ref-Dunham2003" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Dunham, Jason B., Bruce E. Rieman, and Gabriel J. Chandler. 2003.
-“Effects of Fire on Fish Populations: Landscape Perspectives on
-Persistence of Native Fishes and Nonnative Fish Invasions.” *Forest
-Ecology and Management* 178 (1–2): 183–96.
-<https://doi.org/10.1016/S0378-1127(03)00061-6>.
+Dunham, Jason B., Bruce E. Rieman, and Gabriel J. Chandler. 2003. “Effects of Fire on Fish Populations: Landscape Perspectives on Persistence of Native Fishes and Nonnative Fish Invasions.” *Forest Ecology and Management* 178 (1–2): 183–96. <https://doi.org/10.1016/S0378-1127(03)00061-6>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Ferraro2008" class="csl-entry">
+<div id="ref-Ferraro2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ferraro, Paul J. 2008. “Asymmetric Information and Contract Design for
-Payments for Environmental Services.” *Ecological Economics* 65 (4):
-810–21. <https://doi.org/10.1016/j.ecolecon.2007.07.029>.
+Ferraro, Paul J. 2008. “Asymmetric Information and Contract Design for Payments for Environmental Services.” *Ecological Economics* 65 (4): 810–21. <https://doi.org/10.1016/j.ecolecon.2007.07.029>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Frankham2014" class="csl-entry">
+<div id="ref-Frankham2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Frankham, Richard, Corey J. A. Bradshaw, and Barry W. Brook. 2014.
-“Genetics in Conservation Management: Revised Recommendations for the
-50/500 Rules, Red List Criteria and Population Viability Analyses.”
-*Biological Conservation* 170: 56–63.
-<https://doi.org/10.1016/j.biocon.2013.12.036>.
+Frankham, Richard, Corey J. A. Bradshaw, and Barry W. Brook. 2014. “Genetics in Conservation Management: Revised Recommendations for the 50/500 Rules, Red List Criteria and Population Viability Analyses.” *Biological Conservation* 170: 56–63. <https://doi.org/10.1016/j.biocon.2013.12.036>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-LataczLohmann1997" class="csl-entry">
+<div id="ref-LataczLohmann1997" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Latacz-Lohmann, Uwe, and Carel Van der Hamsvoort. 1997. “Auctioning
-Conservation Contracts: A Theoretical Analysis and an Application.”
-*American Journal of Agricultural Economics* 79 (2): 407–18.
-<https://doi.org/10.2307/1244139>.
+Latacz-Lohmann, Uwe, and Carel Van der Hamsvoort. 1997. “Auctioning Conservation Contracts: A Theoretical Analysis and an Application.” *American Journal of Agricultural Economics* 79 (2): 407–18. <https://doi.org/10.2307/1244139>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-MargulesPressey2000" class="csl-entry">
+<div id="ref-MargulesPressey2000" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Margules, C. R., and R. L. Pressey. 2000. “Systematic Conservation
-Planning.” *Nature* 405 (6783): 243–53.
-<https://doi.org/10.1038/35012251>.
+Margules, C. R., and R. L. Pressey. 2000. “Systematic Conservation Planning.” *Nature* 405 (6783): 243–53. <https://doi.org/10.1038/35012251>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-McRae2008" class="csl-entry">
+<div id="ref-McRae2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-McRae, Brad H., Brett G. Dickson, Timothy H. Keitt, and Viral B. Shah.
-2008. “Using Circuit Theory to Model Connectivity in Ecology, Evolution,
-and Conservation.” *Ecology* 89 (10): 2712–24.
-<https://doi.org/10.1890/07-1861.1>.
+McRae, Brad H., Brett G. Dickson, Timothy H. Keitt, and Viral B. Shah. 2008. “Using Circuit Theory to Model Connectivity in Ecology, Evolution, and Conservation.” *Ecology* 89 (10): 2712–24. <https://doi.org/10.1890/07-1861.1>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-MoodyMartin2001a" class="csl-entry">
+<div id="ref-MoodyMartin2001a" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Moody, John A., and Deborah A. Martin. 2001a. “Initial Hydrologic and
-Geomorphic Response Following a Wildfire in the Colorado Front Range.”
-*Earth Surface Processes and Landforms* 26 (10): 1049–70.
-<https://doi.org/10.1002/esp.253>.
+Moody, John A., and Deborah A. Martin. 2001a. “Initial Hydrologic and Geomorphic Response Following a Wildfire in the Colorado Front Range.” *Earth Surface Processes and Landforms* 26 (10): 1049–70. <https://doi.org/10.1002/esp.253>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-MoodyMartin2001b" class="csl-entry">
+<div id="ref-MoodyMartin2001b" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Moody, John A., and Deborah A. Martin. 2001b. “Post-Fire, Rainfall
-Intensity–Peak Discharge Relations for Three Mountainous Watersheds in
-the Western USA.” *Hydrological Processes* 15 (15): 2981–93.
-<https://doi.org/10.1002/hyp.386>.
+Moody, John A., and Deborah A. Martin. 2001b. “Post-Fire, Rainfall Intensity–Peak Discharge Relations for Three Mountainous Watersheds in the Western USA.” *Hydrological Processes* 15 (15): 2981–93. <https://doi.org/10.1002/hyp.386>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-MoodyMartin2009" class="csl-entry">
+<div id="ref-MoodyMartin2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Moody, John A., and Deborah A. Martin. 2009. “Synthesis of Sediment
-Yields After Wildland Fire in Different Rainfall Regimes in the Western
-United States.” *International Journal of Wildland Fire* 18 (1): 96–115.
-<https://doi.org/10.1071/WF07162>.
+Moody, John A., and Deborah A. Martin. 2009. “Synthesis of Sediment Yields After Wildland Fire in Different Rainfall Regimes in the Western United States.” *International Journal of Wildland Fire* 18 (1): 96–115. <https://doi.org/10.1071/WF07162>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-OGrady2006" class="csl-entry">
+<div id="ref-OGrady2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-O’Grady, Julian J., Barry W. Brook, David H. Reed, Jonathan D. Ballou,
-David W. Tonkyn, and Richard Frankham. 2006. “Realistic Levels of
-Inbreeding Depression Strongly Affect Extinction Risk in Wild
-Populations.” *Biological Conservation* 133 (1): 42–51.
-<https://doi.org/10.1016/j.biocon.2006.05.016>.
+O’Grady, Julian J., Barry W. Brook, David H. Reed, Jonathan D. Ballou, David W. Tonkyn, and Richard Frankham. 2006. “Realistic Levels of Inbreeding Depression Strongly Affect Extinction Risk in Wild Populations.” *Biological Conservation* 133 (1): 42–51. <https://doi.org/10.1016/j.biocon.2006.05.016>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-PalstraFraser2012" class="csl-entry">
+<div id="ref-PalstraFraser2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Palstra, Friso P., and Dylan J. Fraser. 2012. “Effective/Census
-Population Size Ratio Estimation: A Compendium and Appraisal.” *Ecology
-and Evolution* 2 (9): 2357–65. <https://doi.org/10.1002/ece3.329>.
+Palstra, Friso P., and Dylan J. Fraser. 2012. “Effective/Census Population Size Ratio Estimation: A Compendium and Appraisal.” *Ecology and Evolution* 2 (9): 2357–65. <https://doi.org/10.1002/ece3.329>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Rothermel1972" class="csl-entry">
+<div id="ref-Rothermel1972" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Rothermel, Richard C. 1972. *A Mathematical Model for Predicting Fire
-Spread in Wildland Fuels*. Research Paper INT-115. USDA Forest Service,
-Intermountain Forest; Range Experiment Station.
+Rothermel, Richard C. 1972. *A Mathematical Model for Predicting Fire Spread in Wildland Fuels*. Research Paper INT-115. USDA Forest Service, Intermountain Forest; Range Experiment Station.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-SauraPascualHortal2007" class="csl-entry">
+<div id="ref-SauraPascualHortal2007" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Saura, Santiago, and Lucía Pascual-Hortal. 2007. “A New Habitat
-Availability Index to Integrate Connectivity in Landscape Conservation
-Planning: Comparison with Existing Indices and Application to a Case
-Study.” *Landscape and Urban Planning* 83 (2–3): 91–103.
-<https://doi.org/10.1016/j.landurbplan.2007.03.005>.
+Saura, Santiago, and Lucía Pascual-Hortal. 2007. “A New Habitat Availability Index to Integrate Connectivity in Landscape Conservation Planning: Comparison with Existing Indices and Application to a Case Study.” *Landscape and Urban Planning* 83 (2–3): 91–103. <https://doi.org/10.1016/j.landurbplan.2007.03.005>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-ScottBurgan2005" class="csl-entry">
+<div id="ref-ScottBurgan2005" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Scott, Joe H., and Robert E. Burgan. 2005. *Standard Fire Behavior Fuel
-Models: A Comprehensive Set for Use with Rothermel’s Surface Fire Spread
-Model*. General Technical Report RMRS-GTR-153. USDA Forest Service,
-Rocky Mountain Research Station. <https://doi.org/10.2737/RMRS-GTR-153>.
+Scott, Joe H., and Robert E. Burgan. 2005. *Standard Fire Behavior Fuel Models: A Comprehensive Set for Use with Rothermel’s Surface Fire Spread Model*. General Technical Report RMRS-GTR-153. USDA Forest Service, Rocky Mountain Research Station. <https://doi.org/10.2737/RMRS-GTR-153>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Soulis2018" class="csl-entry">
+<div id="ref-Soulis2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Soulis, Konstantinos X. 2018. “Estimation of SCS Curve Number Variation
-Following Forest Fires.” *Hydrological Sciences Journal* 63 (9):
-1332–46. <https://doi.org/10.1080/02626667.2018.1501482>.
+Soulis, Konstantinos X. 2018. “Estimation of SCS Curve Number Variation Following Forest Fires.” *Hydrological Sciences Journal* 63 (9): 1332–46. <https://doi.org/10.1080/02626667.2018.1501482>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-SpringerHawkins2005" class="csl-entry">
+<div id="ref-SpringerHawkins2005" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Springer, Everett P., and Richard H. Hawkins. 2005. “Curve Number and
-Peakflow Responses Following the Cerro Grande Fire on a Small
-Watershed.” *Proceedings of the 2005 Watershed Management Conference:
-Managing Watersheds for Human and Natural Impacts* (Reston, VA), 459–70.
-<https://doi.org/10.1061/40794(179)41>.
+Springer, Everett P., and Richard H. Hawkins. 2005. “Curve Number and Peakflow Responses Following the Cerro Grande Fire on a Small Watershed.” *Proceedings of the 2005 Watershed Management Conference: Managing Watersheds for Human and Natural Impacts* (Reston, VA), 459–70. <https://doi.org/10.1061/40794(179)41>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Stoneham2003" class="csl-entry">
+<div id="ref-Stoneham2003" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Stoneham, Gary, Vivek Chaudhri, Arthur Ha, and Loris Strappazzon. 2003.
-“Auctions for Conservation Contracts: An Empirical Examination of
-Victoria’s BushTender Trial.” *Australian Journal of Agricultural and
-Resource Economics* 47 (4): 477–500.
-<https://doi.org/10.1111/j.1467-8489.2003.t01-1-00224.x>.
+Stoneham, Gary, Vivek Chaudhri, Arthur Ha, and Loris Strappazzon. 2003. “Auctions for Conservation Contracts: An Empirical Examination of Victoria’s BushTender Trial.” *Australian Journal of Agricultural and Resource Economics* 47 (4): 477–500. <https://doi.org/10.1111/j.1467-8489.2003.t01-1-00224.x>.
 
 ```@raw html
 </div>
