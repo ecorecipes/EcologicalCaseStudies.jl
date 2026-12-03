@@ -271,6 +271,7 @@ function futuremoss_peatlands_spec()::CaseStudySpec
             :DynamicalResilience,
             :EffectivePopulationSize,
             :ConservationPlanning,
+            :ExpertElicitation,
             :DecisionAnalysis,
         ],
         [:CategoricalEcology],
@@ -1254,6 +1255,10 @@ function run_futuremoss_peatlands(; seed::Integer = 2026, kwargs...)::CaseStudyR
         robust_evpi = rob_evpi,
     )
 
+    # Stage 7: IDEA Expert Workshop -> PERT/Metalog -> 2D Monte Carlo (mc2d)
+    #          -> Decoupled V/U Tornado & Continuous Epistemic EVPPI
+    stage_elicitation_mc2d = _run_futuremoss_idea_mc2d(sc, rewet_base_gain, Int(seed))
+
     metrics = Dict{Symbol, Float64}(
         :aoo_baseline => rm.current.aoo,
         :aoo_warming => rm.future.aoo,
@@ -1293,7 +1298,18 @@ function run_futuremoss_peatlands(; seed::Integer = 2026, kwargs...)::CaseStudyR
         :audit_shadow_cost_mixed => resilience_audit.shadow_cost_mixed,
         :audit_shadow_cost_pure => resilience_audit.shadow_cost_pure,
         :audit_proxy_deficiency =>
-            resilience_audit.proxy_channels[1].blackwell_deficiency
+            resilience_audit.proxy_channels[1].blackwell_deficiency,
+        :idea_cooke_h2_median => stage_elicitation_mc2d.h2_cooke_median,
+        :idea_cooke_plug_median => stage_elicitation_mc2d.plug_cooke_median,
+        :idea_cooke_cross_median => stage_elicitation_mc2d.cross_cooke_median,
+        :mc2d_p_low_persist_rewet_median =>
+            stage_elicitation_mc2d.prob_low_rewet.median,
+        :mc2d_p_low_persist_cross_median =>
+            stage_elicitation_mc2d.prob_low_cross.median,
+        :mc2d_evpi_sub => stage_elicitation_mc2d.evpi_sub,
+        :mc2d_evppi_h2 => stage_elicitation_mc2d.evppi_h2,
+        :mc2d_evppi_plug => stage_elicitation_mc2d.evppi_plug,
+        :mc2d_evppi_cross => stage_elicitation_mc2d.evppi_cross
     )
 
     voi_summary = Dict{Symbol, Float64}(
@@ -1307,7 +1323,11 @@ function run_futuremoss_peatlands(; seed::Integer = 2026, kwargs...)::CaseStudyR
         :evsi_governance_dialogue => Float64(val_evsi_gov),
         :enbs_governance_dialogue => Float64(val_enbs_gov),
         :robust_evpi_lower => Float64(rob_evpi.lower),
-        :robust_evpi_upper => Float64(rob_evpi.upper)
+        :robust_evpi_upper => Float64(rob_evpi.upper),
+        :mc2d_epistemic_evpi_sub => stage_elicitation_mc2d.evpi_sub,
+        :mc2d_epistemic_evppi_h2 => stage_elicitation_mc2d.evppi_h2,
+        :mc2d_epistemic_evppi_plug => stage_elicitation_mc2d.evppi_plug,
+        :mc2d_epistemic_evppi_cross => stage_elicitation_mc2d.evppi_cross
     )
 
     stages = (
@@ -1319,6 +1339,7 @@ function run_futuremoss_peatlands(; seed::Integer = 2026, kwargs...)::CaseStudyR
         planning = planning_stage,
         decision = decision_stage,
         resilience_audit = resilience_audit,
+        elicitation_mc2d = stage_elicitation_mc2d,
     )
 
     return CaseStudyResult(
@@ -1327,5 +1348,355 @@ function run_futuremoss_peatlands(; seed::Integer = 2026, kwargs...)::CaseStudyR
         metrics,
         stages,
         voi_summary
+    )
+end
+
+function _futuremoss_mc2d_carpet_persist(
+        drought_idx::Float64, wtd_cm::Float64,
+        tol_bonus::Float64, plug_surv::Float64
+    )::Float64
+    # Smooth surrogate of bistable Sphagnum carpet moisture persistence (> 12 g H2O / g DM;
+    # Keane2025b) under correlated inter-annual drought anomaly and water-table drawdown.
+    stress = 1.15 * drought_idx + 0.022 * max(0.0, wtd_cm - 10.0) - tol_bonus
+    base_p = 1.0 / (1.0 + exp(6.5 * (stress - 0.56)))
+    return clamp(base_p * (0.35 + 0.65 * plug_surv), 0.02, 0.99)
+end
+
+function _run_futuremoss_idea_mc2d(sc, rewet_base_gain::Float64, seed::Int)
+    # 1. Two-round IDEA expert workshop across 4 empirical UK peatland calibration seeds
+    #    and 3 epistemic FutureMoss biological knowledge gaps (Hemming et al. 2018).
+    questions = ExpertElicitation.ElicitationQuestion[
+        ExpertElicitation.ElicitationQuestion(
+            :seed_wtd_ghg_slope,
+            "Net GHG reduction per 10 cm rise in effective peatland water table (Evans 2021)";
+            units = "t CO2e/ha/yr/10cm", lower = 0.5, upper = 8.0,
+            target_confidence = 0.8, is_seed = true, realization = 3.0
+        ),
+        ExpertElicitation.ElicitationQuestion(
+            :seed_moisture_thresh,
+            "Critical biomass moisture threshold for S. palustre recovery (Keane 2025b)";
+            units = "g H2O/g DM", lower = 5.0, upper = 25.0,
+            target_confidence = 0.8, is_seed = true, realization = 12.0
+        ),
+        ExpertElicitation.ElicitationQuestion(
+            :seed_cellwall_hummock,
+            "Bulk cell-wall elastic modulus of hummock Sphagnum (Hajek & Beckett 2008)";
+            units = "MPa", lower = 120.0, upper = 500.0,
+            target_confidence = 0.8, is_seed = true, realization = 355.0
+        ),
+        ExpertElicitation.ElicitationQuestion(
+            :seed_catotelm_input,
+            "Annual organic matter entering anaerobic catotelm (Clymo 1984)";
+            units = "g/m^2/yr", lower = 10.0, upper = 140.0,
+            target_confidence = 0.8, is_seed = true, realization = 50.0
+        ),
+        ExpertElicitation.ElicitationQuestion(
+            :within_species_drought_h2,
+            "Within-species narrow-sense heritability (h^2) of UK Sphagnum drought tolerance (Turetsky 2025)";
+            units = "dimensionless", lower = 0.02, upper = 0.6,
+            target_confidence = 0.8, is_seed = false
+        ),
+        ExpertElicitation.ElicitationQuestion(
+            :plug_longterm_drought_survival,
+            "Multi-year survival of micropropagated plugs under recurrent UK heatwaves (Caporn 2018)";
+            units = "probability", lower = 0.15, upper = 0.9,
+            target_confidence = 0.8, is_seed = false
+        ),
+        ExpertElicitation.ElicitationQuestion(
+            :sporophyte_crossing_feasibility,
+            "Feasibility of controlled Sphagnum sexual crossing under drying summers (Sundberg 2002)";
+            units = "probability", lower = 0.05, upper = 0.65,
+            target_confidence = 0.8, is_seed = false
+        ),
+    ]
+    experts = ExpertElicitation.ExpertProfile[
+        ExpertElicitation.ExpertProfile(:e1_bryophyte_gen; domain = "Bryophyte evolutionary genetics"),
+        ExpertElicitation.ExpertProfile(:e2_peat_hydro; domain = "UK blanket-bog hydrology & carbon"),
+        ExpertElicitation.ExpertProfile(:e3_sphag_phys; domain = "Sphagnum drought ecophysiology"),
+        ExpertElicitation.ExpertProfile(:e4_restor_prac; domain = "Upland peatland restoration practice"),
+        ExpertElicitation.ExpertProfile(:e5_comm_grower; domain = "Commercial micropropagation nursery"),
+    ]
+    ws = ExpertElicitation.ElicitationWorkshop(
+        "FutureMoss UK Peatland Sphagnum Knowledge-Gap IDEA Workshop",
+        questions; experts = experts, protocol = :IDEA
+    )
+
+    seed_rows = [
+        (:e1_bryophyte_gen, :seed_wtd_ghg_slope, 2.2, 4.1, 3.1, 0.8),
+        (:e1_bryophyte_gen, :seed_moisture_thresh, 9.5, 15.0, 12.2, 0.8),
+        (:e1_bryophyte_gen, :seed_cellwall_hummock, 290.0, 410.0, 350.0, 0.8),
+        (:e1_bryophyte_gen, :seed_catotelm_input, 32.0, 72.0, 49.0, 0.8),
+        (:e2_peat_hydro, :seed_wtd_ghg_slope, 2.4, 3.9, 3.0, 0.8),
+        (:e2_peat_hydro, :seed_moisture_thresh, 9.0, 16.0, 11.8, 0.8),
+        (:e2_peat_hydro, :seed_cellwall_hummock, 280.0, 420.0, 360.0, 0.8),
+        (:e2_peat_hydro, :seed_catotelm_input, 35.0, 68.0, 52.0, 0.8),
+        (:e3_sphag_phys, :seed_wtd_ghg_slope, 1.8, 4.8, 3.3, 0.8),
+        (:e3_sphag_phys, :seed_moisture_thresh, 10.0, 14.5, 12.1, 0.8),
+        (:e3_sphag_phys, :seed_cellwall_hummock, 310.0, 395.0, 355.0, 0.8),
+        (:e3_sphag_phys, :seed_catotelm_input, 25.0, 85.0, 54.0, 0.8),
+        (:e4_restor_prac, :seed_wtd_ghg_slope, 1.5, 5.2, 2.9, 0.8),
+        (:e4_restor_prac, :seed_moisture_thresh, 8.0, 18.0, 13.0, 0.8),
+        (:e4_restor_prac, :seed_cellwall_hummock, 240.0, 450.0, 340.0, 0.8),
+        (:e4_restor_prac, :seed_catotelm_input, 20.0, 95.0, 48.0, 0.8),
+        (:e5_comm_grower, :seed_wtd_ghg_slope, 4.5, 6.2, 5.4, 0.85),
+        (:e5_comm_grower, :seed_moisture_thresh, 15.5, 19.5, 17.5, 0.85),
+        (:e5_comm_grower, :seed_cellwall_hummock, 180.0, 250.0, 215.0, 0.85),
+        (:e5_comm_grower, :seed_catotelm_input, 80.0, 115.0, 96.0, 0.85),
+    ]
+    for (ex, qid, lo, hi, best, conf) in seed_rows
+        for rnd in (1, 2)
+            ExpertElicitation.record_response!(
+                ws,
+                ExpertElicitation.IDEAEstimate(
+                    lo, hi, best, conf; expert = ex, round = rnd, variable = qid
+                )
+            )
+        end
+    end
+
+    r1_targets = [
+        (:e1_bryophyte_gen, :within_species_drought_h2, 0.06, 0.44, 0.22, 0.8),
+        (:e2_peat_hydro, :within_species_drought_h2, 0.08, 0.48, 0.25, 0.8),
+        (:e3_sphag_phys, :within_species_drought_h2, 0.1, 0.5, 0.28, 0.8),
+        (:e4_restor_prac, :within_species_drought_h2, 0.05, 0.42, 0.2, 0.8),
+        (:e5_comm_grower, :within_species_drought_h2, 0.36, 0.56, 0.46, 0.85),
+        (:e1_bryophyte_gen, :plug_longterm_drought_survival, 0.28, 0.76, 0.52, 0.8),
+        (:e2_peat_hydro, :plug_longterm_drought_survival, 0.24, 0.74, 0.48, 0.8),
+        (:e3_sphag_phys, :plug_longterm_drought_survival, 0.3, 0.78, 0.55, 0.8),
+        (:e4_restor_prac, :plug_longterm_drought_survival, 0.22, 0.72, 0.45, 0.8),
+        (:e5_comm_grower, :plug_longterm_drought_survival, 0.68, 0.88, 0.8, 0.85),
+        (:e1_bryophyte_gen, :sporophyte_crossing_feasibility, 0.1, 0.48, 0.26, 0.8),
+        (:e2_peat_hydro, :sporophyte_crossing_feasibility, 0.12, 0.5, 0.28, 0.8),
+        (:e3_sphag_phys, :sporophyte_crossing_feasibility, 0.08, 0.46, 0.24, 0.8),
+        (:e4_restor_prac, :sporophyte_crossing_feasibility, 0.14, 0.52, 0.3, 0.8),
+        (:e5_comm_grower, :sporophyte_crossing_feasibility, 0.42, 0.62, 0.52, 0.85),
+    ]
+    for (ex, qid, lo, hi, best, conf) in r1_targets
+        ExpertElicitation.record_response!(
+            ws,
+            ExpertElicitation.IDEAEstimate(
+                lo, hi, best, conf; expert = ex, round = 1, variable = qid
+            )
+        )
+    end
+
+    r2_targets = [
+        (:e1_bryophyte_gen, :within_species_drought_h2, 0.07, 0.43, 0.23, 0.8),
+        (:e2_peat_hydro, :within_species_drought_h2, 0.09, 0.46, 0.25, 0.8),
+        (:e3_sphag_phys, :within_species_drought_h2, 0.1, 0.47, 0.27, 0.8),
+        (:e4_restor_prac, :within_species_drought_h2, 0.06, 0.41, 0.22, 0.8),
+        (:e5_comm_grower, :within_species_drought_h2, 0.3, 0.52, 0.41, 0.85),
+        (:e1_bryophyte_gen, :plug_longterm_drought_survival, 0.29, 0.75, 0.53, 0.8),
+        (:e2_peat_hydro, :plug_longterm_drought_survival, 0.26, 0.72, 0.5, 0.8),
+        (:e3_sphag_phys, :plug_longterm_drought_survival, 0.31, 0.76, 0.55, 0.8),
+        (:e4_restor_prac, :plug_longterm_drought_survival, 0.25, 0.71, 0.48, 0.8),
+        (:e5_comm_grower, :plug_longterm_drought_survival, 0.58, 0.84, 0.72, 0.85),
+        (:e1_bryophyte_gen, :sporophyte_crossing_feasibility, 0.11, 0.47, 0.27, 0.8),
+        (:e2_peat_hydro, :sporophyte_crossing_feasibility, 0.12, 0.49, 0.28, 0.8),
+        (:e3_sphag_phys, :sporophyte_crossing_feasibility, 0.09, 0.45, 0.25, 0.8),
+        (:e4_restor_prac, :sporophyte_crossing_feasibility, 0.13, 0.5, 0.29, 0.8),
+        (:e5_comm_grower, :sporophyte_crossing_feasibility, 0.35, 0.58, 0.46, 0.85),
+    ]
+    for (ex, qid, lo, hi, best, conf) in r2_targets
+        ExpertElicitation.record_response!(
+            ws,
+            ExpertElicitation.IDEAEstimate(
+                lo, hi, best, conf; expert = ex, round = 2, variable = qid
+            )
+        )
+    end
+
+    feedback_h2_r1 = ExpertElicitation.facilitator_feedback_report(
+        ws, :within_species_drought_h2; round = 1
+    )
+    scorecard = ExpertElicitation.score_idea_panel(ws; round = 2)
+    tc_h2 = scorecard.target_comparisons[1]
+    tc_plug = scorecard.target_comparisons[2]
+    tc_cross = scorecard.target_comparisons[3]
+
+    # 2. Quantile-anchored bounded PERT and Keelin Metalog fits
+    pert_h2 = ExpertElicitation.fit_pert_quantiles(
+        tc_h2.perf_weighted_low, tc_h2.perf_weighted_best, tc_h2.perf_weighted_high;
+        confidence = 0.8, lambda = 4.0, center = :median,
+        lower = 0.02, upper = 0.6, expert = :cooke_dm, variable = :within_species_drought_h2
+    )
+    pert_plug = ExpertElicitation.fit_pert_quantiles(
+        tc_plug.perf_weighted_low, tc_plug.perf_weighted_best, tc_plug.perf_weighted_high;
+        confidence = 0.8, lambda = 4.0, center = :median,
+        lower = 0.15, upper = 0.9, expert = :cooke_dm, variable = :plug_longterm_drought_survival
+    )
+    pert_cross = ExpertElicitation.fit_pert_quantiles(
+        tc_cross.perf_weighted_low, tc_cross.perf_weighted_best, tc_cross.perf_weighted_high;
+        confidence = 0.8, lambda = 4.0, center = :median,
+        lower = 0.05, upper = 0.65, expert = :cooke_dm, variable = :sporophyte_crossing_feasibility
+    )
+    metalog_h2 = ExpertElicitation.fit_metalog(
+        [0.1, 0.5, 0.9],
+        [tc_h2.perf_weighted_low, tc_h2.perf_weighted_best, tc_h2.perf_weighted_high];
+        lower = 0.02, upper = 0.6, expert = :cooke_dm, variable = :within_species_drought_h2
+    )
+    metalog_plug = ExpertElicitation.fit_metalog(
+        [0.1, 0.5, 0.9],
+        [tc_plug.perf_weighted_low, tc_plug.perf_weighted_best, tc_plug.perf_weighted_high];
+        lower = 0.15, upper = 0.9, expert = :cooke_dm, variable = :plug_longterm_drought_survival
+    )
+
+    # 3. Correlated two-dimensional Monte Carlo (mc2d):
+    #    V = inter-annual summer drought anomaly & water-table drawdown (Spearman 0.65)
+    #    U = reducible biological epistemic uncertainty (h^2, plug survival, crossing feasibility)
+    nsv = 120
+    nsu = 160
+    h2_U = ExpertElicitation.mc_stoc(
+        pert_h2.distribution, :U; nsu = nsu, lhs = true, rng = Xoshiro(UInt64(seed) + 1101)
+    )
+    plug_U = ExpertElicitation.mc_stoc(
+        pert_plug.distribution, :U; nsu = nsu, lhs = true, rng = Xoshiro(UInt64(seed) + 1102)
+    )
+    cross_U = ExpertElicitation.mc_stoc(
+        pert_cross.distribution, :U; nsu = nsu, lhs = true, rng = Xoshiro(UInt64(seed) + 1103)
+    )
+    drought_raw_V = ExpertElicitation.mc_stoc(
+        ExpertElicitation.PERT(0.1, sc.drought_stress_index, 0.78, 4.0),
+        :V; nsv = nsv, lhs = true, rng = Xoshiro(UInt64(seed) + 1104)
+    )
+    wtd_raw_V = ExpertElicitation.mc_stoc(
+        ExpertElicitation.PERT(5.0, sc.rewetted_wtd_cm + 8.0, 38.0, 4.0),
+        :V; nsv = nsv, lhs = true, rng = Xoshiro(UInt64(seed) + 1105)
+    )
+    drought_V, wtd_V = ExpertElicitation.cor_nodes(
+        drought_raw_V, wtd_raw_V; target = 0.65, method = :spearman,
+        rng = Xoshiro(UInt64(seed) + 1106)
+    )
+
+    persist_rewet_VU = ExpertElicitation.mc_apply(
+        (d, w) -> _futuremoss_mc2d_carpet_persist(d, w, 0.0, 0.7),
+        drought_V, wtd_V
+    )
+    persist_wild_VU = ExpertElicitation.mc_apply(
+        (d, w, h2v, pv) -> _futuremoss_mc2d_carpet_persist(d, w, 0.55 * h2v, pv),
+        drought_V, wtd_V, h2_U, plug_U
+    )
+    persist_cross_VU = ExpertElicitation.mc_apply(
+        (d, w, h2v, pv, cv) -> begin
+            cg = (0.35 + 0.65 * cv) * (0.22 + 0.85 * h2v)
+            return _futuremoss_mc2d_carpet_persist(d, w, 0.55 * cg, 0.25 + 0.75 * pv)
+        end,
+        drought_V, wtd_V, h2_U, plug_U, cross_U
+    )
+
+    u_rewet_VU = ExpertElicitation.mc_apply(
+        p -> rewet_base_gain * (0.55 + 0.45 * p) - 0.14,
+        persist_rewet_VU
+    )
+    u_wild_VU = ExpertElicitation.mc_apply(
+        (p, h2v, pv) -> rewet_base_gain * (0.55 + 0.45 * p) + 0.72 * h2v * pv - 0.31,
+        persist_wild_VU, h2_U, plug_U
+    )
+    u_cross_VU = ExpertElicitation.mc_apply(
+        (p, h2v, cv) -> begin
+            cg = (0.35 + 0.65 * cv) * (0.2 + 0.85 * h2v)
+            return rewet_base_gain * (0.55 + 0.45 * p) + cg - 0.36
+        end,
+        persist_cross_VU, h2_U, cross_U
+    )
+
+    mc_model = ExpertElicitation.MCModel(
+        :h2_drought => h2_U,
+        :plug_survival => plug_U,
+        :crossing_feas => cross_U,
+        :summer_drought => drought_V,
+        :wtd_drawdown => wtd_V,
+        :persist_rewet => persist_rewet_VU,
+        :persist_wild_plugs => persist_wild_VU,
+        :persist_assisted_cross => persist_cross_VU,
+        :u_rewet => u_rewet_VU,
+        :u_wild_plugs => u_wild_VU,
+        :u_assisted_cross => u_cross_VU
+    )
+
+    sum_rewet = ExpertElicitation.mc_summary(
+        mc_model[:persist_rewet]; probs = [0.1, 0.5, 0.9], name = :persist_rewet
+    )
+    sum_cross = ExpertElicitation.mc_summary(
+        mc_model[:persist_assisted_cross];
+        probs = [0.1, 0.5, 0.9], name = :persist_assisted_cross
+    )
+    prob_low_rewet = ExpertElicitation.mc_prob(
+        mc_model[:persist_rewet], 0.5; direction = :lt
+    )
+    prob_low_wild = ExpertElicitation.mc_prob(
+        mc_model[:persist_wild_plugs], 0.5; direction = :lt
+    )
+    prob_low_cross = ExpertElicitation.mc_prob(
+        mc_model[:persist_assisted_cross], 0.5; direction = :lt
+    )
+    tornado_var = ExpertElicitation.tornado_variability(
+        mc_model, :u_wild_plugs; inputs = [:summer_drought, :wtd_drawdown]
+    )
+    tornado_unc = ExpertElicitation.tornado_uncertainty(
+        mc_model, :u_wild_plugs;
+        inputs = [:h2_drought, :plug_survival, :crossing_feas],
+        probs = [0.1, 0.5, 0.9]
+    )
+
+    # 4. Continuous epistemic EVPI & EVPPI via mc_to_sample_belief on the 3-action
+    #    rewetting vs. wild_selected_plugs vs. assisted_crossing trade-off
+    sb = ExpertElicitation.mc_to_sample_belief(
+        mc_model;
+        inputs = [
+            :h2_drought, :plug_survival, :crossing_feas,
+            :u_rewet, :u_wild_plugs, :u_assisted_cross,
+        ],
+        stat = :mean
+    )
+    sub_actions = Symbol[:rewetting_only, :wild_selected_plugs, :assisted_crossing]
+    Q_sub = Matrix{Float64}(undef, 3, nsu)
+    for u in 1:nsu
+        Q_sub[1, u] = sb.draws.u_rewet[u]
+        Q_sub[2, u] = sb.draws.u_wild_plugs[u]
+        Q_sub[3, u] = sb.draws.u_assisted_cross[u]
+    end
+    pt_sub = DecisionAnalysis.PayoffTable(sub_actions, sb.states, Q_sub)
+    dp_sub = DecisionAnalysis.DecisionProblem(pt_sub, sb; baseline = :rewetting_only)
+    evpi_sub_res = DecisionAnalysis.evpi(dp_sub, DecisionAnalysis.SampleAverage())
+    evppi_h2_res = DecisionAnalysis.evppi(
+        dp_sub, :h2_drought, DecisionAnalysis.SplineRegression()
+    )
+    evppi_plug_res = DecisionAnalysis.evppi(
+        dp_sub, :plug_survival, DecisionAnalysis.SplineRegression()
+    )
+    evppi_cross_res = DecisionAnalysis.evppi(
+        dp_sub, :crossing_feas, DecisionAnalysis.SplineRegression()
+    )
+
+    return (;
+        workshop = ws,
+        feedback_h2_r1,
+        scorecard,
+        pert_h2,
+        pert_plug,
+        pert_cross,
+        metalog_h2,
+        metalog_plug,
+        metalog_h2_feasible = ExpertElicitation.is_feasible_metalog(metalog_h2.distribution),
+        metalog_plug_feasible = ExpertElicitation.is_feasible_metalog(metalog_plug.distribution),
+        h2_cooke_median = tc_h2.perf_weighted_best,
+        plug_cooke_median = tc_plug.perf_weighted_best,
+        cross_cooke_median = tc_cross.perf_weighted_best,
+        mc_model,
+        summary_rewet = sum_rewet,
+        summary_cross = sum_cross,
+        prob_low_rewet,
+        prob_low_wild,
+        prob_low_cross,
+        tornado_variability = tornado_var,
+        tornado_uncertainty = tornado_unc,
+        sample_belief = sb,
+        dp_sub,
+        evpi_sub = max(0.0, Float64(evpi_sub_res.value)),
+        evpi_sub_se = Float64(evpi_sub_res.standard_error),
+        evppi_h2 = max(0.0, Float64(evppi_h2_res.value)),
+        evppi_plug = max(0.0, Float64(evppi_plug_res.value)),
+        evppi_cross = max(0.0, Float64(evppi_cross_res.value)),
     )
 end

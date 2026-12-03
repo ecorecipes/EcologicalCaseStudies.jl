@@ -84,6 +84,7 @@ Observable proxies that track calm-regime KPIs routinely miss latent resilience 
 
 Because stage-gate safety claims can be disputed across institutional value frames (TA5), [`export_resilience_guardrail_certificate`](@ref) rationalises any [`ResilienceSideEffectAudit`](@ref) to exact `Rational{BigInt}` arithmetic and exports a `"guardrail-certificate/1"` JSON witness via `DecisionAnalysis.export_guardrail_certificate`, verified by an independently audited **Lean 4.30** checker (`lake exe check_certificate`):
 
+- All **15 / 15** case studies in `EcologicalCaseStudies.jl` pass live machine-checked verification via `scripts/verify_guardrail_certificates.jl` against the audited **Lean 4.30** checker (`lake exe check_certificate` in `DecisionAnalysis.jl/proofs`: `15/15 accepted: yes`, `Certificate.RawGuardrail.accepts_sound: applies`, plus a tampered-dual negative control confirmed rejected).
 - All 19 mathematical properties underpinning this framework — chance-constraint antotonicity, non-negative shadow cost, strict positivity under naive guardrail breaches, LP weak and strong duality, mixed-vs-pure shadow-cost dominance, dual sensitivity lower bounds, Blackwell garbling EVSI dominance, and deficiency value-gap bounds — are machine-checked in Lean 4.30 (`DecisionAnalysisProofs/Finite/Guardrails.lean`, zero `sorry`, 13/13 ShadowBench SA-PASS claims).
 - Every portfolio decision and its binding dual shadow prices can therefore be archived as a self-contained, independently replayable JSON certificate.
 

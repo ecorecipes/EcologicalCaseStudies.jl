@@ -320,6 +320,23 @@ end
         )
         @test res.voi_summary[:evsi_uk_phenotyping] >
             res_collapsed.voi_summary[:evsi_uk_phenotyping]
+
+        # Stage 7: ExpertElicitation IDEA workshop + PERT/Metalog + 2D-MC (mc2d) epistemic VOI
+        em = res.stages.elicitation_mc2d
+        @test em.workshop isa EcologicalCaseStudies.ExpertElicitation.ElicitationWorkshop
+        @test em.metalog_h2_feasible
+        @test em.metalog_plug_feasible
+        @test 0.05 < em.h2_cooke_median < 0.5
+        @test 0.2 < em.plug_cooke_median < 0.85
+        @test 0.05 < em.cross_cooke_median < 0.6
+        @test em.prob_low_cross.median < em.prob_low_rewet.median
+        @test em.tornado_variability.median[1] < 0.0
+        @test em.tornado_uncertainty.correlations[1, 1] > 0.0
+        @test em.evpi_sub > 0.0
+        @test em.evppi_h2 > em.evppi_plug
+        @test em.evppi_h2 <= em.evpi_sub + 0.01
+        @test res.metrics[:mc2d_evpi_sub] == em.evpi_sub
+        @test res.voi_summary[:mc2d_epistemic_evppi_h2] == em.evppi_h2
     end
 
     # ========================================================================

@@ -15,6 +15,9 @@ Simon Frost
     Triage](#stages-3-to-5-drying-tipping-points-intraspecific-tracking-speed-and-spatial-peatland-triage)
 - [Explicit Knowledge Gaps, Sensitivity, and Value of
   Information](#explicit-knowledge-gaps-sensitivity-and-value-of-information)
+- [Stage 7: IDEA Expert Workshop, PERT/Metalog Fitting, & 2D Monte Carlo
+  (`mc2d`) Epistemic
+  EVPPI](#stage-7-idea-expert-workshop-pertmetalog-fitting--2d-monte-carlo-mc2d-epistemic-evppi)
 - [References](#references)
 
 ## Ecological Context and Management Problem
@@ -330,11 +333,11 @@ mutagenised lineages on protected sites (`:restricted` vs `:accepted`).
 
 | FutureMoss restoration route |   MEU | Max Regret | Gamma-Maximin |
 |:-----------------------------|------:|-----------:|--------------:|
-| `no_intervention`            |   0.0 |      1.034 |           0.0 |
-| `rewetting_only`             | 0.512 |      0.532 |         0.512 |
-| `wild_selected_plugs`        | 0.642 |      0.567 |         0.471 |
-| `assisted_crossing`          | 0.537 |      0.555 |          0.46 |
-| `mutagenesis_plugs`          |  0.52 |      0.704 |          0.52 |
+| `no_intervention`            |   0.0 |      0.974 |           0.0 |
+| `rewetting_only`             | 0.452 |      0.532 |         0.452 |
+| `wild_selected_plugs`        | 0.583 |      0.567 |         0.412 |
+| `assisted_crossing`          | 0.478 |      0.555 |         0.401 |
+| `mutagenesis_plugs`          | 0.461 |      0.704 |         0.461 |
 
 Four conclusions anchor the ARIA FutureMoss R&D portfolio:
 
@@ -428,6 +431,125 @@ Figure 3: How the unmeasured within-species Sphagnum drought-tolerance
 genetic variance spread bounds EVPPI, phenotyping EVSI, and ENBS (left),
 and full baseline VOI decomposition comparing UK phenotyping against TA5
 statutory governance dialogue (right).
+
+</div>
+
+## Stage 7: IDEA Expert Workshop, PERT/Metalog Fitting, & 2D Monte Carlo (`mc2d`) Epistemic EVPPI
+
+To separate **irreducible inter-annual weather variability ($V$)**
+(correlated summer drought anomalies and water-table drawdown) from
+**reducible biological epistemic uncertainty ($U$)** across FutureMoss’s
+three key empirical gaps (`:within_species_drought_h2`,
+`:plug_longterm_drought_survival`, and
+`:sporophyte_crossing_feasibility`), Stage 7 chains
+`ExpertElicitation.jl`’s structured two-round **IDEA** workshop
+(`ElicitationWorkshop`, `facilitator_feedback_report`,
+`score_idea_panel` across 4 empirical UK peatland calibration seeds),
+quantile-anchored bounded `PERT` and Keelin `Metalog` fitting
+(`fit_pert_quantiles`, `fit_metalog`), Iman–Conover correlated
+two-dimensional Monte Carlo (`mc_stoc`, `cor_nodes`, `mc_apply`,
+`MCModel`, `mc_prob`, `tornado_variability`, `tornado_uncertainty`), and
+direct `mc_to_sample_belief` continuous epistemic EVPPI in
+`DecisionAnalysis.jl`:
+
+``` julia
+em = res.stages.elicitation_mc2d
+
+mc2d_rows = [
+    ["Cooke-weighted R2 within-species drought h^2 (median)", em.h2_cooke_median,
+     "Bounded PERT & feasible Metalog ($(em.metalog_h2_feasible))"],
+    ["Cooke-weighted R2 long-term plug survival (median)", em.plug_cooke_median,
+     "Bounded PERT & feasible Metalog ($(em.metalog_plug_feasible))"],
+    ["Cooke-weighted R2 sporophyte crossing feasibility (median)", em.cross_cooke_median,
+     "Bounded PERT on [0.05, 0.65]"],
+    ["P(carpet persist < 0.50 | rewetting only) [95% U CI]",
+     em.prob_low_rewet.median,
+     "[$(round(em.prob_low_rewet.lower; digits=3)), $(round(em.prob_low_rewet.upper; digits=3))] across inter-annual V"],
+    ["P(carpet persist < 0.50 | wild-selected plugs) [95% U CI]",
+     em.prob_low_wild.median,
+     "[$(round(em.prob_low_wild.lower; digits=3)), $(round(em.prob_low_wild.upper; digits=3))] across inter-annual V"],
+    ["P(carpet persist < 0.50 | assisted crossing) [95% U CI]",
+     em.prob_low_cross.median,
+     "[$(round(em.prob_low_cross.lower; digits=3)), $(round(em.prob_low_cross.upper; digits=3))] across inter-annual V"],
+    ["Continuous epistemic EVPI (3-action sub-problem)", em.evpi_sub,
+     "SE = $(round(em.evpi_sub_se; digits=4)) via SampleAverage()"],
+    ["Epistemic EVPPI: within-species drought h^2", em.evppi_h2,
+     "Dominant research priority ($(round(100 * em.evppi_h2 / max(em.evpi_sub, 1e-9); digits=1))% of EVPI)"],
+    ["Epistemic EVPPI: sporophyte crossing feasibility", em.evppi_cross,
+     "Secondary research priority ($(round(100 * em.evppi_cross / max(em.evpi_sub, 1e-9); digits=1))% of EVPI)"],
+]
+
+md_table(["IDEA / 2D-MC (mc2d) Diagnostic", "Estimate", "Interpretation"],
+         mc2d_rows; digits=4)
+```
+
+| IDEA / 2D-MC (mc2d) Diagnostic | Estimate | Interpretation |
+|:---|---:|---:|
+| Cooke-weighted R2 within-species drought h^2 (median) | 0.23 | Bounded PERT & feasible Metalog (true) |
+| Cooke-weighted R2 long-term plug survival (median) | 0.53 | Bounded PERT & feasible Metalog (true) |
+| Cooke-weighted R2 sporophyte crossing feasibility (median) | 0.27 | Bounded PERT on \[0.05, 0.65\] |
+| P(carpet persist \< 0.50 | rewetting only) \[95% U CI\] | 0.7167 |
+| P(carpet persist \< 0.50 | wild-selected plugs) \[95% U CI\] | 0.6667 |
+| P(carpet persist \< 0.50 | assisted crossing) \[95% U CI\] | 0.575 |
+| Continuous epistemic EVPI (3-action sub-problem) | 0.0168 | SE = 0.0021 via SampleAverage() |
+| Epistemic EVPPI: within-species drought h^2 | 0.0127 | Dominant research priority (75.9% of EVPI) |
+| Epistemic EVPPI: sporophyte crossing feasibility | 0.0059 | Secondary research priority (35.0% of EVPI) |
+
+``` julia
+tv = em.tornado_variability
+tu = em.tornado_uncertainty
+n_v = length(tv.inputs)
+n_u = length(tu.inputs)
+y_u = collect(1:n_u)
+y_v = collect((n_u + 1.6):1.0:(n_u + 0.6 + n_v))
+y_all = vcat(y_u, y_v)
+lbl_all = vcat([String(tu.inputs[i]) for i in reverse(1:n_u)],
+               [String(tv.inputs[i]) for i in reverse(1:n_v)])
+
+p_tor = plot(; xlabel="Spearman rank correlation with wild-plug utility",
+             yticks=(y_all, lbl_all), xlims=(-1.05, 1.05),
+             ylims=(0.3, maximum(y_v) + 0.9),
+             legend=:topright, legendfontsize=8,
+             title="Decoupled 2D-MC Tornado (V vs. U)")
+vline!(p_tor, [0.0]; color=:black, linewidth=1.0, label="")
+hline!(p_tor, [n_u + 0.8]; color=:gray65, linestyle=:dash, linewidth=1.0, label="")
+bar!(p_tor, y_v, [tv.median[i] for i in reverse(1:n_v)];
+     orientation=:h, bar_width=0.55, color=:teal, alpha=0.88, label="Aleatory V")
+for (k, idx) in enumerate(reverse(1:n_v))
+    plot!(p_tor, [tv.lower[idx], tv.upper[idx]], [y_v[k], y_v[k]];
+          color=:black, linewidth=1.6, label="")
+end
+bar!(p_tor, y_u, [tu.correlations[i, 1] for i in reverse(1:n_u)];
+     orientation=:h, bar_width=0.55, color=:crimson, alpha=0.85, label="Epistemic U")
+
+u_names = ["Within-sp.\ndrought h^2", "Sporophyte\ncrossing", "Long-term\nplug surv.", "Full 3-act\nEVPI"]
+u_vals = [em.evppi_h2, em.evppi_cross, em.evppi_plug, em.evpi_sub]
+p_evppi = bar(1:4, u_vals; xticks=(1:4, u_names), xtickfontsize=8,
+              color=[:navy, :steelblue, :lightsteelblue, :forestgreen],
+              alpha=0.88, bar_width=0.58, legend=false,
+              ylabel="Continuous epistemic VOI (utility pts)",
+              title="mc2d Epistemic EVPPI vs. EVPI Ceiling",
+              ylims=(0.0, max(0.022, 1.28 * em.evpi_sub)))
+for (i, v) in enumerate(u_vals)
+    annotate!(p_evppi, i, v + 0.0008, text(string(round(v; digits=4)), 8, :center))
+end
+
+fig4 = plot(p_tor, p_evppi; layout=(1, 2), size=(960, 390), margin=5Plots.mm)
+png_figure(fig4)
+```
+
+<div id="fig-futuremoss-idea-mc2d-tornado">
+
+![](11_futuremoss_peatland_restoration_files/figure-commonmark/fig-futuremoss-idea-mc2d-tornado-output-1.png)
+
+Figure 4: Left: Decoupled second-order Monte Carlo sensitivity
+(ExpertElicitation.tornado_variability vs. tornado_uncertainty) on
+wild-selected Sphagnum plug utility, separating irreducible inter-annual
+drought/drawdown variability (V, teal, with 95% epistemic whiskers) from
+reducible biological uncertainty (U, crimson). Right: Continuous
+epistemic EVPPI (SplineRegression on mc_to_sample_belief) versus the
+SampleAverage EVPI ceiling across FutureMoss’s three biological
+knowledge gaps.
 
 </div>
 
