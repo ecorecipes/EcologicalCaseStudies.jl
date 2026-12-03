@@ -244,17 +244,18 @@ induces latent collapse.</li>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        [<span class="st">&quot;Case study ID&quot;</span>, spec.id],</span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        [<span class="st">&quot;Naive observable-optimal action&quot;</span>, aud.naive_action],</span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        [<span class="st">&quot;Guardrailed recommended action&quot;</span>, res.recommended_action],</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        [<span class="st">&quot;Coerced resilience detected&quot;</span>, aud.coerced_resilience_detected],</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        [<span class="st">&quot;Divergence class&quot;</span>, aud.divergence_class],</span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        [<span class="st">&quot;Guardrails breached by naive choice&quot;</span>, <span class="fu">join</span>([<span class="st">&quot;`</span><span class="sc">$</span>g<span class="st">`&quot;</span> for g <span class="kw">in</span> aud.naive_violates_guardrails], <span class="st">&quot;, &quot;</span>)],</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        [<span class="st">&quot;Shadow cost of resilience (mixed / pure)&quot;</span>, <span class="st">&quot;</span><span class="sc">$</span>(<span class="fu">round</span>(aud.shadow_cost_mixed; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st"> / </span><span class="sc">$</span>(<span class="fu">round</span>(aud.shadow_cost_pure; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">&quot;</span>],</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        [<span class="st">&quot;Total literature parameters&quot;</span>, prov.n_parameters],</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        [</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;Empirical / meta-analysis / proxy / elicitation / gap&quot;</span>,</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;</span><span class="sc">$</span>(prov.grade_counts[<span class="op">:</span>empirical])<span class="st"> / </span><span class="sc">$</span>(prov.grade_counts[<span class="op">:</span>meta_analysis])<span class="st"> / </span><span class="sc">$</span>(prov.grade_counts[<span class="op">:</span>proxy_taxon])<span class="st"> / </span><span class="sc">$</span>(prov.grade_counts[<span class="op">:</span>expert_elicitation])<span class="st"> / </span><span class="sc">$</span>(prov.grade_counts[<span class="op">:</span>knowledge_gap])<span class="st">&quot;</span>,</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>        ],</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        [<span class="st">&quot;Explicit knowledge gaps&quot;</span>, prov.n_gaps],</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    ]</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        [<span class="st">&quot;Axes eroded below baseline&quot;</span>, <span class="fu">join</span>([<span class="st">&quot;`</span><span class="sc">$</span>g<span class="st">`&quot;</span> for g <span class="kw">in</span> aud.naive_degrades_baseline], <span class="st">&quot;, &quot;</span>)],</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        [<span class="st">&quot;Shadow cost of resilience (mixed / pure)&quot;</span>, <span class="st">&quot;</span><span class="sc">$</span>(<span class="fu">round</span>(aud.shadow_cost_mixed; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st"> / </span><span class="sc">$</span>(<span class="fu">round</span>(aud.shadow_cost_pure; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">&quot;</span>],</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        [<span class="st">&quot;Total literature parameters&quot;</span>, prov.n_parameters],</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>        [</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;Empirical / meta-analysis / proxy / elicitation / gap&quot;</span>,</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;</span><span class="sc">$</span>(prov.grade_counts[<span class="op">:</span>empirical])<span class="st"> / </span><span class="sc">$</span>(prov.grade_counts[<span class="op">:</span>meta_analysis])<span class="st"> / </span><span class="sc">$</span>(prov.grade_counts[<span class="op">:</span>proxy_taxon])<span class="st"> / </span><span class="sc">$</span>(prov.grade_counts[<span class="op">:</span>expert_elicitation])<span class="st"> / </span><span class="sc">$</span>(prov.grade_counts[<span class="op">:</span>knowledge_gap])<span class="st">&quot;</span>,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        ],</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        [<span class="st">&quot;Explicit knowledge gaps&quot;</span>, prov.n_gaps],</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <thead>
 <tr>
@@ -276,11 +277,17 @@ induces latent collapse.</li>
 <td style="text-align: right;"><code>guardrailed_adaptation</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Coerced resilience detected</td>
-<td style="text-align: right;">yes</td>
+<td style="text-align: left;">Divergence class</td>
+<td style="text-align: right;"><code>active_erosion</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Guardrails breached by naive choice</td>
+<td style="text-align: right;"><code>basin_stability_barrier</code>,
+<code>transient_reactivity_margin</code>,
+<code>evolutionary_rescue_margin</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Axes eroded below baseline</td>
 <td style="text-align: right;"><code>basin_stability_barrier</code>,
 <code>transient_reactivity_margin</code>,
 <code>evolutionary_rescue_margin</code></td>
@@ -1120,7 +1127,7 @@ Case Study <code>15</code>:</p>
 <span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>        lbl,</span>
 <span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>        a.naive_action,</span>
 <span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        a.guardrailed_pure_action,</span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>        a.coerced_resilience_detected,</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>        a.divergence_class,</span>
 <span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>        <span class="fu">length</span>(a.naive_violates_guardrails),</span>
 <span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>        <span class="fl">100.0</span> <span class="op">*</span> a.shadow_cost_pure <span class="op">/</span> <span class="fu">max</span>(<span class="fu">abs</span>(a.naive_expected_observable), <span class="fl">1.0e-9</span>),</span>
 <span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>        a.proxy_channels[<span class="fl">1</span>].blackwell_deficiency,</span>
@@ -1132,7 +1139,7 @@ Case Study <code>15</code>:</p>
 <span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Case study&quot;</span>,</span>
 <span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Naive observable choice&quot;</span>,</span>
 <span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Guardrailed pure choice&quot;</span>,</span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Coerced?&quot;</span>,</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Divergence class&quot;</span>,</span>
 <span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Breaches&quot;</span>,</span>
 <span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Pure shadow cost (%)&quot;</span>,</span>
 <span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Passive proxy deficiency&quot;</span>,</span>
@@ -1146,7 +1153,7 @@ Case Study <code>15</code>:</p>
 <th style="text-align: left;">Case study</th>
 <th style="text-align: right;">Naive observable choice</th>
 <th style="text-align: right;">Guardrailed pure choice</th>
-<th style="text-align: right;">Coerced?</th>
+<th style="text-align: right;">Divergence class</th>
 <th style="text-align: right;">Breaches</th>
 <th style="text-align: right;">Pure shadow cost (%)</th>
 <th style="text-align: right;">Passive proxy deficiency</th>
@@ -1157,7 +1164,7 @@ Case Study <code>15</code>:</p>
 <td style="text-align: left;">Case 04: Pollinator/HLA</td>
 <td style="text-align: right;"><code>floral_habitat_restoration</code></td>
 <td style="text-align: right;"><code>pesticide_reduction</code></td>
-<td style="text-align: right;">yes</td>
+<td style="text-align: right;"><code>active_erosion</code></td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">13.09</td>
 <td style="text-align: right;">0.66</td>
@@ -1166,7 +1173,7 @@ Case Study <code>15</code>:</p>
 <td style="text-align: left;">Case 11: FutureMoss</td>
 <td style="text-align: right;"><code>wild_selected_plugs</code></td>
 <td style="text-align: right;"><code>assisted_crossing</code></td>
-<td style="text-align: right;">yes</td>
+<td style="text-align: right;"><code>guardrail_shortfall</code></td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">17.99</td>
 <td style="text-align: right;">0.3</td>
@@ -1175,7 +1182,7 @@ Case Study <code>15</code>:</p>
 <td style="text-align: left;">Case 12: Marram Dunes</td>
 <td style="text-align: right;"><code>genomic_hybrid_vigorous</code></td>
 <td style="text-align: right;"><code>local_marram_stock</code></td>
-<td style="text-align: right;">yes</td>
+<td style="text-align: right;"><code>active_erosion</code></td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">21.37</td>
 <td style="text-align: right;">0.3</td>
@@ -1184,7 +1191,7 @@ Case Study <code>15</code>:</p>
 <td style="text-align: left;">Case 13: AquaAdapt Charr</td>
 <td style="text-align: right;"><code>single_loch_surrogate_extant</code></td>
 <td style="text-align: right;"><code>integrated_remediation_and_split_surrogate</code></td>
-<td style="text-align: right;">yes</td>
+<td style="text-align: right;"><code>active_erosion</code></td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">23</td>
 <td style="text-align: right;">0.34</td>
@@ -1193,7 +1200,7 @@ Case Study <code>15</code>:</p>
 <td style="text-align: left;">Case 14: Governance</td>
 <td style="text-align: right;"><code>instrumental_high_leverage</code></td>
 <td style="text-align: right;"><code>plural_adaptive_gated_portfolio</code></td>
-<td style="text-align: right;">yes</td>
+<td style="text-align: right;"><code>active_erosion</code></td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">7.2</td>
 <td style="text-align: right;">0.58</td>
@@ -1202,19 +1209,32 @@ Case Study <code>15</code>:</p>
 <td style="text-align: left;">Case 15: Synthesis</td>
 <td style="text-align: right;"><code>narrow_trait_engineering</code></td>
 <td style="text-align: right;"><code>guardrailed_adaptation</code></td>
-<td style="text-align: right;">yes</td>
+<td style="text-align: right;"><code>active_erosion</code></td>
 <td style="text-align: right;">3</td>
 <td style="text-align: right;">14.55</td>
 <td style="text-align: right;">0.74</td>
 </tr>
 </tbody>
 </table>
-<p>Every single audited ARIA case (<code>6 / 6</code>) exhibits
-<strong>coerced resilience</strong> under naive optimisation of its
-measurable short-term KPI, requiring a switch to a guardrailed
-intervention at a measurable shadow cost of <code>7%–23%</code> of
-headline observable output, while passive single-indicator proxies
-suffer Blackwell deficiencies of <code>0.30–0.74</code>.</p>
+<p>Across all six audited ARIA systems, unconstrained optimisation of
+the measurable short-term KPI diverges from the Safe Minimum Standard
+guardrails at a measurable shadow cost of <code>7%–23%</code> of
+headline output while passive single-indicator proxies suffer Blackwell
+deficiencies of <code>0.30–0.74</code>. Crucially, separating
+<strong>active baseline erosion</strong> (<code>:active_erosion</code>,
+strict coerced resilience) from <strong>guardrail shortfall</strong>
+(<code>:guardrail_shortfall</code>, improving over
+<code>no_intervention</code> without clearing the SMS floor) shows that
+this is a property of <em>naive single-metric deployment</em>, not of
+accelerated adaptation per se: in Case <code>11</code>
+(<code>FutureMoss</code>) narrow wild plugs suffer a diversity shortfall
+resolved by ARIA’s <code>assisted_crossing</code>
+(<code>P = 1.0</code>), and in Case <code>13</code>
+(<code>AquaAdapt</code>) only naive single-loch stocking erodes genetic
+retention via Ryman–Laikre dilution (<code>-0.15</code>), whereas
+<code>integrated_remediation_and_split_surrogate</code> thermally
+tolerant Arctic charr achieve self-sustaining, non-coerced resilience
+(<code>P = 1.0</code> on both axes).</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>sd <span class="op">=</span> res.stages.scenario_discovery</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>er_all <span class="op">=</span> sd.sample_belief.draws.coerced_erosion</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>sh_all <span class="op">=</span> sd.sample_belief.draws.shock_sigma</span>

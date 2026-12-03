@@ -93,8 +93,13 @@ using EcologicalInterfaces
 
     @test audit.naive_action === :coerced_yield
     @test audit.coerced_resilience_detected
+    @test audit.guardrail_breach_detected
+    @test audit.baseline_erosion_detected
+    @test audit.divergence_class === :active_erosion
     @test :basin_stability in audit.naive_violates_guardrails
     @test :genetic_buffer in audit.naive_violates_guardrails
+    @test :basin_stability in audit.naive_degrades_baseline
+    @test :genetic_buffer in audit.naive_degrades_baseline
     @test audit.naive_side_effects_vs_baseline[:basin_stability] < 0.0
     @test audit.naive_side_effects_vs_baseline[:genetic_buffer] < 0.0
     @test audit.guardrailed_feasible
@@ -128,6 +133,42 @@ using EcologicalInterfaces
     for k in 2:length(curve)
         @test curve[k].shadow_cost_mixed >= curve[k - 1].shadow_cost_mixed - 1.0e-8
     end
+
+    # Guardrail shortfall (improves over baseline without clearing threshold) vs. aligned
+    Q_sf = Float64[
+        0.2 0.2 0.2 0.2;
+        0.55 0.4 0.4 0.35;    # improves over baseline (E > 0.2) yet breaches >= 0.50 (P = 0.35)
+        0.75 0.65 0.65 0.6;
+        0.8 0.75 0.75 0.7
+    ]
+    g_sf = ResilienceGuardrail(
+        :persistence_floor, "Persistence floor",
+        DecisionAnalysis.PayoffTable(actions, states, Q_sf);
+        threshold = 0.5, min_prob = 0.8
+    )
+    aud_sf = audit_resilience_side_effects(pt_obs, belief, [g_sf]; baseline = :baseline)
+    @test aud_sf.guardrail_breach_detected
+    @test !aud_sf.baseline_erosion_detected
+    @test isempty(aud_sf.naive_degrades_baseline)
+    @test aud_sf.divergence_class === :guardrail_shortfall
+    @test aud_sf.coerced_resilience_detected
+
+    Q_al = Float64[
+        0.4 0.4 0.4 0.4;
+        0.7 0.65 0.6 0.55;
+        0.65 0.6 0.6 0.55;
+        0.6 0.55 0.55 0.5
+    ]
+    g_al = ResilienceGuardrail(
+        :aligned_floor, "Aligned floor",
+        DecisionAnalysis.PayoffTable(actions, states, Q_al);
+        threshold = 0.5, min_prob = 0.8
+    )
+    aud_al = audit_resilience_side_effects(pt_obs, belief, [g_al]; baseline = :baseline)
+    @test !aud_al.guardrail_breach_detected
+    @test !aud_al.baseline_erosion_detected
+    @test aud_al.divergence_class === :aligned
+    @test !aud_al.coerced_resilience_detected
 
     # Infeasible guardrail threshold handled cleanly
     g_impossible = ResilienceGuardrail(

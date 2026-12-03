@@ -143,8 +143,20 @@ Structured audit contrasting naive optimisation of an observable management outc
 latent, multi-definition resilience side-effects, chance-constrained safe-minimum-standard
 guardrails, observable-vs-latent Pareto efficiency, and proxy observability.
 
-Returned by [`audit_resilience_side_effects`](@ref) and formatted as Markdown by
-[`resilience_audit_table`](@ref).
+Separates three distinct regimes of the unconstrained KPI-optimal action (`divergence_class`):
+- `:active_erosion` (`baseline_erosion_detected == true`): strict coerced resilience, where
+  maximising the observable KPI actively degrades at least one latent resilience axis below
+  `baseline`.
+- `:guardrail_shortfall` (`guardrail_breach_detected && !baseline_erosion_detected`): the
+  naive choice preserves or improves all latent axes relative to `baseline`, yet still fails
+  to meet a Safe Minimum Standard threshold (e.g. due to temporal lags or an unaddressed
+  co-stressor).
+- `:aligned`: the naive observable-optimal choice clears all guardrails without eroding
+  baseline.
+
+The legacy boolean `coerced_resilience_detected` is retained as the umbrella divergence flag
+(`divergence_class !== :aligned`). Returned by [`audit_resilience_side_effects`](@ref) and
+formatted as Markdown by [`resilience_audit_table`](@ref).
 """
 struct ResilienceSideEffectAudit
     observable_name::Symbol
@@ -160,6 +172,10 @@ struct ResilienceSideEffectAudit
     cvar_resilience_by_axis::Dict{Symbol, Dict{Symbol, Float64}}
     naive_side_effects_vs_baseline::Dict{Symbol, Float64}
     naive_violates_guardrails::Vector{Symbol}
+    naive_degrades_baseline::Vector{Symbol}
+    guardrail_breach_detected::Bool
+    baseline_erosion_detected::Bool
+    divergence_class::Symbol
     coerced_resilience_detected::Bool
     guardrailed_feasible::Bool
     guardrailed_policy::Dict{Symbol, Float64}
@@ -186,8 +202,11 @@ protecting latent dynamical resilience (`guardrails`) under `belief`:
 1. Solves naive `MaxExpectedUtility` and `MinimaxRegret` on `observable_payoff` alone.
 2. Evaluates expected latent resilience, lower-tail `CVaR(cvar_alpha)`, and probabilistic
    safe-minimum-standard compliance `P_p(R_k >= τ_k)` for every action and every guardrail.
-3. Detects **coerced resilience** whenever the naive observable-optimal action breaches at
-   least one guardrail or reduces expected latent resilience below `baseline`.
+3. Classifies any divergence of the naive observable-optimal action (`divergence_class`) into
+   `:active_erosion` (strict coerced resilience, eroding at least one latent axis below
+   `baseline`), `:guardrail_shortfall` (breaching an SMS floor without eroding `baseline`),
+   or `:aligned`, while retaining `coerced_resilience_detected` as the umbrella divergence
+   indicator (`divergence_class !== :aligned`).
 4. Solves `DecisionAnalysis.constrained_policy_model` for the optimal observable-maximising
    policy subject to all chance (and optional expectation) guardrails, yielding exact mixed
    and pure **shadow costs of resilience** without assigning a scalar utility weight to
@@ -284,7 +303,21 @@ function audit_resilience_side_effects(
     end
 
     naive_violations = copy(da_aud.naive_violates)
-    coerced = da_aud.coerced_detected
+    naive_degrades = if hasproperty(da_aud, :naive_degrades_baseline)
+        Symbol[Symbol(x) for x in da_aud.naive_degrades_baseline]
+    else
+        Symbol[g.name for g in gvec if naive_side_effects[g.name] < -1.0e-9]
+    end
+    guardrail_breach = !isempty(naive_violations)
+    baseline_erosion = !isempty(naive_degrades)
+    divergence_class = if baseline_erosion
+        :active_erosion
+    elseif guardrail_breach
+        :guardrail_shortfall
+    else
+        :aligned
+    end
+    coerced = guardrail_breach || baseline_erosion
     guardrailed_feasible = da_aud.feasible
     guardrailed_policy = Dict{Symbol, Float64}()
     guardrailed_expected_obs = NaN
@@ -376,6 +409,10 @@ function audit_resilience_side_effects(
         cvar_res_by_axis,
         naive_side_effects,
         naive_violations,
+        naive_degrades,
+        guardrail_breach,
+        baseline_erosion,
+        divergence_class,
         coerced,
         guardrailed_feasible,
         guardrailed_policy,

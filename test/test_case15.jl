@@ -38,12 +38,16 @@ using EcologicalCaseStudies
     @test res.metrics[:ne_ryman_laikre_narrow] < res.metrics[:ne_diverse_guardrailed]
     @test res.metrics[:critical_speed_narrow] < res.metrics[:critical_speed_guardrailed]
 
-    # Stage 3: ResilienceSideEffectAudit detects coerced resilience and finds guardrailed optimum
+    # Stage 3: ResilienceSideEffectAudit detects strict coerced resilience and finds guardrailed optimum
     aud = res.stages.resilience_audit
     @test aud isa ResilienceSideEffectAudit
     @test aud.naive_action === :narrow_trait_engineering
     @test aud.coerced_resilience_detected
+    @test aud.guardrail_breach_detected
+    @test aud.baseline_erosion_detected
+    @test aud.divergence_class === :active_erosion
     @test length(aud.naive_violates_guardrails) >= 2
+    @test length(aud.naive_degrades_baseline) >= 2
     @test aud.guardrailed_feasible
     @test aud.guardrailed_pure_action === :guardrailed_adaptation
     @test res.recommended_action === :guardrailed_adaptation
@@ -120,12 +124,19 @@ end
         @test !isempty(resilience_audit_table(aud))
     end
 
-    # Sharp coerced-resilience detections across key ARIA systems
+    # Sharp divergence classification across key ARIA systems:
+    # FutureMoss narrow wild plugs are a guardrail shortfall (improves over baseline);
+    # Marram hybrids, single-loch charr stocking, and instrumental governance actively erode baseline.
+    @test r11.stages.resilience_audit.divergence_class === :guardrail_shortfall
+    @test !r11.stages.resilience_audit.baseline_erosion_detected
     @test r12.stages.resilience_audit.coerced_resilience_detected
+    @test r12.stages.resilience_audit.divergence_class === :active_erosion
     @test r12.stages.resilience_audit.naive_action !==
         r12.stages.resilience_audit.guardrailed_pure_action
     @test r13.stages.resilience_audit.coerced_resilience_detected
+    @test r13.stages.resilience_audit.divergence_class === :active_erosion
     @test r14.stages.resilience_audit.coerced_resilience_detected
+    @test r14.stages.resilience_audit.divergence_class === :active_erosion
     @test r14.stages.resilience_audit.naive_action === :instrumental_high_leverage
     @test r14.stages.resilience_audit.guardrailed_pure_action ===
         :plural_adaptive_gated_portfolio

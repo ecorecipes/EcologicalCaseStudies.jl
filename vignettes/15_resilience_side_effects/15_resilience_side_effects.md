@@ -100,8 +100,9 @@ md_table(
         ["Case study ID", spec.id],
         ["Naive observable-optimal action", aud.naive_action],
         ["Guardrailed recommended action", res.recommended_action],
-        ["Coerced resilience detected", aud.coerced_resilience_detected],
+        ["Divergence class", aud.divergence_class],
         ["Guardrails breached by naive choice", join(["`$g`" for g in aud.naive_violates_guardrails], ", ")],
+        ["Axes eroded below baseline", join(["`$g`" for g in aud.naive_degrades_baseline], ", ")],
         ["Shadow cost of resilience (mixed / pure)", "$(round(aud.shadow_cost_mixed; digits = 2)) / $(round(aud.shadow_cost_pure; digits = 2))"],
         ["Total literature parameters", prov.n_parameters],
         [
@@ -118,8 +119,9 @@ md_table(
 | Case study ID | `resilience_side_effects` |
 | Naive observable-optimal action | `narrow_trait_engineering` |
 | Guardrailed recommended action | `guardrailed_adaptation` |
-| Coerced resilience detected | yes |
+| Divergence class | `active_erosion` |
 | Guardrails breached by naive choice | `basin_stability_barrier`, `transient_reactivity_margin`, `evolutionary_rescue_margin` |
+| Axes eroded below baseline | `basin_stability_barrier`, `transient_reactivity_margin`, `evolutionary_rescue_margin` |
 | Shadow cost of resilience (mixed / pure) | 10.5 / 13.13 |
 | Total literature parameters | 14 |
 | Empirical / meta-analysis / proxy / elicitation / gap | 2 / 4 / 2 / 2 / 4 |
@@ -594,7 +596,7 @@ aria_rows = [
         lbl,
         a.naive_action,
         a.guardrailed_pure_action,
-        a.coerced_resilience_detected,
+        a.divergence_class,
         length(a.naive_violates_guardrails),
         100.0 * a.shadow_cost_pure / max(abs(a.naive_expected_observable), 1.0e-9),
         a.proxy_channels[1].blackwell_deficiency,
@@ -606,7 +608,7 @@ md_table(
         "Case study",
         "Naive observable choice",
         "Guardrailed pure choice",
-        "Coerced?",
+        "Divergence class",
         "Breaches",
         "Pure shadow cost (%)",
         "Passive proxy deficiency",
@@ -616,20 +618,31 @@ md_table(
 )
 ```
 
-| Case study | Naive observable choice | Guardrailed pure choice | Coerced? | Breaches | Pure shadow cost (%) | Passive proxy deficiency |
+| Case study | Naive observable choice | Guardrailed pure choice | Divergence class | Breaches | Pure shadow cost (%) | Passive proxy deficiency |
 |:---|---:|---:|---:|---:|---:|---:|
-| Case 04: Pollinator/HLA | `floral_habitat_restoration` | `pesticide_reduction` | yes | 1 | 13.09 | 0.66 |
-| Case 11: FutureMoss | `wild_selected_plugs` | `assisted_crossing` | yes | 1 | 17.99 | 0.3 |
-| Case 12: Marram Dunes | `genomic_hybrid_vigorous` | `local_marram_stock` | yes | 2 | 21.37 | 0.3 |
-| Case 13: AquaAdapt Charr | `single_loch_surrogate_extant` | `integrated_remediation_and_split_surrogate` | yes | 2 | 23 | 0.34 |
-| Case 14: Governance | `instrumental_high_leverage` | `plural_adaptive_gated_portfolio` | yes | 2 | 7.2 | 0.58 |
-| Case 15: Synthesis | `narrow_trait_engineering` | `guardrailed_adaptation` | yes | 3 | 14.55 | 0.74 |
+| Case 04: Pollinator/HLA | `floral_habitat_restoration` | `pesticide_reduction` | `active_erosion` | 1 | 13.09 | 0.66 |
+| Case 11: FutureMoss | `wild_selected_plugs` | `assisted_crossing` | `guardrail_shortfall` | 1 | 17.99 | 0.3 |
+| Case 12: Marram Dunes | `genomic_hybrid_vigorous` | `local_marram_stock` | `active_erosion` | 2 | 21.37 | 0.3 |
+| Case 13: AquaAdapt Charr | `single_loch_surrogate_extant` | `integrated_remediation_and_split_surrogate` | `active_erosion` | 2 | 23 | 0.34 |
+| Case 14: Governance | `instrumental_high_leverage` | `plural_adaptive_gated_portfolio` | `active_erosion` | 2 | 7.2 | 0.58 |
+| Case 15: Synthesis | `narrow_trait_engineering` | `guardrailed_adaptation` | `active_erosion` | 3 | 14.55 | 0.74 |
 
-Every single audited ARIA case (`6 / 6`) exhibits **coerced resilience**
-under naive optimisation of its measurable short-term KPI, requiring a
-switch to a guardrailed intervention at a measurable shadow cost of
-`7%–23%` of headline observable output, while passive single-indicator
-proxies suffer Blackwell deficiencies of `0.30–0.74`.
+Across all six audited ARIA systems, unconstrained optimisation of the
+measurable short-term KPI diverges from the Safe Minimum Standard
+guardrails at a measurable shadow cost of `7%–23%` of headline output
+while passive single-indicator proxies suffer Blackwell deficiencies of
+`0.30–0.74`. Crucially, separating **active baseline erosion**
+(`:active_erosion`, strict coerced resilience) from **guardrail
+shortfall** (`:guardrail_shortfall`, improving over `no_intervention`
+without clearing the SMS floor) shows that this is a property of *naive
+single-metric deployment*, not of accelerated adaptation per se: in Case
+`11` (`FutureMoss`) narrow wild plugs suffer a diversity shortfall
+resolved by ARIA’s `assisted_crossing` (`P = 1.0`), and in Case `13`
+(`AquaAdapt`) only naive single-loch stocking erodes genetic retention
+via Ryman–Laikre dilution (`-0.15`), whereas
+`integrated_remediation_and_split_surrogate` thermally tolerant Arctic
+charr achieve self-sustaining, non-coerced resilience (`P = 1.0` on both
+axes).
 
 ``` julia
 sd = res.stages.scenario_discovery

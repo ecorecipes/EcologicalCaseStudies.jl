@@ -36,8 +36,9 @@ md_table(
         ["Case study ID", spec.id],
         ["Naive observable-optimal action", aud.naive_action],
         ["Guardrailed recommended action", res.recommended_action],
-        ["Coerced resilience detected", aud.coerced_resilience_detected],
+        ["Divergence class", aud.divergence_class],
         ["Guardrails breached by naive choice", join(["`$g`" for g in aud.naive_violates_guardrails], ", ")],
+        ["Axes eroded below baseline", join(["`$g`" for g in aud.naive_degrades_baseline], ", ")],
         ["Shadow cost of resilience (mixed / pure)", "$(round(aud.shadow_cost_mixed; digits = 2)) / $(round(aud.shadow_cost_pure; digits = 2))"],
         ["Total literature parameters", prov.n_parameters],
         [
@@ -366,7 +367,7 @@ aria_rows = [
         lbl,
         a.naive_action,
         a.guardrailed_pure_action,
-        a.coerced_resilience_detected,
+        a.divergence_class,
         length(a.naive_violates_guardrails),
         100.0 * a.shadow_cost_pure / max(abs(a.naive_expected_observable), 1.0e-9),
         a.proxy_channels[1].blackwell_deficiency,
@@ -378,7 +379,7 @@ md_table(
         "Case study",
         "Naive observable choice",
         "Guardrailed pure choice",
-        "Coerced?",
+        "Divergence class",
         "Breaches",
         "Pure shadow cost (%)",
         "Passive proxy deficiency",
@@ -388,7 +389,7 @@ md_table(
 )
 ```
 
-Every single audited ARIA case (`6 / 6`) exhibits **coerced resilience** under naive optimisation of its measurable short-term KPI, requiring a switch to a guardrailed intervention at a measurable shadow cost of `7%–23%` of headline observable output, while passive single-indicator proxies suffer Blackwell deficiencies of `0.30–0.74`.
+Across all six audited ARIA systems, unconstrained optimisation of the measurable short-term KPI diverges from the Safe Minimum Standard guardrails at a measurable shadow cost of `7%–23%` of headline output while passive single-indicator proxies suffer Blackwell deficiencies of `0.30–0.74`. Crucially, separating **active baseline erosion** (`:active_erosion`, strict coerced resilience) from **guardrail shortfall** (`:guardrail_shortfall`, improving over `no_intervention` without clearing the SMS floor) shows that this is a property of *naive single-metric deployment*, not of accelerated adaptation per se: in Case `11` (`FutureMoss`) narrow wild plugs suffer a diversity shortfall resolved by ARIA's `assisted_crossing` (`P = 1.0`), and in Case `13` (`AquaAdapt`) only naive single-loch stocking erodes genetic retention via Ryman–Laikre dilution (`-0.15`), whereas `integrated_remediation_and_split_surrogate` thermally tolerant Arctic charr achieve self-sustaining, non-coerced resilience (`P = 1.0` on both axes).
 
 ```{julia}
 #| label: fig-prim-and-aria-synthesis

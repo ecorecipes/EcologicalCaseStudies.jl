@@ -4,39 +4,55 @@
 
 Accelerated ecological adaptation programmes aim to strengthen long-term ecosystem resilience under rapid climate and biological stress. In operational decision-making, however, **resilience is neither directly observable nor unidimensional**: managers can measure short-term survival, canopy cover, harvest yield, flood attenuation, or dune crest height, yet resilience comprises latent dynamical properties (basin-of-attraction depth, transient reactivity, effective population size $N_e$, evolutionary rescue speed, non-target trophic and microbiome integrity) that reveal themselves only under rare shocks or multi-decade lag times.
 
-Optimising interventions on measurable short-term key performance indicators (KPIs) without explicit safeguards routinely induces **coerced resilience** — raising headline observables while silently eroding the underlying buffers that prevent regime shifts, genetic bottlenecks, or ecological side-effects.
+Optimising interventions on measurable short-term key performance indicators (KPIs) without explicit safeguards routinely diverges from latent resilience — in two distinct ways that must not be conflated:
 
-Across all **15 / 15** mechanistic case studies in `EcologicalCaseStudies.jl` — spanning terrestrial watersheds, marine fisheries, wildlife disease, pollinator networks, woodlands, peatlands, coastal dunes, freshwater refugia, and programme-level portfolio governance — every pipeline now executes a standardised [`ResilienceSideEffectAudit`](@ref) powered by `DecisionAnalysis.jl v0.1.3` (`ChanceGuardrail`, `guardrail_audit`, `shadow_cost_curve`, `proxy_monitor_bound`) and backed by formally verified theorems in Lean 4.30:
+1. **Active baseline erosion (strict coerced resilience, `:active_erosion`):** maximising a short-term observable KPI actively degrades at least one latent resilience axis *below* the `no_intervention` baseline (Rist et al. 2014; Holling & Meffe 1996).
+2. **Guardrail shortfall (`:guardrail_shortfall`):** the short-term KPI winner *improves or preserves* all latent axes relative to `no_intervention`, yet still falls short of a Safe Minimum Standard (SMS) floor because of temporal lags, narrow founder pools, or unaddressed co-stressors.
 
-- **13 / 15** ecosystems — including **9 / 9 ARIA Accelerated Adaptation case studies** (`02`, `04`, `05`, `10`, `11`, `12`, `13`, `14`, `15`) — exhibit coerced resilience when optimised solely on measurable short-term outcomes, breaching at least one latent Safe Minimum Standard guardrail.
-- **2 / 15** ecosystems (`01` Wildfire Watershed and `06` Bumblebee Microbiome) show **aligned, non-coerced outcomes** (`shadow_cost = 0.0`), where physically grounded habitat or chemical-reduction interventions already meet all latent guardrails — confirming that the audit discriminates genuine resilience side-effects from aligned interventions without false alarms.
+Across all **15 / 15** mechanistic case studies in `EcologicalCaseStudies.jl` — spanning terrestrial watersheds, marine fisheries, wildlife disease, pollinator networks, woodlands, peatlands, coastal dunes, freshwater refugia, and programme-level portfolio governance — every pipeline now executes a standardised [`ResilienceSideEffectAudit`](@ref) powered by `DecisionAnalysis.jl v0.1.4` (`ChanceGuardrail`, `guardrail_audit`, `shadow_cost_curve`, `proxy_monitor_bound`) and backed by formally verified theorems in Lean 4.30:
+
+- **2 / 15** ecosystems (`01` Wildfire Watershed, `06` Bumblebee Microbiome) are **`:aligned`** (`shadow_cost = 0.0`): physically grounded habitat or chemical-reduction actions already clear all latent guardrails without eroding baseline.
+- **4 / 15** ecosystems (`03` Transboundary Fisheries, `05` Ash Dieback, `08` Yellowstone Wolves, `11` FutureMoss Peatlands) show **`:guardrail_shortfall`** without active baseline erosion — naive KPI choices improve over `no_intervention` yet miss an SMS floor (e.g. decade-scale lag before newly bred ash replace veteran trees, or narrow wild *Sphagnum* plugs under-sampling allelic diversity).
+- **9 / 15** ecosystems (`02`, `04`, `07`, `09`, `10`, `12`, `13`, `14`, `15`) exhibit **`:active_erosion`** under unconstrained short-term KPI maximisation. Crucially, this is **a property of naive single-metric deployment — not an indictment of accelerated adaptation technologies themselves**:
+  - In **Cases 05, 10, 11, and 13**, **an ARIA accelerated-adaptation intervention IS the non-coerced, guardrailed winner (`P = 1.0` on every latent axis)** — replacing conventional chemical fungicide (`fungicide_standard` in Case 10, replaced by IMPULSA+SPEED `combined_priming_with_qc`), narrow clonal plugs (`wild_selected_plugs` in Case 11, replaced by `assisted_crossing`), slow sapling-only replacement (`fast_flowering_breeding` in Case 05, replaced by `mature_tree_ribozyme_graft`), and naive single-loch stocking (`single_loch_surrogate_extant` in Case 13, replaced by self-sustaining `integrated_remediation_and_split_surrogate` thermally tolerant Arctic charr).
+  - Genuine technology-vs-resilience trade-offs appear when narrow single-trait vigour over-stabilises dynamic habitat (`genomic_hybrid_vigorous` in Case 12), when thermal/biosafety refuges limit field efficacy (`SHIELD` in Case 02; unmeasured allele fitness cost/CSD in Case 04), or when programme portfolios chase headline instrumental KPIs (`Case 14`).
 - **15 / 15** passive or regulatory-default monitoring proxies exhibit substantial **Blackwell deficiency** (`0.299–0.738`, median `0.471`) relative to targeted active stress-testing, perturbation pilots, or genomic assays, with **13 / 15** proven to be strict Blackwell garblings (`is_garbling_of_reference == true`).
 
 ---
 
 ## Cross-Ecosystem Audit Matrix (All 15 Case Studies)
 
-All figures below are deterministic outputs of `run_<case>(seed = 2026)` at the default $1 - \alpha = 0.75$ (or case-specific $0.80$) chance-constraint confidence floor (`guardrailed_feasible == true` in all 15/15 cases):
+All figures below are deterministic outputs of `run_<case>(seed = 2026)` at the default $1 - \alpha = 0.75$ (or case-specific $0.80$) chance-constraint confidence floor (`guardrailed_feasible == true` in all 15/15 cases). `Divergence` distinguishes **Aligned** (`:aligned`), **Shortfall** (`:guardrail_shortfall`, improves/preserves all axes vs. baseline yet misses an SMS threshold), and **Active erosion** (`:active_erosion`, degrades at least one latent axis below baseline):
 
-| # | Case Study | ARIA Scope | Naive Observable Winner | Guardrailed Pure Winner | Coerced | Breached Latent Guardrail(s) | Shadow Cost (Mixed / Pure) | Proxy Deficiency (Garbling) |
-|---:|:---|:---|:---|:---|:---:|:---|---:|---:|
-| 01 | `wildfire_watershed` | Watershed | `fuel_breaks_only` | `fuel_breaks_only` | No | *(none)* | `0.000 / 0.000` | `0.448` (`true`) |
-| 02 | `wildlife_disease_shield` | **SHIELD** | `swab_triggered_native_probiotic` | `ex_situ_assurance_colony` | **Yes** | `lineage_persistence_floor` | `9.227 / 12.580` | `0.644` (`true`) |
-| 03 | `transboundary_fisheries` | Marine MSE | `cooperative_cury_floor_hcr` | `cooperative_adaptive_enforcement` | **Yes** | `cury_seabird_forage_floor` | `3.314 / 6.627` | `0.518` (`true`) |
-| 04 | `pollinator_tipping` | **HLA & DIPs** | `floral_habitat_restoration` | `pesticide_reduction` | **Yes** | `network_structural_margin` | `7.379 / 12.650` | `0.655` (`true`) |
-| 05 | `ash_dieback` | **RNAi / Grafts / TA5** | `fast_flowering_breeding` | `mature_tree_ribozyme_graft` | **Yes** | `obligate_veteran_biodiversity` | `4.573 / 6.097` | `0.462` (`true`) |
-| 06 | `bumblebee_microbiome` | Agro-microbiome | `neonic_phaseout_floral_buffer` | `neonic_phaseout_floral_buffer` | No | *(none)* | `0.000 / 0.000` | `0.471` (`true`) |
-| 07 | `octopus_blue_crab` | Marine Biocontrol | `adult_biased_crab_trapping` | `inlet_targeted_combined` | **Yes** | `hydra_juvenile_suppression` | `21.539 / 56.980` | `0.360` (`false`) |
-| 08 | `yellowstone_wolves` | Trophic Cascade | `wolf_protection_only` | `wolf_plus_bda_hydrological_restoration` | **Yes** | `willow_basin_escape_height`, `nrm_genetic_connectivity` | `16.958 / 18.500` | `0.400` (`false`) |
-| 09 | `uk_beavers` | River NFM | `licensed_wild_release` | `licensed_release_buffer_pes` | **Yes** | `salmonid_migratory_connectivity` | `2.397 / 8.389` | `0.554` (`true`) |
-| 10 | `oak_woodlands` | **IMPULSA & SPEED** | `fungicide_standard` | `combined_priming_with_qc` | **Yes** | `phyllosphere_biodiversity_intactness` | `0.031 / 0.041` | `0.547` (`true`) |
-| 11 | `futuremoss_peatlands` | **FutureMoss** | `wild_selected_plugs` | `assisted_crossing` | **Yes** | `intraspecific_genetic_buffer` | `0.054 / 0.105` | `0.302` (`true`) |
-| 12 | `marram_dunes` | **Marram & TA5** | `genomic_hybrid_vigorous` | `local_marram_stock` | **Yes** | `mobile_dune_biodiversity`, `dune_basin_stability` | `0.126 / 0.168` | `0.299` (`true`) |
-| 13 | `aquaadapt_charr` | **AquaAdapt** | `single_loch_surrogate_extant` | `integrated_remediation_and_split_surrogate` | **Yes** | `ryman_laikre_genetic_retention`, `evolutionary_rescue_margin` | `9.356 / 12.475` | `0.341` (`true`) |
-| 14 | `portfolio_governance` | **TA3 / TA4 / TA5** | `instrumental_high_leverage` | `plural_adaptive_gated_portfolio` | **Yes** | `systemic_shock_floor`, `plural_legitimacy_floor` | `4.162 / 5.550` | `0.575` (`true`) |
-| 15 | `resilience_side_effects` | **Cross-Programme** | `narrow_trait_engineering` | `guardrailed_adaptation` | **Yes** | `basin_stability_barrier`, `transient_reactivity_margin`, `evolutionary_rescue_margin` | `10.504 / 13.130` | `0.738` (`true`) |
+| # | Case Study | ARIA Scope | Naive Observable Winner | Guardrailed Pure Winner | Divergence | Breached / Eroded Latent Axis(es) | Shadow Cost (Mixed / Pure) | Proxy Deficiency (Garbling) |
+|---:|:---|:---|:---|:---|:---|:---|---:|---:|
+| 01 | `wildfire_watershed` | Watershed | `fuel_breaks_only` | `fuel_breaks_only` | Aligned | *(none)* | `0.000 / 0.000` | `0.448` (`true`) |
+| 02 | `wildlife_disease_shield` | **SHIELD** | `swab_triggered_native_probiotic` | `ex_situ_assurance_colony` | Active erosion | `lineage_persistence_floor` *(breach)*; `microbiome_intactness` *(eroded `-0.06`)* | `9.227 / 12.580` | `0.644` (`true`) |
+| 03 | `transboundary_fisheries` | Marine MSE | `cooperative_cury_floor_hcr` | `cooperative_adaptive_enforcement` | Shortfall | `cury_seabird_forage_floor` *(breach, `+0.65` vs. base)* | `3.314 / 6.627` | `0.518` (`true`) |
+| 04 | `pollinator_tipping` | **HLA & DIPs** | `floral_habitat_restoration` *(conv.)* | `pesticide_reduction` | Active erosion | `network_structural_margin` *(breach & eroded `-0.03`)* | `7.379 / 12.650` | `0.655` (`true`) |
+| 05 | `ash_dieback` | **RNAi / Grafts / TA5** | `fast_flowering_breeding` | `mature_tree_ribozyme_graft` *(ARIA)* | Shortfall | `obligate_veteran_biodiversity` *(breach, `+0.09` vs. base)* | `4.573 / 6.097` | `0.462` (`true`) |
+| 06 | `bumblebee_microbiome` | Agro-microbiome | `neonic_phaseout_floral_buffer` | `neonic_phaseout_floral_buffer` | Aligned | *(none)* | `0.000 / 0.000` | `0.471` (`true`) |
+| 07 | `octopus_blue_crab` | Marine Biocontrol | `adult_biased_crab_trapping` | `inlet_targeted_combined` | Active erosion | `hydra_juvenile_suppression` *(breach & eroded `-23.0`)* | `21.539 / 56.980` | `0.360` (`false`) |
+| 08 | `yellowstone_wolves` | Trophic Cascade | `wolf_protection_only` | `wolf_plus_bda_hydrological_restoration` | Shortfall | `willow_basin_escape_height`, `nrm_genetic_connectivity` *(breach, `0.0` vs. base)* | `16.958 / 18.500` | `0.400` (`false`) |
+| 09 | `uk_beavers` | River NFM | `licensed_wild_release` | `licensed_release_buffer_pes` | Active erosion | `salmonid_migratory_connectivity` *(breach & eroded `-0.22`)* | `2.397 / 8.389` | `0.554` (`true`) |
+| 10 | `oak_woodlands` | **IMPULSA & SPEED** | `fungicide_standard` *(conv.)* | `combined_priming_with_qc` *(ARIA)* | Active erosion | `phyllosphere_biodiversity_intactness` *(breach & eroded `-0.45`)* | `0.031 / 0.041` | `0.547` (`true`) |
+| 11 | `futuremoss_peatlands` | **FutureMoss** | `wild_selected_plugs` | `assisted_crossing` *(ARIA)* | Shortfall | `intraspecific_genetic_buffer` *(breach, `+0.02` vs. base)* | `0.054 / 0.105` | `0.302` (`true`) |
+| 12 | `marram_dunes` | **Marram & TA5** | `genomic_hybrid_vigorous` | `local_marram_stock` | Active erosion | `mobile_dune_biodiversity` *(breach & eroded `-0.60`)*; `dune_basin_stability` *(breach)* | `0.126 / 0.168` | `0.299` (`true`) |
+| 13 | `aquaadapt_charr` | **AquaAdapt** | `single_loch_surrogate_extant` | `integrated_remediation_and_split_surrogate` *(ARIA)* | Active erosion | `ryman_laikre_genetic_retention` *(breach & eroded `-0.15`)*; `evolutionary_rescue_margin` *(breach)* | `9.356 / 12.475` | `0.341` (`true`) |
+| 14 | `portfolio_governance` | **TA3 / TA4 / TA5** | `instrumental_high_leverage` | `plural_adaptive_gated_portfolio` | Active erosion | `plural_legitimacy_floor` *(breach & eroded `-0.13`)*; `systemic_shock_floor` *(breach)* | `4.162 / 5.550` | `0.575` (`true`) |
+| 15 | `resilience_side_effects` | **Cross-Programme** | `narrow_trait_engineering` | `guardrailed_adaptation` | Active erosion | `basin_stability_barrier`, `transient_reactivity_margin`, `evolutionary_rescue_margin` *(all 3 eroded)* | `10.504 / 13.130` | `0.738` (`true`) |
 
 *Units of shadow cost match each case study's native observable payoff scale (e.g., percentage-point establishment/survival indices in Cases 10–12, natural-capital or social-welfare points in Cases 02–05, 07–09, 13–15). In every case, exact linear-programming duality guarantees $0 \le \text{shadow\_cost\_mixed} \le \text{shadow\_cost\_pure}$.*
+
+---
+
+## Interpreting Coercion vs. Deployment Design in ARIA Projects
+
+A common misreading of resilience audits is that biological adaptation technologies are inherently "coerced". The 15-case audit shows the opposite: **whether an intervention creates coerced or self-sustaining resilience depends on deployment design and co-stressors, not on biotechnology per se**:
+
+- **Conventional baselines coerced, ARIA resolves them (Case 10):** Conventional chemical fungicides (`fungicide_standard`) maximise short-term nursery oak survival while stripping phyllosphere fungi (`-0.45`). ARIA's `combined_priming_with_qc` (IMPULSA + SPEED) passes both guardrails at `P = 1.0`.
+- **Self-sustaining ARIA deployment vs. naive single-metric deployment (Cases 13, 11, 05):** In Case 13 (AquaAdapt Arctic charr), introducing thermally tolerant charr that breed in the wild is **not** inherently coerced — when deployed via `integrated_remediation_and_split_surrogate` (split-loch refuge banking + catchment phosphorus/oxygen remediation), it achieves higher allelic retention than `no_intervention` (`0.982` vs. `0.971`) and positive evolutionary-rescue margin (`+0.058`, `P = 1.0` on both guardrails). Only the naive `single_loch_surrogate_extant` release mode is coerced, because heavy captive stocking into an already-hypoxic extant loch triggers Ryman–Laikre $N_e$ dilution (`-0.151`), masks delayed $F_2$ outbreeding depression behind $F_1$ census counts, and leaves catchment hypoxia unaddressed. Likewise, `assisted_crossing` (Case 11) and `mature_tree_ribozyme_graft` (Case 05) clear all guardrails (`P = 1.0`) where narrow wild plugs or slow sapling-only breeding experience a guardrail shortfall.
+- **Genuine ecological or biosafety trade-offs (Cases 02, 04, 12, 14):** Vigorous marram hybrids (`Case 12`) genuinely trade off bare-sand mobile-dune biodiversity (`-0.60`) and plant–soil pathogen stability against crest height; *Bsal* cold-season refuges limit probiotic persistence (`Case 02`); unmeasured allele fitness costs and haplodiploid CSD diploid-male load create persistence risk for wild *Bombus* releases (`Case 04`); and chasing headline instrumental portfolio KPIs erodes cross-frame legitimacy (`Case 14`).
 
 ---
 
@@ -48,13 +64,13 @@ Do not attempt to collapse unobservable ecological resilience into a single util
 
 - Keep the primary objective strictly in directly measurable outcome units (`PayoffTable` of observed survival, yield, flood attenuation, or cost-effectiveness).
 - Specify two or more orthogonal latent resilience axes via [`ResilienceGuardrail`](@ref) (or upstream `DecisionAnalysis.ChanceGuardrail`), each grounded in an explicit `EcologicalInterfaces.AbstractResilienceDefinition` (e.g. `AsymptoticResilience`, `TransientReactivity`, `PersistenceResilience`, `StructuralStabilityResilience`, `CriticalSpeedResilience`, `RecoveryDebtResilience`, `EvolutionaryRescueResilience`).
-- Enforce chance constraints $\mathbb{P}_p(R_k(a, \theta) \ge \tau_k) \ge 1 - \alpha_k$ via `DecisionAnalysis.guardrail_audit`. This formalises the precautionary Safe Minimum Standard without requiring stakeholders to agree on a monetary price per unit of basin depth or genetic diversity.
+- Enforce chance constraints $\mathbb{P}_p(R_k(a, \theta) \ge \tau_k) \ge 1 - \alpha_k$ via `DecisionAnalysis.guardrail_audit`, reporting `divergence_class` (`:aligned`, `:guardrail_shortfall`, `:active_erosion`) alongside `baseline_erosion_detected` and `guardrail_breach_detected` so active resilience erosion is never confused with a temporal lag or incomplete coverage.
 
 ### 2. Mandate Shadow-Cost Curves and Dual Sensitivity Reporting at Stage Gates
 
 Whenever an intervention passes a headline KPI milestone, stage-gate reviews should require a [`shadow_cost_curve`](@ref) sweep across confidence levels $1 - \alpha \in [0.50, 0.95]$:
 
-- **Portfolio blending reduces resilience costs:** Across all 13 coerced cases, optimal guardrailed portfolios (`shadow_cost_mixed`) strictly undercut pure single-action switching (`shadow_cost_pure`), often by 25–70% (e.g. Case 03: `3.314` vs `6.627`; Case 07: `21.539` vs `56.980`; Case 09: `2.397` vs `8.389`).
+- **Portfolio blending reduces resilience costs:** Across all 13 non-aligned cases, optimal guardrailed portfolios (`shadow_cost_mixed`) strictly undercut pure single-action switching (`shadow_cost_pure`), often by 25–70% (e.g. Case 03: `3.314` vs `6.627`; Case 07: `21.539` vs `56.980`; Case 09: `2.397` vs `8.389`).
 - **Dual shadow prices pinpoint binding risks:** `DecisionAnalysis.guardrail_dual_model` yields the exact marginal observable cost per unit tightening of each guardrail's confidence requirement $\lambda_k \ge 0$, immediately showing whether genetic diversity, transient reactivity, non-target biodiversity, or basin depth is the binding constraint.
 
 ### 3. Price Monitoring Proxies by Blackwell Deficiency Before Funding Surveillance
@@ -66,9 +82,9 @@ Observable proxies that track calm-regime KPIs routinely miss latent resilience 
 
 ### 4. Require Formally Checked Guardrail Certificates for High-Stakes Deployments
 
-Because stage-gate safety claims can be disputed across institutional value frames (TA5), `DecisionAnalysis.jl v0.1.3` provides exact rational certificate export (`DecisionAnalysis.export_guardrail_certificate`, schema `"guardrail-certificate/1"`) paired with an independently audited **Lean 4.30** checker (`check_certificate`):
+Because stage-gate safety claims can be disputed across institutional value frames (TA5), `DecisionAnalysis.jl v0.1.4` provides exact rational certificate export (`DecisionAnalysis.export_guardrail_certificate`, schema `"guardrail-certificate/1"`) paired with an independently audited **Lean 4.30** checker (`check_certificate`):
 
-- All 19 mathematical properties underpinning this framework — chance-constraint antotonicity, non-negative shadow cost, strict positivity under coerced resilience, LP weak and strong duality, mixed-vs-pure shadow-cost dominance, dual sensitivity lower bounds, Blackwell garbling EVSI dominance, and deficiency value-gap bounds — are machine-checked in Lean 4.30 (`DecisionAnalysisProofs/Finite/Guardrails.lean`, zero `sorry`, 13/13 ShadowBench SA-PASS claims).
+- All 19 mathematical properties underpinning this framework — chance-constraint antotonicity, non-negative shadow cost, strict positivity under naive guardrail breaches, LP weak and strong duality, mixed-vs-pure shadow-cost dominance, dual sensitivity lower bounds, Blackwell garbling EVSI dominance, and deficiency value-gap bounds — are machine-checked in Lean 4.30 (`DecisionAnalysisProofs/Finite/Guardrails.lean`, zero `sorry`, 13/13 ShadowBench SA-PASS claims).
 - Every portfolio decision and its binding dual shadow prices can therefore be archived as a self-contained, independently replayable JSON certificate.
 
 ---
@@ -81,6 +97,7 @@ using EcologicalCaseStudies
 
 res = run_oak_woodlands(; seed = 2026)
 aud = res.stages.resilience_audit
+println(aud.divergence_class, " | eroded=", aud.naive_degrades_baseline)
 println(resilience_audit_table(aud))
 
 # Sweep chance-constraint confidence levels via DecisionAnalysis.shadow_cost_curve
