@@ -20,8 +20,12 @@ end
 
 ## Optional Weak-Dependency Extensions
 
-To keep core installation pure MIT and fast to load, six optional specialist bridges are implemented as Julia package extensions in `ext/`:
+To keep core installation pure MIT and fast to load, ten optional specialist bridges are implemented as Julia package extensions in `ext/`:
 
+- **Meta-analysis, prediction intervals & proxy transfer (`EcologicalMetaAnalysis.jl`, MIT):** load `using EcologicalMetaAnalysis` and call [`case_meta_transfer_audit`](@ref) on `:futuremoss_peatlands`, `:portfolio_governance`, or any case study to audit site-level prediction intervals, proxy transfer envelopes, and Ioannidis Positive Predictive Value (`ioannidis_ppv`).
+- **Causal trial-design VOI & Blackwell deficiency (`EcologicalCausalInference.jl`, MIT):** load `using EcologicalCausalInference` and call [`case_causal_trial_audit`](@ref) on `:portfolio_governance` to calibrate CI, BACI, Synthetic Control, and RCT experiments via `causal_design_experiment` and `compare_causal_designs_voi`.
+- **Quantitative-genetic breeding & broodstock refuge design (`AssistedAdaptationDesign.jl`, MIT):** load `using AssistedAdaptationDesign` and call [`case_breeding_design_audit`](@ref) on `:aquaadapt_charr` or `:futuremoss_peatlands` to evaluate `SelectionProgramme` ($G \times E$ + Bulmer erosion) and Ryman–Laikre `optimal_broodstock_split`.
+- **Sensitivity vs. Value-of-Information priority inversions (`EcologicalSensitivity.jl`, MIT):** load `using EcologicalSensitivity` and call [`case_sensitivity_vs_voi_audit`](@ref) on `:futuremoss_peatlands` or `:aquaadapt_charr` to run `compare_sensitivity_vs_voi` and second-order `mc2d_sensitivity`.
 - **Exact rational certification (`CategoricalEcology.jl`):** load `using CategoricalEcology` and call [`certify_case_study`](@ref) on any [`CaseStudyResult`](@ref) to export exact rational JSON certificates and verify compositional invariants (e.g., bottleneck $N_e$, bipartite modularity null, VCG truthfulness, Shapley core, Faith's PD submodularity, Blackwell monitoring garbling).
 - **Stand-scale ash dieback (`AshDieback.jl`, CeCILL v2.1):** load `using AshDieback` and call [`couple_ash_dieback_simulator`](@ref) with `ash_dieback_scenario()`.
 - **Coastal dune sediment transport (`Aeolis.jl`, GPLv3+):** load `using Aeolis` and call [`couple_aeolis_dune_simulator`](@ref) with `marram_dunes_scenario()`.

@@ -1101,6 +1101,19 @@ function run_aquaadapt_charr(;
     )
     evsi_do = Float64(DecisionAnalysis.evsi(dp, exp_do_survey))
 
+    # Budget-constrained 3-action sub-problem demonstrating conjunctive VOI superadditivity:
+    # every single assay has EVSI == 0 yet paired & triple-joint assays unlock large value!
+    sub_payoff_budget = DecisionAnalysis.PayoffTable(actions[1:3], states, Q[1:3, :])
+    dp_budget_constrained = DecisionAnalysis.DecisionProblem(
+        sub_payoff_budget, belief; baseline = :no_intervention
+    )
+    conjunctive_voi = DecisionAnalysis.conjunctive_voi_screen(
+        dp_budget_constrained,
+        [exp_thermal_assay, exp_f2_trial, exp_do_survey];
+        names = [:thermal_assay, :f2_cross_trial, :do_edna_survey],
+        max_order = 3
+    )
+
     info_gap = DecisionAnalysis.info_gap_robustness(dp, 50.0)
 
     # Observable short-term census vs. latent genetic/evolutionary-rescue side-effect audit
@@ -1156,6 +1169,7 @@ function run_aquaadapt_charr(;
         reference_experiment = exp_f2_trial,
         primary_resilience_axis = :ryman_laikre_genetic_retention
     )
+    guardrailed_evpi_val = _audit_guardrailed_evpi(resilience_audit)
 
     stage_decision = (;
         payoff,
@@ -1163,6 +1177,7 @@ function run_aquaadapt_charr(;
         credal,
         problem = dp,
         credal_problem = dp_credal,
+        budget_constrained_problem = dp_budget_constrained,
         meu = res_meu,
         minimax_regret = res_mmr,
         cvar25 = res_cvar,
@@ -1171,6 +1186,8 @@ function run_aquaadapt_charr(;
         exp_thermal_assay,
         exp_f2_trial,
         exp_do_survey,
+        conjunctive_voi,
+        guardrailed_evpi = guardrailed_evpi_val,
     )
 
     # ------------------------------------------------------------------
@@ -1250,6 +1267,9 @@ function run_aquaadapt_charr(;
             evsi_h2 - exp_thermal_assay.cost,
         :enbs_f2_cross_trial => evsi_f2 - exp_f2_trial.cost,
         :enbs_do_edna_survey => evsi_do - exp_do_survey.cost,
+        :guardrailed_evpi => guardrailed_evpi_val,
+        :conjunctive_max_synergy => Float64(conjunctive_voi.max_synergy),
+        :conjunctive_triple_evsi => Float64(conjunctive_voi.triples[1].evsi),
         :mc2d_epistemic_evpi_sub => stage_elicitation_mc2d.evpi_sub,
         :mc2d_epistemic_evppi_h2 => stage_elicitation_mc2d.evppi_h2,
         :mc2d_epistemic_evppi_outb => stage_elicitation_mc2d.evppi_outb,
@@ -1601,6 +1621,29 @@ function _run_charr_idea_mc2d(
     evppi_fry_res = DecisionAnalysis.evppi(
         dp_sub, :surrogate_fry_survival, DecisionAnalysis.SplineRegression()
     )
+    mc_outcomes_sub = (
+        no_intervention = u_no_VU,
+        habitat_phosphorus_remediation = u_rem_VU,
+        single_loch_surrogate_extant = u_single_VU,
+    )
+    v_nodes_sub = (
+        summer_warm = warm_V,
+        hypoxia = hypox_V,
+    )
+    u_nodes_sub = (
+        h2_wild = h2_U,
+        f2_outbreeding = outb_U,
+        surrogate_fry_survival = fry_U,
+    )
+    mc_dp = ExpertElicitation.mc_decision_problem(
+        mc_outcomes_sub, u_nodes_sub; baseline = :no_intervention
+    )
+    sens_vs_voi = ExpertElicitation.mc_sensitivity_vs_voi(
+        mc_outcomes_sub, v_nodes_sub, u_nodes_sub;
+        focal_action = :single_loch_surrogate_extant,
+        method = DecisionAnalysis.SplineRegression(),
+        baseline = :no_intervention
+    )
 
     return (;
         workshop = ws,
@@ -1625,6 +1668,8 @@ function _run_charr_idea_mc2d(
         tornado_uncertainty = tornado_unc,
         sample_belief = sb,
         dp_sub,
+        mc_problem = mc_dp.problem,
+        sensitivity_vs_voi = sens_vs_voi,
         evpi_sub = max(0.0, Float64(evpi_sub_res.value)),
         evpi_sub_se = Float64(evpi_sub_res.standard_error),
         evppi_h2 = max(0.0, Float64(evppi_h2_res.value)),

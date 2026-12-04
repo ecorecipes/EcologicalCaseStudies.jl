@@ -25,6 +25,10 @@ using HiGHS: HiGHS
 using LandscapeConnectivity: LandscapeConnectivity
 using LandscapeDisturbance: LandscapeDisturbance
 using MatrixProjectionModels: MatrixProjectionModels
+using ModelProvenance: ModelProvenance, VALID_EVIDENCE_GRADES, VALID_GAP_CLASSES,
+    VALID_UNCERTAINTY_AXES, LiteratureParameter, KnowledgeGap, EvidenceLedger,
+    verify_provenance, parameter_value, parameter_interval, knowledge_gaps_for,
+    evidence_table, knowledge_gap_table
 using PopulationViability: PopulationViability
 using ResilienceCore: ResilienceCore
 using SocioEcologicalGames: SocioEcologicalGames
@@ -103,14 +107,63 @@ minimum-kinship captive pairing into conservation-genetics case studies.
 """
 function couple_qtlsim_genetics end
 
-export VALID_EVIDENCE_GRADES, LiteratureParameter, KnowledgeGap, CaseStudySpec,
+"""
+    case_meta_transfer_audit(case_id::Symbol = :futuremoss_peatlands; kwargs...)
+    case_meta_transfer_audit(result::CaseStudyResult; kwargs...)
+
+Optional weak-dependency hook implemented by `EcologicalCaseStudiesMetaAnalysisExt` when
+`EcologicalMetaAnalysis.jl` is loaded. Audits site-level random-effects prediction intervals,
+cross-taxon proxy transfer envelopes, and Ioannidis Positive Predictive Value (`ioannidis_ppv`)
+on verified case-study parameters (notably Case 11 and Case 14).
+"""
+function case_meta_transfer_audit end
+
+"""
+    case_causal_trial_audit(case_id::Symbol = :portfolio_governance; kwargs...)
+    case_causal_trial_audit(result::CaseStudyResult; kwargs...)
+
+Optional weak-dependency hook implemented by `EcologicalCaseStudiesCausalInferenceExt` when
+`EcologicalCausalInference.jl` is loaded. Calibrates Control–Impact (`:ci`), BACI (`:baci`),
+Synthetic Control (`:synthetic_control`), and Randomised Controlled Trial (`:rct`) designs
+into `DecisionAnalysis.Experiment` channels via `causal_design_experiment` and evaluates
+exact `evsi`, `enbs`, and Blackwell deficiency (notably for Case 14).
+"""
+function case_causal_trial_audit end
+
+"""
+    case_breeding_design_audit(case_id::Symbol = :aquaadapt_charr; kwargs...)
+    case_breeding_design_audit(result::CaseStudyResult; kwargs...)
+
+Optional weak-dependency hook implemented by `EcologicalCaseStudiesAssistedAdaptationExt` when
+`AssistedAdaptationDesign.jl` is loaded. Links conservation-breeding case studies (notably
+Case 13 AquaAdapt and Case 11 FutureMoss) to multi-generation `SelectionProgramme` dynamics
+(with Bulmer variance erosion and Falconer ``G \\times E`` captive-to-wild attenuation) and
+Ryman–Laikre `optimal_broodstock_split` refuge optimisation.
+"""
+function case_breeding_design_audit end
+
+"""
+    case_sensitivity_vs_voi_audit(case_id::Symbol = :futuremoss_peatlands; kwargs...)
+    case_sensitivity_vs_voi_audit(result::CaseStudyResult; kwargs...)
+
+Optional weak-dependency hook implemented by `EcologicalCaseStudiesSensitivityExt` when
+`EcologicalSensitivity.jl` is loaded. Runs `compare_sensitivity_vs_voi` and second-order
+`mc2d_sensitivity` on Case 11 / Case 13 two-dimensional Monte Carlo outputs to expose
+variance-sensitivity versus Value-of-Information priority inversions.
+"""
+function case_sensitivity_vs_voi_audit end
+
+export VALID_EVIDENCE_GRADES, VALID_GAP_CLASSES, VALID_UNCERTAINTY_AXES,
+    LiteratureParameter, KnowledgeGap, EvidenceLedger, CaseStudySpec,
     CaseStudyResult, list_case_studies, case_study_spec, parameter_value,
     parameter_interval, knowledge_gaps_for, evidence_table, knowledge_gap_table,
     verify_provenance, ResilienceGuardrail, ProxyChannelSpec, ProxyChannelReport,
     ResilienceSideEffectAudit, audit_resilience_side_effects, shadow_cost_curve,
-    resilience_audit_table, export_resilience_guardrail_certificate, certify_case_study, couple_ash_dieback_simulator,
-    couple_aeolis_dune_simulator, couple_powdery_mildew_simulator,
-    couple_chytrid_simulator, couple_qtlsim_genetics,
+    resilience_audit_table, export_resilience_guardrail_certificate, certify_case_study,
+    couple_ash_dieback_simulator, couple_aeolis_dune_simulator,
+    couple_powdery_mildew_simulator, couple_chytrid_simulator, couple_qtlsim_genetics,
+    case_meta_transfer_audit, case_causal_trial_audit, case_breeding_design_audit,
+    case_sensitivity_vs_voi_audit,
     # Case 01
     wildfire_watershed_spec, wildfire_watershed_scenario, run_wildfire_watershed,
     # Case 02

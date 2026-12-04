@@ -303,6 +303,11 @@ end
         @test dec.evsi_uk_phenotyping > 0.0
         @test dec.evsi_uk_phenotyping <= dec.evppi_within_species_h2 + 1.0e-9
         @test dec.evppi_within_species_h2 <= dec.evpi + 1.0e-9
+        @test dec.conjunctive_voi isa EcologicalCaseStudies.DecisionAnalysis.ConjunctiveVOIScreen
+        @test length(dec.conjunctive_voi.pairs) == 1
+        @test dec.conjunctive_voi.pairs[1].evsi >= maximum(dec.conjunctive_voi.single_evsi) - 1.0e-9
+        @test dec.guardrailed_evpi >= 0.0
+        @test isfinite(dec.guardrailed_evpi)
 
         res_collapsed = run_futuremoss_peatlands(;
             seed = 2026,
@@ -337,6 +342,9 @@ end
         @test em.evppi_h2 <= em.evpi_sub + 0.01
         @test res.metrics[:mc2d_evpi_sub] == em.evpi_sub
         @test res.voi_summary[:mc2d_epistemic_evppi_h2] == em.evppi_h2
+        @test em.mc_problem isa EcologicalCaseStudies.DecisionAnalysis.DecisionProblem
+        @test em.sensitivity_vs_voi isa EcologicalCaseStudies.ExpertElicitation.MCSensitivityVOI
+        @test em.sensitivity_vs_voi.has_priority_inversion
     end
 
     # ========================================================================
@@ -418,5 +426,12 @@ end
         @test 0.0 <= dec.evppi_pathogen_defence <= dec.evpi_defence_frame + 1.0e-9
         @test 0.0 <= dec.evsi_gp_validation <= dec.evpi_defence_frame + 1.0e-9
         @test 0.0 <= dec.evsi_psf_bioassay <= dec.evpi_defence_frame + 1.0e-9
+        vf = dec.value_frame_voi
+        @test vf isa EcologicalCaseStudies.DecisionAnalysis.ValueFrameVOIReport
+        @test vf.frames == [:balanced, :coastal_defence, :nature_conservation]
+        @test !vf.all_frames_agree
+        @test vf.evpi[1] ≈ 0.0 atol = 1.0e-12
+        @test vf.evpi[2] ≈ dec.evpi_defence_frame atol = 1.0e-12
+        @test :gp_validation in vf.any_positive_enbs
     end
 end

@@ -663,3 +663,19 @@ function resilience_audit_table(audit::ResilienceSideEffectAudit; digits::Int = 
     end
     return String(take!(io))
 end
+
+function _audit_guardrailed_evpi(
+        audit::ResilienceSideEffectAudit;
+        optimizer = HiGHS.Optimizer
+    )::Float64
+    dp_obs = DecisionAnalysis.DecisionProblem(
+        audit.observable_payoff, audit.belief; baseline = audit.baseline_action
+    )
+    da_guardrails = DecisionAnalysis.ChanceGuardrail[
+        DecisionAnalysis.ChanceGuardrail(
+            g.name, g.payoff, g.threshold, g.min_prob;
+            min_expected = g.min_expected
+        ) for g in audit.guardrails
+    ]
+    return Float64(DecisionAnalysis.guardrailed_evpi(dp_obs, da_guardrails; optimizer))
+end

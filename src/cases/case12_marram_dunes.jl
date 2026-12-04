@@ -1041,27 +1041,23 @@ function run_marram_dunes(; seed::Integer = 2026, kwargs...)::CaseStudyResult
         belief;
         baseline = :no_intervention
     )
+    payoff_defence_frame = DecisionAnalysis.PayoffTable(
+        actions,
+        states,
+        0.85 .* Q_def .+ 0.15 .* Q_bio
+    )
+    payoff_nature_frame = DecisionAnalysis.PayoffTable(
+        actions,
+        states,
+        0.15 .* Q_def .+ 0.85 .* Q_bio
+    )
     dp_defence_frame = DecisionAnalysis.DecisionProblem(
-        DecisionAnalysis.PayoffTable(
-            actions,
-            states,
-            0.85 .*
-                Q_def .+
-                0.15 .*
-                Q_bio
-        ),
+        payoff_defence_frame,
         belief;
         baseline = :no_intervention
     )
     dp_nature_frame = DecisionAnalysis.DecisionProblem(
-        DecisionAnalysis.PayoffTable(
-            actions,
-            states,
-            0.15 .*
-                Q_def .+
-                0.85 .*
-                Q_bio
-        ),
+        payoff_nature_frame,
         belief;
         baseline = :no_intervention
     )
@@ -1186,6 +1182,19 @@ function run_marram_dunes(; seed::Integer = 2026, kwargs...)::CaseStudyResult
         dp_credal;
         rule = DecisionAnalysis.GammaMaximin()
     )
+    vf_voi = DecisionAnalysis.value_frame_voi(
+        (
+            balanced = payoff_comb,
+            coastal_defence = payoff_defence_frame,
+            nature_conservation = payoff_nature_frame,
+        ),
+        belief;
+        experiments = (
+            gp_validation = exp_gp,
+            psf_bioassay = exp_psf,
+        ),
+        baseline = :no_intervention
+    )
 
     # Observable-outcome vs. latent-resilience side-effect audit:
     # Optimising observable coastal defence crest height (payoff_def) favours vigorous
@@ -1284,6 +1293,7 @@ function run_marram_dunes(; seed::Integer = 2026, kwargs...)::CaseStudyResult
         evsi_psf_bioassay = val_evsi_psf_defence,
         enbs_psf_bioassay = val_enbs_psf_defence,
         robust_evpi = rob_evpi,
+        value_frame_voi = vf_voi,
     )
 
     metrics = Dict{Symbol, Float64}(

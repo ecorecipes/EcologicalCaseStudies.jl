@@ -4,8 +4,11 @@
 
 ```@docs
 VALID_EVIDENCE_GRADES
+VALID_GAP_CLASSES
+VALID_UNCERTAINTY_AXES
 LiteratureParameter
 KnowledgeGap
+EvidenceLedger
 CaseStudySpec
 CaseStudyResult
 list_case_studies
@@ -16,6 +19,10 @@ knowledge_gaps_for
 evidence_table
 knowledge_gap_table
 verify_provenance
+ModelProvenance.VALID_PRIORITIES
+ModelProvenance.ProvenanceValidationError
+ModelProvenance.parameters_table
+ModelProvenance.gaps_table
 ```
 
 ## Latent-Resilience Side-Effect Audit
@@ -95,4 +102,8 @@ couple_aeolis_dune_simulator
 couple_powdery_mildew_simulator
 couple_chytrid_simulator
 couple_qtlsim_genetics
+case_meta_transfer_audit
+case_causal_trial_audit
+case_breeding_design_audit
+case_sensitivity_vs_voi_audit
 ```

@@ -110,6 +110,17 @@ using EffectivePopulationSize: EffectivePopulationSize
         @test all(isfinite, values(res.metrics))
         @test all(isfinite, values(res.voi_summary))
 
+        # Conjunctive VOI superadditivity & guardrailed EVPI diagnostics (Wave 7)
+        cvoi = res.stages.decision.conjunctive_voi
+        @test cvoi isa DecisionAnalysis.ConjunctiveVOIScreen
+        @test cvoi.hidden_conjunctive_value === true
+        @test maximum(cvoi.single_evsi) <= 1.0e-12
+        @test cvoi.max_synergy > 1.0
+        @test length(cvoi.triples) == 1
+        @test cvoi.triples[1].evsi > 1.0
+        @test isfinite(res.stages.decision.guardrailed_evpi)
+        @test res.stages.decision.guardrailed_evpi > 0.0
+
         # Stage 6: IDEA expert workshop -> PERT/Metalog -> 2D Monte Carlo (mc2d) -> Epistemic EVPPI
         em = res.stages.elicitation_mc2d
         @test em.metalog_h2_feasible
@@ -124,6 +135,9 @@ using EffectivePopulationSize: EffectivePopulationSize
         @test 0.0 <= em.evppi_h2 <= em.evpi_sub + 1.0
         @test 0.0 <= em.evppi_outb <= em.evpi_sub + 1.0
         @test 0.0 <= em.evppi_fry <= em.evpi_sub + 1.0
+        @test em.mc_problem isa DecisionAnalysis.DecisionProblem
+        @test em.sensitivity_vs_voi isa EcologicalCaseStudies.ExpertElicitation.MCSensitivityVOI
+        @test em.sensitivity_vs_voi.has_priority_inversion
     end
 
     @testset "Case 14: portfolio_governance provenance & scenario" begin
@@ -246,6 +260,10 @@ using EffectivePopulationSize: EffectivePopulationSize
             res.voi_summary[:evpi_governance] + 1.0e-10
         @test 0.0 <= res.voi_summary[:evppi_precedent_coupling] <=
             res.voi_summary[:evpi_governance] + 1.0e-10
+        @test isfinite(gov.guardrailed_evpi)
+        @test gov.guardrailed_evpi >= -1.0e-12
+        @test gov.value_frame_voi isa DecisionAnalysis.ValueFrameVOIReport
+        @test !gov.value_frame_voi.all_frames_agree
         @test all(isfinite, values(res.metrics))
         @test all(isfinite, values(res.voi_summary))
     end

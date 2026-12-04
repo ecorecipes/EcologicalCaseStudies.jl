@@ -1150,6 +1150,11 @@ function run_futuremoss_peatlands(; seed::Integer = 2026, kwargs...)::CaseStudyR
         dp_credal;
         rule = DecisionAnalysis.GammaMaximin()
     )
+    conjunctive_voi = DecisionAnalysis.conjunctive_voi_screen(
+        dp,
+        [exp_pheno, exp_gov];
+        names = [:uk_phenotyping, :governance_dialogue]
+    )
 
     # Observable-outcome vs. latent-resilience side-effect audit:
     # Contrasts observable 50-yr natural-capital NPV (payoff) against two latent
@@ -1233,6 +1238,7 @@ function run_futuremoss_peatlands(; seed::Integer = 2026, kwargs...)::CaseStudyR
         reference_experiment = exp_pheno,
         primary_resilience_axis = :intraspecific_genetic_buffer
     )
+    guardrailed_evpi_val = _audit_guardrailed_evpi(resilience_audit)
 
     decision_stage = (
         payoff = payoff,
@@ -1253,6 +1259,8 @@ function run_futuremoss_peatlands(; seed::Integer = 2026, kwargs...)::CaseStudyR
         evsi_governance_dialogue = val_evsi_gov,
         enbs_governance_dialogue = val_enbs_gov,
         robust_evpi = rob_evpi,
+        conjunctive_voi = conjunctive_voi,
+        guardrailed_evpi = guardrailed_evpi_val,
     )
 
     # Stage 7: IDEA Expert Workshop -> PERT/Metalog -> 2D Monte Carlo (mc2d)
@@ -1324,6 +1332,8 @@ function run_futuremoss_peatlands(; seed::Integer = 2026, kwargs...)::CaseStudyR
         :enbs_governance_dialogue => Float64(val_enbs_gov),
         :robust_evpi_lower => Float64(rob_evpi.lower),
         :robust_evpi_upper => Float64(rob_evpi.upper),
+        :guardrailed_evpi => guardrailed_evpi_val,
+        :conjunctive_pair_evsi => Float64(conjunctive_voi.pairs[1].evsi),
         :mc2d_epistemic_evpi_sub => stage_elicitation_mc2d.evpi_sub,
         :mc2d_epistemic_evppi_h2 => stage_elicitation_mc2d.evppi_h2,
         :mc2d_epistemic_evppi_plug => stage_elicitation_mc2d.evppi_plug,
@@ -1668,6 +1678,29 @@ function _run_futuremoss_idea_mc2d(sc, rewet_base_gain::Float64, seed::Int)
     evppi_cross_res = DecisionAnalysis.evppi(
         dp_sub, :crossing_feas, DecisionAnalysis.SplineRegression()
     )
+    mc_outcomes_sub = (
+        rewetting_only = u_rewet_VU,
+        wild_selected_plugs = u_wild_VU,
+        assisted_crossing = u_cross_VU,
+    )
+    v_nodes_sub = (
+        summer_drought = drought_V,
+        wtd_drawdown = wtd_V,
+    )
+    u_nodes_sub = (
+        h2_drought = h2_U,
+        plug_survival = plug_U,
+        crossing_feas = cross_U,
+    )
+    mc_dp = ExpertElicitation.mc_decision_problem(
+        mc_outcomes_sub, u_nodes_sub; baseline = :rewetting_only
+    )
+    sens_vs_voi = ExpertElicitation.mc_sensitivity_vs_voi(
+        mc_outcomes_sub, v_nodes_sub, u_nodes_sub;
+        focal_action = :wild_selected_plugs,
+        method = DecisionAnalysis.SplineRegression(),
+        baseline = :rewetting_only
+    )
 
     return (;
         workshop = ws,
@@ -1693,6 +1726,8 @@ function _run_futuremoss_idea_mc2d(sc, rewet_base_gain::Float64, seed::Int)
         tornado_uncertainty = tornado_unc,
         sample_belief = sb,
         dp_sub,
+        mc_problem = mc_dp.problem,
+        sensitivity_vs_voi = sens_vs_voi,
         evpi_sub = max(0.0, Float64(evpi_sub_res.value)),
         evpi_sub_se = Float64(evpi_sub_res.standard_error),
         evppi_h2 = max(0.0, Float64(evppi_h2_res.value)),

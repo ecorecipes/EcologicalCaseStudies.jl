@@ -328,32 +328,6 @@ function wildfire_watershed_scenario(;
     )
 end
 
-# Helper to build 6-deme backward migration matrix from pairwise resistance matrix
-function _resistance_to_migration(R_mat::Matrix{Float64}, alpha::Real, stay_min::Real = 0.72)
-    d = size(R_mat, 1)
-    M = zeros(Float64, d, d)
-    for i in 1:d
-        raw = zeros(Float64, d)
-        for j in 1:d
-            i == j && continue
-            rij = R_mat[i, j]
-            raw[j] = isfinite(rij) ? exp(-Float64(alpha) * rij) : 0.0
-        end
-        s = sum(raw)
-        if s <= 0.0
-            M[i, i] = 1.0
-        else
-            m_tot = (1.0 - Float64(stay_min)) * (s / (s + 1.0))
-            M[i, i] = 1.0 - m_tot
-            for j in 1:d
-                i == j && continue
-                M[i, j] = m_tot * (raw[j] / s)
-            end
-        end
-    end
-    return M
-end
-
 """
     run_wildfire_watershed(; seed=2026, kwargs...) -> CaseStudyResult
 
@@ -733,9 +707,11 @@ function run_wildfire_watershed(; seed::Integer = 2026, kwargs...)
     meta_pre = EffectivePopulationSize.metapopulation_ne(
         EffectivePopulationSize.StructuredPopulationSpec(
             deme_N_pre,
-            _resistance_to_migration(
-                R_pre,
-                alpha_disp
+            LandscapeConnectivity.resistance_to_migration_matrix(
+                R_pre;
+                alpha = alpha_disp,
+                stay_min = 0.72,
+                orientation = :row
             );
             local_ne = ne_nc .*
                 deme_N_pre,
@@ -745,9 +721,11 @@ function run_wildfire_watershed(; seed::Integer = 2026, kwargs...)
     meta_post_base = EffectivePopulationSize.metapopulation_ne(
         EffectivePopulationSize.StructuredPopulationSpec(
             deme_N_post_base,
-            _resistance_to_migration(
-                R_post_base,
-                alpha_disp
+            LandscapeConnectivity.resistance_to_migration_matrix(
+                R_post_base;
+                alpha = alpha_disp,
+                stay_min = 0.72,
+                orientation = :row
             );
             local_ne = ne_nc .*
                 deme_N_post_base,
@@ -757,9 +735,11 @@ function run_wildfire_watershed(; seed::Integer = 2026, kwargs...)
     meta_post_break = EffectivePopulationSize.metapopulation_ne(
         EffectivePopulationSize.StructuredPopulationSpec(
             deme_N_post_break,
-            _resistance_to_migration(
-                R_post_break,
-                alpha_disp
+            LandscapeConnectivity.resistance_to_migration_matrix(
+                R_post_break;
+                alpha = alpha_disp,
+                stay_min = 0.72,
+                orientation = :row
             );
             local_ne = ne_nc .*
                 deme_N_post_break,

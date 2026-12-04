@@ -1,11 +1,20 @@
 using Test
 using EcologicalCaseStudies
+using ModelProvenance: ModelProvenance
 
 @testset "EcologicalCaseStudies.jl" begin
     include("test_aqua.jl")
     include("test_jet.jl")
 
-    @testset "Provenance Registry & Citation Integrity" begin
+    @testset "Provenance Registry, ModelProvenance Re-exports & Citation Integrity" begin
+        @test EcologicalCaseStudies.VALID_EVIDENCE_GRADES === ModelProvenance.VALID_EVIDENCE_GRADES
+        @test EcologicalCaseStudies.VALID_GAP_CLASSES === ModelProvenance.VALID_GAP_CLASSES
+        @test EcologicalCaseStudies.VALID_UNCERTAINTY_AXES === ModelProvenance.VALID_UNCERTAINTY_AXES
+        @test EcologicalCaseStudies.LiteratureParameter === ModelProvenance.LiteratureParameter
+        @test EcologicalCaseStudies.KnowledgeGap === ModelProvenance.KnowledgeGap
+        @test EcologicalCaseStudies.EvidenceLedger === ModelProvenance.EvidenceLedger
+        @test EcologicalCaseStudies.verify_provenance === ModelProvenance.verify_provenance
+
         ids = list_case_studies()
         @test length(ids) == 15
         @test length(unique(ids)) == 15
@@ -18,6 +27,9 @@ using EcologicalCaseStudies
             rep = verify_provenance(spec)
             @test rep.n_parameters >= 12
             @test rep.n_gaps >= 4
+            ledger = EvidenceLedger(spec)
+            @test ledger isa EvidenceLedger
+            @test verify_provenance(ledger).n_parameters == rep.n_parameters
             @test !isempty(evidence_table(spec))
             @test !isempty(knowledge_gap_table(spec))
             p0 = first(spec.parameters)
@@ -30,7 +42,7 @@ using EcologicalCaseStudies
         @test_throws ArgumentError case_study_spec(:nonexistent_case_study)
     end
 
-    @testset "Wave 6 Upstream API Hygiene" begin
+    @testset "Wave 6 & Wave 7 Upstream API Hygiene" begin
         src_dir = normpath(joinpath(@__DIR__, "..", "src"))
         for (root, _, files) in walkdir(src_dir)
             for f in files
@@ -38,6 +50,9 @@ using EcologicalCaseStudies
                 content = read(joinpath(root, f), String)
                 @test !occursin("DynamicalResilience.SciMLBase", content)
                 @test !occursin("DynamicalResilience.ODEProblem", content)
+                @test !occursin("function _resistance_to_migration", content)
+                @test !occursin("function _ecosim_living_jacobian", content)
+                @test !occursin("function _generate_portfolio_scenarios", content)
             end
         end
     end
@@ -48,4 +63,5 @@ using EcologicalCaseStudies
     include("test_cases_09_12.jl")
     include("test_cases_13_14.jl")
     include("test_case15.jl")
+    include("test_wave7_extensions.jl")
 end

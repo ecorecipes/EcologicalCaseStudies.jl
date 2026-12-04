@@ -305,50 +305,6 @@ function _ioannidis_ppv(pre_study_odds::Real, power::Real, alpha::Real, bias_u::
     return num / den
 end
 
-# Generate S correlated N x M ecological representation scenario matrices using a Gaussian
-# copula with cross-intervention tail correlation `rho_tail` and optional precedent shock.
-function _generate_portfolio_scenarios(
-        base_R::Matrix{Float64}, rho_tail::Real,
-        n_scenarios::Integer, rng::Random.AbstractRNG;
-        precedent_coupling::Bool = false
-    )
-    N, M = size(base_R)
-    S = Int(n_scenarios)
-    rho = clamp(Float64(rho_tail), 0.0, 0.95)
-    # Build equicorrelated N x N correlation matrix (PSD for rho >= 0)
-    Sigma = fill(rho, N, N)
-    for i in 1:N
-        Sigma[i, i] = 1.0
-    end
-    L = cholesky(Symmetric(Sigma)).L
-
-    # Project-specific downside volatility: reversible planting/stocking < molecular < editing
-    vols = Float64[0.14, 0.16, 0.18, 0.19, 0.28, 0.3, 0.4, 0.44]
-    @assert length(vols) == N
-
-    scenarios = Vector{Matrix{Float64}}(undef, S)
-    for s in 1:S
-        z = L * randn(rng, N)
-        # Occasional systemic climate / regulatory shock in lower tail
-        shock_trigger = minimum(z) < -1.65
-        Rs = Matrix{Float64}(undef, N, M)
-        for i in 1:N
-            # Skewed downside realisation in adverse tail
-            mult = exp(vols[i] * z[i] - 0.5 * vols[i]^2)
-            if precedent_coupling && shock_trigger && i >= 5
-                # Coupled social-licence shock penalises biotech/editing classes when one fails
-                mult *= 0.45
-            end
-            mult = clamp(mult, 0.12, 1.45)
-            for j in 1:M
-                Rs[i, j] = base_R[i, j] * mult
-            end
-        end
-        scenarios[s] = Rs
-    end
-    return scenarios
-end
-
 """
     portfolio_governance_scenario(; kwargs...) -> NamedTuple
 
@@ -797,14 +753,21 @@ function run_portfolio_governance(; seed::Integer = 2026, kwargs...)
     targets_abs = ConservationPlanning.AbsoluteTarget([0.85, 0.8, 1.15, 0.95])
     tail_alpha = clamp(1.0 - scen.cvar_tail_alpha, 0.05, 0.25)
 
+    project_vols = Float64[0.14, 0.16, 0.18, 0.19, 0.28, 0.3, 0.4, 0.44]
+
     function _solve_portfolio_at_rho(
             rho_val::Real, p_seed::UInt64;
             precedent_coupling::Bool = false
         )
-        scens = _generate_portfolio_scenarios(
-            base_R, rho_val, scen.n_scenarios,
-            Random.Xoshiro(p_seed);
-            precedent_coupling
+        scens = ConservationPlanning.precedent_shock_scenarios(
+            base_R, clamp(Float64(rho_val), 0.0, 0.95), scen.n_scenarios;
+            shock_group = precedent_coupling ? (5:8) : Int[],
+            shock_threshold = -1.65,
+            shock_multiplier = 0.45,
+            vols = project_vols,
+            lower_clamp = 0.12,
+            upper_clamp = 1.45,
+            rng = Random.Xoshiro(p_seed)
         )
         prob = ConservationPlanning.ConservationProblem(
             project_costs, base_R;
@@ -1258,6 +1221,23 @@ function run_portfolio_governance(; seed::Integer = 2026, kwargs...)
         reference_experiment = exp_deep_gov,
         primary_resilience_axis = :systemic_shock_floor
     )
+    guardrailed_evpi_val = _audit_guardrailed_evpi(resilience_audit)
+    pt_gov_prec = DecisionAnalysis.PayoffTable(
+        gov_actions, gov_states, 0.35 .* Q_gov .+ 65.0 .* Q_gov_legit
+    )
+    vf_voi_gov = DecisionAnalysis.value_frame_voi(
+        (
+            instrumental = pt_gov_obs,
+            systemic = gov_payoff,
+            precautionary = pt_gov_prec,
+        ),
+        gov_belief;
+        experiments = (
+            automated_kpi = exp_auto_gov,
+            deep_reanalysis = exp_deep_gov,
+        ),
+        baseline = :status_quo_unverified
+    )
 
     stage_governance = (;
         payoff = gov_payoff,
@@ -1271,6 +1251,8 @@ function run_portfolio_governance(; seed::Integer = 2026, kwargs...)
         e_admissible = gov_eadm,
         cvar25 = gov_cvar,
         info_gap = gov_infogap,
+        guardrailed_evpi = guardrailed_evpi_val,
+        value_frame_voi = vf_voi_gov,
     )
 
     rec_action = _require_choice(gov_meu)
@@ -1329,7 +1311,8 @@ function run_portfolio_governance(; seed::Integer = 2026, kwargs...)
         :evsi_deep_reanalysis => evsi_deep,
         :evsi_automated_upload_c1 => evsi_auto_c1,
         :evsi_automated_upload_c5 => evsi_auto_by_cycle[end],
-        :enbs_deep_reanalysis => evsi_deep - exp_deep.cost
+        :enbs_deep_reanalysis => evsi_deep - exp_deep.cost,
+        :guardrailed_evpi => guardrailed_evpi_val
     )
 
     stages = (;

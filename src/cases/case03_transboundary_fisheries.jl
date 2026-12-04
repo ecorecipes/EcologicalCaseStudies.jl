@@ -313,28 +313,6 @@ function transboundary_fisheries_scenario(;
     )
 end
 
-# Central finite-difference Jacobian of Ecosim RHS over living compartments (1:5)
-function _ecosim_living_jacobian(
-        ecosim::EcosystemEnergetics.EcosimModel,
-        B_eq::Vector{Float64}; eps::Float64 = 1.0e-6
-    )
-    n_liv = count(r -> r !== :detritus, ecosim.roles)
-    J = Matrix{Float64}(undef, n_liv, n_liv)
-    B_work = copy(B_eq)
-    for j in 1:n_liv
-        h = eps * max(1.0, abs(B_eq[j]))
-        B_work[j] = B_eq[j] + h
-        fp = EcosystemEnergetics.ecosim_rhs(ecosim, B_work, 0.0)
-        B_work[j] = B_eq[j] - h
-        fm = EcosystemEnergetics.ecosim_rhs(ecosim, B_work, 0.0)
-        B_work[j] = B_eq[j]
-        for i in 1:n_liv
-            J[i, j] = (fp[i] - fm[i]) / (2.0 * h)
-        end
-    end
-    return J
-end
-
 """
     run_transboundary_fisheries(; seed=2026, kwargs...) -> CaseStudyResult
 
@@ -445,10 +423,14 @@ function run_transboundary_fisheries(; seed::Integer = 2026, kwargs...)
     # Stage 2: CommunityMatrices & ResilienceCore — Jacobian Stability & Genz Ω
     # ==========================================================================
     B_liv = bal.biomass[1:5]
-    J_base = _ecosim_living_jacobian(ecosim_base, bal.biomass)
-    J_topdown = _ecosim_living_jacobian(ecosim_topdown, bal.biomass)
-    cj_base = ResilienceCore.ContinuousJacobian(J_base, B_liv)
-    cj_topdown = ResilienceCore.ContinuousJacobian(J_topdown, B_liv)
+    cj_base = ResilienceCore.linearise(
+        ecosim_base, bal.biomass; living_only = true, fd_eps = 1.0e-6
+    )
+    cj_topdown = ResilienceCore.linearise(
+        ecosim_topdown, bal.biomass; living_only = true, fd_eps = 1.0e-6
+    )
+    J_base = cj_base.J
+    J_topdown = cj_topdown.J
 
     stable_base = ResilienceCore.isstable(cj_base)
     resil_base = ResilienceCore.resilience(cj_base)

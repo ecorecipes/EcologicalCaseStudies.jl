@@ -47,12 +47,16 @@ res.voi_summary
 
 ## Optional Weak-Dependency Extensions
 
-Core `EcologicalCaseStudies.jl` is pure MIT. Six optional extensions activate automatically when loaded:
+Core `EcologicalCaseStudies.jl` is pure MIT (with provenance types re-exported from `ModelProvenance.jl`). Ten optional extensions activate automatically when loaded:
+- `EcologicalMetaAnalysis` (MIT) → `case_meta_transfer_audit(case_id)` (site-level prediction intervals, proxy transfer & Ioannidis PPV)
+- `EcologicalCausalInference` (MIT) → `case_causal_trial_audit(case_id)` (CI / BACI / Synthetic Control / RCT VOI & Blackwell deficiency)
+- `AssistedAdaptationDesign` (MIT) → `case_breeding_design_audit(case_id)` ($G \times E$ + Bulmer `SelectionProgramme` & Ryman–Laikre `optimal_broodstock_split`)
+- `EcologicalSensitivity` (MIT) → `case_sensitivity_vs_voi_audit(case_id)` (`compare_sensitivity_vs_voi` & `mc2d_sensitivity` priority-inversion audits)
 - `CategoricalEcology` → `certify_case_study(result)` (exact rational Lean-auditable certificates)
 - `AshDieback` (CeCILL v2.1) → `couple_ash_dieback_simulator(scenario)`
 - `Aeolis` (GPLv3+) → `couple_aeolis_dune_simulator(scenario)`
-- `PowderyMildew` → `couple_powdery_mildew_simulator(scenario)`
-- `Chytridiomycosis` → `couple_chytrid_simulator(scenario)`
+- `PowderyMildew` (MIT) → `couple_powdery_mildew_simulator(scenario)`
+- `Chytridiomycosis` (MIT) → `couple_chytrid_simulator(scenario)`
 - `QTLSim` (GPLv3+) → `couple_qtlsim_genetics(scenario)`
 
 ## Licence

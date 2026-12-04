@@ -1,6 +1,8 @@
 using Documenter
 using EcologicalCaseStudies
 
+const ModelProvenance = EcologicalCaseStudies.ModelProvenance
+
 DocMeta.setdocmeta!(
     EcologicalCaseStudies, :DocTestSetup,
     :(using EcologicalCaseStudies); recursive = true
@@ -38,12 +40,28 @@ has_commit = success(
         stdout = devnull
     )
 )
-remote_kw = has_commit ?
-    (; repo = Remotes.GitHub("ecorecipes", "EcologicalCaseStudies.jl")) :
+mp_dir = pkgdir(ModelProvenance)
+remote_kw = if has_commit
+    mp_remotes = mp_dir === nothing ? Dict{String, Any}() :
+        Dict{String, Any}(
+            mp_dir => (
+                Remotes.GitHub("ecorecipes", "ModelProvenance.jl"),
+                "main",
+            )
+        )
+    (;
+        repo = Remotes.GitHub("ecorecipes", "EcologicalCaseStudies.jl"),
+        remotes = mp_remotes,
+    )
+else
     (; remotes = nothing)
+end
 
 makedocs(;
-    remote_kw..., modules = [EcologicalCaseStudies], checkdocs = :exports,
+    remote_kw...,
+    modules = [EcologicalCaseStudies, ModelProvenance],
+    checkdocs = :exports,
+    checkdocs_ignored_modules = [ModelProvenance],
     warnonly = false, sitename = "EcologicalCaseStudies.jl", authors = "Simon Frost",
     format = Documenter.HTML(;
         prettyurls = get(ENV, "CI", "false") == "true",
