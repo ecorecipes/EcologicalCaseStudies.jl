@@ -25,7 +25,7 @@ ModelProvenance.parameters_table
 ModelProvenance.gaps_table
 ```
 
-## Latent-Resilience Side-Effect Audit
+## Latent-Resilience Side-Effect Audit & Exact Certificates
 
 ```@docs
 ResilienceGuardrail
@@ -36,6 +36,8 @@ audit_resilience_side_effects
 shadow_cost_curve
 resilience_audit_table
 export_resilience_guardrail_certificate
+export_case_voi_certificate
+export_case_robust_voi_certificate
 ```
 
 ## Case Studies 01–07
@@ -64,7 +66,7 @@ octopus_blue_crab_scenario
 run_octopus_blue_crab
 ```
 
-## Case Studies 08–15
+## Case Studies 08–16
 
 ```@docs
 yellowstone_wolves_spec
@@ -91,6 +93,18 @@ run_portfolio_governance
 resilience_side_effects_spec
 resilience_side_effects_scenario
 run_resilience_side_effects
+causal_meta_voi_synthesis_spec
+causal_meta_voi_synthesis_scenario
+run_causal_meta_voi_synthesis
+```
+
+## Wave 7 Pure-MIT Cross-Case Audits
+
+```@docs
+case_meta_transfer_audit
+case_causal_trial_audit
+case_breeding_design_audit
+case_sensitivity_vs_voi_audit
 ```
 
 ## Optional Weak-Dependency Hooks
@@ -102,8 +116,4 @@ couple_aeolis_dune_simulator
 couple_powdery_mildew_simulator
 couple_chytrid_simulator
 couple_qtlsim_genetics
-case_meta_transfer_audit
-case_causal_trial_audit
-case_breeding_design_audit
-case_sensitivity_vs_voi_audit
 ```

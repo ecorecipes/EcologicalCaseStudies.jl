@@ -436,6 +436,36 @@ p4 = plot(p_tor, p_evppi; layout=(1, 2), size=(960, 390), margin=5Plots.mm)
 png_figure(p4)
 ```
 
+### Wave 7 Diagnostics: Conjunctive VOI, Guardrailed EVPI, Priority Inversions & Breeding Audit
+
+`run_aquaadapt_charr` and the promoted pure-MIT `AssistedAdaptationDesign.jl` core audit (`case_breeding_design_audit`) tie AquaAdapt's demography, quantitative genetics, and VOI into four Wave 7 diagnostics:
+
+- **Formal conjunctive VOI screening (`conjunctive_voi_screen`):** On the budget-constrained 3-action sub-problem (`EVPI = 4.335`), `hidden_conjunctive_value = true` certifies mathematically that **every single assay has `EVSI = 0.000`**, whereas pairwise (`0.578`–`1.521`) and three-assay (`2.345`) bundles unlock pure superadditive synergy (`max_synergy = +2.345`).
+- **Guardrailed EVPI (`guardrailed_evpi`):** Under the two-axis latent resilience guardrails in `res.stages.resilience_audit` (Ryman–Laikre genetic retention and evolutionary-rescue margin), chance-constrained `guardrailed_evpi = 0.374` bounds residual research value once coerced single-loch stocking is ruled out.
+- **Sensitivity–VOI priority inversions (`mc_sensitivity_vs_voi`):** Across inter-annual climate/hypoxia variability ($V$) and biological uncertainty ($U$), `mc_sensitivity_vs_voi` flags **`2` strict aleatory-vs-epistemic inversions**: `:summer_warm` (`-0.932`, rank `#1`) and `:hypoxia` (`-0.816`, rank `#2`) dominate outcome variance with zero EVPPI, whereas reducible wild thermal heritability `:h2_wild` ranks `#3` in sensitivity yet **`#1` in VOI** (`EVPPI = 0.381`, `59.0%` of `EVPI = 0.646`).
+- **Quantitative-genetic breeding & refuge audit (`case_breeding_design_audit`):** Propagating AquaAdapt's `SelectionProgramme` over 10 generations with Bulmer variance erosion (`14.5%` loss) and hatchery-to-wild $G \times E$ attenuation (`50.8%` retention) lowers cumulative captive gain (`4.381`) to `2.224` realised wild units, while Ryman–Laikre `optimal_broodstock_split` caps stocking at `0.406` to hold `ne_ratio = 0.500` (`N_e = 90.0`).
+
+```{julia}
+cj13 = res.stages.decision.conjunctive_voi
+ge13 = res.stages.decision.guardrailed_evpi
+sv13 = res.stages.elicitation_mc2d.sensitivity_vs_voi
+ba13 = case_breeding_design_audit(res)
+
+w7_rows13 = [
+    ["3-action conjunctive VOI (single max vs. 3-assay bundle)",
+     "$(round(maximum(cj13.single_evsi); digits = 3)) -> $(round(cj13.triples[1].evsi; digits = 3))",
+     "hidden_conjunctive_value = $(cj13.hidden_conjunctive_value); max synergy = +$(round(cj13.max_synergy; digits = 3)) vs EVPI = $(round(cj13.evpi; digits = 3))"],
+    ["Guardrailed EVPI (resilience-audited problem)", ge13,
+     "Residual VOI ceiling after enforcing Ryman-Laikre & evo-rescue SMS floors"],
+    ["mc2d sensitivity-vs-VOI inversions", length(sv13.priority_inversions),
+     "Aleatory summer_warm & hypoxia rank #1-#2 (EVPPI = 0); epistemic h2_wild ranks #1 VOI (EVPPI = 0.381)"],
+    ["10-gen SelectionProgramme (captive -> wild gain)",
+     "$(round(ba13.cumulative_captive_gain; digits = 3)) -> $(round(ba13.cumulative_wild_gain; digits = 3))",
+     "G x E retention = $(round(100 * ba13.gxe_retention_ratio; digits = 1))%; Bulmer erosion = $(round(100 * ba13.bulmer_erosion_fraction; digits = 1))%; opt stocking = $(round(ba13.optimal_stocking_fraction; digits = 3))"],
+]
+md_table(["Wave 7 diagnostic (AquaAdapt)", "Estimate", "Operational takeaway"], w7_rows13; digits = 3)
+```
+
 In summary, AquaAdapt's mechanistic synthesis demonstrates that **protecting Scotland's glacial-relict Arctic charr requires decoupling ecological and genetic risks**: remediating catchment phosphorus and hypolimnetic oxygen in extant lochs while routing cryopreserved, surrogate-accelerated thermal lineages into eDNA-verified cool or extirpated refuge lochs avoids both the Ryman–Laikre $N_e$ trap and F2 hybrid breakdown, delivering a self-sustaining, non-coerced strategy (`P = 1.0` on both latent resilience guardrails and `0.0%` probability of low persistence across second-order climate variability) that strictly dominates across every plausible biological hypothesis and prior belief.
 
 ## References

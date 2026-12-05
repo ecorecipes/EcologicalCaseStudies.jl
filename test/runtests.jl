@@ -16,11 +16,11 @@ using ModelProvenance: ModelProvenance
         @test EcologicalCaseStudies.verify_provenance === ModelProvenance.verify_provenance
 
         ids = list_case_studies()
-        @test length(ids) == 15
-        @test length(unique(ids)) == 15
+        @test length(ids) == 16
+        @test length(unique(ids)) == 16
         slugs = [case_study_spec(id).slug for id in ids]
         @test issorted(slugs)
-        @test length(unique(slugs)) == 15
+        @test length(unique(slugs)) == 16
 
         for id in ids
             spec = case_study_spec(id)
@@ -63,5 +63,6 @@ using ModelProvenance: ModelProvenance
     include("test_cases_09_12.jl")
     include("test_cases_13_14.jl")
     include("test_case15.jl")
+    include("test_case16.jl")
     include("test_wave7_extensions.jl")
 end

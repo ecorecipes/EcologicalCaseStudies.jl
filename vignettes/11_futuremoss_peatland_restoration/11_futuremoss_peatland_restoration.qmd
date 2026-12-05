@@ -300,6 +300,30 @@ fig4 = plot(p_tor, p_evppi; layout=(1, 2), size=(960, 390), margin=5Plots.mm)
 png_figure(fig4)
 ```
 
+### Wave 7 Diagnostics: Conjunctive VOI, Guardrailed EVPI & Priority Inversions
+
+Beyond single-study EVSI and decoupled `mc2d` tornadoes, `run_futuremoss_peatlands` now exposes three Wave 7 decision diagnostics directly from `DecisionAnalysis.jl` and `ExpertElicitation.jl`:
+
+- **Conjunctive VOI screening (`conjunctive_voi_screen`):** Pairing UK-wide *Sphagnum* phenotyping (`EVSI = 0.0424`, `ENBS = +0.0024`) with TA5 statutory governance dialogue (`EVSI = 0.0469`, `ENBS = +0.0269`) delivers strictly **superadditive** joint information value (`EVSI = 0.0904`, `ENBS = +0.0304`, synergy `+0.00113`), confirming that biological and regulatory scoping reinforce one another rather than substituting.
+- **Guardrailed EVPI (`guardrailed_evpi`):** Enforcing the `80%` intraspecific allelic-diversity Safe Minimum Standard guardrail in `res.stages.resilience_audit` lowers the decision-theoretic information ceiling from unconstrained `EVPI = 0.1614` to **`0.1357`** (`-15.9%`), because eliminating narrow clonal deployments directly resolves part of the pre-guardrail choice ambiguity.
+- **Sensitivity–VOI priority inversions (`mc_sensitivity_vs_voi`):** Formal rank comparison across all five aleatory ($V$) and epistemic ($U$) inputs detects **`7` priority inversions** (`has_priority_inversion = true`): irreducible inter-annual `:summer_drought` and `:wtd_drawdown` dominate Spearman variance sensitivity (ranks `#1` and `#2`, $|\rho| = 0.921$ and $0.899$) yet have identically zero EVPPI, while even among reducible biological gaps `:crossing_feas` (`EVPPI = 0.0059`, VOI rank `#2`) outranks `:plug_survival` (`EVPPI = 0.0005`, VOI rank `#3`) despite having much lower outcome sensitivity (`0.026` vs `0.628`).
+
+```{julia}
+cj11 = res.stages.decision.conjunctive_voi
+ge11 = res.stages.decision.guardrailed_evpi
+sv11 = res.stages.elicitation_mc2d.sensitivity_vs_voi
+
+w7_rows11 = [
+    ["Unconstrained EVPI vs. Guardrailed EVPI", "$(round(cj11.evpi; digits = 4)) -> $(round(ge11; digits = 4))",
+     "Guardrail resolves $(round(100 * (1 - ge11 / cj11.evpi); digits = 1))% of decision uncertainty"],
+    ["Conjunctive pair (phenotyping + governance) EVSI / ENBS", "$(round(cj11.pairs[1].evsi; digits = 4)) / +$(round(cj11.pairs[1].enbs; digits = 4))",
+     "Strictly superadditive synergy = +$(round(cj11.max_synergy; digits = 5))"],
+    ["Sensitivity-vs-VOI inversions detected (mc2d)", length(sv11.priority_inversions),
+     "Aleatory V ranks #1-#2 (EVPPI = 0); epistemic h^2 (#1 VOI) & crossing (#2 VOI) invert plug survival"],
+]
+md_table(["Wave 7 diagnostic (FutureMoss)", "Value", "Decision implication"], w7_rows11; digits = 4)
+```
+
 ## References
 
 ::: {#refs}

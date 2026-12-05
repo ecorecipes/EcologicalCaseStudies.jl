@@ -149,7 +149,12 @@ Triage</a></li>
 Info-Gap</a></li>
 </ul></li>
 <li><a href="#explicit-knowledge-gaps-sensitivity--value-of-information" id="toc-explicit-knowledge-gaps-sensitivity--value-of-information">Explicit
-Knowledge Gaps, Sensitivity &amp; Value of Information</a></li>
+Knowledge Gaps, Sensitivity &amp; Value of Information</a>
+<ul>
+<li><a href="#wave-7-diagnostics-plural-value-frame-voi-goodhart-multitask-agency--causal-trial-calibration" id="toc-wave-7-diagnostics-plural-value-frame-voi-goodhart-multitask-agency--causal-trial-calibration">Wave
+7 Diagnostics: Plural Value-Frame VOI, Goodhart Multitask Agency &amp;
+Causal Trial Calibration</a></li>
+</ul></li>
 <li><a href="#references" id="toc-references">References</a></li>
 </ul>
 </nav>
@@ -331,6 +336,7 @@ sensitivity sweeps, or value-of-information analysis below.</p>
 <th style="text-align: right;">Baseline [Range]</th>
 <th>Units</th>
 <th>Evidence grade</th>
+<th>Axis</th>
 <th>Source system / notes</th>
 <th>Citations</th>
 </tr>
@@ -342,6 +348,7 @@ sensitivity sweeps, or value-of-information analysis below.</p>
 <td style="text-align: right;">0.95 [0.8, 0.99]</td>
 <td>dimensionless</td>
 <td><code>:expert_elicitation</code></td>
+<td><code>:epistemic</code></td>
 <td>Convex CVaR portfolio governance standard — Governs expected
 ecological and legitimacy loss over the worst (1 - alpha) tail; varied
 across risk-appetite charters.</td>
@@ -353,6 +360,7 @@ quo</strong> (<code>portfolio_risk_reduction_benchmark</code>)</td>
 <td style="text-align: right;">0.21 [0.21, 0.5]</td>
 <td>dimensionless</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>US Prairie Pothole wetland conservation portfolio — Modern Portfolio
 Theory achieved 21% lower benefit uncertainty versus status quo and over
 50% lower variance versus naive targeting (~4% mean-benefit
@@ -366,6 +374,7 @@ scientific literature</strong>
 <td style="text-align: right;">0.024 [0.02, 0.23]</td>
 <td>dimensionless</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>UK conservation management plans (Pullin2004) — Roughly 2.4% of
 management decisions cited primary scientific evidence versus 77%
 anecdote, experience, and common sense.</td>
@@ -379,6 +388,7 @@ ecology and evolution</strong>
 <td style="text-align: right;">0.64 [0.42, 0.64]</td>
 <td>dimensionless</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Ecology and evolutionary biology researchers (n = 807) — 64%
 reported cherry-picking, 51% HARKing, and 42% optional stopping or
 p-hacking at least once.</td>
@@ -390,6 +400,7 @@ proxy)</strong> (<code>replication_success_proxy</code>)</td>
 <td style="text-align: right;">0.36 [0.36, 0.47]</td>
 <td>dimensionless</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Proxy domain: psychological science (n = 100 replications) and
 1,500-scientist survey — 36% statistically significant replication (39%
 subjective replication; 47% original effect inside replication 95% CI);
@@ -404,6 +415,7 @@ biology proxy</strong>
 <td style="text-align: right;">0.21 [0.08, 0.5]</td>
 <td>dimensionless</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Proxy domain: neuroscience (49 meta-analyses, 730 studies) — Median
 power is 21% (down to 8% in low-power subfields), inflating
 false-positive proportions and effect-size exaggeration.</td>
@@ -415,6 +427,7 @@ false-positive proportions and effect-size exaggeration.</td>
 <td style="text-align: right;">0.3 [0.1, 0.8]</td>
 <td>dimensionless</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Proxy domain: biomedical and epidemiological PPV simulations
 (Ioannidis2005 Table 4) — Proportion of null relationships reported
 significant via design or reporting bias (u = 0.10 pre-registered RCTs
@@ -427,6 +440,7 @@ to u = 0.80 conflicted exploratory studies).</td>
 <td style="text-align: right;">1.45 [1.1, 1.8]</td>
 <td>dimensionless</td>
 <td><code>:meta_analysis</code></td>
+<td><code>:epistemic</code></td>
 <td>Global ecological study-design simulation synthesis — Probability of
 estimating true biodiversity response direction and magnitude within
 +/-30% is 1.1-1.8x higher for BACI than RCT.</td>
@@ -439,6 +453,7 @@ designs (within +/-30%)</strong>
 <td style="text-align: right;">4.4 [3.2, 5.6]</td>
 <td>dimensionless</td>
 <td><code>:meta_analysis</code></td>
+<td><code>:epistemic</code></td>
 <td>Global ecological study-design synthesis and kelp-forest BACI test —
 BACI outperforms CI by 3.2-5.6x (BA by 2.9-4.2x, After-only by
 6.8-10.1x), subject to serial autocorrelation false-positive inflation
@@ -451,6 +466,7 @@ life frames</strong> (<code>plural_value_frame_count</code>)</td>
 <td style="text-align: right;">4.0 [3.0, 4.0]</td>
 <td>frames</td>
 <td><code>:meta_analysis</code></td>
+<td><code>:epistemic</code></td>
 <td>IPBES Values Assessment and global conservation framing synthesis —
 Three core value dimensions (intrinsic, instrumental, relational)
 operationalised into four conservation life framings (Mace2014,
@@ -464,6 +480,7 @@ IPBES2022).</td>
 <td style="text-align: right;">0.05 [0.01, 0.1]</td>
 <td>dimensionless</td>
 <td><code>:meta_analysis</code></td>
+<td><code>:epistemic</code></td>
 <td>Ecological monitoring and statistical hypothesis testing — Nominal
 alpha before temporal autocorrelation or pseudoreplication inflates
 realised false-detection rates (Rassweiler2021).</td>
@@ -477,6 +494,7 @@ efficacy and harm models</strong>
 <td style="text-align: right;">0.25 [0.05, 0.5]</td>
 <td>dimensionless</td>
 <td><code>:meta_analysis</code></td>
+<td><code>:epistemic</code></td>
 <td>Info-gap conservation decision theory — Fractional parameter
 misspecification radius within which a portfolio must satisfy minimum
 ecological and safety thresholds.</td>
@@ -489,6 +507,7 @@ intervention budget</strong>
 <td style="text-align: right;">0.15 [0.02, 0.3]</td>
 <td>dimensionless</td>
 <td><code>:meta_analysis</code></td>
+<td><code>:epistemic</code></td>
 <td>Applied ecology VOI and adaptive management literature — Field
 trials and monitoring improve expected portfolio outcomes only when EVSI
 exceeds direct cost plus deployment delay.</td>
@@ -502,6 +521,7 @@ ecological biotechnology</strong>
 <td style="text-align: right;">0.25 [0.0, 1.0]</td>
 <td>dimensionless</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured for UK publics, land managers, and regulators regarding
 accelerated adaptation — Exploratory simplex centre (0.25 per frame
 across 4 frames); real-world distributions and non-compensatory vetoes
@@ -516,6 +536,7 @@ ecological intervention claims</strong>
 <td style="text-align: right;">0.3 [0.1, 0.65]</td>
 <td>dimensionless</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured for multi-scale lab-to-field ecological biotechnology
 pipelines — Combines computational non-reproducibility and lab-to-field
 external validity failure; paired with
@@ -531,6 +552,7 @@ correlation (rho_tail)</strong>
 <td style="text-align: right;">0.35 [0.0, 0.85]</td>
 <td>dimensionless</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured across simultaneous national accelerated-adaptation
 deployments — Positive tail correlation erodes portfolio diversification
 and raises CVaR_0.95; paired with
@@ -546,6 +568,7 @@ per review cycle</strong>
 <td style="text-align: right;">0.25 [0.0, 0.7]</td>
 <td>cycle^-1</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured in federated ecological data and verification portals
 (TA4) — Captures degradation of automated manifest and container checks
 as proxies for scientific soundness when submitters optimise for screen
@@ -1310,19 +1333,25 @@ deliberative research designs needed to close them.</p>
 <thead>
 <tr>
 <th>Gap ID</th>
-<th>Parameter</th>
+<th>Target</th>
+<th>Class</th>
+<th>Axis</th>
 <th>Priority</th>
+<th style="text-align: right;">Est. cost</th>
 <th>What is unknown</th>
 <th>Decision impact</th>
 <th>Model treatment</th>
-<th>Empirical study to close gap</th>
+<th>Closure study</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>gap_uk_plural_value_weights</code></td>
 <td><code>uk_biotech_value_frame_weights</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Empirical distributions of weights across instrumental, intrinsic,
 relational, and precautionary value frames — and where stakeholders hold
 non-compensatory red lines against gene editing or transmissible agents
@@ -1340,7 +1369,10 @@ intervention classes (molecular, planting, editing, stocking).</td>
 <tr>
 <td><code>gap_multiscale_claim_irreproducibility</code></td>
 <td><code>complex_eco_claim_unsound_rate</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>No empirical benchmark exists for the baseline rate at which complex
 multi-scale ecological-biotechnology claims fail independent
 code-and-data re-analysis or lab-to-field translation.</td>
@@ -1359,7 +1391,10 @@ field trials.</td>
 <tr>
 <td><code>gap_portfolio_tail_risk_correlation</code></td>
 <td><code>portfolio_tail_risk_correlation</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>The correlation of ecological and regulatory tail risks (rho_tail)
 across simultaneous interventions deployed across UK landscapes has
 never been empirically estimated.</td>
@@ -1376,7 +1411,10 @@ intervention pairs (ARIA TA3/TA5 joint systemic risk register).</td>
 <tr>
 <td><code>gap_verification_screen_goodhart</code></td>
 <td><code>automated_screen_gaming_decay</code></td>
-<td><code>medium</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:medium</code></td>
+<td style="text-align: right;">—</td>
 <td>The rate at which Goodhart-style adaptation erodes the diagnostic
 value of automated FAIR metadata and container-execution checks for
 underlying scientific soundness over repeated programme cycles is
@@ -1394,7 +1432,10 @@ across successive ARIA milestone gates.</td>
 <tr>
 <td><code>gap_social_licence_precedent_coupling</code></td>
 <td><code>structural</code></td>
-<td><code>high</code></td>
+<td><code>:structural</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Structural uncertainty over cross-project precedent coupling: how an
 unanticipated non-target harm or contested deployment in one
 intervention class alters regulatory approval and public acceptance for
@@ -1535,6 +1576,116 @@ deep re-analysis exceeds its cost (3.5) across the entire plausible
 range.</p>
 </div>
 
+<h2 id="wave-7-diagnostics-plural-value-frame-voi-goodhart-multitask-agency--causal-trial-calibration">Wave
+7 Diagnostics: Plural Value-Frame VOI, Goodhart Multitask Agency &amp;
+Causal Trial Calibration</h2>
+<p>Three Wave 7 pure-MIT diagnostics deepen Case Study 14’s TA3–TA5
+governance synthesis directly on the live portfolio and verification
+objects:</p>
+<ul>
+<li><strong>Plural Value-Frame VOI
+(<code>DecisionAnalysis.value_frame_voi</code>):</strong> Evaluating the
+5-action portfolio simultaneously across <code>:instrumental</code>,
+<code>:systemic</code>, and <code>:precautionary</code> stakeholder
+payoff tables confirms <code>all_frames_agree = false</code>:
+<code>:instrumental</code> chooses
+<code>:instrumental_high_leverage</code> (<code>EVPI = 0.00</code>),
+whereas <code>:systemic</code> (<code>EVPI = 1.50</code>) and
+<code>:precautionary</code> (<code>EVPI = 0.00</code>) both choose
+<code>:plural_adaptive_gated_portfolio</code> (with
+<code>guardrailed_evpi = 0.00</code> once Safe Minimum Standards are
+binding).</li>
+<li><strong>Holmström–Milgrom Goodhart agency audit
+(<code>SocioEcologicalGames.goodhart_blackwell_audit</code>):</strong>
+Pairing Case 14’s automated upload screen
+(<code>exp_automated_screen</code>) against deep independent TA4
+re-analysis (<code>exp_deep_reanalysis</code>) in a
+<code>MultitaskAgencyGame</code> proves mathematically that relying on
+the garbled automated screen (<code>is_garbling = true</code>) induces
+effort diversion out of unmeasured scientific rigour
+(<code>resilience_effort_loss &gt; 0</code>,
+<code>coerced_resilience_induced = true</code>).</li>
+<li><strong>Causal trial-design calibration
+(<code>case_causal_trial_audit</code> via
+<code>EcologicalCausalInference.jl</code>):</strong> Mapping confounding
+bias and estimator noise across
+<code>[:ci, :baci, :synthetic_control, :rct]</code> directly into
+<code>DecisionAnalysis.Experiment</code> likelihood kernels
+(<code>EVPI = 15.56</code>) shows monotonic Blackwell deficiency
+reduction (<code>0.442 -&gt; 0.387 -&gt; 0.287 -&gt; 0.000</code>) and a
+dramatic ENBS progression from Control–Impact (<code>-0.014</code>, net
+negative!) through BACI (<code>+0.176</code>) and Synthetic Control
+(<code>+4.306</code>) to RCT (<code>+10.145</code>).</li>
+</ul>
+<div class="sourceCode" id="cb10"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>vf14 <span class="op">=</span> res.stages.governance.value_frame_voi</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>ct14 <span class="op">=</span> <span class="fu">case_causal_trial_audit</span>(res)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>SEG <span class="op">=</span> EcologicalCaseStudies.SocioEcologicalGames</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>ag14 <span class="op">=</span> SEG.<span class="fu">MultitaskAgencyGame</span>(;</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    v_obs <span class="op">=</span> <span class="fl">1.6</span>, v_res <span class="op">=</span> <span class="fl">1.0</span>, c_11 <span class="op">=</span> <span class="fl">1.0</span>, c_12 <span class="op">=</span> <span class="fl">0.65</span>, c_22 <span class="op">=</span> <span class="fl">1.0</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    sigma_obs <span class="op">=</span> <span class="fl">0.35</span>, sigma_audit <span class="op">=</span> <span class="fl">0.45</span>, risk_aversion <span class="op">=</span> <span class="fl">1.2</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    intrinsic_obs <span class="op">=</span> <span class="fl">0.05</span>, intrinsic_res <span class="op">=</span> <span class="fl">0.25</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>gh14 <span class="op">=</span> SEG.<span class="fu">goodhart_blackwell_audit</span>(</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    ag14, ver.exp_automated_screen, ver.exp_deep_reanalysis; deficiency_scale <span class="op">=</span> <span class="fl">6.0</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>w7_rows14 <span class="op">=</span> [</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;Value-frame optimal actions (instr. / syst. / prec.)&quot;</span>,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>     <span class="fu">join</span>(<span class="fu">string</span>.(vf14.optimal_actions), <span class="st">&quot; / &quot;</span>),</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;all_frames_agree = </span><span class="sc">$</span>(vf14.all_frames_agree)<span class="st">; EVPI by frame = </span><span class="sc">$</span>(<span class="fu">round</span>.(vf14.evpi; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">&quot;</span>],</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;Goodhart agency audit (auto upload vs. deep TA4)&quot;</span>,</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;def = </span><span class="sc">$</span>(<span class="fu">round</span>(gh14.deficiency; digits <span class="op">=</span> <span class="fl">3</span>))<span class="st"> (garb = </span><span class="sc">$</span>(gh14.is_garbling)<span class="st">)&quot;</span>,</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;Effort loss = </span><span class="sc">$</span>(<span class="fu">round</span>(gh14.resilience_effort_loss; digits <span class="op">=</span> <span class="fl">3</span>))<span class="st">; welfare loss = </span><span class="sc">$</span>(<span class="fu">round</span>(gh14.welfare_loss_from_proxy; digits <span class="op">=</span> <span class="fl">3</span>))<span class="st">; coerced = </span><span class="sc">$</span>(gh14.coerced_resilience_induced)<span class="st">&quot;</span>],</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;Causal trial VOI: CI (bias = 0.40, def = </span><span class="sc">$</span>(<span class="fu">round</span>(ct14.by_design[<span class="op">:</span>ci].blackwell_deficiency; digits <span class="op">=</span> <span class="fl">3</span>))<span class="st">)&quot;</span>,</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;EVSI = </span><span class="sc">$</span>(<span class="fu">round</span>(ct14.by_design[<span class="op">:</span>ci].evsi; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">&quot;</span>,</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;ENBS = </span><span class="sc">$</span>(<span class="fu">round</span>(ct14.by_design[<span class="op">:</span>ci].enbs; digits <span class="op">=</span> <span class="fl">3</span>))<span class="st"> (confounding wipes out net value)&quot;</span>],</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;Causal trial VOI: BACI / Synth. Control / RCT&quot;</span>,</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;ENBS: +</span><span class="sc">$</span>(<span class="fu">round</span>(ct14.by_design[<span class="op">:</span>baci].enbs; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st"> / +</span><span class="sc">$</span>(<span class="fu">round</span>(ct14.by_design[<span class="op">:</span>synthetic_control].enbs; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st"> / +</span><span class="sc">$</span>(<span class="fu">round</span>(ct14.by_design[<span class="op">:</span>rct].enbs; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">&quot;</span>,</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;Deficiency vs RCT: </span><span class="sc">$</span>(<span class="fu">round</span>(ct14.by_design[<span class="op">:</span>baci].blackwell_deficiency; digits <span class="op">=</span> <span class="fl">3</span>))<span class="st"> / </span><span class="sc">$</span>(<span class="fu">round</span>(ct14.by_design[<span class="op">:</span>synthetic_control].blackwell_deficiency; digits <span class="op">=</span> <span class="fl">3</span>))<span class="st"> / 0.000 (EVPI = </span><span class="sc">$</span>(<span class="fu">round</span>(ct14.evpi; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">)&quot;</span>],</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a><span class="fu">md_table</span>([<span class="st">&quot;Wave 7 diagnostic (Portfolio Governance)&quot;</span>, <span class="st">&quot;Result&quot;</span>, <span class="st">&quot;Institutional implication&quot;</span>], w7_rows14; digits <span class="op">=</span> <span class="fl">3</span>)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Wave 7 diagnostic (Portfolio
+Governance)</th>
+<th style="text-align: right;">Result</th>
+<th style="text-align: right;">Institutional implication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Value-frame optimal actions (instr. /
+syst. / prec.)</td>
+<td style="text-align: right;">instrumental<em>high</em>leverage /
+plural<em>adaptive</em>gated<em>portfolio /
+plural</em>adaptive<em>gated</em>portfolio</td>
+<td style="text-align: right;">all<em>frames</em>agree = false; EVPI by
+frame = [0.0, 1.5, 0.0]</td>
+</tr>
+<tr>
+<td style="text-align: left;">Goodhart agency audit (auto upload
+vs. deep TA4)</td>
+<td style="text-align: right;">def = 0.31 (garb = true)</td>
+<td style="text-align: right;">Effort loss = 0.25; welfare loss = 0.108;
+coerced = true</td>
+</tr>
+<tr>
+<td style="text-align: left;">Causal trial VOI: CI (bias = 0.40, def =
+0.442)</td>
+<td style="text-align: right;">EVSI = 1.79</td>
+<td style="text-align: right;">ENBS = -0.014 (confounding wipes out net
+value)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Causal trial VOI: BACI / Synth. Control /
+RCT</td>
+<td style="text-align: right;">ENBS: +0.18 / +4.31 / +10.15</td>
+<td style="text-align: right;">Deficiency vs RCT: 0.387 / 0.287 / 0.000
+(EVPI = 15.56)</td>
+</tr>
+</tbody>
+</table>
 <p>Together, these five stages demonstrate why technical ecological
 optimisation cannot succeed without institutional governance design:
 diversified CVaR portfolios, paired BACI field trials, sustained deep

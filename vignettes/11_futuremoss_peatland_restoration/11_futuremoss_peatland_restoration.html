@@ -147,7 +147,12 @@ Peatland Triage</a></li>
 Knowledge Gaps, Sensitivity, and Value of Information</a></li>
 <li><a href="#stage-7-idea-expert-workshop-pertmetalog-fitting--2d-monte-carlo-mc2d-epistemic-evppi" id="toc-stage-7-idea-expert-workshop-pertmetalog-fitting--2d-monte-carlo-mc2d-epistemic-evppi">Stage
 7: IDEA Expert Workshop, PERT/Metalog Fitting, &amp; 2D Monte Carlo
-(<code>mc2d</code>) Epistemic EVPPI</a></li>
+(<code>mc2d</code>) Epistemic EVPPI</a>
+<ul>
+<li><a href="#wave-7-diagnostics-conjunctive-voi-guardrailed-evpi--priority-inversions" id="toc-wave-7-diagnostics-conjunctive-voi-guardrailed-evpi--priority-inversions">Wave
+7 Diagnostics: Conjunctive VOI, Guardrailed EVPI &amp; Priority
+Inversions</a></li>
+</ul></li>
 <li><a href="#references" id="toc-references">References</a></li>
 </ul>
 </nav>
@@ -263,6 +268,7 @@ registered <code>:knowledge_gap</code> parameters anchored by
 <th style="text-align: right;">Baseline [Range]</th>
 <th>Units</th>
 <th>Evidence grade</th>
+<th>Axis</th>
 <th>Source system / notes</th>
 <th>Citations</th>
 </tr>
@@ -274,6 +280,7 @@ catotelm (p_c)</strong> (<code>catotelm_input_rate_pc</code>)</td>
 <td style="text-align: right;">50.0 [20.0, 100.0]</td>
 <td>g m^-2 yr^-1</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Temperate/boreal raised &amp; blanket bogs — Approximately 90% of
 surface NPP decays in the aerobic acrotelm (10-50 cm deep); ~50 g m^-2
 yr^-1 enters the anaerobic catotelm (Clymo1984).</td>
@@ -285,6 +292,7 @@ yr^-1 enters the anaerobic catotelm (Clymo1984).</td>
 <td style="text-align: right;">0.0001 [5.0e-5, 0.00025]</td>
 <td>yr^-1</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Boreal/temperate peat bog cores — Classic Clymo bog-limit constant
 (~1e-4 yr^-1), bounding asymptotic bog depth to ~5-10 m where cumulative
 catotelm decay balances p_c.</td>
@@ -296,6 +304,7 @@ table depth (WTD_e)</strong> (<code>wtd_ghg_slope_per_10cm</code>)</td>
 <td style="text-align: right;">3.0 [2.5, 4.5]</td>
 <td>t CO2e ha^-1 yr^-1 (10cm)^-1</td>
 <td><code>:meta_analysis</code></td>
+<td><code>:epistemic</code></td>
 <td>UK &amp; temperate/boreal managed peatlands (eddy-covariance
 synthesis) — Every 10 cm reduction in WTD_e cuts net CO2+CH4 warming
 impact (GWP100) by at least 3 t CO2e ha^-1 yr^-1 down to ~30 cm WTD;
@@ -308,6 +317,7 @@ cooling</strong> (<code>wtd_net_cooling_optimum</code>)</td>
 <td style="text-align: right;">10.0 [5.0, 15.0]</td>
 <td>cm</td>
 <td><code>:meta_analysis</code></td>
+<td><code>:epistemic</code></td>
 <td>UK &amp; managed peatlands — Raising water tables continues to
 deliver net climate cooling until WTD_e is within ~10 cm of the peat
 surface, balancing reduced CO2 oxidation against rising CH4 flux.</td>
@@ -319,6 +329,7 @@ surface, balancing reduced CO2 oxidation against rising CH4 flux.</td>
 <td style="text-align: right;">20.0 [18.0, 23.0]</td>
 <td>Mt CO2e yr^-1</td>
 <td><code>:meta_analysis</code></td>
+<td><code>:epistemic</code></td>
 <td>UK national peatland inventory (England, Scotland, Wales, NI) —
 Degraded UK peatlands act as a net GHG source exceeding 20 Mt CO2e yr^-1
 (Artz2019a).</td>
@@ -332,6 +343,7 @@ bioclimatic envelope (2071-2100 high emissions)</strong>
 <td style="text-align: right;">0.84 [0.45, 0.84]</td>
 <td>fraction</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Great Britain blanket peatland bioclimatic envelope model — ~84%
 shrinkage under UKCIP02 high-emissions scenario relative to 1961-1990
 baseline (GallegoSala2010), consistent with global blanket-peat
@@ -345,6 +357,7 @@ photosynthetic recovery (S. palustre vs S. squarrosum)</strong>
 <td style="text-align: right;">12.0 [10.0, 18.0]</td>
 <td>g H2O g^-1 dry_mass</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>UK Sphagnum drought-recovery experiments — Below 12 g g^-1 (S.
 palustre) and 18 g g^-1 (S. squarrosum), irreversible photosynthetic
 damage occurred (Keane2025b); spectral reflectance (Lees2019) and
@@ -358,6 +371,7 @@ species)</strong> (<code>sphagnum_cellwall_elasticity</code>)</td>
 <td style="text-align: right;">355.0 [193.0, 355.0]</td>
 <td>MPa</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Sphagnum fuscum / S. magellanicum (hummock) vs wet-habitat species —
 Hummock species have stiffer cell walls (~355 MPa vs ~193 MPa in
 wet-habitat species), trigger earlier turgor loss, and recover more
@@ -373,6 +387,7 @@ on UK degraded bogs</strong>
 <td style="text-align: right;">0.99 [0.8, 0.99]</td>
 <td>probability</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>UK degraded upland blanket bog &amp; lowland cut-over raised bog
 trials — Mixed-species micropropagated plugs achieved ~99% establishment
 survival vs 0-12% for beads on bare/stabilised peat; Sphagnum gel
@@ -388,6 +403,7 @@ UK/Ireland Sphagnum populations</strong>
 <td style="text-align: right;">0.25 [0.02, 0.6]</td>
 <td>dimensionless</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>UK/Ireland intraspecific Sphagnum populations (unmeasured) —
 Published Sphagnum drought literature compares species
 (HajekBeckett2008; Bengtsson2016; Bengtsson2020; Keane2025a;
@@ -405,6 +421,7 @@ heatwaves/droughts</strong>
 <td style="text-align: right;">0.55 [0.15, 0.9]</td>
 <td>probability</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Restored UK blanket bogs under 2030-2050 climate stress (unmeasured)
 — Caporn2018 measured short-term establishment under contemporary UK
 weather, whereas extreme heatwaves cause threshold Sphagnum die-off
@@ -422,6 +439,7 @@ summers</strong>
 <td style="text-align: right;">0.28 [0.05, 0.65]</td>
 <td>probability</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Sphagnum breeding/crossing programme under drying climates
 (unmeasured) — Sporophyte maturation depends critically on summer
 moisture and aborts in drought (Sundberg2002); routine controlled
@@ -437,6 +455,7 @@ mutagenised vs wild-selected Sphagnum plugs on protected UK peatlands
 <td style="text-align: right;">0.4 [0.1, 0.85]</td>
 <td>probability</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>UK peatland conservation governance (NatureScot, Natural England,
 landowners) — Mutagenesis bypasses low standing variance and sporophyte
 bottlenecks but incurs mutational load and untested ethical/regulatory
@@ -701,19 +720,25 @@ statutory acceptability of mutagenised lineages on protected sites
 <thead>
 <tr>
 <th>Gap ID</th>
-<th>Parameter</th>
+<th>Target</th>
+<th>Class</th>
+<th>Axis</th>
 <th>Priority</th>
+<th style="text-align: right;">Est. cost</th>
 <th>What is unknown</th>
 <th>Decision impact</th>
 <th>Model treatment</th>
-<th>Empirical study to close gap</th>
+<th>Closure study</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>sphagnum_intraspecific_h2</code></td>
 <td><code>within_species_drought_h2</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Virtually all published Sphagnum drought-tolerance data compare
 between species (hummock vs hollow), leaving within-species genetic
 variance and narrow-sense heritability (h^2) across UK/Ireland
@@ -733,7 +758,10 @@ relatedness estimation.</td>
 <tr>
 <td><code>sphagnum_drying_plug_viability</code></td>
 <td><code>plug_longterm_drought_survival</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Long-term field establishment of micropropagated plugs (Caporn2018)
 and natural sporophyte maturation (Sundberg2002) under projected UK
 summer heatwaves and drawdown regimes are unquantified (Bragazza2008;
@@ -753,7 +781,10 @@ and carbon fluxes over &gt;= 5 yr.</td>
 <tr>
 <td><code>sphagnum_controlled_cross_bottleneck</code></td>
 <td><code>sporophyte_crossing_feasibility_drying</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Controlled Sphagnum sexual crossing protocols remain unestablished
 (Turetsky2025) and summer drought aborts field sporophyte maturation
 (Sundberg2002), creating a climate-coupled feasibility bottleneck.</td>
@@ -769,7 +800,10 @@ UK bog-forming Sphagnum species.</td>
 <tr>
 <td><code>sphagnum_mutagenesis_governance</code></td>
 <td><code>mutagenesis_conservation_acceptability</code></td>
-<td><code>medium</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:medium</code></td>
+<td style="text-align: right;">—</td>
 <td>Regulatory, ethical, and land-manager acceptability of deploying
 chemically/radiation-mutagenised Sphagnum lineages onto designated UK
 peatlands (SSSIs, SACs, National Parks) is unassessed.</td>
@@ -1131,6 +1165,96 @@ SampleAverage EVPI ceiling across FutureMoss’s three biological
 knowledge gaps.</p>
 </div>
 
+<h2 id="wave-7-diagnostics-conjunctive-voi-guardrailed-evpi--priority-inversions">Wave
+7 Diagnostics: Conjunctive VOI, Guardrailed EVPI &amp; Priority
+Inversions</h2>
+<p>Beyond single-study EVSI and decoupled <code>mc2d</code> tornadoes,
+<code>run_futuremoss_peatlands</code> now exposes three Wave 7 decision
+diagnostics directly from <code>DecisionAnalysis.jl</code> and
+<code>ExpertElicitation.jl</code>:</p>
+<ul>
+<li><strong>Conjunctive VOI screening
+(<code>conjunctive_voi_screen</code>):</strong> Pairing UK-wide
+<em>Sphagnum</em> phenotyping (<code>EVSI = 0.0424</code>,
+<code>ENBS = +0.0024</code>) with TA5 statutory governance dialogue
+(<code>EVSI = 0.0469</code>, <code>ENBS = +0.0269</code>) delivers
+strictly <strong>superadditive</strong> joint information value
+(<code>EVSI = 0.0904</code>, <code>ENBS = +0.0304</code>, synergy
+<code>+0.00113</code>), confirming that biological and regulatory
+scoping reinforce one another rather than substituting.</li>
+<li><strong>Guardrailed EVPI (<code>guardrailed_evpi</code>):</strong>
+Enforcing the <code>80%</code> intraspecific allelic-diversity Safe
+Minimum Standard guardrail in <code>res.stages.resilience_audit</code>
+lowers the decision-theoretic information ceiling from unconstrained
+<code>EVPI = 0.1614</code> to <strong><code>0.1357</code></strong>
+(<code>-15.9%</code>), because eliminating narrow clonal deployments
+directly resolves part of the pre-guardrail choice ambiguity.</li>
+<li><strong>Sensitivity–VOI priority inversions
+(<code>mc_sensitivity_vs_voi</code>):</strong> Formal rank comparison
+across all five aleatory
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>)
+and epistemic
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>)
+inputs detects <strong><code>7</code> priority inversions</strong>
+(<code>has_priority_inversion = true</code>): irreducible inter-annual
+<code>:summer_drought</code> and <code>:wtd_drawdown</code> dominate
+Spearman variance sensitivity (ranks <code>#1</code> and
+<code>#2</code>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>ρ</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>0.921</mn></mrow><annotation encoding="application/x-tex">|\rho| = 0.921</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.899</mn><annotation encoding="application/x-tex">0.899</annotation></semantics></math>)
+yet have identically zero EVPPI, while even among reducible biological
+gaps <code>:crossing_feas</code> (<code>EVPPI = 0.0059</code>, VOI rank
+<code>#2</code>) outranks <code>:plug_survival</code>
+(<code>EVPPI = 0.0005</code>, VOI rank <code>#3</code>) despite having
+much lower outcome sensitivity (<code>0.026</code> vs
+<code>0.628</code>).</li>
+</ul>
+<div class="sourceCode" id="cb7"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>cj11 <span class="op">=</span> res.stages.decision.conjunctive_voi</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>ge11 <span class="op">=</span> res.stages.decision.guardrailed_evpi</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>sv11 <span class="op">=</span> res.stages.elicitation_mc2d.sensitivity_vs_voi</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>w7_rows11 <span class="op">=</span> [</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;Unconstrained EVPI vs. Guardrailed EVPI&quot;</span>, <span class="st">&quot;</span><span class="sc">$</span>(<span class="fu">round</span>(cj11.evpi; digits <span class="op">=</span> <span class="fl">4</span>))<span class="st"> -&gt; </span><span class="sc">$</span>(<span class="fu">round</span>(ge11; digits <span class="op">=</span> <span class="fl">4</span>))<span class="st">&quot;</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;Guardrail resolves </span><span class="sc">$</span>(<span class="fu">round</span>(<span class="fl">100</span> <span class="op">*</span> (<span class="fl">1</span> <span class="op">-</span> ge11 <span class="op">/</span> cj11.evpi); digits <span class="op">=</span> <span class="fl">1</span>))<span class="st">% of decision uncertainty&quot;</span>],</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;Conjunctive pair (phenotyping + governance) EVSI / ENBS&quot;</span>, <span class="st">&quot;</span><span class="sc">$</span>(<span class="fu">round</span>(cj11.pairs[<span class="fl">1</span>].evsi; digits <span class="op">=</span> <span class="fl">4</span>))<span class="st"> / +</span><span class="sc">$</span>(<span class="fu">round</span>(cj11.pairs[<span class="fl">1</span>].enbs; digits <span class="op">=</span> <span class="fl">4</span>))<span class="st">&quot;</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;Strictly superadditive synergy = +</span><span class="sc">$</span>(<span class="fu">round</span>(cj11.max_synergy; digits <span class="op">=</span> <span class="fl">5</span>))<span class="st">&quot;</span>],</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;Sensitivity-vs-VOI inversions detected (mc2d)&quot;</span>, <span class="fu">length</span>(sv11.priority_inversions),</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;Aleatory V ranks #1-#2 (EVPPI = 0); epistemic h^2 (#1 VOI) &amp; crossing (#2 VOI) invert plug survival&quot;</span>],</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="fu">md_table</span>([<span class="st">&quot;Wave 7 diagnostic (FutureMoss)&quot;</span>, <span class="st">&quot;Value&quot;</span>, <span class="st">&quot;Decision implication&quot;</span>], w7_rows11; digits <span class="op">=</span> <span class="fl">4</span>)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Wave 7 diagnostic (FutureMoss)</th>
+<th style="text-align: right;">Value</th>
+<th style="text-align: right;">Decision implication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Unconstrained EVPI vs. Guardrailed
+EVPI</td>
+<td style="text-align: right;">0.1614 -&gt; 0.1357</td>
+<td style="text-align: right;">Guardrail resolves 16.0% of decision
+uncertainty</td>
+</tr>
+<tr>
+<td style="text-align: left;">Conjunctive pair (phenotyping +
+governance) EVSI / ENBS</td>
+<td style="text-align: right;">0.0904 / +0.0304</td>
+<td style="text-align: right;">Strictly superadditive synergy =
++0.00113</td>
+</tr>
+<tr>
+<td style="text-align: left;">Sensitivity-vs-VOI inversions detected
+(mc2d)</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">Aleatory V ranks #1-#2 (EVPPI = 0);
+epistemic h^2 (#1 VOI) &amp; crossing (#2 VOI) invert plug survival</td>
+</tr>
+</tbody>
+</table>
 <h1 id="references">References</h1>
 <div id="refs" class="references csl-bib-body hanging-indent">
 

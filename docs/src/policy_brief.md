@@ -9,20 +9,20 @@ Optimising interventions on measurable short-term key performance indicators (KP
 1. **Active baseline erosion (strict coerced resilience, `:active_erosion`):** maximising a short-term observable KPI actively degrades at least one latent resilience axis *below* the `no_intervention` baseline (Rist et al. 2014; Holling & Meffe 1996).
 2. **Guardrail shortfall (`:guardrail_shortfall`):** the short-term KPI winner *improves or preserves* all latent axes relative to `no_intervention`, yet still falls short of a Safe Minimum Standard (SMS) floor because of temporal lags, narrow founder pools, or unaddressed co-stressors.
 
-Across all **15 / 15** mechanistic case studies in `EcologicalCaseStudies.jl` — spanning terrestrial watersheds, marine fisheries, wildlife disease, pollinator networks, woodlands, peatlands, coastal dunes, freshwater refugia, and programme-level portfolio governance — every pipeline now executes a standardised [`ResilienceSideEffectAudit`](@ref) powered by `DecisionAnalysis.jl v0.1.4` (`ChanceGuardrail`, `guardrail_audit`, `shadow_cost_curve`, `proxy_monitor_bound`) and exports machine-checked Lean 4.30 `"guardrail-certificate/1"` JSON certificates via [`export_resilience_guardrail_certificate`](@ref):
+Across all **16 / 16** mechanistic case studies in `EcologicalCaseStudies.jl` — spanning terrestrial watersheds, marine fisheries, wildlife disease, pollinator networks, woodlands, peatlands, coastal dunes, freshwater refugia, programme-level portfolio governance, and the flagship end-to-end causal–meta–breeding–sensitivity–VOI synthesis (`16`) — every pipeline now executes a standardised [`ResilienceSideEffectAudit`](@ref) powered by `DecisionAnalysis.jl v0.1.5` (`ChanceGuardrail`, `guardrail_audit`, `guardrailed_evpi`, `shadow_cost_curve`, `proxy_monitor_bound`) and exports machine-checked Lean 4.30 `"guardrail-certificate/1"` JSON certificates via [`export_resilience_guardrail_certificate`](@ref) (alongside exact-rational `"voi-certificate/1"` and `"robust-voi-certificate/1"` witnesses via [`export_case_voi_certificate`](@ref) and [`export_case_robust_voi_certificate`](@ref)):
 
-- **2 / 15** ecosystems (`01` Wildfire Watershed, `06` Bumblebee Microbiome) are **`:aligned`** (`shadow_cost = 0.0`): physically grounded habitat or chemical-reduction actions already clear all latent guardrails without eroding baseline.
-- **5 / 15** ecosystems (`03` Transboundary Fisheries, `04` Pollinator Tipping, `05` Ash Dieback, `08` Yellowstone Wolves, `11` FutureMoss Peatlands) show **`:guardrail_shortfall`** without active baseline erosion — naive KPI choices improve over `no_intervention` yet miss an SMS floor (e.g. unbuffered shared-flower *Apis* spillover on wildflower strips, decade-scale lag before newly bred ash replace veteran trees, or narrow wild *Sphagnum* plugs under-sampling allelic diversity).
-- **8 / 15** ecosystems (`02`, `07`, `09`, `10`, `12`, `13`, `14`, `15`) exhibit **`:active_erosion`** under unconstrained short-term KPI maximisation. Crucially, this is **a property of naive single-metric deployment — not an indictment of accelerated adaptation technologies themselves**:
-  - In **Cases 02, 05, 10, 11, and 13**, **a self-sustaining ecological/ARIA adaptation strategy IS the non-coerced, guardrailed winner (`P = 1.0` on every latent axis)** — replacing naive mesophilic dosing (`swab_triggered_native_probiotic` in Case 02, replaced by in-situ psychrotolerant `cold_adapted_native_consortium` rather than captive *ex situ* subsidies), conventional chemical fungicide (`fungicide_standard` in Case 10, replaced by IMPULSA+SPEED `combined_priming_with_qc`), narrow clonal plugs (`wild_selected_plugs` in Case 11, replaced by `assisted_crossing`), slow sapling-only replacement (`fast_flowering_breeding` in Case 05, replaced by `mature_tree_ribozyme_graft`), and naive single-loch stocking (`single_loch_surrogate_extant` in Case 13, replaced by self-sustaining `integrated_remediation_and_split_surrogate` thermally tolerant Arctic charr).
+- **2 / 16** ecosystems (`01` Wildfire Watershed, `06` Bumblebee Microbiome) are **`:aligned`** (`shadow_cost = 0.0`): physically grounded habitat or chemical-reduction actions already clear all latent guardrails without eroding baseline.
+- **5 / 16** ecosystems (`03` Transboundary Fisheries, `04` Pollinator Tipping, `05` Ash Dieback, `08` Yellowstone Wolves, `11` FutureMoss Peatlands) show **`:guardrail_shortfall`** without active baseline erosion — naive KPI choices improve over `no_intervention` yet miss an SMS floor (e.g. unbuffered shared-flower *Apis* spillover on wildflower strips, decade-scale lag before newly bred ash replace veteran trees, or narrow wild *Sphagnum* plugs under-sampling allelic diversity).
+- **9 / 16** ecosystems (`02`, `07`, `09`, `10`, `12`, `13`, `14`, `15`, `16`) exhibit **`:active_erosion`** under unconstrained short-term KPI maximisation. Crucially, this is **a property of naive single-metric deployment — not an indictment of accelerated adaptation technologies themselves**:
+  - In **Cases 02, 05, 10, 11, 13, and 16**, **a self-sustaining ecological/ARIA adaptation strategy IS the non-coerced, guardrailed winner (`P = 1.0` on every latent axis)** — replacing naive mesophilic dosing (`swab_triggered_native_probiotic` in Case 02, replaced by in-situ psychrotolerant `cold_adapted_native_consortium` rather than captive *ex situ* subsidies), conventional chemical fungicide (`fungicide_standard` in Case 10, replaced by IMPULSA+SPEED `combined_priming_with_qc`), narrow clonal plugs (`wild_selected_plugs` in Case 11, replaced by `assisted_crossing`), slow sapling-only replacement (`fast_flowering_breeding` in Case 05, replaced by `mature_tree_ribozyme_graft`), naive single-loch stocking (`single_loch_surrogate_extant` in Case 13, replaced by self-sustaining `integrated_remediation_and_split_surrogate` thermally tolerant Arctic charr), and naive KPI-led single-trait scale-up (`kpi_single_trait_scaleup` in Case 16, replaced by `guardrailed_causal_portfolio` combining restricted-index refugia, active causal BACI trials, and plural value-frame governance).
   - Genuine technology-vs-resilience trade-offs appear when narrow single-trait vigour over-stabilises dynamic habitat (`genomic_hybrid_vigorous` in Case 12), when unmeasured allele fitness costs/CSD or virulence escape limit biotechnology deployment (`Case 04`), or when programme portfolios chase headline instrumental KPIs (`Case 14`).
-- **15 / 15** passive or regulatory-default monitoring proxies exhibit substantial **Blackwell deficiency** (`0.299–0.738`, median `0.471`) relative to targeted active stress-testing, perturbation pilots, or genomic assays, with **13 / 15** proven to be strict Blackwell garblings (`is_garbling_of_reference == true`).
+- **16 / 16** passive or regulatory-default monitoring proxies exhibit substantial **Blackwell deficiency** (`0.299–0.738`, median `0.495`) relative to targeted active stress-testing, perturbation pilots, or genomic assays, with **14 / 16** proven to be strict Blackwell garblings (`is_garbling_of_reference == true`).
 
 ---
 
-## Cross-Ecosystem Audit Matrix (All 15 Case Studies)
+## Cross-Ecosystem Audit Matrix (All 16 Case Studies)
 
-All figures below are deterministic outputs of `run_<case>(seed = 2026)` at the default $1 - \alpha = 0.75$ (or case-specific $0.80$) chance-constraint confidence floor (`guardrailed_feasible == true` in all 15/15 cases). `Divergence` distinguishes **Aligned** (`:aligned`), **Shortfall** (`:guardrail_shortfall`, improves/preserves all axes vs. baseline yet misses an SMS threshold), and **Active erosion** (`:active_erosion`, degrades at least one latent axis below baseline):
+All figures below are deterministic outputs of `run_<case>(seed = 2026)` at the default $1 - \alpha = 0.75$ (or case-specific $0.80$) chance-constraint confidence floor (`guardrailed_feasible == true` in all 16/16 cases). `Divergence` distinguishes **Aligned** (`:aligned`), **Shortfall** (`:guardrail_shortfall`, improves/preserves all axes vs. baseline yet misses an SMS threshold), and **Active erosion** (`:active_erosion`, degrades at least one latent axis below baseline):
 
 | # | Case Study | ARIA Scope | Naive Observable Winner | Guardrailed Pure Winner | Divergence | Breached / Eroded Latent Axis(es) | Shadow Cost (Mixed / Pure) | Proxy Deficiency (Garbling) |
 |---:|:---|:---|:---|:---|:---|:---|---:|---:|
@@ -41,6 +41,7 @@ All figures below are deterministic outputs of `run_<case>(seed = 2026)` at the 
 | 13 | `aquaadapt_charr` | **AquaAdapt** | `single_loch_surrogate_extant` | `integrated_remediation_and_split_surrogate` *(ARIA)* | Active erosion | `ryman_laikre_genetic_retention` *(breach & eroded `-0.15`)*; `evolutionary_rescue_margin` *(breach)* | `9.356 / 12.475` | `0.341` (`true`) |
 | 14 | `portfolio_governance` | **TA3 / TA4 / TA5** | `instrumental_high_leverage` | `plural_adaptive_gated_portfolio` | Active erosion | `plural_legitimacy_floor` *(breach & eroded `-0.13`)*; `systemic_shock_floor` *(breach)* | `4.162 / 5.550` | `0.575` (`true`) |
 | 15 | `resilience_side_effects` | **Cross-Programme** | `narrow_trait_engineering` | `guardrailed_adaptation` | Active erosion | `basin_stability_barrier`, `transient_reactivity_margin`, `evolutionary_rescue_margin` *(all 3 eroded)* | `10.504 / 13.130` | `0.738` (`true`) |
+| 16 | `causal_meta_voi_synthesis` | **Flagship Synthesis** | `kpi_single_trait_scaleup` | `guardrailed_causal_portfolio` | Active erosion | `site_prediction_floor`, `genetic_ne_f2_integrity`, `causal_noncoercion_margin` *(all 3 eroded)* | `7.752 / 9.690` | `0.678` (`true`) |
 
 *Units of shadow cost match each case study's native observable payoff scale (e.g., percentage-point establishment/survival indices in Cases 10–12, natural-capital or social-welfare points in Cases 02–05, 07–09, 13–15). In every case, exact linear-programming duality guarantees $0 \le \text{shadow\_cost\_mixed} \le \text{shadow\_cost\_pure}$.*
 
@@ -48,10 +49,10 @@ All figures below are deterministic outputs of `run_<case>(seed = 2026)` at the 
 
 ## Interpreting Coercion vs. Deployment Design in ARIA Projects
 
-A common misreading of resilience audits is that biological adaptation technologies are inherently "coerced". The 15-case audit shows the opposite: **whether an intervention creates coerced or self-sustaining resilience depends on deployment design and co-stressors, not on biotechnology per se**:
+A common misreading of resilience audits is that biological adaptation technologies are inherently "coerced". The 16-case audit shows the opposite: **whether an intervention creates coerced or self-sustaining resilience depends on deployment design and co-stressors, not on biotechnology per se**:
 
 - **Conventional baselines coerced, ARIA resolves them (Case 10):** Conventional chemical fungicides (`fungicide_standard`) maximise short-term nursery oak survival while stripping phyllosphere fungi (`-0.45`). ARIA's `combined_priming_with_qc` (IMPULSA + SPEED) passes both guardrails at `P = 1.0`.
-- **Self-sustaining in-situ / ARIA deployment vs. naive single-metric deployment (Cases 02, 05, 11, 13):** In Case 13 (AquaAdapt Arctic charr), introducing thermally tolerant charr that breed in the wild is **not** inherently coerced — when deployed via `integrated_remediation_and_split_surrogate` (split-loch refuge banking + catchment phosphorus/oxygen remediation), it achieves higher allelic retention than `no_intervention` (`0.982` vs. `0.971`) and positive evolutionary-rescue margin (`+0.058`, `P = 1.0` on both guardrails). Only the naive `single_loch_surrogate_extant` release mode is coerced, because heavy captive stocking into an already-hypoxic extant loch triggers Ryman–Laikre $N_e$ dilution (`-0.151`), masks delayed $F_2$ outbreeding depression behind $F_1$ census counts, and leaves catchment hypoxia unaddressed. Likewise, in Case 02 (SHIELD), adding an in-situ psychrotolerant consortium (`cold_adapted_native_consortium`) closes *Bsal*'s cool-pond thermal refuge (`P = 1.0` on both axes, cutting pure shadow cost from `12.58` for an *ex situ* captive subsidy down to `4.32`), while `assisted_crossing` (Case 11) and `mature_tree_ribozyme_graft` (Case 05) resolve diversity and veteran-lag shortfalls at `P = 1.0`.
+- **Self-sustaining in-situ / ARIA deployment vs. naive single-metric deployment (Cases 02, 05, 11, 13, 16):** In Case 13 (AquaAdapt Arctic charr), introducing thermally tolerant charr that breed in the wild is **not** inherently coerced — when deployed via `integrated_remediation_and_split_surrogate` (split-loch refuge banking + catchment phosphorus/oxygen remediation), it achieves higher allelic retention than `no_intervention` (`0.982` vs. `0.971`) and positive evolutionary-rescue margin (`+0.058`, `P = 1.0` on both guardrails). Only the naive `single_loch_surrogate_extant` release mode is coerced, because heavy captive stocking into an already-hypoxic extant loch triggers Ryman–Laikre $N_e$ dilution (`-0.151`), masks delayed $F_2$ outbreeding depression behind $F_1$ census counts, and leaves catchment hypoxia unaddressed. Likewise, in Case 02 (SHIELD), adding an in-situ psychrotolerant consortium (`cold_adapted_native_consortium`) closes *Bsal*'s cool-pond thermal refuge (`P = 1.0` on both axes, cutting pure shadow cost from `12.58` for an *ex situ* captive subsidy down to `4.32`), while `assisted_crossing` (Case 11), `mature_tree_ribozyme_graft` (Case 05), and `guardrailed_causal_portfolio` (Case 16) resolve diversity, veteran-lag, and cross-ecosystem transfer gaps at `P = 1.0`.
 - **Genuine ecological or biosafety trade-offs (Cases 04, 12, 14):** Vigorous marram hybrids (`Case 12`) genuinely trade off bare-sand mobile-dune biodiversity (`-0.60`) and plant–soil pathogen stability against crest height; unbuffered wildflower habitat restoration (`Case 04`) strictly improves network stability (`+0.05` vs. baseline) yet suffers a floral *Apis* DWV spillover shortfall unless paired with pesticide reduction or apiary biosecurity (while DIP virulence escape and unmeasured HLA allele fitness costs/CSD pose distinct biosafety risks); and chasing headline instrumental portfolio KPIs erodes cross-frame legitimacy (`Case 14`).
 
 ---
@@ -70,7 +71,7 @@ Do not attempt to collapse unobservable ecological resilience into a single util
 
 Whenever an intervention passes a headline KPI milestone, stage-gate reviews should require a [`shadow_cost_curve`](@ref) sweep across confidence levels $1 - \alpha \in [0.50, 0.95]$:
 
-- **Portfolio blending reduces resilience costs:** Across all 13 non-aligned cases, optimal guardrailed portfolios (`shadow_cost_mixed`) strictly undercut pure single-action switching (`shadow_cost_pure`), often by 25–70% (e.g. Case 03: `3.314` vs `6.627`; Case 07: `21.539` vs `56.980`; Case 09: `2.397` vs `8.389`).
+- **Portfolio blending reduces resilience costs:** Across all 14 non-aligned cases, optimal guardrailed portfolios (`shadow_cost_mixed`) strictly undercut pure single-action switching (`shadow_cost_pure`), often by 20–70% (e.g. Case 03: `3.314` vs `6.627`; Case 07: `21.539` vs `56.980`; Case 09: `2.397` vs `8.389`; Case 16: `7.752` vs `9.690`).
 - **Dual shadow prices pinpoint binding risks:** `DecisionAnalysis.guardrail_dual_model` yields the exact marginal observable cost per unit tightening of each guardrail's confidence requirement $\lambda_k \ge 0$, immediately showing whether genetic diversity, transient reactivity, non-target biodiversity, or basin depth is the binding constraint.
 
 ### 3. Price Monitoring Proxies by Blackwell Deficiency Before Funding Surveillance
@@ -80,13 +81,14 @@ Observable proxies that track calm-regime KPIs routinely miss latent resilience 
 - Standard regulatory soil-`DT50` dossiers (Case 05, deficiency `0.462`), passive field skin-swabs (Case 02, `0.644`), uncorrected $\delta^{15}\mathrm{N}$ isotopes (Case 07, `0.360`), aerial beaver-dam counts (Case 09, `0.554`), LiDAR crest height (Case 12, `0.299`), presence-only eDNA census (Case 13, `0.341`), and passive rolling-variance early-warning signals (Cases 11 & 15, `0.302–0.738`) are severely deficient — and usually strict Blackwell garblings — relative to targeted active experiments.
 - Fund **active perturbation pilots, contained cross-compatibility / stress trials, and genomic $N_e$ panels** wherever `DecisionAnalysis.value_of_waiting` exceeds delay costs, rather than expanding noisy passive KPI dashboards that decay further under Goodhart gaming (Case 14).
 
-### 4. Require Formally Checked Guardrail Certificates for High-Stakes Deployments
+### 4. Require Formally Checked Guardrail & VOI Certificates for High-Stakes Deployments
 
-Because stage-gate safety claims can be disputed across institutional value frames (TA5), [`export_resilience_guardrail_certificate`](@ref) rationalises any [`ResilienceSideEffectAudit`](@ref) to exact `Rational{BigInt}` arithmetic and exports a `"guardrail-certificate/1"` JSON witness via `DecisionAnalysis.export_guardrail_certificate`, verified by an independently audited **Lean 4.30** checker (`lake exe check_certificate`):
+Because stage-gate safety and research-prioritisation claims can be disputed across institutional value frames (TA5), [`export_resilience_guardrail_certificate`](@ref), [`export_case_voi_certificate`](@ref), and [`export_case_robust_voi_certificate`](@ref) rationalise guardrail and Value-of-Information problems to exact `Rational{BigInt}` arithmetic and export `"guardrail-certificate/1"`, `"voi-certificate/1"`, and `"robust-voi-certificate/1"` JSON witnesses verified by an independently audited **Lean 4.30** checker (`lake exe check_certificate`):
 
-- All **15 / 15** case studies in `EcologicalCaseStudies.jl` pass live machine-checked verification via `scripts/verify_guardrail_certificates.jl` against the audited **Lean 4.30** checker (`lake exe check_certificate` in `DecisionAnalysis.jl/proofs`: `15/15 accepted: yes`, `Certificate.RawGuardrail.accepts_sound: applies`, plus a tampered-dual negative control confirmed rejected).
-- All 19 mathematical properties underpinning this framework — chance-constraint antotonicity, non-negative shadow cost, strict positivity under naive guardrail breaches, LP weak and strong duality, mixed-vs-pure shadow-cost dominance, dual sensitivity lower bounds, Blackwell garbling EVSI dominance, and deficiency value-gap bounds — are machine-checked in Lean 4.30 (`DecisionAnalysisProofs/Finite/Guardrails.lean`, zero `sorry`, 13/13 ShadowBench SA-PASS claims).
-- Every portfolio decision and its binding dual shadow prices can therefore be archived as a self-contained, independently replayable JSON certificate.
+- All **16 / 16** case studies in `EcologicalCaseStudies.jl` pass live machine-checked `"guardrail-certificate/1"` verification via `scripts/verify_guardrail_certificates.jl` against the audited **Lean 4.30** checker (`lake exe check_certificate` in `DecisionAnalysis.jl/proofs`: `16/16 accepted: yes`, `Certificate.RawGuardrail.accepts_sound: applies`, including Case 16 exact rational shadow cost `969/125 = 7.752`, plus a tampered-dual negative control confirmed rejected).
+- Flagship Case Study 16 (`causal_meta_voi_synthesis`) additionally passes live Lean 4.30 verification for **both** `"voi-certificate/1"` (`evpi = 15/2`, strictly superadditive conjunctive pair `superadditive = true`, `Certificate.RawVOI.accepts_sound: applies`) and `"robust-voi-certificate/1"` (`envelope = [6, 12]`, `Certificate.RawRobustVOI.accepts_sound: applies`), each with tampered negative controls confirmed rejected.
+- All underlying mathematical properties — chance-constraint antotonicity, non-negative shadow cost, LP weak and strong duality, mixed-vs-pure shadow-cost dominance, Blackwell garbling EVSI dominance, superadditive conjunctive VOI, and credal robust EVPI envelopes — are machine-checked in Lean 4.30 (`DecisionAnalysisProofs/Finite/`).
+- Every portfolio decision, its binding dual shadow prices, and its research-funding VOI claim can therefore be archived as a self-contained, independently replayable JSON certificate.
 
 ---
 
@@ -101,15 +103,24 @@ aud = res.stages.resilience_audit
 println(aud.divergence_class, " | eroded=", aud.naive_degrades_baseline)
 println(resilience_audit_table(aud))
 
-# Export an exact rational Lean 4.30 "guardrail-certificate/1" JSON witness
-res15 = run_resilience_side_effects(; seed = 2026)
-export_resilience_guardrail_certificate("case15_guardrail_cert.json", res15.stages.resilience_audit)
+# Export exact rational Lean 4.30 guardrail, VOI, and robust-VOI JSON witnesses
+res16 = run_causal_meta_voi_synthesis(; seed = 2026)
+export_resilience_guardrail_certificate("case16_guardrail_cert.json", res16.stages.resilience_audit)
+c16 = res16.stages.certificates
+export_case_voi_certificate(
+    "case16_voi_cert.json",
+    c16.voi_problem_exact;
+    partition = c16.voi_partition,
+    experiment = c16.voi_experiment_exact,
+    joint_experiments = c16.voi_joint_experiments_exact
+)
+export_case_robust_voi_certificate("case16_robust_voi_cert.json", c16.robust_voi_problem_exact)
 
 # Sweep chance-constraint confidence levels via DecisionAnalysis.shadow_cost_curve
 curve = shadow_cost_curve(
-    res15.stages.guardrails.payoff_observable,
-    res15.stages.guardrails.belief,
-    res15.stages.guardrails.guardrails,
+    res16.stages.governance.portfolio_problem_observable.payoff,
+    res16.stages.governance.portfolio_problem_observable.belief,
+    res16.stages.resilience_audit.guardrails,
     [0.5, 0.75, 0.9]
 )
 ```

@@ -567,6 +567,148 @@ function export_resilience_guardrail_certificate(
     )
 end
 
+function _rationalize_payoff_table(
+        pt::DecisionAnalysis.PayoffTable, tol::Float64
+    )::DecisionAnalysis.PayoffTable
+    actions = Symbol[Symbol(a) for a in DecisionAnalysis.action_labels(pt)]
+    states = Symbol[Symbol(s) for s in DecisionAnalysis.state_labels(pt)]
+    Q_rat = Matrix{Rational{BigInt}}(undef, size(pt.Q))
+    for idx in eachindex(pt.Q)
+        Q_rat[idx] = _rationalize_big(pt.Q[idx], tol)
+    end
+    return DecisionAnalysis.PayoffTable(actions, states, Q_rat)
+end
+
+function _rationalize_experiment(
+        exp::DecisionAnalysis.Experiment, tol::Float64
+    )::DecisionAnalysis.Experiment
+    nz, ns = size(exp.likelihood)
+    L_rat = Matrix{Rational{BigInt}}(undef, nz, ns)
+    for s in 1:ns
+        col_raw = Float64[Float64(exp.likelihood[z, s]) for z in 1:nz]
+        col = _rationalize_prob_vector(col_raw, tol)
+        for z in 1:nz
+            L_rat[z, s] = col[z]
+        end
+    end
+    st = exp.states
+    states_arg = st === nothing ? nothing : Symbol[Symbol(s) for s in st]
+    return DecisionAnalysis.Experiment(
+        L_rat;
+        signals = Symbol[Symbol(z) for z in exp.signals],
+        states = states_arg,
+        cost = _rationalize_big(exp.cost, tol)
+    )
+end
+
+"""
+    export_case_voi_certificate(io_or_path, problem::DecisionAnalysis.DecisionProblem;
+                                partition=nothing, experiment=nothing,
+                                joint_experiments=nothing, digits=4)
+
+Export a self-contained, independently checkable Lean 4.30 `"voi-certificate/1"` JSON
+certificate for a finite decision problem, optionally certifying partial information
+(`partition` / `evppi`), single-study `evsi`/`enbs` (`experiment`), and conjunctive
+two-study superadditivity (`joint_experiments`).
+
+Rationalises floating-point payoffs, prior probabilities (preserving exact `sum == 1//1`),
+and experiment likelihood columns (preserving exact column-stochasticity `== 1//1`) to
+`Rational{BigInt}` before delegating to `DecisionAnalysis.export_voi_certificate`.
+"""
+function export_case_voi_certificate(
+        io::IO,
+        problem::DecisionAnalysis.DecisionProblem;
+        partition::Union{Nothing, AbstractVector} = nothing,
+        experiment::Union{Nothing, DecisionAnalysis.Experiment} = nothing,
+        joint_experiments::Union{
+            Nothing,
+            Tuple{DecisionAnalysis.Experiment, DecisionAnalysis.Experiment},
+            AbstractVector{<:DecisionAnalysis.Experiment},
+        } = nothing,
+        digits::Integer = 4
+    )
+    digits >= 1 || throw(ArgumentError("digits must be >= 1, got $digits"))
+    tol = 10.0^(-Int(digits))
+    pt_rat = _rationalize_payoff_table(problem.payoff, tol)
+    states = DecisionAnalysis.state_labels(pt_rat)
+    p_rat = _rationalize_prob_vector(DecisionAnalysis.probabilities(problem.belief), tol)
+    dp_rat = DecisionAnalysis.DecisionProblem(
+        pt_rat, DecisionAnalysis.FiniteBelief(states, p_rat);
+        baseline = problem.baseline
+    )
+    exp_rat = experiment === nothing ? nothing : _rationalize_experiment(experiment, tol)
+    joint_rat = if joint_experiments === nothing
+        nothing
+    else
+        e1, e2 = joint_experiments isa Tuple ? joint_experiments :
+            (joint_experiments[1], joint_experiments[2])
+        (_rationalize_experiment(e1, tol), _rationalize_experiment(e2, tol))
+    end
+    return DecisionAnalysis.export_voi_certificate(
+        io, dp_rat;
+        partition = partition,
+        experiment = exp_rat,
+        joint_experiments = joint_rat
+    )
+end
+
+function export_case_voi_certificate(
+        path::AbstractString,
+        problem::DecisionAnalysis.DecisionProblem;
+        kwargs...
+    )
+    open(path, "w") do io
+        return export_case_voi_certificate(io, problem; kwargs...)
+    end
+    return String(path)
+end
+
+"""
+    export_case_robust_voi_certificate(io_or_path, problem::DecisionAnalysis.DecisionProblem;
+                                       digits=4, optimizer=nothing)
+
+Export a self-contained, independently checkable Lean 4.30 `"robust-voi-certificate/1"` JSON
+certificate for a credal `DecisionProblem`, certifying both the exact lower and primal-dual
+upper endpoints of the EVPI envelope across `conv(P)`.
+
+Rationalises floating-point payoffs and every generating prior in `problem.belief` (preserving
+exact `sum == 1//1` per generator) to `Rational{BigInt}` before delegating to
+`DecisionAnalysis.export_robust_voi_certificate`.
+"""
+function export_case_robust_voi_certificate(
+        io::IO,
+        problem::DecisionAnalysis.DecisionProblem;
+        digits::Integer = 4,
+        optimizer = nothing
+    )
+    digits >= 1 || throw(ArgumentError("digits must be >= 1, got $digits"))
+    tol = 10.0^(-Int(digits))
+    pt_rat = _rationalize_payoff_table(problem.payoff, tol)
+    states = DecisionAnalysis.state_labels(pt_rat)
+    bel_rat = if problem.belief isa DecisionAnalysis.CredalSet
+        pts = Vector{Rational{BigInt}}[
+            _rationalize_prob_vector(q, tol) for q in problem.belief.points
+        ]
+        DecisionAnalysis.CredalSet(states, pts)
+    else
+        p_rat = _rationalize_prob_vector(DecisionAnalysis.probabilities(problem.belief), tol)
+        DecisionAnalysis.FiniteBelief(states, p_rat)
+    end
+    dp_rat = DecisionAnalysis.DecisionProblem(pt_rat, bel_rat; baseline = problem.baseline)
+    return DecisionAnalysis.export_robust_voi_certificate(io, dp_rat; optimizer = optimizer)
+end
+
+function export_case_robust_voi_certificate(
+        path::AbstractString,
+        problem::DecisionAnalysis.DecisionProblem;
+        kwargs...
+    )
+    open(path, "w") do io
+        return export_case_robust_voi_certificate(io, problem; kwargs...)
+    end
+    return String(path)
+end
+
 const ShadowCostPoint = NamedTuple{
     (:min_prob, :feasible, :expected_observable, :shadow_cost_mixed, :shadow_cost_pure, :pure_action),
     Tuple{Float64, Bool, Float64, Float64, Float64, Union{Nothing, Symbol}},

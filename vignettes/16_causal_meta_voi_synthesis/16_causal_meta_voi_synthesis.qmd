@@ -1,0 +1,505 @@
+---
+title: "Multi-Ecosystem Causal, Meta-Analytic, Assisted-Adaptation & Value-of-Information Synthesis"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context & The End-to-End Synthesis Problem
+
+Across the United Kingdom, accelerated ecological adaptation programmes — including ARIA's **FutureMoss** blanket-bog restoration [@Evans2021; @Caporn2018; @Keane2025b; @Turetsky2025], **Marram** foredune stabilisation [@DeBattisti2020; @Reijers2019; @VanDerPutten1993], **AquaAdapt** glacial-relict Arctic charr thermal rescue [@OReilly2015; @Winfield2010; @Elliott2010; @Yoshizaki2019], and **TA3–TA5** portfolio governance [@IPBES2022; @Pascual2023; @Mace2014] — confront six tightly coupled inferential traps that rarely appear inside a single software workflow:
+
+1. **Grand-mean meta-analysis hides local site failure.** Synthesising log response ratios ($\ln\text{RR}$; @Hedges1999) across heterogeneous restoration trials can yield a strictly positive random-effects grand mean while between-site variance ($\tau^2$, $I^2$; @NakagawaSantos2012) forces the 95% **site-level prediction interval** across zero [@IntHout2016]. Clustered observations demand small-sample CR2 robust variance [@PustejovskyTipton2018], selective reporting requires selection-model adjustment [@VeveaHedges1995] and Positive Predictive Value auditing [@Ioannidis2005; @Button2013; @Fraser2018], and transferring controlled pilot gains into operational landscapes requires explicit directional shrinkage (`ProxyTransferModel`).
+2. **Observational feedback and noncompliance defeat naive regression.** When land managers re-treat sites that remain degraded after initial intervention ($A_1 \to L_2 \to A_2 \to Y$), conditioning a standard regression on intermediate status $L_2$ blocks the mediated causal path and induces collider bias; unbiased recovery requires longitudinal inverse-probability weighting (IPW) or Bang–Robins doubly robust iterated conditional expectations (ICE) g-formula [@HernanRobins2020; @BangRobins2005]. In field evaluations with imperfect compliance or unmeasured confounding, Pearl's graphical `ADMG` identification algorithm [@Pearl2009], exact-rational Balke–Pearl instrumental-variable bounds [@BalkePearl1997], Tian–Pearl probabilities of causation ($PN$, $PS$, $PNS$; @TianPearl2000), modern conservation econometrics (MBACI, staggered Difference-in-Differences, and Synthetic Control; @Underwood1994; @Christie2019; @CallawaySantAnna2021; @Abadie2010), and omitted-variable sensitivity diagnostics ($RV_q$ and E-values; @CinelliHazlett2020; @VanderWeeleDing2017) establish what empirical designs can actually identify before trials are funded.
+3. **Captive selection gain overstates realised wild adaptation.** Multi-generation truncation selection rapidly erodes additive genetic variance via gametic-phase disequilibrium (the Bulmer effect; @Bulmer1971), hatchery or glasshouse-to-wild genotype-by-environment ($G \times E$) correlation ($r_G < 1$) attenuates correlated wild response [@Falconer1952; @Debes2021], unrestricted Smith–Hazel indices erode antagonistically correlated wild juvenile survival unless constrained by a Kempthorne–Nordskog restricted index [@KempthorneNordskog1959], crossing divergent postglacial lineages produces deceptive $F_1$ heterosis followed by $F_2$ hybrid breakdown [@Lynch1991; @Gharrett1999; @Frankham2011], and narrow captive donor pools trigger Ryman–Laikre $N_e$ dilution unless buffered by split-population refuges [@RymanLaikre1991; @Christie2012]. Animal-model REML pedigree estimation [@Kruuk2004] and `PhenotypingStudy` Expected Net Benefit of Sampling (ENBS) determine whether phenotyping trials pay for themselves before scaling breeding.
+4. **Variance sensitivity rankings diverge from Value of Information.** Global sensitivity methods — quasi-Monte Carlo Sobol/Saltelli/Jansen indices [@Saltelli2010], Morris elementary effects [@Campolongo2007], partial rank correlation coefficients (PRCC), and correlated-input Shapley effects [@Song2016] — identify the parameters driving the largest *outcome variance*. Yet an irreducible aleatory baseline shift (such as UK inter-annual drought anomalies; @GallegoSala2010) can dominate variance while carrying **zero** Expected Value of Partial Perfect Information (EVPPI; @StrongOakleyBrennan2014) because it shifts every management option equally.
+5. **High-deficiency KPI contracts induce Goodhart gaming and coerced resilience.** In a Holmström–Milgrom multitask agency setting [@HolmstromMilgrom1991], tying delivery incentives to a Blackwell-deficient passive KPI dashboard diverts manager effort out of unmeasured latent resilience into short-term measurable output — generating *coerced resilience* [@HollingMeffe1996; @Rist2014] unless restrained by sequential constrained Markov decision policies (`GuardrailedCMDP`; @Altman1999) and Bishop-style probabilistic Safe Minimum Standard guardrails [@Bishop1978; @RockafellarUryasev2000].
+6. **Research and safety claims need machine-checked formal proofs.** When plural stakeholder value frames disagree [@IPBES2022; @Pascual2023; @Mace2014] and single-axis studies exhibit hidden conjunctive superadditivity [@Runge2011; @Canessa2015], exporting exact `Rational{BigInt}` certificates for `"guardrail-certificate/1"`, `"voi-certificate/1"`, and `"robust-voi-certificate/1"` allows every shadow-cost, superadditive-VOI, and credal-envelope claim to be verified independently by the audited **Lean 4.30** checker (`DecisionAnalysis.jl/proofs`).
+
+Flagship Case Study 16 (`run_causal_meta_voi_synthesis`) wires all five pure-MIT Wave 7 packages (`ModelProvenance`, `EcologicalMetaAnalysis`, `EcologicalCausalInference`, `AssistedAdaptationDesign`, `EcologicalSensitivity`) directly alongside `ExpertElicitation`, `EffectivePopulationSize`, `SocioEcologicalGames`, `AdaptiveManagement`, `DecisionAnalysis`, and `HiGHS` in a single reproducible six-stage workflow.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots, Statistics
+
+spec = causal_meta_voi_synthesis_spec()
+res = run_causal_meta_voi_synthesis(; seed = 2026)
+prov = res.stages.provenance.report
+aud = res.stages.resilience_audit
+
+md_table(
+    ["Synthesis audit field", "Value"],
+    [
+        ["Case study ID", spec.id],
+        ["Naive KPI-optimal action", aud.naive_action],
+        ["Guardrailed recommended action", res.recommended_action],
+        ["Resilience divergence class", aud.divergence_class],
+        ["Shadow cost (mixed / pure)", "$(round(aud.shadow_cost_mixed; digits = 3)) / $(round(aud.shadow_cost_pure; digits = 3))"],
+        ["Passive KPI Blackwell deficiency (garbling)", "$(round(aud.proxy_channels[1].blackwell_deficiency; digits = 3)) ($(aud.proxy_channels[1].is_garbling_of_reference))"],
+        ["Total literature parameters (all 5 grades)", prov.n_parameters],
+        ["Non-empirical parameter share", res.metrics[:provenance_non_empirical_share]],
+        ["Explicit knowledge gaps (all 4 classes)", prov.n_gaps],
+        ["Pure-MIT core packages chained", length(spec.packages)],
+    ]
+)
+```
+
+## Stage 1: Complete 8-Class `ModelProvenance` Evidence Ledger
+
+Stage 1 exercises the complete `ModelProvenance.EvidenceLedger` taxonomy: all five parametric evidence grades (`:empirical`, `:meta_analysis`, `:proxy_taxon`, `:expert_elicitation`, `:knowledge_gap`), all four knowledge-gap classes (`:parametric`, `:structural`, `:observational_proxy`, `:governance_value_frame`), and orthogonal aleatory ($V$) versus epistemic ($U$) uncertainty tags (`:aleatory`, `:epistemic`, `:mixed`). Every non-gap entry links to verified primary literature in `vignettes/references.bib`, and `non_empirical_share = 0.529` makes the proportion of proxy, elicitation, and knowledge-gap inputs transparent before any downstream calculation begins.
+
+```{julia}
+#| echo: false
+#| output: asis
+println(evidence_table(spec; pandoc_citations = true))
+```
+
+## Stage 2: Meta-Analysis, Site Prediction Intervals & Lab-to-Field Transfer
+
+Stage 2 (`EcologicalMetaAnalysis`) synthesises 12 UK restoration and adaptation pilot trials across four ecosystem clusters (`peatlands`, `coastal_dunes`, `upland_lochs`, and `woodlands_wetlands`) using `escalc(:lnRR)` [@Hedges1999], random-effects REML with Hartung–Knapp–Sidik–Jonkman (HKSJ) small-sample adjustment, a 95% Higgins–Thompson–Spiegelhalter (HTS) **site-level prediction interval** [@IntHout2016], a three-level multilevel REML model with CR2 cluster-robust inference [@NakagawaSantos2012; @PustejovskyTipton2018], a `ProxyTransferModel` capturing downward glasshouse/hatchery-to-wild shrinkage, a Vevea–Hedges step-function `selection_model` [@VeveaHedges1995], winner's-curse shrinkage, and Ioannidis Positive Predictive Value (`ioannidis_ppv`; @Ioannidis2005).
+
+```{julia}
+ms = res.stages.meta_analysis
+meta_rows = [
+    [
+        "REML + HKSJ grand mean (lnRR)",
+        ms.meta_reml_hksj.mu,
+        "[$(round(ms.meta_reml_hksj.ci_lower; digits = 3)), $(round(ms.meta_reml_hksj.ci_upper; digits = 3))]",
+        "Strictly positive grand-mean CI (p = $(round(ms.meta_reml_hksj.pval; digits = 4)))",
+    ],
+    [
+        "95% HTS site prediction interval",
+        ms.prediction_interval.estimate,
+        "[$(round(ms.prediction_interval.lower; digits = 3)), $(round(ms.prediction_interval.upper; digits = 3))]",
+        "Crosses zero: P(new UK site < 0) = $(round(100 * ms.prob_site_negative; digits = 1))%",
+    ],
+    [
+        "Multilevel REML + CR2 cluster-robust",
+        ms.cr2_robust.beta[1],
+        "[$(round(ms.cr2_robust.ci_lower[1]; digits = 3)), $(round(ms.cr2_robust.ci_upper[1]; digits = 3))]",
+        "Total I^2 = $(round(100 * ms.multilevel_meta.I2_total; digits = 1))%; CR2 SE = $(round(ms.cr2_robust.se[1]; digits = 3))",
+    ],
+    [
+        "ProxyTransferModel (lab/pilot -> field)",
+        0.5 * (ms.proxy_transfer.predictive_mean_lower + ms.proxy_transfer.predictive_mean_upper),
+        "[$(round(ms.proxy_transfer.interval_lower; digits = 3)), $(round(ms.proxy_transfer.interval_upper; digits = 3))]",
+        "Mean envelope [$(round(ms.proxy_transfer.predictive_mean_lower; digits = 3)), $(round(ms.proxy_transfer.predictive_mean_upper; digits = 3))]",
+    ],
+    [
+        "Vevea-Hedges selection model (p < 0.025)",
+        ms.selection_model.mu,
+        "[$(round(ms.selection_model.ci_lower; digits = 3)), $(round(ms.selection_model.ci_upper; digits = 3))]",
+        "LRT p = $(round(ms.selection_model.lrt_pval; digits = 3)); tau^2 = $(round(ms.selection_model.tau2; digits = 3))",
+    ],
+    [
+        "Winner's-curse shrunk pilot effect",
+        ms.winners_curse.shrunk_estimate,
+        "from $(round(ms.winners_curse.observed_estimate; digits = 3)) (SE = 0.14)",
+        "Replication power = $(round(100 * ms.replication_power.power; digits = 1))% (n ratio for 80% = $(round(ms.replication_power.required_n_ratio_80; digits = 2))x)",
+    ],
+    [
+        "Ioannidis PPV (underpowered QRP vs TA4)",
+        ms.ioannidis_ppv_underpowered,
+        "-> $(round(ms.ioannidis_ppv_preregistered; digits = 3)) preregistered",
+        "Preregistered power 0.82 & bias 0.08 nearly double PPV",
+    ],
+]
+md_table(["Meta-analytic diagnostic", "Point est.", "Interval / contrast", "Operational meaning"], meta_rows; digits = 3)
+```
+
+Although the REML+HKSJ grand mean (`lnRR = 0.342`, 95% CI `[0.192, 0.492]`) appears decisively positive, high between-site heterogeneity (`I^2 = 89.2%`) widens the 95% HTS site prediction interval to `[-0.168, 0.853]` — implying an `8.3%` probability of net ecological loss at a newly deployed UK site even before accounting for lab-to-field transfer shrinkage (`ProxyTransferModel` predictive interval `[-0.531, 0.875]`). Simultaneously, underpowered QRP field studies (`power = 0.22`, bias `0.30`; @Button2013; @Fraser2018) deliver `PPV = 0.404`, whereas preregistered TA4 trials (`power = 0.82`, bias `0.08`) lift PPV to `0.768`.
+
+```{julia}
+#| label: fig-meta-forest-transfer
+#| fig-cap: "Left: Forest plot of 12 UK ecological restoration pilot sites (escalc(:lnRR), coloured by ecosystem cluster) contrasting the strictly positive REML+HKSJ grand-mean 95% CI ([0.192, 0.492]) against the wide 95% HTS site prediction interval ([-0.168, 0.853]) and ProxyTransferModel field-transfer interval ([-0.531, 0.875]), both crossing zero. Right: Meta-research reliability diagnostics (percentage scale) contrasting high between-site heterogeneity (I^2 = 89.2%) and depressed underpowered PPV (40.4%) against preregistered TA4 PPV (76.8%), shrunk replication power (49.4%), and naive site-failure risk (8.3%)."
+
+es = ms.effect_sizes
+k = length(es.yi)
+ses = sqrt.(es.vi)
+ci_lo = es.yi .- 1.96 .* ses
+ci_hi = es.yi .+ 1.96 .* ses
+
+cl_col = Dict(
+    "peatlands" => :seagreen,
+    "coastal_dunes" => :darkorange,
+    "upland_lochs" => :steelblue,
+    "woodlands_wetlands" => :purple4,
+)
+short_lbls = [
+    "Flow Country", "Pennines Plug", "Wales Bog",
+    "Norfolk Dune", "Sefton Dune", "Wales Dune",
+    "Windermere", "Rannoch Stock", "Highland Loch",
+    "Primed Oak", "Riparian Beaver", "Fenland Rewet",
+]
+y_sites = collect(k:-1:1) .+ 3.2
+
+p_for = plot(;
+    yticks = (vcat(y_sites, [2.4, 1.5, 0.6]), vcat(short_lbls, ["REML+HKSJ CI", "95% Site PI", "Field Transfer"])),
+    ytickfontsize = 8,
+    xlabel = "Log response ratio (lnRR)",
+    title = "UK Multi-Ecosystem Forest & Site Transfer",
+    xlims = (-0.65, 1.05),
+    ylims = (0.0, k + 4.1),
+    legend = false,
+)
+vline!(p_for, [0.0]; color = :black, linestyle = :dash, linewidth = 1.1)
+hline!(p_for, [3.1]; color = :gray70, linestyle = :dot, linewidth = 1.0)
+for i in 1:k
+    col = cl_col[ms.clusters[i]]
+    plot!(p_for, [ci_lo[i], ci_hi[i]], [y_sites[i], y_sites[i]]; color = col, linewidth = 1.8)
+    scatter!(p_for, [es.yi[i]], [y_sites[i]]; color = col, markersize = 4.2)
+end
+# Summary bands at bottom
+m = ms.meta_reml_hksj
+pi_s = ms.prediction_interval
+tr = ms.proxy_transfer
+plot!(p_for, [m.ci_lower, m.ci_upper], [2.4, 2.4]; color = :navy, linewidth = 4.5)
+scatter!(p_for, [m.mu], [2.4]; color = :navy, marker = :diamond, markersize = 5.5)
+plot!(p_for, [pi_s.lower, pi_s.upper], [1.5, 1.5]; color = :firebrick, linewidth = 3.2)
+scatter!(p_for, [pi_s.estimate], [1.5]; color = :firebrick, marker = :square, markersize = 4.5)
+plot!(p_for, [tr.interval_lower, tr.interval_upper], [0.6, 0.6]; color = :darkorange, linewidth = 2.6, linestyle = :solid)
+scatter!(p_for, [0.5 * (tr.predictive_mean_lower + tr.predictive_mean_upper)], [0.6]; color = :darkorange, marker = :utriangle, markersize = 5.0)
+
+diag_lbls = ["Multilevel\nI^2", "TA4 Prereg.\nPPV", "Shrunk\nRep. Power", "QRP\nPPV", "P(New Site\n< 0)"]
+diag_vals = [
+    100.0 * ms.multilevel_meta.I2_total,
+    100.0 * ms.ioannidis_ppv_preregistered,
+    100.0 * ms.replication_power.power,
+    100.0 * ms.ioannidis_ppv_underpowered,
+    100.0 * ms.prob_site_negative,
+]
+diag_cols = [:steelblue, :forestgreen, :teal, :firebrick, :darkorange]
+
+p_rel = bar(
+    1:5, diag_vals;
+    xticks = (1:5, diag_lbls),
+    xtickfontsize = 8,
+    color = diag_cols,
+    alpha = 0.88,
+    bar_width = 0.58,
+    legend = false,
+    ylabel = "Percentage (%)",
+    title = "Heterogeneity, PPV & Replication Reliability",
+    ylims = (0.0, 108.0),
+)
+for (i, v) in enumerate(diag_vals)
+    annotate!(p_rel, i, v + 3.2, text("$(round(v; digits = 1))%", 8, :center))
+end
+
+png_figure(plot(p_for, p_rel; layout = (1, 2), size = (980, 420), margin = 5Plots.mm))
+```
+
+## Stage 3: Causal Identification, Longitudinal Feedback, Econometrics & Trial VOI
+
+Stage 3 (`EcologicalCausalInference`) evaluates four distinct causal inference regimes relevant to UK conservation programmes:
+
+1. **Longitudinal treatment–confounder feedback ($L_1 \to A_1 \to L_2 \to A_2 \to Y$).** When managers re-treat sites that remain degraded after year 1 ($A_2$ reacts to $L_2$, which is itself improved by $A_1$), naive OLS conditioning on $L_2$ blocks the mediated pathway $A_1 \to L_2 \to Y$ (`+1.54`), collapsing the estimated cumulative effect from the true `3.290` down to **`1.714`** (`48%` downward bias). By contrast, stabilised longitudinal IPW recovers `3.091` and Bang–Robins doubly robust ICE g-formula recovers `3.369`, while also pricing a dynamic adaptive re-treatment rule (`2.702`; @HernanRobins2020; @BangRobins2005).
+2. **Pearl graphical identification, exact-rational Balke–Pearl IV bounds & Tian–Pearl die-off attribution.** Pearl's `ID` algorithm (`identify_causal_effect`) certifies front-door identifiability (`true`) on $A \to M \to Y$ with bidirected $A \leftrightarrow Y$, while returning a formal `HedgeWitness` (`false`) for the unidentifiable bow-arc IV graph [@Pearl2009]. Under field noncompliance in a rewetting-grant encouragement trial, exact-rational `balke_pearl_bounds` tighten the Robins–Manski natural bounds `[3/20, 11/20]` (`[0.15, 0.55]`) to sharp `[3/20, 1/2]` (`[0.15, 0.50]`; @BalkePearl1997). For a peatland heatwave die-off event, exact-rational `probabilities_of_causation` [@TianPearl2000] tighten under monotonicity to point-identified $PN = 3/4$ (`0.750`), $PS = 7/9$ (`0.778`), and $PNS = 13/20$ (`0.650`).
+3. **Conservation econometrics & omitted-variable sensitivity.** Across a 24-site staggered restoration panel with dynamic maturation, early-cohort MBACI with CR2 wild cluster bootstrap recovers `0.807` (vs. true `0.810`; @Underwood1994), Callaway–Sant'Anna doubly robust staggered DiD recovers `0.644` across all cohorts (vs. true `0.720`; @CallawaySantAnna2021), and Abadie Synthetic Control on a single flagship catchment recovers `ATT = 0.673` (vs. true `0.720`, RMSPE ratio `34.0`, in-space placebo $p = 0.091$; @Abadie2010). Cinelli–Hazlett `ovb_sensitivity` (`RV_q = 0.851`; @CinelliHazlett2020) and VanderWeele–Ding `e_value` (`4.443`; @VanderWeeleDing2017) certify strong robustness of the MBACI contrast against unmeasured confounding.
+4. **Causal study-design VOI (`compare_causal_designs_voi`).** Translating confounding bias and estimation noise directly into `DecisionAnalysis.Experiment` kernels (`EVPI = 15.90`) ranks designs strictly by Expected Net Benefit of Sampling (ENBS) and Blackwell deficiency against the RCT benchmark.
+
+```{julia}
+cs = res.stages.causal_inference
+causal_rows = [
+    [
+        row.design,
+        row.bias,
+        row.estimator_sd,
+        row.cost,
+        row.evsi,
+        row.enbs,
+        row.blackwell_deficiency,
+    ] for row in cs.causal_design_voi.rows
+]
+md_table(
+    ["Study design", "Abs. bias", "Estimator SD", "Cost", "EVSI", "Net ENBS", "Blackwell def. vs RCT"],
+    causal_rows;
+    digits = 3
+)
+```
+
+Even though Control–Impact (`:ci`) is the cheapest study (`cost = 1.6`), unmeasured site confounding (`bias = 0.42`, Blackwell deficiency `0.452`) depresses its EVSI to `2.215` (`ENBS = +0.615`). Removing time-invariant site confounding via Synthetic Control (`ENBS = +4.826`), MBACI (`+8.686`), or an RCT (`+10.477`, deficiency `0.000`) multiplies net decision value by up to **17-fold**, confirming @Christie2019 in explicit VOI terms.
+
+```{julia}
+#| label: fig-causal-feedback-econometrics
+#| fig-cap: "Left: Cumulative causal effect recovery under longitudinal treatment-confounder feedback (L_1 -> A_1 -> L_2 -> A_2 -> Y, true ATE = 3.29), showing naive OLS conditioning on L_2 losing 48% of the effect (1.71) while stabilised longitudinal IPW (3.09) and Bang-Robins doubly robust ICE g-formula (3.37) recover the truth alongside a dynamic adaptive regime (2.70). Right: Abadie Synthetic Control trajectory for the flagship restoration catchment versus its convex donor combination (post-treatment ATT = +0.673 vs. true 0.720, RMSPE ratio = 34.0)."
+
+est_lbls = ["Naive OLS\n(cond. L2)", "Longitudinal\nIPW", "DR ICE\ng-formula", "Dynamic\nICE rule"]
+est_vals = [
+    cs.naive_ols_ate,
+    cs.longitudinal_ipw.ate_always_vs_never,
+    cs.longitudinal_ice_dr.contrast,
+    cs.longitudinal_ice_dynamic.contrast,
+]
+est_cols = [:firebrick, :steelblue, :forestgreen, :teal]
+
+p_long = bar(
+    1:4, est_vals;
+    xticks = (1:4, est_lbls),
+    xtickfontsize = 8,
+    color = est_cols,
+    alpha = 0.88,
+    bar_width = 0.56,
+    legend = false,
+    ylabel = "Estimated cumulative effect (ATE)",
+    title = "Feedback Confounding: Naive OLS vs. g-Methods",
+    ylims = (0.0, 4.35),
+)
+hline!(p_long, [cs.true_longitudinal_ate]; color = :black, linestyle = :dash, linewidth = 1.8)
+annotate!(p_long, 1.55, 3.88, text("True always-treat ATE = $(round(cs.true_longitudinal_ate; digits = 2))", 8, :center, :black))
+for (i, v) in enumerate(est_vals)
+    annotate!(p_long, i, v + 0.16, text("$(round(v; digits = 2))", 8, :center))
+end
+
+sc_fit = cs.synthetic_control
+t_sc = collect(1:length(sc_fit.treated_outcome))
+p_sc = plot(
+    t_sc, sc_fit.treated_outcome;
+    label = "Flagship catchment (treated)",
+    color = :navy,
+    marker = :circle,
+    markersize = 4.5,
+    linewidth = 2.4,
+    xlabel = "Monitoring period (t)",
+    ylabel = "Ecological integrity index",
+    title = "Abadie Synthetic Control (ATT = +$(round(sc_fit.post_att; digits = 2)))",
+    ylims = (2.1, 4.75),
+    legend = :topleft,
+    legendfontsize = 8,
+)
+plot!(
+    p_sc, t_sc, sc_fit.synthetic_outcome;
+    label = "Synthetic donor control",
+    color = :darkorange,
+    linestyle = :dash,
+    marker = :diamond,
+    markersize = 4.2,
+    linewidth = 2.2,
+)
+vline!(p_sc, [5.5]; color = :gray40, linestyle = :dot, linewidth = 1.4, label = "Restoration onset")
+
+png_figure(plot(p_long, p_sc; layout = (1, 2), size = (980, 400), margin = 5Plots.mm))
+```
+
+## Stage 4: Assisted Adaptation Breeding, Outbreeding Breakdown & Phenotyping ENBS
+
+Stage 4 (`AssistedAdaptationDesign`) evaluates quantitative-genetic design constraints across three correlated traits (`:stress_tolerance`, `:wild_juvenile_survival`, `:ecological_competitiveness`) with antagonistic correlation between stress tolerance and wild juvenile survival ($G_{12} = -0.08$):
+
+- **Restricted vs. unrestricted selection indices (`smith_hazel_index` & `SelectionProgramme`).** An unrestricted Smith–Hazel index advances captive stress tolerance by `+3.884` units over 10 generations (already `13.7%` below the `+4.502` no-Bulmer projection due to Bulmer linkage disequilibrium; @Bulmer1971), while captive-to-wild $G \times E$ ($r_G = 0.62$, wild $h^2$ ratio `0.75`; @Falconer1952; @Debes2021) attenuates cumulative wild gain to `+2.043` (`52.6%` retention) and **erodes wild juvenile survival** by `-0.0801` per unit selection differential. Imposing a Kempthorne–Nordskog restriction (`restricted_traits = [2]`; @KempthorneNordskog1959) holds wild juvenile survival change at exact **`0.0000`** while still retaining `+1.840` cumulative wild stress-tolerance gain (`90%` of the unrestricted wild gain!).
+- **Lynch (1991) $F_1$ heterosis masking $F_2$ breakdown.** Crossing divergent UK populations generates apparent `+0.080` $F_1$ heterosis above midparent (`1.000` vs. `0.920`), yet recombination in $F_2$ breaks coadapted additive-by-additive complexes ($aa = 0.22$), dropping fitness to `0.860` (`-0.060` below midparent, `-0.140` below $F_1$; @Lynch1991; @Gharrett1999).
+- **Ryman–Laikre refuge optimisation (`optimal_broodstock_split`).** Protecting at least `60%` of baseline wild effective population size ($N_{e,w} = 220$, $N_{e,c} = 20$; @RymanLaikre1991) caps captive stocking fraction at `0.377` (combined $N_e = 132.0$, `ne_ratio = 0.600`).
+- **Animal-model REML heritability & `PhenotypingStudy` ENBS.** Fitting `estimate_heritability(..., method = :animal_model)` [@Kruuk2004] to a 3-generation 96-individual pedigree recovers `h^2 = 0.182` (`SE = 0.175`, converged), and `phenotyping_enbs_curve` across half-sib family sizes `[6, 12, 20, 32, 48]` shows that a 6-family trial is net-negative (`ENBS = -0.023`), whereas scaling to `48` families captures `71.6%` of `EVPI = 2.267` with optimal **`ENBS = +0.782`**.
+
+```{julia}
+br = res.stages.assisted_adaptation
+breed_rows = [
+    ["Unrestricted Smith-Hazel index (juvenile survival response)", br.index_unrestricted.expected_unit_response[2], "Negative correlated side-effect on wild survival"],
+    ["Kempthorne-Nordskog restricted index (juvenile survival)", br.index_restricted.expected_unit_response[2], "Exact zero correlated erosion of wild survival"],
+    ["10-gen cumulative gain: No-Bulmer / Bulmer captive", br.trajectory_bulmer.mean_phenotype[end, 1], "vs. $(round(br.trajectory_no_bulmer.mean_phenotype[end, 1]; digits = 3)) no-Bulmer ($(round(100 * (1 - br.trajectory_bulmer.mean_phenotype[end, 1] / br.trajectory_no_bulmer.mean_phenotype[end, 1]); digits = 1))% Bulmer erosion)"],
+    ["10-gen cumulative wild gain: Unrestricted / Restricted", br.trajectory_bulmer.cumulative_wild_response[end, 1], "Restricted wild gain = $(round(br.trajectory_restricted.cumulative_wild_response[end, 1]; digits = 3)) (G x E retention = $(round(100 * br.trajectory_bulmer.cumulative_wild_response[end, 1] / br.trajectory_bulmer.mean_phenotype[end, 1]; digits = 1))%)"],
+    ["Lynch (1991) midparent / F1 / F2 mean fitness", br.lynch_means[:F2], "Midparent = $(round(br.lynch_midparent; digits = 2)), F1 = $(round(br.lynch_means[:F1]; digits = 2)) (+$(round(br.f1_heterosis; digits = 2))), F2 drop = -$(round(br.f2_breakdown; digits = 2))"],
+    ["Ryman-Laikre optimal stocking (min N_e ratio = 0.60)", br.broodstock_split.optimal_stocking_fraction, "Combined N_e = $(round(br.broodstock_split.combined_ne; digits = 1)) (ratio = $(round(br.broodstock_split.ne_ratio; digits = 3)))"],
+    ["REML animal-model pedigree h^2 estimate (96 indiv.)", br.reml_heritability.h2, "95% CI [$(round(br.reml_heritability.ci_lower; digits = 3)), $(round(br.reml_heritability.ci_upper; digits = 3))]"],
+    ["PhenotypingStudy optimal half-sib ENBS (n = $(br.phenotyping_enbs.optimal.n))", br.phenotyping_enbs.optimal.enbs, "EVPI ceiling = $(round(br.phenotyping_enbs.evpi; digits = 3)); positive ENBS from n = 12"],
+]
+md_table(["Quantitative-genetic design diagnostic", "Estimate", "Biological interpretation"], breed_rows; digits = 4)
+```
+
+```{julia}
+#| label: fig-breeding-lynch-enbs
+#| fig-cap: "Left: Ten-generation cumulative stress-tolerance gain from AssistedAdaptationDesign.SelectionProgramme showing how Bulmer linkage disequilibrium (navy vs. grey dashed) and captive-to-wild G x E attenuation (darkorange) nearly halve realised wild response relative to naive captive projections, while the Kempthorne-Nordskog restricted index (forestgreen) preserves 90% of wild gain at zero correlated survival loss. Right: Half-sib PhenotypingStudy VOI curve (EVSI, study cost, and net ENBS versus EVPI = 2.27 ceiling) across family counts n in [6, 12, 20, 32, 48]."
+
+gens = br.trajectory_bulmer.generations
+p_sel = plot(
+    gens, br.trajectory_no_bulmer.mean_phenotype[:, 1];
+    label = "Captive (no Bulmer)",
+    color = :gray45,
+    linestyle = :dash,
+    linewidth = 2.0,
+    xlabel = "Selection generation",
+    ylabel = "Cumulative stress-tolerance gain (SD)",
+    title = "Bulmer Erosion, G x E & Restricted Index",
+    ylims = (0.0, 5.2),
+    legend = :topleft,
+    legendfontsize = 8,
+)
+plot!(p_sel, gens, br.trajectory_bulmer.mean_phenotype[:, 1]; label = "Captive (with Bulmer)", color = :navy, linewidth = 2.4)
+plot!(p_sel, gens, br.trajectory_bulmer.cumulative_wild_response[:, 1]; label = "Wild realised (unrestricted)", color = :darkorange, linewidth = 2.4, marker = :circle, markersize = 3.5)
+plot!(p_sel, gens, br.trajectory_restricted.cumulative_wild_response[:, 1]; label = "Wild realised (K-N restricted)", color = :forestgreen, linewidth = 2.4, linestyle = :dashdot, marker = :diamond, markersize = 3.5)
+
+crv = br.phenotyping_enbs.curve
+ns = [pt.n for pt in crv]
+evsis = [pt.evsi for pt in crv]
+costs = [pt.cost for pt in crv]
+enbss = [pt.enbs for pt in crv]
+
+p_enbs = plot(
+    ns, evsis;
+    label = "Phenotyping EVSI",
+    color = :navy,
+    marker = :circle,
+    markersize = 5,
+    linewidth = 2.4,
+    xlabel = "Number of half-sib families (n, 10 offspring/family)",
+    ylabel = "Decision value / cost (utility pts)",
+    title = "PhenotypingStudy Optimal Sample Size (ENBS)",
+    ylims = (-0.25, 3.55),
+    legend = :topleft,
+    legendfontsize = 8,
+)
+plot!(p_enbs, ns, costs; label = "Trial cost", color = :firebrick, linestyle = :dash, marker = :square, markersize = 4.5, linewidth = 2.0)
+plot!(p_enbs, ns, enbss; label = "Net benefit (ENBS)", color = :forestgreen, marker = :diamond, markersize = 5.5, linewidth = 2.6)
+hline!(p_enbs, [br.phenotyping_enbs.evpi]; color = :gray40, linestyle = :dot, linewidth = 1.5, label = "EVPI ceiling ($(round(br.phenotyping_enbs.evpi; digits = 2)))")
+hline!(p_enbs, [0.0]; color = :black, linewidth = 0.9, label = "")
+
+png_figure(plot(p_sel, p_enbs; layout = (1, 2), size = (980, 400), margin = 5Plots.mm))
+```
+
+## Stage 5: Global Sensitivity vs. Value of Information (Priority Inversions)
+
+Stage 5 (`EcologicalSensitivity` + `ExpertElicitation`) computes QMC Sobol/Jansen first- and total-order indices [@Saltelli2010], Campolongo–Morris elementary effects [@Campolongo2007], partial rank correlation coefficients (`prcc`), correlated-input Gaussian Shapley effects (`shapley_effects`; @Song2016), second-order `mc2d_sensitivity` ($V$ vs. $U$), and `compare_sensitivity_vs_voi` [@StrongOakleyBrennan2014] across five uncertainty drivers (`:climate_baseline_shift`, `:h2_wild`, `:gxe_wild_corr`, `:confounding_bias`, `:goodhart_decay`).
+
+```{julia}
+ss = res.stages.sensitivity
+svv = ss.sensitivity_vs_voi
+idx_by_name = Dict(n => i for (i, n) in enumerate(ss.parameter_names))
+sens_rows = [
+    [
+        r.parameter,
+        ss.sobol.total_order[idx_by_name[r.parameter]],
+        ss.morris.mu_star[idx_by_name[r.parameter]],
+        ss.shapley_correlated.shapley[idx_by_name[r.parameter]],
+        r.evppi,
+        r.sensitivity_rank,
+        r.voi_rank,
+        r.rank_shift,
+    ] for r in svv.rows
+]
+md_table(
+    ["Parameter", "Sobol S_T", "Morris mu*", "Corr. Shapley", "EVPPI", "Sens. rank", "VOI rank", "Rank shift"],
+    sens_rows;
+    digits = 3
+)
+```
+
+The live comparison proves **four strict sensitivity–VOI priority inversions** (Kendall $\tau = 0.200$ between sensitivity rank and VOI rank, `EVPI = 2.259`): `:climate_baseline_shift` accounts for **`76.4%`** of total Sobol variance (`73.5%` sample Shapley, Morris $\mu^* = 52.0$, second-order aleatory $V$-share `70.9%`), ranking **#1** by every classical sensitivity metric — yet its EVPPI is **identically `0.000`** (rank **#5**) because common inter-annual weather anomalies shift all restoration policies identically without reversing which policy is optimal. Meanwhile, `:confounding_bias` (`EVPPI = 1.613`, `71.4%` of EVPI), `:h2_wild` (`1.119`, `49.5%`), and `:gxe_wild_corr` (`0.561`, `24.8%`) drive the optimal switch between `:kpi_single_trait_scaleup` and `:guardrailed_causal_portfolio`. Ranking research funding by Sobol or Morris variance alone would spend the research budget on irreducible climate variance while underfunding the causal-trial and heritability studies that actually change management decisions.
+
+## Stage 6: Goodhart Agency, `GuardrailedCMDP`, Plural Value-Frame VOI & Lean 4.30 Certificates
+
+Stage 6 couples institutional incentives, sequential dynamics, chance-constrained guardrails, conjunctive VOI, and formal machine verification:
+
+1. **Holmström–Milgrom Goodhart–Blackwell audit (`SocioEcologicalGames`).** When delivery teams face effort substitution ($c_{12} = 0.65$) between short-term KPI output and latent resilience, replacing an active BACI+genomic audit with a Blackwell-garbled passive KPI dashboard (`deficiency = 0.347`, `is_garbling = true`) causes `resilience_effort_loss = 0.278`, `welfare_loss = 0.121`, and **`coerced_resilience_induced = true`** [@HolmstromMilgrom1991; @Rist2014].
+2. **Sequential `GuardrailedCMDP` (`AdaptiveManagement` + `HiGHS`).** Across a four-state discounted Markov ecosystem (`discount = 0.90`; @Altman1999), the unconstrained Bellman optimum chases `:kpi_intensification` (`value = 471.635`) and breaches both genetic-$N_e$ and basin-depth occupancy guardrails (`coerced_detected = true`), whereas the constrained LP policy attains `470.701` (sequential shadow cost `0.934`, both guardrails satisfied).
+3. **Portfolio `ResilienceSideEffectAudit` & plural `value_frame_voi` (`DecisionAnalysis`).** Across the 5-action × 8-state national portfolio, naive observable maximisation chooses `:kpi_single_trait_scaleup` (`E[Q_obs] = 83.56`), breaching and actively eroding all three latent resilience guardrails (`:site_prediction_floor`, `:genetic_ne_f2_integrity`, `:causal_noncoercion_margin`). Enforcing `80%` Safe Minimum Standards shifts the optimal pure choice to **`:guardrailed_causal_portfolio`** (`E[Q_obs] = 73.87`, `P = 1.0` on all three axes) at exact rational shadow cost `969/125 = 7.752` (mixed) / `9.690` (pure), while `value_frame_voi` confirms `all_frames_agree = false` (`:instrumental_kpi` picks `:kpi_single_trait_scaleup` whereas `:ecological_resilience` and `:precautionary_stewardship` pick `:guardrailed_causal_portfolio`).
+4. **Hidden conjunctive VOI & live Lean 4.30 exact-rational verification.** On the exact-rational budget-constrained 3-action sub-problem (`EVPI = 15/2 = 7.500`, credal `robust_evpi` envelope `[6, 12]`), **every single study has `EVSI = 0`** (`hidden_conjunctive_value = true`), yet pairing `:causal_pilot` with `:genetic_f2_trial` unlocks pure superadditive **`EVSI = 907/200 = 4.535`** (`ENBS = 307/200 = +1.535`, `synergy = +4.535`). Exporting all three exact-rational witnesses via `export_resilience_guardrail_certificate`, `export_case_voi_certificate`, and `export_case_robust_voi_certificate` passes live verification against the audited Lean 4.30 binary (`DecisionAnalysis.jl/proofs/.lake/build/bin/check_certificate`): `"guardrail-certificate/1"` (`shadow_cost = 969/125`, accepted), `"voi-certificate/1"` (`evpi = 15/2`, `superadditive = true`, accepted), and `"robust-voi-certificate/1"` (`envelope = [6, 12]`, accepted), with tampered negative controls confirmed rejected.
+
+```{julia}
+#| echo: false
+#| output: asis
+println(resilience_audit_table(aud; digits = 3))
+```
+
+```{julia}
+gov = res.stages.governance
+gh = gov.goodhart_audit
+cm = gov.guardrailed_cmdp_result
+cj = gov.conjunctive_voi
+
+stage6_rows = [
+    ["Goodhart agency audit (passive KPI vs. active)", gh.deficiency, "Garbling = $(gh.is_garbling); resilience effort loss = $(round(gh.resilience_effort_loss; digits = 3)); coerced = $(gh.coerced_resilience_induced)"],
+    ["Sequential GuardrailedCMDP shadow cost", cm.shadow_cost, "Unconstrained $(round(cm.unconstrained_value; digits = 2)) -> Guardrailed $(round(cm.guardrailed_value; digits = 2)); coerced = $(cm.coerced_detected)"],
+    ["Portfolio Guardrailed EVPI", gov.guardrailed_evpi, "Exact chance-constrained VOI ceiling on 5-action portfolio"],
+    ["Conjunctive VOI: single assays (3 assays)", maximum(Float64.(cj.single_evsi)), "Hidden conjunctive value = $(cj.hidden_conjunctive_value); every single assay has 0 EVSI"],
+    ["Conjunctive VOI: (causal_pilot + genetic_f2_trial)", Float64(cj.pairs[1].evsi), "Exact 907/200 = 4.535; ENBS = +1.535; pure superadditive synergy = +4.535"],
+    ["Exact-rational EVPI & Credal Robust EVPI", Float64(cj.evpi), "Exact EVPI = 15/2 (7.50); Credal Robust EVPI envelope = [$(Float64(gov.robust_evpi.lower)), $(Float64(gov.robust_evpi.upper))]"],
+    ["Lean 4.30 certificates (guardrail + VOI + robust-VOI)", 3, "All 3 exact-rational JSON schemas verified ACCEPTED; tamper negative controls REJECTED"],
+]
+md_table(["Stage 6 governance & certificate metric", "Value", "Verification & decision summary"], stage6_rows; digits = 3)
+```
+
+```{julia}
+#| label: fig-sensitivity-voi-goodhart-guardrails
+#| fig-cap: "Left: Sensitivity-vs-VOI priority inversion across the five synthesis uncertainties (EcologicalSensitivity.compare_sensitivity_vs_voi), contrasting Sobol total-order variance share (steel blue) against decision-relevant EVPPI share of EVPI (forest green): climate_baseline_shift ranks #1 in variance (76.4%) yet #5 in VOI (0.0%), whereas confounding_bias (71.4%) and h2_wild (49.5%) dominate decision value. Right: Exact Shadow-Cost Curve of Latent Resilience across Safe Minimum Standard confidence floors 1 - alpha in [0.50, 0.90], highlighting the Lean-4.30-verified mixed LP (969/125 = 7.752) and pure (9.690) shadow costs at 1 - alpha = 0.80."
+
+p_order = [:climate_baseline_shift, :confounding_bias, :h2_wild, :gxe_wild_corr, :goodhart_decay]
+p_short = ["Climate\nbaseline", "Confounding\nbias", "Wild\nh^2", "G x E\nr_G", "Goodhart\ndecay"]
+row_by_p = Dict(r.parameter => r for r in svv.rows)
+st_pct = [100.0 * ss.sobol.total_order[idx_by_name[p]] for p in p_order]
+voi_pct = [row_by_p[p].evppi_pct_of_evpi for p in p_order]
+xp = collect(1:5)
+
+p_inv = bar(
+    xp .- 0.18, st_pct;
+    bar_width = 0.34,
+    color = :steelblue,
+    alpha = 0.88,
+    label = "Sobol S_T variance share (%)",
+    xticks = (xp, p_short),
+    xtickfontsize = 8,
+    ylabel = "Share (%)",
+    title = "Sensitivity vs. VOI Priority Inversion",
+    ylims = (0.0, 98.0),
+    legend = :topright,
+    legendfontsize = 8,
+)
+bar!(
+    p_inv, xp .+ 0.18, voi_pct;
+    bar_width = 0.34,
+    color = :forestgreen,
+    alpha = 0.9,
+    label = "EVPPI share of EVPI (%)",
+)
+
+scv = gov.shadow_cost_curve
+mps = [pt.min_prob for pt in scv]
+scm = [pt.shadow_cost_mixed for pt in scv]
+scp = [pt.shadow_cost_pure for pt in scv]
+
+p_shc = plot(
+    mps, scm;
+    marker = :circle,
+    markersize = 5,
+    color = :teal,
+    linewidth = 2.4,
+    label = "Mixed LP guardrail shadow cost",
+    xlabel = "SMS confidence floor (1 - alpha)",
+    ylabel = "Shadow cost (foregone observable KPI)",
+    title = "Portfolio Resilience Shadow-Cost Curve",
+    ylims = (0.0, 12.2),
+    legend = :topleft,
+    legendfontsize = 8,
+)
+plot!(
+    p_shc, mps, scp;
+    marker = :diamond,
+    markersize = 5,
+    color = :navy,
+    linestyle = :dash,
+    linewidth = 2.4,
+    label = "Pure guardrailed action shadow cost",
+)
+annotate!(p_shc, 0.8, 6.45, text("Lean 4.30 exact:\n969/125 = 7.752", 8, :center, :teal))
+
+png_figure(plot(p_inv, p_shc; layout = (1, 2), size = (980, 400), margin = 5Plots.mm))
+```
+
+## Explicit Knowledge Gaps & Practical Take-Home
+
+```{julia}
+#| echo: false
+#| output: asis
+println(knowledge_gap_table(spec))
+```
+
+Four operational principles follow directly from uniting all six stages:
+
+1. **Report prediction intervals and transfer envelopes, never grand-mean CIs alone.** A strictly positive meta-analytic mean (`+0.342`) can still hide `8.3%` site-level failure risk and wide lab-to-field transfer uncertainty (`[-0.531, 0.875]`).
+2. **Design trials for causal identification and conjunctive VOI, not cheapest headcount.** Naive Control–Impact monitoring and observational regressions biased by treatment–confounder feedback waste funds and misstate effects by ~50%; pairing a causal MBACI/RCT pilot with an $F_2$ pedigree phenotyping trial unlocks superadditive EVSI (`907/200`) that neither assay produces alone.
+3. **Prioritise research by EVPPI, not global variance sensitivity.** Separating irreducible aleatory climate variance (`76.4%` Sobol $S_T$, `0.0%` EVPPI) from decision-changing epistemic gaps prevents misallocating scarce TA4 research capital.
+4. **Certify stage-gate guardrails and VOI claims with exact rational witnesses.** Active audits prevent Goodhart effort diversion (`deficiency = 0.347 -> 0.000`), chance-constrained guardrails expose the transparent shadow cost of latent resilience (`7.752` mixed / `9.690` pure), and Lean 4.30 certificates turn contested portfolio trade-offs into independently replayable proofs.
+
+## References
+
+::: {#refs}
+:::

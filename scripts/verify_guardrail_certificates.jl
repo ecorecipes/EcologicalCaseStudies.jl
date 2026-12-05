@@ -1,7 +1,10 @@
 #!/usr/bin/env julia
 # ============================================================================
-# Verify exact rational Lean 4.30 "guardrail-certificate/1" witnesses across
-# all 15 case studies in EcologicalCaseStudies.jl.
+# Verify exact rational Lean 4.30 certificates across all 16 case studies in
+# EcologicalCaseStudies.jl:
+#   1. All 16 / 16 "guardrail-certificate/1" witnesses + tamper negative control
+#   2. Flagship Case 16 "voi-certificate/1" witness + tamper negative control
+#   3. Flagship Case 16 "robust-voi-certificate/1" witness + tamper negative control
 #
 # Usage:
 #   julia +1.13 --project=. scripts/verify_guardrail_certificates.jl \
@@ -26,6 +29,7 @@ const CASE_RUNNERS = Pair{Symbol, Function}[
     :aquaadapt_charr => run_aquaadapt_charr,
     :portfolio_governance => run_portfolio_governance,
     :resilience_side_effects => run_resilience_side_effects,
+    :causal_meta_voi_synthesis => run_causal_meta_voi_synthesis,
 ]
 
 function _parse_cli(args::Vector{String})
@@ -70,9 +74,25 @@ function _run_lean_checker(proofs_dir::String, cert_path::String)
     return (; exitcode = proc.exitcode, stdout = stdout_str, stderr = stderr_str)
 end
 
-function _extract_shadow_cost_rat(txt::String)
-    m = match(r"shadow_cost_mixed:\s*([^\r\n]+)", txt)
+function _extract_field_rat(txt::String, field::String)
+    m = match(Regex(field * ":\\s*([^\\r\\n]+)"), txt)
     return m === nothing ? "?" : strip(m.captures[1])
+end
+
+function _check_tamper_rejected(
+        proofs_dir::String, src_path::String, work_dir::String,
+        tamper_name::String, pattern::Regex, replacement::String
+    )
+    tamper_path = joinpath(work_dir, tamper_name)
+    raw_json = read(src_path, String)
+    tampered_json = replace(raw_json, pattern => replacement; count = 1)
+    tampered_json != raw_json ||
+        error("Failed to mutate witness for tamper negative control ($tamper_name).")
+    write(tamper_path, tampered_json)
+    tamper_chk = _run_lean_checker(proofs_dir, tamper_path)
+    rejected = tamper_chk.exitcode == 1 && occursin("accepted: no", tamper_chk.stdout)
+    rm(tamper_path; force = true)
+    return rejected
 end
 
 function _verify_all(proofs_dir::String, work_dir::String, seed::Int)
@@ -83,7 +103,6 @@ function _verify_all(proofs_dir::String, work_dir::String, seed::Int)
     mkpath(work_dir)
     n_pass = 0
     n_total = length(CASE_RUNNERS)
-    rows = NamedTuple[]
 
     println("Verifying $n_total EcologicalCaseStudies guardrail certificates against Lean 4.30:")
     println("  proofs_dir = $proofs_dir")
@@ -91,7 +110,7 @@ function _verify_all(proofs_dir::String, work_dir::String, seed::Int)
     println("-"^104)
     println(
         rpad("#", 4),
-        rpad("Case ID", 26),
+        rpad("Case ID", 28),
         rpad("Divergence", 21),
         rpad("Shadow (M/P)", 19),
         rpad("Lean 4.30", 11),
@@ -100,8 +119,10 @@ function _verify_all(proofs_dir::String, work_dir::String, seed::Int)
     println("-"^104)
 
     last_cert_path = ""
+    case16_res = nothing
     for (idx, (cid, runner)) in enumerate(CASE_RUNNERS)
         res = runner(; seed = seed)
+        cid === :causal_meta_voi_synthesis && (case16_res = res)
         aud = res.stages.resilience_audit
         fname = lpad(idx, 2, '0') * "_" * string(cid) * "_guardrail.json"
         cert_path = joinpath(work_dir, fname)
@@ -112,23 +133,10 @@ function _verify_all(proofs_dir::String, work_dir::String, seed::Int)
         accepted = chk.exitcode == 0 &&
             occursin("accepted: yes", chk.stdout) &&
             occursin("Certificate.RawGuardrail.accepts_sound: applies", chk.stdout)
-        val_str = _extract_shadow_cost_rat(chk.stdout)
+        val_str = _extract_field_rat(chk.stdout, "shadow_cost_mixed")
         if accepted
             n_pass += 1
         end
-        push!(
-            rows,
-            (;
-                index = idx,
-                case_id = cid,
-                divergence_class = aud.divergence_class,
-                shadow_cost_mixed = aud.shadow_cost_mixed,
-                shadow_cost_pure = aud.shadow_cost_pure,
-                accepted,
-                exact_value = val_str,
-                cert_path,
-            )
-        )
         sc_str = string(
             round(aud.shadow_cost_mixed; digits = 3),
             " / ",
@@ -136,11 +144,11 @@ function _verify_all(proofs_dir::String, work_dir::String, seed::Int)
         )
         println(
             rpad(lpad(idx, 2, '0'), 4),
-            rpad(string(cid), 26),
+            rpad(string(cid), 28),
             rpad(string(aud.divergence_class), 21),
             rpad(sc_str, 19),
             rpad(accepted ? "PASS" : "FAIL", 11),
-            length(val_str) > 36 ? first(val_str, 33) * "..." : val_str
+            length(val_str) > 34 ? first(val_str, 31) * "..." : val_str
         )
         if !accepted
             println("  [ERROR] Checker stdout:\n", chk.stdout)
@@ -150,26 +158,73 @@ function _verify_all(proofs_dir::String, work_dir::String, seed::Int)
 
     println("-"^104)
 
-    # Soundness negative control: tamper the dual witness and verify Lean rejects it
-    tamper_path = joinpath(work_dir, "tampered_guardrail.json")
-    raw_json = read(last_cert_path, String)
-    tampered_json = replace(
-        raw_json, r"\"dual_y0\"\s*:\s*\"[^\"]+\"" => "\"dual_y0\": \"999999/1\"";
-        count = 1
+    # Guardrail soundness negative control
+    tamper_grd_rejected = _check_tamper_rejected(
+        proofs_dir, last_cert_path, work_dir, "tampered_guardrail.json",
+        r"\"dual_y0\"\s*:\s*\"[^\"]+\"", "\"dual_y0\": \"999999/1\""
     )
-    tampered_json != raw_json || error("Failed to mutate dual_y0 in tamper negative control.")
-    write(tamper_path, tampered_json)
-    tamper_chk = _run_lean_checker(proofs_dir, tamper_path)
-    tamper_rejected = tamper_chk.exitcode == 1 && occursin("accepted: no", tamper_chk.stdout)
-    rm(tamper_path; force = true)
 
     println(
-        "Summary: ", n_pass, " / ", n_total,
-        " certificates accepted by Lean 4.30 (Certificate.RawGuardrail.accepts_sound); ",
-        "tamper negative control: ", tamper_rejected ? "REJECTED (PASS)" : "ACCEPTED (FAIL)"
+        "Guardrail summary: ", n_pass, " / ", n_total,
+        " accepted by Lean 4.30 (Certificate.RawGuardrail.accepts_sound); ",
+        "tamper control: ", tamper_grd_rejected ? "REJECTED (PASS)" : "ACCEPTED (FAIL)"
     )
 
-    return n_pass == n_total && tamper_rejected
+    # Case 16 live "voi-certificate/1" & "robust-voi-certificate/1" verification
+    case16_res === nothing && error("Case 16 result missing for VOI certificate verification.")
+    certs = case16_res.stages.certificates
+
+    voi_path = joinpath(work_dir, "16_causal_meta_voi_synthesis_voi.json")
+    export_case_voi_certificate(
+        voi_path, certs.voi_problem_exact;
+        partition = certs.voi_partition,
+        experiment = certs.voi_experiment_exact,
+        joint_experiments = certs.voi_joint_experiments_exact
+    )
+    voi_chk = _run_lean_checker(proofs_dir, voi_path)
+    voi_ok = voi_chk.exitcode == 0 &&
+        occursin("accepted: yes", voi_chk.stdout) &&
+        occursin("Certificate.RawVOI.accepts_sound: applies", voi_chk.stdout)
+    voi_tamper_rejected = _check_tamper_rejected(
+        proofs_dir, voi_path, work_dir, "tampered_voi.json",
+        r"\"evpi\"\s*:\s*\"[^\"]+\"", "\"evpi\": \"999999/1\""
+    )
+    if !voi_ok
+        println("  [ERROR] VOI checker stdout:\n", voi_chk.stdout)
+        isempty(voi_chk.stderr) || println("  [ERROR] VOI checker stderr:\n", voi_chk.stderr)
+    end
+
+    rvoi_path = joinpath(work_dir, "16_causal_meta_voi_synthesis_robust_voi.json")
+    export_case_robust_voi_certificate(rvoi_path, certs.robust_voi_problem_exact)
+    rvoi_chk = _run_lean_checker(proofs_dir, rvoi_path)
+    rvoi_ok = rvoi_chk.exitcode == 0 &&
+        occursin("accepted: yes", rvoi_chk.stdout) &&
+        occursin("Certificate.RawRobustVOI.accepts_sound: applies", rvoi_chk.stdout)
+    rvoi_tamper_rejected = _check_tamper_rejected(
+        proofs_dir, rvoi_path, work_dir, "tampered_robust_voi.json",
+        r"\"upper\"\s*:\s*\"[^\"]+\"", "\"upper\": \"0/1\""
+    )
+    if !rvoi_ok
+        println("  [ERROR] Robust-VOI checker stdout:\n", rvoi_chk.stdout)
+        isempty(rvoi_chk.stderr) || println("  [ERROR] Robust-VOI checker stderr:\n", rvoi_chk.stderr)
+    end
+
+    println(
+        "VOI certificate (Case 16): ", voi_ok ? "PASS" : "FAIL",
+        " (evpi=", _extract_field_rat(voi_chk.stdout, "evpi"),
+        ", Certificate.RawVOI.accepts_sound); tamper control: ",
+        voi_tamper_rejected ? "REJECTED (PASS)" : "ACCEPTED (FAIL)"
+    )
+    println(
+        "Robust-VOI certificate (Case 16): ", rvoi_ok ? "PASS" : "FAIL",
+        " (envelope=", _extract_field_rat(rvoi_chk.stdout, "envelope"),
+        ", Certificate.RawRobustVOI.accepts_sound); tamper control: ",
+        rvoi_tamper_rejected ? "REJECTED (PASS)" : "ACCEPTED (FAIL)"
+    )
+
+    return n_pass == n_total && tamper_grd_rejected &&
+        voi_ok && voi_tamper_rejected &&
+        rvoi_ok && rvoi_tamper_rejected
 end
 
 function main()

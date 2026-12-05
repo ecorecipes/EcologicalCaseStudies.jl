@@ -156,6 +156,9 @@ Knowledge Gaps, Sensitivity &amp; Value of Information</a>
 <li><a href="#stage-6-idea-expert-workshop-pertmetalog-fitting--2d-monte-carlo-mc2d-epistemic-evppi" id="toc-stage-6-idea-expert-workshop-pertmetalog-fitting--2d-monte-carlo-mc2d-epistemic-evppi">Stage
 6: IDEA Expert Workshop, PERT/Metalog Fitting, &amp; 2D Monte Carlo
 (<code>mc2d</code>) Epistemic EVPPI</a></li>
+<li><a href="#wave-7-diagnostics-conjunctive-voi-guardrailed-evpi-priority-inversions--breeding-audit" id="toc-wave-7-diagnostics-conjunctive-voi-guardrailed-evpi-priority-inversions--breeding-audit">Wave
+7 Diagnostics: Conjunctive VOI, Guardrailed EVPI, Priority Inversions
+&amp; Breeding Audit</a></li>
 </ul></li>
 <li><a href="#references" id="toc-references">References</a></li>
 </ul>
@@ -364,6 +367,7 @@ paired with formal <code>KnowledgeGap</code> entries below.</p>
 <th style="text-align: right;">Baseline [Range]</th>
 <th>Units</th>
 <th>Evidence grade</th>
+<th>Axis</th>
 <th>Source system / notes</th>
 <th>Citations</th>
 </tr>
@@ -375,6 +379,7 @@ paired with formal <code>KnowledgeGap</code> entries below.</p>
 <td style="text-align: right;">7.0 [4.0, 8.0]</td>
 <td>degC</td>
 <td><code>:meta_analysis</code></td>
+<td><code>:epistemic</code></td>
 <td>Salvelinus alpinus (UK and European synthesis) — Eggs have the
 lowest thermal tolerance of all life stages; mortality escalates steeply
 above 8 degC.</td>
@@ -386,6 +391,7 @@ above 8 degC.</td>
 <td style="text-align: right;">21.5 [18.7, 21.6]</td>
 <td>degC</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Salvelinus alpinus (Windermere, UK; alevins, fry, parr) — Fry and
 parr 7-day LT50 is 21.5-21.6 degC; cold-acclimated alevins drop as low
 as 18.7 degC.</td>
@@ -397,6 +403,7 @@ as 18.7 degC.</td>
 <td style="text-align: right;">26.6 [23.3, 26.6]</td>
 <td>degC</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Salvelinus alpinus (Windermere, UK; warm-acclimated juveniles) —
 Acute upper limit reaching 26.6 +/- 0.4 degC under upper acclimation;
 narrowest thermal polygon of British salmonids.</td>
@@ -408,6 +415,7 @@ narrowest thermal polygon of British salmonids.</td>
 <td style="text-align: right;">15.5 [14.0, 17.2]</td>
 <td>degC</td>
 <td><code>:meta_analysis</code></td>
+<td><code>:epistemic</code></td>
 <td>Salvelinus alpinus (high-ration juvenile review) — Somatic growth
 peaks at 14.0-17.2 degC under maximal ration; feeding and growth are
 suppressed above 21-22 degC.</td>
@@ -419,6 +427,7 @@ suppressed above 21-22 degC.</td>
 <td style="text-align: right;">2.7 [2.3, 3.1]</td>
 <td>mg L^-1</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Salvelinus alpinus (Windermere north and south basins, UK) — Charr
 vertically avoid hypolimnetic water below 2.3-3.1 mg L^-1 DO; Windermere
 bottom DO declined 0.03-0.04 mg L^-1 yr^-1 (1969-2004).</td>
@@ -430,6 +439,7 @@ bottom DO declined 0.03-0.04 mg L^-1 yr^-1 (1969-2004).</td>
 <td style="text-align: right;">0.34 [0.15, 0.6]</td>
 <td>degC decade^-1</td>
 <td><code>:meta_analysis</code></td>
+<td><code>:epistemic</code></td>
 <td>Global synthesis of 235 lakes (1985-2009) and UK charr lakes —
 Global mean summer lake surface warming is 0.34 degC decade^-1; 10 of 11
 monitored UK charr populations declined post-1990.</td>
@@ -442,6 +452,7 @@ monitored UK charr populations declined post-1990.</td>
 <td style="text-align: right;">0.0465 [0.0465, 0.3]</td>
 <td>dimensionless</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Salvelinus alpinus across Britain and Ireland — At least 12 of 258
 (4.65%) natural Scottish lochs are extinct; roughly 30% of 74 historical
 Irish populations and 4 of 12 English lakes are extinct.</td>
@@ -453,6 +464,7 @@ Irish populations and 4 of 12 English lakes are extinct.</td>
 <td style="text-align: right;">6.0 [4.0, 8.0]</td>
 <td>yr</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Salvelinus alpinus (Windermere, UK and European review) — Windermere
 males mature around 5 yr and females at 6 yr or older (mean spawning
 female age roughly 8 yr autumn / 9 yr spring).</td>
@@ -464,6 +476,7 @@ female age roughly 8 yr autumn / 9 yr spring).</td>
 <td style="text-align: right;">485.0 [425.0, 544.0]</td>
 <td>eggs (100 g)^-1</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Salvelinus alpinus (Windermere autumn and spring spawners) — 425
 eggs per 100 g for autumn spawners versus 544 eggs per 100 g for spring
 spawners; absolute clutch spans 500-2000+ eggs across morphs.</td>
@@ -475,6 +488,7 @@ thermal tolerance</strong> (<code>salmonid_ctmax_h2_proxy</code>)</td>
 <td style="text-align: right;">0.41 [0.1, 0.48]</td>
 <td>dimensionless</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Proxy taxa: Oncorhynchus mykiss, Salmo salar, Oncorhynchus
 tshawytscha (QTL homology in Salvelinus alpinus) — Oncorhynchus mykiss
 h^2 = 0.407-0.477 (Perry2005); Salmo salar h^2 diminishes and re-ranks
@@ -489,6 +503,7 @@ al. 2015; Chen et al. 2015; Somorjai et al. 2003)</td>
 <td style="text-align: right;">1.5 [1.0, 2.0]</td>
 <td>yr</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Proxy taxon: brook trout (Salvelinus fontinalis) and aquaculture
 surrogate hosts — Fast-maturing salmonid hosts compress breeding cycles
 3-5x relative to wild S. alpinus (5-6 yr); exact S. alpinus to S.
@@ -501,6 +516,7 @@ yield</strong> (<code>cryo_germ_cell_viability</code>)</td>
 <td style="text-align: right;">0.45 [0.25, 0.5]</td>
 <td>dimensionless</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Proxy taxa: Oncorhynchus mykiss spermatogonia in triploid O. masou
 and O. mykiss — Approximately 45% spermatogonial survival post-freezing
 (Okutsu2007); nearly half of sterile triploid recipients mature
@@ -515,6 +531,7 @@ supplementation</strong>
 <td style="text-align: right;">0.66 [0.3, 0.8]</td>
 <td>dimensionless</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Proxy taxon: Hood River steelhead (Oncorhynchus mykiss) — Hatchery
 supplementation reduced combined wild-plus-hatchery N_e by roughly 66%
 despite doubling total spawners (Christie2012); governed mechanistically
@@ -528,6 +545,7 @@ crossing</strong>
 <td style="text-align: right;">0.5 [0.05, 1.0]</td>
 <td>dimensionless</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Proxy taxa: Oncorhynchus gorbuscha (odd/even broodyears) and inland
 trout — Severe F2 breakdown (0.21% return) in divergent O. gorbuscha
 (Gharrett1999); Frankham2011 flags &gt;500 yr isolation across distinct
@@ -543,6 +561,7 @@ Scottish S. alpinus under warm acclimation</strong>
 <td style="text-align: right;">0.25 [0.0, 0.48]</td>
 <td>dimensionless</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured in wild Scottish glacial-relict Salvelinus alpinus lochs
 — Exploratory scoping range bounded by zero cardiac arrhythmic V_A
 (Munoz2015) and cool-acclimated O. mykiss (Perry2005); paired with
@@ -557,6 +576,7 @@ lochs or sympatric ecomorphs</strong>
 <td style="text-align: right;">0.2 [-0.15, 0.7]</td>
 <td>dimensionless</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured across Scottish glacial-relict Salvelinus alpinus lochs —
 Negative lower bound represents heterosis or genetic rescue; positive
 upper bound represents F2 outbreeding breakdown disrupting local
@@ -571,6 +591,7 @@ brook-trout-surrogate-derived S. alpinus fry</strong>
 <td style="text-align: right;">0.4 [0.05, 0.85]</td>
 <td>dimensionless</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured for S. alpinus gametes produced by S. fontinalis hosts in
 oligotrophic lochs — Heterospecific egg provisioning, yolk composition,
 epigenetic marks, and absence of natural redd imprinting have never been
@@ -585,6 +606,7 @@ extant lochs</strong>
 <td style="text-align: right;">0.25 [0.05, 0.75]</td>
 <td>dimensionless</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured for supportive stocking of Scottish Salvelinus alpinus
 lochs — Governs the simultaneous trade-off between thermal trait
 introgression and Ryman-Laikre N_e collapse; paired with
@@ -1188,19 +1210,25 @@ charr thermal adaptation.</p>
 <thead>
 <tr>
 <th>Gap ID</th>
-<th>Parameter</th>
+<th>Target</th>
+<th>Class</th>
+<th>Axis</th>
 <th>Priority</th>
+<th style="text-align: right;">Est. cost</th>
 <th>What is unknown</th>
 <th>Decision impact</th>
 <th>Model treatment</th>
-<th>Empirical study to close gap</th>
+<th>Closure study</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>gap_wild_charr_h2</code></td>
 <td><code>wild_charr_loch_h2_ctmax</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Narrow-sense heritability (h^2), GxE re-ranking under warm
 acclimation, and cardiac arrhythmic ceilings have never been measured
 within wild Scottish glacial-relict S. alpinus loch populations.</td>
@@ -1220,7 +1248,10 @@ matrix estimation.</td>
 <tr>
 <td><code>gap_inter_loch_outbreeding</code></td>
 <td><code>inter_loch_f2_outbreeding_cost</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Net fitness impact (F2 outbreeding depression versus heterosis) of
 translocating or crossing postglacially isolated Scottish loch lineages
 or sympatric ecomorphs is unmeasured.</td>
@@ -1239,7 +1270,10 @@ divergence profiling.</td>
 <tr>
 <td><code>gap_surrogate_fry_wild_survival</code></td>
 <td><code>surrogate_fry_wild_survival_ratio</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Post-release survival, maternal yolk-provisioning compatibility,
 developmental timing, and spawning-ground homing of S. alpinus fry
 generated via S. fontinalis surrogate mothers are unknown in
@@ -1257,7 +1291,10 @@ enclosed mesocosms and small paired test lochs over two winters.</td>
 <tr>
 <td><code>gap_ryman_laikre_vs_thermal_rescue</code></td>
 <td><code>charr_ryman_laikre_stocking_prop</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Optimal and realised hatchery reproductive contribution x balancing
 thermal evolutionary rescue against Ryman-Laikre N_e reduction and loss
 of standing adaptive diversity in extant lochs has not been empirically
@@ -1275,7 +1312,10 @@ survival over 1-2 generations using SNP parentage panels.</td>
 <tr>
 <td><code>gap_hypoxia_vs_temperature_binding</code></td>
 <td><code>structural</code></td>
-<td><code>medium</code></td>
+<td><code>:structural</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:medium</code></td>
+<td style="text-align: right;">—</td>
 <td>Across Scotland’s 258 charr lochs, it is unknown which populations
 are primarily constrained by catchment-driven hypolimnetic hypoxia
 versus direct epilimnetic warming, and whether selecting for CT_max
@@ -1586,6 +1626,110 @@ SampleAverage EVPI ceiling across AquaAdapt’s three empirical knowledge
 gaps.</p>
 </div>
 
+<h2 id="wave-7-diagnostics-conjunctive-voi-guardrailed-evpi-priority-inversions--breeding-audit">Wave
+7 Diagnostics: Conjunctive VOI, Guardrailed EVPI, Priority Inversions
+&amp; Breeding Audit</h2>
+<p><code>run_aquaadapt_charr</code> and the promoted pure-MIT
+<code>AssistedAdaptationDesign.jl</code> core audit
+(<code>case_breeding_design_audit</code>) tie AquaAdapt’s demography,
+quantitative genetics, and VOI into four Wave 7 diagnostics:</p>
+<ul>
+<li><strong>Formal conjunctive VOI screening
+(<code>conjunctive_voi_screen</code>):</strong> On the
+budget-constrained 3-action sub-problem (<code>EVPI = 4.335</code>),
+<code>hidden_conjunctive_value = true</code> certifies mathematically
+that <strong>every single assay has <code>EVSI = 0.000</code></strong>,
+whereas pairwise (<code>0.578</code>–<code>1.521</code>) and three-assay
+(<code>2.345</code>) bundles unlock pure superadditive synergy
+(<code>max_synergy = +2.345</code>).</li>
+<li><strong>Guardrailed EVPI (<code>guardrailed_evpi</code>):</strong>
+Under the two-axis latent resilience guardrails in
+<code>res.stages.resilience_audit</code> (Ryman–Laikre genetic retention
+and evolutionary-rescue margin), chance-constrained
+<code>guardrailed_evpi = 0.374</code> bounds residual research value
+once coerced single-loch stocking is ruled out.</li>
+<li><strong>Sensitivity–VOI priority inversions
+(<code>mc_sensitivity_vs_voi</code>):</strong> Across inter-annual
+climate/hypoxia variability
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>)
+and biological uncertainty
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>),
+<code>mc_sensitivity_vs_voi</code> flags <strong><code>2</code> strict
+aleatory-vs-epistemic inversions</strong>: <code>:summer_warm</code>
+(<code>-0.932</code>, rank <code>#1</code>) and <code>:hypoxia</code>
+(<code>-0.816</code>, rank <code>#2</code>) dominate outcome variance
+with zero EVPPI, whereas reducible wild thermal heritability
+<code>:h2_wild</code> ranks <code>#3</code> in sensitivity yet
+<strong><code>#1</code> in VOI</strong> (<code>EVPPI = 0.381</code>,
+<code>59.0%</code> of <code>EVPI = 0.646</code>).</li>
+<li><strong>Quantitative-genetic breeding &amp; refuge audit
+(<code>case_breeding_design_audit</code>):</strong> Propagating
+AquaAdapt’s <code>SelectionProgramme</code> over 10 generations with
+Bulmer variance erosion (<code>14.5%</code> loss) and hatchery-to-wild
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>×</mo><mi>E</mi></mrow><annotation encoding="application/x-tex">G \times E</annotation></semantics></math>
+attenuation (<code>50.8%</code> retention) lowers cumulative captive
+gain (<code>4.381</code>) to <code>2.224</code> realised wild units,
+while Ryman–Laikre <code>optimal_broodstock_split</code> caps stocking
+at <code>0.406</code> to hold <code>ne_ratio = 0.500</code>
+(<code>N_e = 90.0</code>).</li>
+</ul>
+<div class="sourceCode" id="cb11"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>cj13 <span class="op">=</span> res.stages.decision.conjunctive_voi</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>ge13 <span class="op">=</span> res.stages.decision.guardrailed_evpi</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>sv13 <span class="op">=</span> res.stages.elicitation_mc2d.sensitivity_vs_voi</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>ba13 <span class="op">=</span> <span class="fu">case_breeding_design_audit</span>(res)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>w7_rows13 <span class="op">=</span> [</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;3-action conjunctive VOI (single max vs. 3-assay bundle)&quot;</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;</span><span class="sc">$</span>(<span class="fu">round</span>(<span class="fu">maximum</span>(cj13.single_evsi); digits <span class="op">=</span> <span class="fl">3</span>))<span class="st"> -&gt; </span><span class="sc">$</span>(<span class="fu">round</span>(cj13.triples[<span class="fl">1</span>].evsi; digits <span class="op">=</span> <span class="fl">3</span>))<span class="st">&quot;</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;hidden_conjunctive_value = </span><span class="sc">$</span>(cj13.hidden_conjunctive_value)<span class="st">; max synergy = +</span><span class="sc">$</span>(<span class="fu">round</span>(cj13.max_synergy; digits <span class="op">=</span> <span class="fl">3</span>))<span class="st"> vs EVPI = </span><span class="sc">$</span>(<span class="fu">round</span>(cj13.evpi; digits <span class="op">=</span> <span class="fl">3</span>))<span class="st">&quot;</span>],</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;Guardrailed EVPI (resilience-audited problem)&quot;</span>, ge13,</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;Residual VOI ceiling after enforcing Ryman-Laikre &amp; evo-rescue SMS floors&quot;</span>],</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;mc2d sensitivity-vs-VOI inversions&quot;</span>, <span class="fu">length</span>(sv13.priority_inversions),</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;Aleatory summer_warm &amp; hypoxia rank #1-#2 (EVPPI = 0); epistemic h2_wild ranks #1 VOI (EVPPI = 0.381)&quot;</span>],</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;10-gen SelectionProgramme (captive -&gt; wild gain)&quot;</span>,</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;</span><span class="sc">$</span>(<span class="fu">round</span>(ba13.cumulative_captive_gain; digits <span class="op">=</span> <span class="fl">3</span>))<span class="st"> -&gt; </span><span class="sc">$</span>(<span class="fu">round</span>(ba13.cumulative_wild_gain; digits <span class="op">=</span> <span class="fl">3</span>))<span class="st">&quot;</span>,</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;G x E retention = </span><span class="sc">$</span>(<span class="fu">round</span>(<span class="fl">100</span> <span class="op">*</span> ba13.gxe_retention_ratio; digits <span class="op">=</span> <span class="fl">1</span>))<span class="st">%; Bulmer erosion = </span><span class="sc">$</span>(<span class="fu">round</span>(<span class="fl">100</span> <span class="op">*</span> ba13.bulmer_erosion_fraction; digits <span class="op">=</span> <span class="fl">1</span>))<span class="st">%; opt stocking = </span><span class="sc">$</span>(<span class="fu">round</span>(ba13.optimal_stocking_fraction; digits <span class="op">=</span> <span class="fl">3</span>))<span class="st">&quot;</span>],</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="fu">md_table</span>([<span class="st">&quot;Wave 7 diagnostic (AquaAdapt)&quot;</span>, <span class="st">&quot;Estimate&quot;</span>, <span class="st">&quot;Operational takeaway&quot;</span>], w7_rows13; digits <span class="op">=</span> <span class="fl">3</span>)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Wave 7 diagnostic (AquaAdapt)</th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">Operational takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">3-action conjunctive VOI (single max
+vs. 3-assay bundle)</td>
+<td style="text-align: right;">0.0 -&gt; 2.345</td>
+<td style="text-align: right;">hidden<em>conjunctive</em>value = true;
+max synergy = +2.345 vs EVPI = 4.335</td>
+</tr>
+<tr>
+<td style="text-align: left;">Guardrailed EVPI (resilience-audited
+problem)</td>
+<td style="text-align: right;">0.374</td>
+<td style="text-align: right;">Residual VOI ceiling after enforcing
+Ryman-Laikre &amp; evo-rescue SMS floors</td>
+</tr>
+<tr>
+<td style="text-align: left;">mc2d sensitivity-vs-VOI inversions</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">Aleatory summer<em>warm &amp; hypoxia
+rank #1-#2 (EVPPI = 0); epistemic h2</em>wild ranks #1 VOI (EVPPI =
+0.381)</td>
+</tr>
+<tr>
+<td style="text-align: left;">10-gen SelectionProgramme (captive -&gt;
+wild gain)</td>
+<td style="text-align: right;">4.381 -&gt; 2.224</td>
+<td style="text-align: right;">G x E retention = 50.8%; Bulmer erosion =
+14.5%; opt stocking = 0.406</td>
+</tr>
+</tbody>
+</table>
 <p>In summary, AquaAdapt’s mechanistic synthesis demonstrates that
 <strong>protecting Scotland’s glacial-relict Arctic charr requires
 decoupling ecological and genetic risks</strong>: remediating catchment

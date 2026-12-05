@@ -138,22 +138,22 @@ parameters (`:coerced_barrier_erosion_factor`,
 with formal `KnowledgeGap` records, and propagated through both discrete
 state uncertainty and continuous Monte Carlo Scenario Discovery.
 
-| Parameter | Baseline \[Range\] | Units | Evidence grade | Source system / notes | Citations |
-|----|---:|----|----|----|----|
-| **Empirical consistency of passive early-warning indicators before nonlinear change** (`ews_empirical_detection_rate`) | 0.42 \[0.2, 0.65\] | dimensionless | `:empirical` | Long-term ecological time series across 125 UK/freshwater/marine datasets (Burthe2016) — Passive rolling variance and lag-1 autocorrelation show inconsistent pre-transition detection under realistic observation noise and short monitoring windows. | (Burthe et al. 2016; Boettiger and Hastings 2012; Dakos et al. 2012) |
-| **Fractional reduction in latent potential barrier under intensive input/trait coercion** (`coerced_barrier_erosion_factor`) | 0.48 \[0.2, 0.78\] | dimensionless | `:knowledge_gap` | Unmeasured cross-intervention field parameter (conceptually grounded in Rist2014 coerced resilience) — Quantifies how much an intervention that raises nominal standing equilibrium narrows the Freidlin-Wentzell basin of attraction to novel shocks. | (Rist et al. 2014; Holling and Meffe 1996; Scheffer et al. 2001) |
-| **Nominal increase in asymptotic local return rate under tight trait/input control** (`asymptotic_return_boost`) | 0.35 \[0.1, 0.65\] | yr^-1 | `:meta_analysis` | Mathematical and empirical synthesis of multidimensional ecological stability — Tightening local feedback around a target state speeds asymptotic recovery from tiny perturbations while potentially altering transient amplification. | (Arnoldi et al. 2016; <span class="nocase">Donohue et al.</span> 2016; Carpenter et al. 2001) |
-| **Asymmetric off-diagonal feedback strength driving positive transient reactivity** (`nonnormal_coupling_asymmetry`) | 1.85 \[0.6, 3.2\] | yr^-1 | `:knowledge_gap` | Unmeasured asymmetric trophic/stressor coupling under novel accelerated-adaptation deployments — Large non-normal off-diagonal coupling produces positive reactivity (nu_0 \> 0) and transient amplification even when asymptotic resilience -Re(lambda_1) increases. | (Neubert and Caswell 1997; Arnoldi et al. 2016) |
-| **Captive/engineered broodstock contribution fraction (x) in supplementation** (`ryman_laikre_captive_fraction`) | 0.45 \[0.1, 0.75\] | dimensionless | `:empirical` | Supportive breeding and hatchery-wild supplementation systems (RymanLaikre1991) — High contribution from a narrow donor cohort raises short-term observable census recruitment while depressing total effective population size N_e. | (Ryman and Laikre 1991) |
-| **Effective-to-census ratio of narrow engineered/selected donor cohort (N_ec / N_ew)** (`donor_ne_ratio`) | 0.08 \[0.02, 0.35\] | dimensionless | `:proxy_taxon` | Proxy domain: salmonid and forest-tree supportive breeding programmes — Small founder or clonal donor pools induce acute Ryman-Laikre dilution and narrow standing additive genetic variance V_A. | (Ryman and Laikre 1991; Bürger and Lynch 1995) |
-| **Background environmental shift speed in phenotypic standard deviations per generation** (`environmental_warming_speed`) | 0.11 \[0.05, 0.25\] | SD gen^-1 | `:meta_analysis` | Quantitative-genetic evolutionary rescue synthesis under directional change — Sets the critical evolutionary-rescue threshold v_c below which genetic-variance erosion triggers delayed collapse. | (Bürger and Lynch 1995) |
-| **Process-noise and novel-shock standard deviation sigma testing basin escape** (`latent_shock_amplitude`) | 0.085 \[0.035, 0.16\] | state-units yr^-1/2 | `:knowledge_gap` | Unmeasured tail amplitude of compound novel climate/pathogen disturbances — Governs Kramers escape rate and whether shallow coerced basins survive multi-decadal extreme events. | (Scheffer et al. 2001, 2015; Carpenter et al. 2001) |
-| **Chance-constraint confidence level (1 - alpha) on latent resilience guardrails** (`safe_minimum_standard_prob`) | 0.8 \[0.5, 0.95\] | dimensionless | `:expert_elicitation` | Safe Minimum Standard conservation decision rule (Bishop1978) — Avoids forcing latent resilience into scalar utility by bounding the probability of breaching ecological safety thresholds. | (Bishop 1978; Rockafellar and Uryasev 2000) |
-| **Field observation noise standard deviation masking critical slowing down** (`ews_observation_noise_sd`) | 0.045 \[0.01, 0.12\] | state-units | `:proxy_taxon` | Proxy domain: ecological monitoring series with sampling and measurement error — Observation noise attenuates lag-1 autocorrelation and inflates false-reassurance rates in passive EWS monitoring. | (Boettiger and Hastings 2012; Burthe et al. 2016; Scheffer et al. 2015) |
-| **Diagnostic accuracy of contained mesocosm pulse-stress + genomic N_e assay** (`stress_test_accuracy`) | 0.88 \[0.72, 0.96\] | dimensionless | `:meta_analysis` | Structured adaptive-management and perturbation-experiment literature — Active experimental perturbation directly probes return rate, reactivity, and genomic N_e rather than waiting for passive tipping. | (Runge et al. 2011; Canessa et al. 2015; Scheffer et al. 2015) |
-| **Observable outcome discount from delaying full deployment to run active stress tests** (`stress_test_delay_penalty`) | 2.2 \[0.5, 10.0\] | utility-points | `:expert_elicitation` | Programme-level Value of Waiting and adaptive staging trade-off — Foregone short-term measurable benefit during a contained pre-deployment resilience trial. | (Runge et al. 2011; Canessa et al. 2015) |
-| **Info-gap uncertainty horizon around the mechanistic latent-resilience model** (`latent_model_misspecification_radius`) | 0.25 \[0.05, 0.5\] | dimensionless | `:meta_analysis` | Info-gap conservation decision robustness synthesis — Accounts for structural uncertainty in the mechanistic model used to infer unobservable resilience. | (Ben-Haim 2006; Regan et al. 2005) |
-| **Attenuation of passive proxy informativeness under Goodhart target pressure** (`proxy_gaming_attenuation`) | 0.55 \[0.15, 0.9\] | dimensionless | `:knowledge_gap` | Unmeasured institutional feedback between measurable KPIs and hidden stability loss — Measures how strongly optimising a measurable KPI decouples that metric from underlying latent basin depth. | (Holling and Meffe 1996; Rist et al. 2014; <span class="nocase">Donohue et al.</span> 2016) |
+| Parameter | Baseline \[Range\] | Units | Evidence grade | Axis | Source system / notes | Citations |
+|----|---:|----|----|----|----|----|
+| **Empirical consistency of passive early-warning indicators before nonlinear change** (`ews_empirical_detection_rate`) | 0.42 \[0.2, 0.65\] | dimensionless | `:empirical` | `:epistemic` | Long-term ecological time series across 125 UK/freshwater/marine datasets (Burthe2016) — Passive rolling variance and lag-1 autocorrelation show inconsistent pre-transition detection under realistic observation noise and short monitoring windows. | (Burthe et al. 2016; Boettiger and Hastings 2012; Dakos et al. 2012) |
+| **Fractional reduction in latent potential barrier under intensive input/trait coercion** (`coerced_barrier_erosion_factor`) | 0.48 \[0.2, 0.78\] | dimensionless | `:knowledge_gap` | `:epistemic` | Unmeasured cross-intervention field parameter (conceptually grounded in Rist2014 coerced resilience) — Quantifies how much an intervention that raises nominal standing equilibrium narrows the Freidlin-Wentzell basin of attraction to novel shocks. | (Rist et al. 2014; Holling and Meffe 1996; Scheffer et al. 2001) |
+| **Nominal increase in asymptotic local return rate under tight trait/input control** (`asymptotic_return_boost`) | 0.35 \[0.1, 0.65\] | yr^-1 | `:meta_analysis` | `:epistemic` | Mathematical and empirical synthesis of multidimensional ecological stability — Tightening local feedback around a target state speeds asymptotic recovery from tiny perturbations while potentially altering transient amplification. | (Arnoldi et al. 2016; <span class="nocase">Donohue et al.</span> 2016; Carpenter et al. 2001) |
+| **Asymmetric off-diagonal feedback strength driving positive transient reactivity** (`nonnormal_coupling_asymmetry`) | 1.85 \[0.6, 3.2\] | yr^-1 | `:knowledge_gap` | `:epistemic` | Unmeasured asymmetric trophic/stressor coupling under novel accelerated-adaptation deployments — Large non-normal off-diagonal coupling produces positive reactivity (nu_0 \> 0) and transient amplification even when asymptotic resilience -Re(lambda_1) increases. | (Neubert and Caswell 1997; Arnoldi et al. 2016) |
+| **Captive/engineered broodstock contribution fraction (x) in supplementation** (`ryman_laikre_captive_fraction`) | 0.45 \[0.1, 0.75\] | dimensionless | `:empirical` | `:epistemic` | Supportive breeding and hatchery-wild supplementation systems (RymanLaikre1991) — High contribution from a narrow donor cohort raises short-term observable census recruitment while depressing total effective population size N_e. | (Ryman and Laikre 1991) |
+| **Effective-to-census ratio of narrow engineered/selected donor cohort (N_ec / N_ew)** (`donor_ne_ratio`) | 0.08 \[0.02, 0.35\] | dimensionless | `:proxy_taxon` | `:epistemic` | Proxy domain: salmonid and forest-tree supportive breeding programmes — Small founder or clonal donor pools induce acute Ryman-Laikre dilution and narrow standing additive genetic variance V_A. | (Ryman and Laikre 1991; Bürger and Lynch 1995) |
+| **Background environmental shift speed in phenotypic standard deviations per generation** (`environmental_warming_speed`) | 0.11 \[0.05, 0.25\] | SD gen^-1 | `:meta_analysis` | `:epistemic` | Quantitative-genetic evolutionary rescue synthesis under directional change — Sets the critical evolutionary-rescue threshold v_c below which genetic-variance erosion triggers delayed collapse. | (Bürger and Lynch 1995) |
+| **Process-noise and novel-shock standard deviation sigma testing basin escape** (`latent_shock_amplitude`) | 0.085 \[0.035, 0.16\] | state-units yr^-1/2 | `:knowledge_gap` | `:epistemic` | Unmeasured tail amplitude of compound novel climate/pathogen disturbances — Governs Kramers escape rate and whether shallow coerced basins survive multi-decadal extreme events. | (Scheffer et al. 2001, 2015; Carpenter et al. 2001) |
+| **Chance-constraint confidence level (1 - alpha) on latent resilience guardrails** (`safe_minimum_standard_prob`) | 0.8 \[0.5, 0.95\] | dimensionless | `:expert_elicitation` | `:epistemic` | Safe Minimum Standard conservation decision rule (Bishop1978) — Avoids forcing latent resilience into scalar utility by bounding the probability of breaching ecological safety thresholds. | (Bishop 1978; Rockafellar and Uryasev 2000) |
+| **Field observation noise standard deviation masking critical slowing down** (`ews_observation_noise_sd`) | 0.045 \[0.01, 0.12\] | state-units | `:proxy_taxon` | `:epistemic` | Proxy domain: ecological monitoring series with sampling and measurement error — Observation noise attenuates lag-1 autocorrelation and inflates false-reassurance rates in passive EWS monitoring. | (Boettiger and Hastings 2012; Burthe et al. 2016; Scheffer et al. 2015) |
+| **Diagnostic accuracy of contained mesocosm pulse-stress + genomic N_e assay** (`stress_test_accuracy`) | 0.88 \[0.72, 0.96\] | dimensionless | `:meta_analysis` | `:epistemic` | Structured adaptive-management and perturbation-experiment literature — Active experimental perturbation directly probes return rate, reactivity, and genomic N_e rather than waiting for passive tipping. | (Runge et al. 2011; Canessa et al. 2015; Scheffer et al. 2015) |
+| **Observable outcome discount from delaying full deployment to run active stress tests** (`stress_test_delay_penalty`) | 2.2 \[0.5, 10.0\] | utility-points | `:expert_elicitation` | `:epistemic` | Programme-level Value of Waiting and adaptive staging trade-off — Foregone short-term measurable benefit during a contained pre-deployment resilience trial. | (Runge et al. 2011; Canessa et al. 2015) |
+| **Info-gap uncertainty horizon around the mechanistic latent-resilience model** (`latent_model_misspecification_radius`) | 0.25 \[0.05, 0.5\] | dimensionless | `:meta_analysis` | `:epistemic` | Info-gap conservation decision robustness synthesis — Accounts for structural uncertainty in the mechanistic model used to infer unobservable resilience. | (Ben-Haim 2006; Regan et al. 2005) |
+| **Attenuation of passive proxy informativeness under Goodhart target pressure** (`proxy_gaming_attenuation`) | 0.55 \[0.15, 0.9\] | dimensionless | `:knowledge_gap` | `:epistemic` | Unmeasured institutional feedback between measurable KPIs and hidden stability loss — Measures how strongly optimising a measurable KPI decouples that metric from underlying latent basin depth. | (Holling and Meffe 1996; Rist et al. 2014; <span class="nocase">Donohue et al.</span> 2016) |
 
 ## Multi-Package Mechanistic Analysis
 
@@ -569,38 +569,44 @@ coerced-resilience traps occur in **`69.3%`** of draws, and the top PRIM
 box captures **`37.0%`** of all trap draws at **`100.0%` purity**
 (`density = 1.000`).
 
-Finally, we run the exact same `ResilienceSideEffectAudit` layer across
-the five retrofitted ARIA Accelerated Adaptation case studies (`04`
-Pollinator/HLA, `11` FutureMoss Peatlands, `12` Marram Coastal Dunes,
-`13` AquaAdapt Arctic Charr, `14` Portfolio Governance) alongside Case
-Study `15`:
+Finally, we run the exact same `ResilienceSideEffectAudit` layer live
+across **all 16 / 16 case studies** in `EcologicalCaseStudies.jl` —
+spanning terrestrial watersheds, marine fisheries, wildlife disease,
+pollinator networks, woodlands, peatlands, coastal dunes, freshwater
+refugia, statutory governance, Case Study `15`, and Flagship Wave 7
+Synthesis Case Study `16` (`causal_meta_voi_synthesis`):
 
 ``` julia
-r04 = run_pollinator_tipping(; seed = 2026)
-r11 = run_futuremoss_peatlands(; seed = 2026)
-r12 = run_marram_dunes(; seed = 2026)
-r13 = run_aquaadapt_charr(; seed = 2026)
-r14 = run_portfolio_governance(; seed = 2026)
-
-aria_cases = [
-    ("Case 04: Pollinator/HLA", r04.stages.resilience_audit),
-    ("Case 11: FutureMoss", r11.stages.resilience_audit),
-    ("Case 12: Marram Dunes", r12.stages.resilience_audit),
-    ("Case 13: AquaAdapt Charr", r13.stages.resilience_audit),
-    ("Case 14: Governance", r14.stages.resilience_audit),
-    ("Case 15: Synthesis", aud),
+all_case_runs = [
+    ("01: Wildfire Watershed", run_wildfire_watershed(; seed = 2026)),
+    ("02: Wildlife Disease SHIELD", run_wildlife_disease_shield(; seed = 2026)),
+    ("03: Transboundary Fisheries", run_transboundary_fisheries(; seed = 2026)),
+    ("04: Pollinator/HLA", run_pollinator_tipping(; seed = 2026)),
+    ("05: Ash Dieback", run_ash_dieback(; seed = 2026)),
+    ("06: Bumblebee Microbiome", run_bumblebee_microbiome(; seed = 2026)),
+    ("07: Octopus-Blue Crab", run_octopus_blue_crab(; seed = 2026)),
+    ("08: Yellowstone Wolves", run_yellowstone_wolves(; seed = 2026)),
+    ("09: UK Beavers", run_uk_beavers(; seed = 2026)),
+    ("10: Oak Woodlands", run_oak_woodlands(; seed = 2026)),
+    ("11: FutureMoss", run_futuremoss_peatlands(; seed = 2026)),
+    ("12: Marram Dunes", run_marram_dunes(; seed = 2026)),
+    ("13: AquaAdapt Charr", run_aquaadapt_charr(; seed = 2026)),
+    ("14: Portfolio Governance", run_portfolio_governance(; seed = 2026)),
+    ("15: Resilience Side-Effects", res),
+    ("16: Causal-Meta-VOI Synth.", run_causal_meta_voi_synthesis(; seed = 2026)),
 ]
 
-aria_rows = [
+all_rows = [
     [
         lbl,
-        a.naive_action,
-        a.guardrailed_pure_action,
-        a.divergence_class,
-        length(a.naive_violates_guardrails),
-        100.0 * a.shadow_cost_pure / max(abs(a.naive_expected_observable), 1.0e-9),
-        a.proxy_channels[1].blackwell_deficiency,
-    ] for (lbl, a) in aria_cases
+        r.stages.resilience_audit.naive_action,
+        r.stages.resilience_audit.guardrailed_pure_action,
+        r.stages.resilience_audit.divergence_class,
+        length(r.stages.resilience_audit.naive_violates_guardrails),
+        100.0 * r.stages.resilience_audit.shadow_cost_pure /
+            max(abs(r.stages.resilience_audit.naive_expected_observable), 1.0e-9),
+        r.stages.resilience_audit.proxy_channels[1].blackwell_deficiency,
+    ] for (lbl, r) in all_case_runs
 ]
 
 md_table(
@@ -613,40 +619,64 @@ md_table(
         "Pure shadow cost (%)",
         "Passive proxy deficiency",
     ],
-    aria_rows;
+    all_rows;
     digits = 2
 )
 ```
 
 | Case study | Naive observable choice | Guardrailed pure choice | Divergence class | Breaches | Pure shadow cost (%) | Passive proxy deficiency |
 |:---|---:|---:|---:|---:|---:|---:|
-| Case 04: Pollinator/HLA | `floral_habitat_restoration` | `pesticide_reduction` | `guardrail_shortfall` | 1 | 13.09 | 0.66 |
-| Case 11: FutureMoss | `wild_selected_plugs` | `assisted_crossing` | `guardrail_shortfall` | 1 | 17.99 | 0.3 |
-| Case 12: Marram Dunes | `genomic_hybrid_vigorous` | `local_marram_stock` | `active_erosion` | 2 | 21.37 | 0.3 |
-| Case 13: AquaAdapt Charr | `single_loch_surrogate_extant` | `integrated_remediation_and_split_surrogate` | `active_erosion` | 2 | 23 | 0.34 |
-| Case 14: Governance | `instrumental_high_leverage` | `plural_adaptive_gated_portfolio` | `active_erosion` | 2 | 7.2 | 0.58 |
-| Case 15: Synthesis | `narrow_trait_engineering` | `guardrailed_adaptation` | `active_erosion` | 3 | 14.55 | 0.74 |
+| 01: Wildfire Watershed | `fuel_breaks_only` | `fuel_breaks_only` | `aligned` | 0 | 0 | 0.45 |
+| 02: Wildlife Disease SHIELD | `swab_triggered_native_probiotic` | `cold_adapted_native_consortium` | `active_erosion` | 1 | 8.53 | 0.64 |
+| 03: Transboundary Fisheries | `cooperative_cury_floor_hcr` | `cooperative_adaptive_enforcement` | `guardrail_shortfall` | 1 | 17.13 | 0.52 |
+| 04: Pollinator/HLA | `floral_habitat_restoration` | `pesticide_reduction` | `guardrail_shortfall` | 1 | 13.09 | 0.66 |
+| 05: Ash Dieback | `fast_flowering_breeding` | `mature_tree_ribozyme_graft` | `guardrail_shortfall` | 1 | 114.52 | 0.46 |
+| 06: Bumblebee Microbiome | `neonic_phaseout_floral_buffer` | `neonic_phaseout_floral_buffer` | `aligned` | 0 | 0 | 0.47 |
+| 07: Octopus-Blue Crab | `adult_biased_crab_trapping` | `inlet_targeted_combined` | `active_erosion` | 1 | 42.3 | 0.36 |
+| 08: Yellowstone Wolves | `wolf_protection_only` | `wolf_plus_bda_hydrological_restoration` | `guardrail_shortfall` | 2 | 54.41 | 0.4 |
+| 09: UK Beavers | `licensed_wild_release` | `licensed_release_buffer_pes` | `active_erosion` | 1 | 34.04 | 0.55 |
+| 10: Oak Woodlands | `fungicide_standard` | `combined_priming_with_qc` | `active_erosion` | 1 | 7.57 | 0.55 |
+| 11: FutureMoss | `wild_selected_plugs` | `assisted_crossing` | `guardrail_shortfall` | 1 | 17.99 | 0.3 |
+| 12: Marram Dunes | `genomic_hybrid_vigorous` | `local_marram_stock` | `active_erosion` | 2 | 21.37 | 0.3 |
+| 13: AquaAdapt Charr | `single_loch_surrogate_extant` | `integrated_remediation_and_split_surrogate` | `active_erosion` | 2 | 23 | 0.34 |
+| 14: Portfolio Governance | `instrumental_high_leverage` | `plural_adaptive_gated_portfolio` | `active_erosion` | 2 | 7.2 | 0.58 |
+| 15: Resilience Side-Effects | `narrow_trait_engineering` | `guardrailed_adaptation` | `active_erosion` | 3 | 14.55 | 0.74 |
+| 16: Causal-Meta-VOI Synth. | `kpi_single_trait_scaleup` | `guardrailed_causal_portfolio` | `active_erosion` | 3 | 11.6 | 0.68 |
 
-Across all six audited ARIA systems, unconstrained optimisation of the
-measurable short-term KPI diverges from the Safe Minimum Standard
-guardrails at a measurable shadow cost of `7%–23%` of headline output
-while passive single-indicator proxies suffer Blackwell deficiencies of
-`0.30–0.74`. Crucially, separating **active baseline erosion**
+Across all **16 / 16** audited ecosystems, `2` are `:aligned` (`01`,
+`06`), `5` exhibit `:guardrail_shortfall` (`03`, `04`, `05`, `08`,
+`11`), and `9` exhibit `:active_erosion` (`02`, `07`, `09`, `10`, `12`,
+`13`, `14`, `15`, `16`), while passive single-indicator proxies suffer
+Blackwell deficiencies of `0.30–0.74` (`14 / 16` proven strict
+garblings). Crucially, separating **active baseline erosion**
 (`:active_erosion`, strict coerced resilience) from **guardrail
 shortfall** (`:guardrail_shortfall`, improving over `no_intervention`
 without clearing the SMS floor) shows that this is a property of *naive
 single-metric deployment*, not of accelerated adaptation per se: in Case
 `04` (`Pollinator/HLA`) unbuffered wildflower habitat restoration
 improves network stability over `no_intervention` yet misses the
-spillover-safe floor, in Case `11` (`FutureMoss`) narrow wild plugs
+spillover-safe floor; in Case `11` (`FutureMoss`) narrow wild plugs
 suffer a diversity shortfall resolved by ARIA’s `assisted_crossing`
-(`P = 1.0`), and in Case `13` (`AquaAdapt`) only naive single-loch
-stocking erodes genetic retention via Ryman–Laikre dilution (`-0.15`),
-whereas `integrated_remediation_and_split_surrogate` thermally tolerant
-Arctic charr achieve self-sustaining, non-coerced resilience (`P = 1.0`
-on both axes). Every audited case can also export an exact rational Lean
-4.30 `"guardrail-certificate/1"` witness in one call via
-`export_resilience_guardrail_certificate(path, aud)`.
+(`P = 1.0`); in Case `13` (`AquaAdapt`) only naive single-loch stocking
+erodes genetic retention via Ryman–Laikre dilution (`-0.15`), whereas
+`integrated_remediation_and_split_surrogate` thermally tolerant Arctic
+charr achieve self-sustaining, non-coerced resilience (`P = 1.0` on both
+axes); and in Flagship Case `16` (`causal_meta_voi_synthesis`)
+`guardrailed_causal_portfolio` replaces naive `kpi_single_trait_scaleup`
+at `P = 1.0` across all three axes (`shadow_cost = 969/125 = 7.752`
+mixed / `9.690` pure).
+
+Every audited case exports an exact-rational Lean 4.30
+`"guardrail-certificate/1"` witness via
+`export_resilience_guardrail_certificate(path, aud)` (**16 / 16
+accepted** live by
+`DecisionAnalysis.jl/proofs/.lake/build/bin/check_certificate`), and
+Case `16` additionally exports exact-rational **`"voi-certificate/1"`**
+(`evpi = 15/2`, strictly superadditive conjunctive pair `907/200`,
+accepted) and **`"robust-voi-certificate/1"`** (`envelope = [6, 12]`,
+accepted) witnesses via `export_case_voi_certificate` and
+`export_case_robust_voi_certificate` (with tampered negative controls
+verified rejected).
 
 ``` julia
 sd = res.stages.scenario_discovery
@@ -685,13 +715,15 @@ plot!(
     label = "PRIM box (density=$(round(btop.density; digits = 2)), cov=$(round(btop.coverage; digits = 2)))"
 )
 
-c_labels = ["C04\nPollin.", "C11\nMoss", "C12\nMarram", "C13\nCharr", "C14\nGov.", "C15\nSynth."]
+aria_indices = [4, 11, 12, 13, 14, 15, 16]
+aria_audits = [all_case_runs[i][2].stages.resilience_audit for i in aria_indices]
+c_labels = ["C04\nPollin.", "C11\nMoss", "C12\nMarram", "C13\nCharr", "C14\nGov.", "C15\nSide-Eff.", "C16\nWave 7"]
 shadow_pcts = [
     100.0 * a.shadow_cost_pure / max(abs(a.naive_expected_observable), 1.0e-9)
-    for (_, a) in aria_cases
+    for a in aria_audits
 ]
-def_pcts = [100.0 * a.proxy_channels[1].blackwell_deficiency for (_, a) in aria_cases]
-xc = 1:length(aria_cases)
+def_pcts = [100.0 * a.proxy_channels[1].blackwell_deficiency for a in aria_audits]
+xc = 1:length(aria_audits)
 
 p_aria = bar(
     xc .- 0.18, shadow_pcts;
@@ -700,9 +732,10 @@ p_aria = bar(
     alpha = 0.88,
     label = "Pure shadow cost (% obs. utility)",
     xticks = (xc, c_labels),
+    xtickfontsize = 8,
     ylabel = "Percentage (%)",
-    title = "Cross-Programme ARIA Side-Effect Audit",
-    ylims = (0.0, 88.0),
+    title = "Cross-Programme ARIA & Wave 7 Audit",
+    ylims = (0.0, 92.0),
     legend = :topleft,
     legendfontsize = 8
 )
@@ -714,7 +747,7 @@ bar!(
     label = "Passive proxy deficiency (x100)"
 )
 
-png_figure(plot(p_prim, p_aria; layout = (1, 2), size = (980, 400), margin = 5Plots.mm))
+png_figure(plot(p_prim, p_aria; layout = (1, 2), size = (1000, 400), margin = 5Plots.mm))
 ```
 
 <div id="fig-prim-and-aria-synthesis">
@@ -725,21 +758,22 @@ Figure 4: Left: Continuous SampleBelief Scenario Discovery (N = 600
 draws) showing coerced-resilience trap draws (red) versus safe draws
 (teal) in the (coerced_erosion, shock_sigma) plane, with the
 highest-density PRIM box boundary overlaid (100% trap purity, 37.0%
-coverage). Right: Cross-programme ARIA audit comparing pure resilience
-shadow cost (as % of naive observable utility) and passive proxy
-Blackwell deficiency across Cases 04, 11, 12, 13, 14, and 15.
+coverage). Right: Cross-programme ARIA & Wave 7 synthesis audit
+comparing pure resilience shadow cost (as % of naive observable utility)
+and passive proxy Blackwell deficiency across Cases 04, 11, 12, 13, 14,
+15, and 16.
 
 </div>
 
 ## Explicit Knowledge Gaps & Research Priorities
 
-| Gap ID | Parameter | Priority | What is unknown | Decision impact | Model treatment | Empirical study to close gap |
-|----|----|----|----|----|----|----|
-| `coerced_basin_erosion` | `coerced_barrier_erosion_factor` | `high` | Direct field estimates of how yield- or trait-enhancing interventions alter latent potential-barrier depth under novel shocks do not exist for accelerated adaptation deployments. | Interventions maximising measurable standing stock can silently thin the basin of attraction, causing abrupt collapse under compound extremes. | Modelled via DynamicalResilience.potential_1d / noise_tipping_probability across 8 latent states and continuous SampleBelief + prim_boxes Scenario Discovery. | Replicated mesocosm pulse-perturbation experiments measuring recovery boundaries across management intensities. |
-| `nonnormal_reactivity_coupling` | `nonnormal_coupling_asymmetry` | `high` | Off-diagonal asymmetric community feedbacks induced by novel trait or microbiome interventions are rarely parameterised before field release. | Can flip an apparently faster-recovering system (higher asymptotic resilience) into severe short-term amplification (positive reactivity nu_0 \> 0) and secondary pest/stressor outbreaks. | Contrasted explicitly via ResilienceCore.ContinuousJacobian (AsymptoticResilience vs TransientReactivity and amplification_envelope) and separate chance-constrained guardrails. | Multi-species microcosm perturbation-response matrices estimating both eigenvalues and initial perturbation growth rates. |
-| `compound_shock_tail` | `latent_shock_amplitude` | `high` | Tail frequencies and magnitudes of compound novel climate-pathogen shocks over 20-50 year horizons are deeply uncertain. | Determines whether a narrowed basin escapes via Kramers noise-tipping before adaptive management can respond. | Evaluated across safe vs fragile shock regimes, CVaR tail resilience, CredalSet GammaMaximin, and Ben-Haim info_gap_robustness. | Long-term paleoclimate/extreme-event ensemble attribution coupled to disturbance-response monitoring. |
-| `proxy_goodhart_decoupling` | `proxy_gaming_attenuation` | `high` | How rapidly observable KPIs and passive early-warning signals decouple from latent resilience under management coercion is unmeasured empirically. | Produces high Blackwell deficiency and false reassurance, causing managers to scale fragile interventions while believing resilience is intact. | Quantified via DecisionAnalysis.deficiency, is_garbling, deficiency_value_bound, resilience EVSI, and value_of_waiting across four proxy channels. | Paired BACI monitoring comparing passive KPI/EWS streams against destructive or experimental pulse-stress audits. |
-| `plural_resilience_incommensurability` | `structural` | `medium` | No universal scalar utility exchange rate exists between observable short-term services and multiple incommensurable latent resilience axes. | Forcing unobservable resilience into a single utility score hides normatively contested trade-offs and reverses choices across weightings. | Avoided via DecisionAnalysis.constrained_policy_model probabilistic guardrails, shadow_cost_curve sweeps, and observable-vs-latent ParetoFront analysis. | Structured multi-stakeholder safe-minimum-standard charter elicitation coupled with mechanistic guardrail audits. |
+| Gap ID | Target | Class | Axis | Priority | Est. cost | What is unknown | Decision impact | Model treatment | Closure study |
+|----|----|----|----|----|---:|----|----|----|----|
+| `coerced_basin_erosion` | `coerced_barrier_erosion_factor` | `:parametric` | `:epistemic` | `:high` | — | Direct field estimates of how yield- or trait-enhancing interventions alter latent potential-barrier depth under novel shocks do not exist for accelerated adaptation deployments. | Interventions maximising measurable standing stock can silently thin the basin of attraction, causing abrupt collapse under compound extremes. | Modelled via DynamicalResilience.potential_1d / noise_tipping_probability across 8 latent states and continuous SampleBelief + prim_boxes Scenario Discovery. | Replicated mesocosm pulse-perturbation experiments measuring recovery boundaries across management intensities. |
+| `nonnormal_reactivity_coupling` | `nonnormal_coupling_asymmetry` | `:parametric` | `:epistemic` | `:high` | — | Off-diagonal asymmetric community feedbacks induced by novel trait or microbiome interventions are rarely parameterised before field release. | Can flip an apparently faster-recovering system (higher asymptotic resilience) into severe short-term amplification (positive reactivity nu_0 \> 0) and secondary pest/stressor outbreaks. | Contrasted explicitly via ResilienceCore.ContinuousJacobian (AsymptoticResilience vs TransientReactivity and amplification_envelope) and separate chance-constrained guardrails. | Multi-species microcosm perturbation-response matrices estimating both eigenvalues and initial perturbation growth rates. |
+| `compound_shock_tail` | `latent_shock_amplitude` | `:parametric` | `:epistemic` | `:high` | — | Tail frequencies and magnitudes of compound novel climate-pathogen shocks over 20-50 year horizons are deeply uncertain. | Determines whether a narrowed basin escapes via Kramers noise-tipping before adaptive management can respond. | Evaluated across safe vs fragile shock regimes, CVaR tail resilience, CredalSet GammaMaximin, and Ben-Haim info_gap_robustness. | Long-term paleoclimate/extreme-event ensemble attribution coupled to disturbance-response monitoring. |
+| `proxy_goodhart_decoupling` | `proxy_gaming_attenuation` | `:parametric` | `:epistemic` | `:high` | — | How rapidly observable KPIs and passive early-warning signals decouple from latent resilience under management coercion is unmeasured empirically. | Produces high Blackwell deficiency and false reassurance, causing managers to scale fragile interventions while believing resilience is intact. | Quantified via DecisionAnalysis.deficiency, is_garbling, deficiency_value_bound, resilience EVSI, and value_of_waiting across four proxy channels. | Paired BACI monitoring comparing passive KPI/EWS streams against destructive or experimental pulse-stress audits. |
+| `plural_resilience_incommensurability` | `structural` | `:structural` | `:epistemic` | `:medium` | — | No universal scalar utility exchange rate exists between observable short-term services and multiple incommensurable latent resilience axes. | Forcing unobservable resilience into a single utility score hides normatively contested trade-offs and reverses choices across weightings. | Avoided via DecisionAnalysis.constrained_policy_model probabilistic guardrails, shadow_cost_curve sweeps, and observable-vs-latent ParetoFront analysis. | Structured multi-stakeholder safe-minimum-standard charter elicitation coupled with mechanistic guardrail audits. |
 
 ## Practical Take-Home for Accelerated Adaptation
 

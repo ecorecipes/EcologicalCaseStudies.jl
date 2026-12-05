@@ -379,6 +379,44 @@ p3 = plot(p_voi, p_sens; layout=(1, 2), size=(960, 400), margin=5Plots.mm)
 png_figure(p3)
 ```
 
+### Wave 7 Diagnostics: Plural Value-Frame VOI, Goodhart Multitask Agency & Causal Trial Calibration
+
+Three Wave 7 pure-MIT diagnostics deepen Case Study 14's TA3–TA5 governance synthesis directly on the live portfolio and verification objects:
+
+- **Plural Value-Frame VOI (`DecisionAnalysis.value_frame_voi`):** Evaluating the 5-action portfolio simultaneously across `:instrumental`, `:systemic`, and `:precautionary` stakeholder payoff tables confirms `all_frames_agree = false`: `:instrumental` chooses `:instrumental_high_leverage` (`EVPI = 0.00`), whereas `:systemic` (`EVPI = 1.50`) and `:precautionary` (`EVPI = 0.00`) both choose `:plural_adaptive_gated_portfolio` (with `guardrailed_evpi = 0.00` once Safe Minimum Standards are binding).
+- **Holmström–Milgrom Goodhart agency audit (`SocioEcologicalGames.goodhart_blackwell_audit`):** Pairing Case 14's automated upload screen (`exp_automated_screen`) against deep independent TA4 re-analysis (`exp_deep_reanalysis`) in a `MultitaskAgencyGame` proves mathematically that relying on the garbled automated screen (`is_garbling = true`) induces effort diversion out of unmeasured scientific rigour (`resilience_effort_loss > 0`, `coerced_resilience_induced = true`).
+- **Causal trial-design calibration (`case_causal_trial_audit` via `EcologicalCausalInference.jl`):** Mapping confounding bias and estimator noise across `[:ci, :baci, :synthetic_control, :rct]` directly into `DecisionAnalysis.Experiment` likelihood kernels (`EVPI = 15.56`) shows monotonic Blackwell deficiency reduction (`0.442 -> 0.387 -> 0.287 -> 0.000`) and a dramatic ENBS progression from Control–Impact (`-0.014`, net negative!) through BACI (`+0.176`) and Synthetic Control (`+4.306`) to RCT (`+10.145`).
+
+```{julia}
+vf14 = res.stages.governance.value_frame_voi
+ct14 = case_causal_trial_audit(res)
+SEG = EcologicalCaseStudies.SocioEcologicalGames
+ag14 = SEG.MultitaskAgencyGame(;
+    v_obs = 1.6, v_res = 1.0, c_11 = 1.0, c_12 = 0.65, c_22 = 1.0,
+    sigma_obs = 0.35, sigma_audit = 0.45, risk_aversion = 1.2,
+    intrinsic_obs = 0.05, intrinsic_res = 0.25,
+)
+gh14 = SEG.goodhart_blackwell_audit(
+    ag14, ver.exp_automated_screen, ver.exp_deep_reanalysis; deficiency_scale = 6.0
+)
+
+w7_rows14 = [
+    ["Value-frame optimal actions (instr. / syst. / prec.)",
+     join(string.(vf14.optimal_actions), " / "),
+     "all_frames_agree = $(vf14.all_frames_agree); EVPI by frame = $(round.(vf14.evpi; digits = 2))"],
+    ["Goodhart agency audit (auto upload vs. deep TA4)",
+     "def = $(round(gh14.deficiency; digits = 3)) (garb = $(gh14.is_garbling))",
+     "Effort loss = $(round(gh14.resilience_effort_loss; digits = 3)); welfare loss = $(round(gh14.welfare_loss_from_proxy; digits = 3)); coerced = $(gh14.coerced_resilience_induced)"],
+    ["Causal trial VOI: CI (bias = 0.40, def = $(round(ct14.by_design[:ci].blackwell_deficiency; digits = 3)))",
+     "EVSI = $(round(ct14.by_design[:ci].evsi; digits = 2))",
+     "ENBS = $(round(ct14.by_design[:ci].enbs; digits = 3)) (confounding wipes out net value)"],
+    ["Causal trial VOI: BACI / Synth. Control / RCT",
+     "ENBS: +$(round(ct14.by_design[:baci].enbs; digits = 2)) / +$(round(ct14.by_design[:synthetic_control].enbs; digits = 2)) / +$(round(ct14.by_design[:rct].enbs; digits = 2))",
+     "Deficiency vs RCT: $(round(ct14.by_design[:baci].blackwell_deficiency; digits = 3)) / $(round(ct14.by_design[:synthetic_control].blackwell_deficiency; digits = 3)) / 0.000 (EVPI = $(round(ct14.evpi; digits = 2)))"],
+]
+md_table(["Wave 7 diagnostic (Portfolio Governance)", "Result", "Institutional implication"], w7_rows14; digits = 3)
+```
+
 Together, these five stages demonstrate why technical ecological optimisation cannot succeed without institutional governance design: diversified CVaR portfolios, paired BACI field trials, sustained deep TA4 re-analysis resistant to Goodhart decay, and TA5 plural value-frame gating reinforce one another to produce the sole E-admissible, info-gap-robust national strategy.
 
 ## References

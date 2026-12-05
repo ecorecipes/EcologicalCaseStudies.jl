@@ -2,7 +2,7 @@
 
 ## Uniform Case-Study Interface
 
-Every one of the 15 case studies exposes three consistently named functions:
+Every one of the 16 case studies exposes three consistently named functions:
 
 1. `<name>_spec()::CaseStudySpec` — returns the literature metadata, verified BibTeX keys, [`LiteratureParameter`](@ref) evidence ledger, and explicit [`KnowledgeGap`](@ref) register.
 2. `<name>_scenario(; kwargs...)` — builds a deterministic scenario structure containing literature-grounded inputs ready to pass into the underlying `ecorecipes` packages (accepting keyword overrides for counterfactual stress tests).
@@ -18,14 +18,19 @@ for id in list_case_studies()
 end
 ```
 
+## Wave 7 Pure-MIT Cross-Case Audits
+
+Four pure-MIT Wave 7 packages are promoted directly into core `[deps]` and power both Flagship Case Study 16 (`:causal_meta_voi_synthesis`) and cross-case audit helpers exported directly from `EcologicalCaseStudies`:
+
+- **Meta-analysis, prediction intervals & proxy transfer (`EcologicalMetaAnalysis.jl`, MIT):** [`case_meta_transfer_audit`](@ref) audits site-level prediction intervals, `ProxyTransferModel` envelopes, and Ioannidis Positive Predictive Value (`ioannidis_ppv`).
+- **Causal trial-design VOI & Blackwell deficiency (`EcologicalCausalInference.jl`, MIT):** [`case_causal_trial_audit`](@ref) calibrates CI, BACI, Synthetic Control, and RCT experiments via `causal_design_experiment` and `compare_causal_designs_voi`.
+- **Quantitative-genetic breeding & broodstock refuge design (`AssistedAdaptationDesign.jl`, MIT):** [`case_breeding_design_audit`](@ref) evaluates `SelectionProgramme` ($G \times E$ + Bulmer erosion) and Ryman–Laikre `optimal_broodstock_split`.
+- **Sensitivity vs. Value-of-Information priority inversions (`EcologicalSensitivity.jl`, MIT):** [`case_sensitivity_vs_voi_audit`](@ref) runs `compare_sensitivity_vs_voi` and second-order `mc2d_sensitivity`.
+
 ## Optional Weak-Dependency Extensions
 
-To keep core installation pure MIT and fast to load, ten optional specialist bridges are implemented as Julia package extensions in `ext/`:
+To keep core installation pure MIT, Catlab-free, and fast to load, six optional specialist bridges remain as Julia package extensions in `ext/`:
 
-- **Meta-analysis, prediction intervals & proxy transfer (`EcologicalMetaAnalysis.jl`, MIT):** load `using EcologicalMetaAnalysis` and call [`case_meta_transfer_audit`](@ref) on `:futuremoss_peatlands`, `:portfolio_governance`, or any case study to audit site-level prediction intervals, proxy transfer envelopes, and Ioannidis Positive Predictive Value (`ioannidis_ppv`).
-- **Causal trial-design VOI & Blackwell deficiency (`EcologicalCausalInference.jl`, MIT):** load `using EcologicalCausalInference` and call [`case_causal_trial_audit`](@ref) on `:portfolio_governance` to calibrate CI, BACI, Synthetic Control, and RCT experiments via `causal_design_experiment` and `compare_causal_designs_voi`.
-- **Quantitative-genetic breeding & broodstock refuge design (`AssistedAdaptationDesign.jl`, MIT):** load `using AssistedAdaptationDesign` and call [`case_breeding_design_audit`](@ref) on `:aquaadapt_charr` or `:futuremoss_peatlands` to evaluate `SelectionProgramme` ($G \times E$ + Bulmer erosion) and Ryman–Laikre `optimal_broodstock_split`.
-- **Sensitivity vs. Value-of-Information priority inversions (`EcologicalSensitivity.jl`, MIT):** load `using EcologicalSensitivity` and call [`case_sensitivity_vs_voi_audit`](@ref) on `:futuremoss_peatlands` or `:aquaadapt_charr` to run `compare_sensitivity_vs_voi` and second-order `mc2d_sensitivity`.
 - **Exact rational certification (`CategoricalEcology.jl`):** load `using CategoricalEcology` and call [`certify_case_study`](@ref) on any [`CaseStudyResult`](@ref) to export exact rational JSON certificates and verify compositional invariants (e.g., bottleneck $N_e$, bipartite modularity null, VCG truthfulness, Shapley core, Faith's PD submodularity, Blackwell monitoring garbling).
 - **Stand-scale ash dieback (`AshDieback.jl`, CeCILL v2.1):** load `using AshDieback` and call [`couple_ash_dieback_simulator`](@ref) with `ash_dieback_scenario()`.
 - **Coastal dune sediment transport (`Aeolis.jl`, GPLv3+):** load `using Aeolis` and call [`couple_aeolis_dune_simulator`](@ref) with `marram_dunes_scenario()`.
@@ -35,14 +40,15 @@ To keep core installation pure MIT and fast to load, ten optional specialist bri
 
 ## Auditing Observable Outcomes vs. Latent Resilience Side-Effects
 
-Resilience is latent, plural (*"of what, to what?"*), and vulnerable to **coerced resilience** when interventions are optimised solely on measurable short-term outcomes. Rather than putting unobservable resilience into a scalar utility function, [`audit_resilience_side_effects`](@ref) delegates to `DecisionAnalysis.jl v0.1.3`'s Lean-4.30-verified guardrail engine (`ChanceGuardrail`, `guardrail_audit`, `proxy_monitor_bound`), keeping the objective strictly in measurable outcome units (`PayoffTable`), enforcing probabilistic Safe Minimum Standards ([`ResilienceGuardrail`](@ref)), reporting exact mixed and pure **shadow costs of resilience** ([`shadow_cost_curve`](@ref)), and auditing monitoring proxies (`ProxyChannelSpec`) via Blackwell `deficiency`, `is_garbling`, and `evsi`.
+Resilience is latent, plural (*"of what, to what?"*), and vulnerable to **coerced resilience** when interventions are optimised solely on measurable short-term outcomes. Rather than putting unobservable resilience into a scalar utility function, [`audit_resilience_side_effects`](@ref) delegates to `DecisionAnalysis.jl v0.1.5`'s Lean-4.30-verified guardrail engine (`ChanceGuardrail`, `guardrail_audit`, `guardrailed_evpi`, `proxy_monitor_bound`), keeping the objective strictly in measurable outcome units (`PayoffTable`), enforcing probabilistic Safe Minimum Standards ([`ResilienceGuardrail`](@ref)), reporting exact mixed and pure **shadow costs of resilience** ([`shadow_cost_curve`](@ref)), and auditing monitoring proxies (`ProxyChannelSpec`) via Blackwell `deficiency`, `is_garbling`, and `evsi`.
 
-All **15 / 15** case studies populate `result.stages.resilience_audit::ResilienceSideEffectAudit` and `:audit_*` entries in `result.metrics`. See the [ARIA Policy Brief](policy_brief.md) for the full cross-ecosystem synthesis table and programme-design recommendations.
+All **16 / 16** case studies populate `result.stages.resilience_audit::ResilienceSideEffectAudit` and `:audit_*` entries in `result.metrics`. See the [ARIA Policy Brief](policy_brief.md) for the full cross-ecosystem synthesis table and programme-design recommendations.
 
 ## Reproducing Tutorials and Citation Audits
 
 ```sh
-julia +1.13 scripts/render_vignettes.jl          # execute all 15 Quarto tutorials (.md, .html, .pdf)
+julia +1.13 scripts/render_vignettes.jl          # execute all 16 Quarto tutorials (.md, .html, .pdf)
 julia +1.13 scripts/sync_vignettes.jl            # sync Markdown & figures into docs/src/tutorials/
 julia +1.13 --project=. scripts/check_citations.jl  # fail-closed BibTeX & provenance audit
+julia +1.13 --project=. scripts/verify_guardrail_certificates.jl  # live Lean 4.30 guardrail + VOI checks
 ```

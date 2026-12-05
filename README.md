@@ -4,7 +4,7 @@
 [![Docs](https://img.shields.io/badge/docs-stable-blue.svg)](https://ecorecipes.github.io/EcologicalCaseStudies.jl/stable/)
 [![Dev Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://ecorecipes.github.io/EcologicalCaseStudies.jl/dev/)
 
-**15 literature-backed, full-loop ecological case studies** spanning individual species, populations, communities, ecosystems, and socio-ecological governance across the [`ecorecipes`](https://ecorecipes.github.io/) Julia 1.13 suite, including systems aligned with ARIA's Accelerated Adaptation programme and a cross-programme `ResilienceSideEffectAudit` layer separating observable outcomes from latent resilience guardrails.
+**16 literature-backed, full-loop ecological case studies** spanning individual species, populations, communities, ecosystems, and socio-ecological governance across the [`ecorecipes`](https://ecorecipes.github.io/) Julia 1.13 suite (28 pure-MIT `ecorecipes` packages in core `[deps]`, including all 5 Wave 7 packages `ModelProvenance`, `EcologicalMetaAnalysis`, `EcologicalCausalInference`, `AssistedAdaptationDesign`, and `EcologicalSensitivity`), including systems aligned with ARIA's Accelerated Adaptation programme and a cross-programme `ResilienceSideEffectAudit` layer with live Lean 4.30 `"guardrail-certificate/1"`, `"voi-certificate/1"`, and `"robust-voi-certificate/1"` verification.
 
 Every case study enforces explicit parameter provenance (`:empirical`, `:meta_analysis`, `:proxy_taxon`, `:expert_elicitation`, `:knowledge_gap`), links every empirical claim to verified primary literature in [`vignettes/references.bib`](vignettes/references.bib), documents unresolved knowledge gaps explicitly in code and prose, and prices those gaps via sensitivity sweeps, credal intervals, and Value of Information (`evpi` / `evppi` / `evsi`).
 
@@ -25,6 +25,7 @@ Every case study enforces explicit parameter provenance (`:empirical`, `:meta_an
 13. **`13_aquaadapt_arctic_charr`** — Arctic charr (*Salvelinus alpinus*) thermal adaptation, surrogate broodstock donor selection & Ryman–Laikre lineage-return genetic dilution *(ARIA AquaAdapt)*.
 14. **`14_adaptation_portfolio_governance`** — Governing an accelerated adaptation portfolio under plural value frames, verification triage & adaptive trial design *(ARIA TA3 MERGE / TA4 / TA5)*.
 15. **`15_resilience_side_effects`** — Observable outcomes vs. latent resilience side-effects in accelerated adaptation: coerced resilience, Freidlin–Wentzell barriers, transient reactivity, Ryman–Laikre dilution, Blackwell proxy deficiency, chance-constrained Safe Minimum Standards & shadow-cost curves *(ARIA Cross-Programme Synthesis)*.
+16. **`16_causal_meta_voi_synthesis`** — UK multi-ecosystem restoration & accelerated-adaptation synthesis uniting `ModelProvenance` (8-class `EvidenceLedger`), `EcologicalMetaAnalysis` (REML+HKSJ, site prediction intervals, multilevel CR2, `ProxyTransferModel`, Vevea–Hedges, Ioannidis PPV), `EcologicalCausalInference` (longitudinal IPW & DR ICE g-formula, Pearl ADMG/ID, exact-rational Balke–Pearl & Tian–Pearl bounds, MBACI/Callaway–Sant'Anna/Synthetic Control, OVB & E-value, causal trial VOI), `AssistedAdaptationDesign` (Bulmer + $G\times E$ + Kempthorne–Nordskog index, Lynch $F_1$/$F_2$, Ryman–Laikre split refuge, REML animal model + `PhenotypingStudy` ENBS), `EcologicalSensitivity` (QMC Sobol, Morris, PRCC, Shapley, sensitivity-vs-VOI inversions), `SocioEcologicalGames` (Holmström–Milgrom Goodhart audit), `AdaptiveManagement` (`GuardrailedCMDP`), and `DecisionAnalysis` (conjunctive VOI, guardrailed EVPI, plural value-frame VOI & Lean 4.30 guardrail/VOI/robust-VOI certificates) *(Flagship Wave 7 Synthesis)*.
 
 ## Installation & Quick Start
 
@@ -45,14 +46,16 @@ res.recommended_action
 res.voi_summary
 ```
 
-## Optional Weak-Dependency Extensions
+## Wave 7 Core Audits & Optional Weak-Dependency Extensions
 
-Core `EcologicalCaseStudies.jl` is pure MIT (with provenance types re-exported from `ModelProvenance.jl`). Ten optional extensions activate automatically when loaded:
-- `EcologicalMetaAnalysis` (MIT) → `case_meta_transfer_audit(case_id)` (site-level prediction intervals, proxy transfer & Ioannidis PPV)
-- `EcologicalCausalInference` (MIT) → `case_causal_trial_audit(case_id)` (CI / BACI / Synthetic Control / RCT VOI & Blackwell deficiency)
-- `AssistedAdaptationDesign` (MIT) → `case_breeding_design_audit(case_id)` ($G \times E$ + Bulmer `SelectionProgramme` & Ryman–Laikre `optimal_broodstock_split`)
-- `EcologicalSensitivity` (MIT) → `case_sensitivity_vs_voi_audit(case_id)` (`compare_sensitivity_vs_voi` & `mc2d_sensitivity` priority-inversion audits)
-- `CategoricalEcology` → `certify_case_study(result)` (exact rational Lean-auditable certificates)
+Core `EcologicalCaseStudies.jl` is pure MIT and Catlab-free, bundling all 5 pure-MIT Wave 7 packages (`ModelProvenance`, `EcologicalMetaAnalysis`, `EcologicalCausalInference`, `AssistedAdaptationDesign`, `EcologicalSensitivity`) directly in `[deps]` alongside four cross-case audit helpers exported from core:
+- `case_meta_transfer_audit(case_id)` — site-level prediction intervals, proxy transfer & Ioannidis PPV (`EcologicalMetaAnalysis`)
+- `case_causal_trial_audit(case_id)` — CI / BACI / Synthetic Control / RCT VOI & Blackwell deficiency (`EcologicalCausalInference`)
+- `case_breeding_design_audit(case_id)` — $G \times E$ + Bulmer `SelectionProgramme` & Ryman–Laikre `optimal_broodstock_split` (`AssistedAdaptationDesign`)
+- `case_sensitivity_vs_voi_audit(case_id)` — `compare_sensitivity_vs_voi` & `mc2d_sensitivity` priority-inversion audits (`EcologicalSensitivity`)
+
+Six optional specialist extensions activate automatically when loaded:
+- `CategoricalEcology` → `certify_case_study(result)` (exact rational Lean-auditable categorical certificates)
 - `AshDieback` (CeCILL v2.1) → `couple_ash_dieback_simulator(scenario)`
 - `Aeolis` (GPLv3+) → `couple_aeolis_dune_simulator(scenario)`
 - `PowderyMildew` (MIT) → `couple_powdery_mildew_simulator(scenario)`

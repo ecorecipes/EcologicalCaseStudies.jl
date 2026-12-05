@@ -1,7 +1,7 @@
 # EcologicalCaseStudies.jl — Agent & Contributor Instructions
 
 ## Mission & Scientific Integrity Standard
-`EcologicalCaseStudies.jl` provides 15 end-to-end, literature-backed ecological case studies
+`EcologicalCaseStudies.jl` provides 16 end-to-end, literature-backed ecological case studies
 spanning individual species, populations, communities, ecosystems, and socio-ecological
 governance across the `ecorecipes` Julia 1.13 suite, including systems aligned with ARIA's
 Accelerated Adaptation programme.

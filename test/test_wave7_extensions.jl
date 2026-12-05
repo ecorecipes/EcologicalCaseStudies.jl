@@ -1,26 +1,18 @@
 using Test
 using EcologicalCaseStudies
-using AssistedAdaptationDesign
-using EcologicalCausalInference
-using EcologicalMetaAnalysis
-using EcologicalSensitivity
 
-@testset "Wave 7 Pure-MIT Weak-Dependency Extensions" begin
-    for ext_name in (
-            :EcologicalCaseStudiesMetaAnalysisExt,
-            :EcologicalCaseStudiesCausalInferenceExt,
-            :EcologicalCaseStudiesAssistedAdaptationExt,
-            :EcologicalCaseStudiesSensitivityExt,
-        )
-        @test Base.get_extension(EcologicalCaseStudies, ext_name) !== nothing
-    end
+const _EMA = EcologicalCaseStudies.EcologicalMetaAnalysis
+const _ECI = EcologicalCaseStudies.EcologicalCausalInference
+const _AAD = EcologicalCaseStudies.AssistedAdaptationDesign
+const _ESENS = EcologicalCaseStudies.EcologicalSensitivity
 
-    @testset "EcologicalMetaAnalysisExt" begin
+@testset "Wave 7 Pure-MIT Core Audit Functions" begin
+    @testset "case_meta_transfer_audit" begin
         m11 = case_meta_transfer_audit(:futuremoss_peatlands)
         @test m11.case_id === :futuremoss_peatlands
-        @test m11.meta_analysis isa EcologicalMetaAnalysis.MetaAnalysisResult
-        @test m11.prediction_interval isa EcologicalMetaAnalysis.PredictionInterval
-        @test m11.proxy_transfer isa EcologicalMetaAnalysis.ProxyTransferModel
+        @test m11.meta_analysis isa _EMA.MetaAnalysisResult
+        @test m11.prediction_interval isa _EMA.PredictionInterval
+        @test m11.proxy_transfer isa _EMA.ProxyTransferModel
         @test m11.transferred_parameter isa LiteratureParameter
         @test m11.prediction_interval_width > m11.ci_width
         @test m11.transfer_envelope_width > m11.prediction_interval_width
@@ -33,15 +25,15 @@ using EcologicalSensitivity
         @test 0.0 < m14.winners_curse.shrinkage_ratio < 1.0
         @test 0.0 < m14.replication_power.power <= 1.0
 
-        m01 = case_meta_transfer_audit(:wildfire_watershed)
-        @test m01.transferred_parameter isa LiteratureParameter
-        @test m01.prediction_interval_width >= m01.ci_width
+        m16 = case_meta_transfer_audit(:causal_meta_voi_synthesis)
+        @test m16.transferred_parameter isa LiteratureParameter
+        @test m16.prediction_interval_width >= m16.ci_width
     end
 
-    @testset "EcologicalCausalInferenceExt" begin
+    @testset "case_causal_trial_audit" begin
         ca14 = case_causal_trial_audit(:portfolio_governance)
         @test ca14.case_id === :portfolio_governance
-        @test ca14.voi_table isa EcologicalCausalInference.CausalDesignVOITable
+        @test ca14.voi_table isa _ECI.CausalDesignVOITable
         @test length(ca14.voi_table) == 4
         @test ca14.evpi > 0.0
         @test ca14.by_design[:rct].blackwell_deficiency == 0.0
@@ -51,12 +43,12 @@ using EcologicalSensitivity
         @test ca14.best_enbs > 0.0
     end
 
-    @testset "AssistedAdaptationDesignExt" begin
+    @testset "case_breeding_design_audit" begin
         b13 = case_breeding_design_audit(:aquaadapt_charr)
         @test b13.case_id === :aquaadapt_charr
-        @test b13.programme isa AssistedAdaptationDesign.SelectionProgramme
-        @test b13.trajectory isa AssistedAdaptationDesign.SelectionTrajectory
-        @test b13.broodstock_split isa AssistedAdaptationDesign.BroodstockSplitResult
+        @test b13.programme isa _AAD.SelectionProgramme
+        @test b13.trajectory isa _AAD.SelectionTrajectory
+        @test b13.broodstock_split isa _AAD.BroodstockSplitResult
         @test b13.cumulative_captive_gain > b13.cumulative_wild_gain > 0.0
         @test 0.0 < b13.gxe_retention_ratio < 1.0
         @test b13.bulmer_erosion_fraction > 0.0
@@ -71,12 +63,12 @@ using EcologicalSensitivity
         @test b11.broodstock_split.feasible
     end
 
-    @testset "EcologicalSensitivityExt" begin
+    @testset "case_sensitivity_vs_voi_audit" begin
         r11 = run_futuremoss_peatlands(; seed = 2026)
         s11 = case_sensitivity_vs_voi_audit(r11)
         @test s11.case_id === :futuremoss_peatlands
-        @test s11.comparison isa EcologicalSensitivity.SensitivityVOIComparison
-        @test s11.mc2d_sensitivity isa EcologicalSensitivity.MC2DSensitivityResult
+        @test s11.comparison isa _ESENS.SensitivityVOIComparison
+        @test s11.mc2d_sensitivity isa _ESENS.MC2DSensitivityResult
         @test s11.evpi > 0.0
         @test s11.has_priority_inversion
         @test s11.n_inversions >= 1
@@ -85,8 +77,14 @@ using EcologicalSensitivity
         r13 = run_aquaadapt_charr(; seed = 2026, n_pva_reps = 40, n_rescue_reps = 40)
         s13 = case_sensitivity_vs_voi_audit(r13)
         @test s13.case_id === :aquaadapt_charr
-        @test s13.comparison isa EcologicalSensitivity.SensitivityVOIComparison
+        @test s13.comparison isa _ESENS.SensitivityVOIComparison
         @test s13.evpi > 0.0
         @test isapprox(s13.v_variance_share + s13.u_variance_share, 1.0; atol = 1.0e-10)
+
+        r16 = run_causal_meta_voi_synthesis(; seed = 2026)
+        s16 = case_sensitivity_vs_voi_audit(r16)
+        @test s16.case_id === :causal_meta_voi_synthesis
+        @test s16.has_priority_inversion
+        @test s16.n_inversions >= 1
     end
 end
