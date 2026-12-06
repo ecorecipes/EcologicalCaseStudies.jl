@@ -1711,6 +1711,96 @@ function run_causal_meta_voi_synthesis(; seed::Integer = 2026, kwargs...)::CaseS
         :value_frame_n_always_pos_enbs => Float64(length(stage_gov.value_frame_voi.always_positive_enbs)),
     )
 
+    # Box 4 CommitmentLedger situating Case 16 in the 2x2 Observable/Latent x
+    # Uncontested/Contested taxonomy (coupled causal/epistemic synthesis bridging latent
+    # resilience guardrails and plural stakeholder value frames).
+    c16_commitments = ConceptualCommitment[
+        ConceptualCommitment(
+            :synthesis_plural_value_frames,
+            :accelerated_adaptation_value,
+            :substantive,
+            :assessment_purpose,
+            "Three-frame plural valuation (instrumental KPI, ecological resilience, precautionary stewardship) with inter-frame VOI auditing",
+            [
+                "Instrumental short-term KPI maximisation alone",
+                "Single-agency consensus weight vector without plural audit",
+            ],
+            "UK statutory bodies hold legitimately distinct priorities across short-term delivery, ecological resilience, and precautionary biosafety.";
+            citations = ["IPBES2022", "Pascual2023", "Mace2014", "NewmanPeresNeto2026"]
+        ),
+        ConceptualCommitment(
+            :cross_ecosystem_biological_scope,
+            :resilience,
+            :substantive,
+            :biological_dimension,
+            "Joint site-level prediction retention, Ryman-Laikre/F2 genetic integrity, and causal Goodhart non-coercion floors",
+            [
+                "Headline establishment survival / F1 vigour alone",
+                "Single-ecosystem carbon-only accounting",
+            ],
+            "Captures hidden F2 outbreeding depression, Ryman-Laikre dilution, and Goodhart effort diversion missed by short-term KPIs.";
+            citations = ["RymanLaikre1991", "Lynch1991", "HolmstromMilgrom1991", "Rist2014"]
+        ),
+        ConceptualCommitment(
+            :regional_site_transfer_scale,
+            :restoration_effectiveness,
+            :substantive,
+            :spatial_scale,
+            "Site-level predictive distribution (95% HTS prediction interval + ProxyTransferModel) across heterogeneous UK ecosystems",
+            [
+                "Random-effects grand-mean confidence interval alone",
+                "Single controlled glasshouse/hatchery pilot site",
+            ],
+            "Grand-mean CIs conceal substantial local site-failure risk when between-site heterogeneity I^2 exceeds 80%.";
+            citations = ["IntHout2016", "NakagawaSantos2012", "Evans2021"]
+        ),
+        ConceptualCommitment(
+            :restricted_index_and_sms_curvature,
+            :resilience,
+            :representational,
+            :utility_curvature,
+            "Kempthorne-Nordskog zero-erosion breeding restriction paired with 80% chance-constrained SMS guardrails and GuardrailedCMDP",
+            [
+                "Unrestricted Smith-Hazel economic selection index",
+                "Unconstrained Bellman MDP maximising short-term KPI",
+            ],
+            "Prevents correlated wild-survival erosion and coerced resilience without collapsing latent genetics into an arbitrary price.";
+            citations = ["KempthorneNordskog1959", "Bishop1978", "RockafellarUryasev2000", "Altman1999"]
+        ),
+        ConceptualCommitment(
+            :causal_and_meta_estimators,
+            :causal_identification,
+            :technical,
+            :scale_representation,
+            "REML+HKSJ with CR2 cluster variance, Bang-Robins doubly robust ICE g-formula, Balke-Pearl bounds, and QMC Sobol vs. EVPPI",
+            [
+                "Naive OLS conditioning on post-treatment time-varying confounders",
+                "Variance-only Sobol ranking ignoring EVPPI priority inversions",
+            ],
+            "Conditional on fixed target estimands and stakeholder frames, estimator unbiasedness and VOI precision are data-resolvable technical criteria.";
+            consequential = false,
+            citations = ["BangRobins2005", "HernanRobins2020", "BalkePearl1997", "StrongOakleyBrennan2014"]
+        ),
+    ]
+    c16_raw_ledger = CommitmentLedger(
+        "Case 16: UK Multi-Ecosystem Causal, Meta-Analytic & VOI Synthesis",
+        c16_commitments;
+        notes = "2x2 taxonomy locus: Coupled Latent-Epistemic + Plural Value-Frame governance bridging Case 15 (latent resilience) and Case 17 (essentially contested biodiversity)."
+    )
+    c16_ledger = annotate_consequential_commitments(
+        c16_raw_ledger,
+        Dict{Symbol, Bool}(
+            :synthesis_plural_value_frames => !stage_gov.value_frame_voi.all_frames_agree,
+            :cross_ecosystem_biological_scope => aud.coerced_resilience_detected,
+            :regional_site_transfer_scale => (stage_meta.prob_site_negative > 0.05),
+            :restricted_index_and_sms_curvature => (
+                aud.guardrail_breach_detected || stage_gov.guardrailed_cmdp_result.coerced_detected
+            ),
+            :causal_and_meta_estimators => false,
+        )
+    )
+    verify_commitments(c16_ledger; require_alternatives = true, require_citations = true)
+
     stages = (;
         scenario = scen,
         provenance = stage_provenance,
@@ -1720,6 +1810,7 @@ function run_causal_meta_voi_synthesis(; seed::Integer = 2026, kwargs...)::CaseS
         sensitivity = stage_sensitivity,
         governance = stage_gov,
         resilience_audit = aud,
+        commitment_ledger = c16_ledger,
         certificates = stage_gov.certificates,
     )
 

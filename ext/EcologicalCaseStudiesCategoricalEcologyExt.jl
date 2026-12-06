@@ -455,6 +455,79 @@ function _certify_governance_and_monitoring(result::CaseStudyResult)
     )
 end
 
+function _certify_contested_biodiversity(result::CaseStudyResult)
+    conceptions = Symbol[:richness_q0, :shannon_q1, :simpson_q2]
+    actions = Symbol[
+        :status_quo, :species_rich_mosaic, :even_heath_restoration,
+        :balanced_multi_facet_corridor,
+    ]
+    layers = Symbol[:representational, :representational, :representational]
+    # Canonical exact-rational conservation trolley fallback
+    scores = Rational{BigInt}[
+        6 // 1 13 // 1 7 // 1 11 // 1;
+        4 // 1 6 // 1 9 // 1 8 // 1;
+        3 // 1 4 // 1 10 // 1 7 // 1
+    ]
+
+    if hasproperty(result.stages, :conception_decision_audit)
+        cda = result.stages.conception_decision_audit
+        if hasproperty(cda, :conceptions_exact) && hasproperty(cda, :belief_exact)
+            cs = cda.conceptions_exact
+            p = cda.belief_exact.probabilities
+            conceptions = Symbol[Symbol(nm) for nm in cs.names]
+            actions = Symbol[Symbol(a) for a in cs.actions]
+            layers = Symbol[Symbol(l) for l in cs.layers]
+            n_c = length(conceptions)
+            n_a = length(actions)
+            scores = Matrix{Rational{BigInt}}(undef, n_c, n_a)
+            for k in 1:n_c
+                eu = cs.payoffs[k].Q * p
+                for a in 1:n_a
+                    scores[k, a] = Rational{BigInt}(eu[a])
+                end
+            end
+        end
+    end
+
+    P = CategoricalEcology.conception_presheaf(
+        conceptions, actions, scores;
+        layers = layers,
+        name = result.spec.id
+    )
+    slip = CategoricalEcology.check_conceptual_slippage(P)
+    slip_json = CategoricalEcology.export_conception_slippage_certificate(nothing, P)
+    cert = _parse_cert(slip_json)
+
+    cpa = if hasproperty(result.stages, :commitment_ledger)
+        CategoricalEcology.commitment_presheaf_audit(result.stages.commitment_ledger, P)
+    else
+        nothing
+    end
+
+    s_slip = CategoricalEcology.CONCEPTION_SLIPPAGE_CERTIFICATE_SCHEMA
+    cert_gs_matches = (cert["global_section"] === nothing) == isempty(slip.global_sections)
+    cert_slip_matches = cert["exact_max_slippage"] == cert["claimed_max_slippage"]
+    return (;
+        case_id = result.spec.id,
+        schemas = [s_slip],
+        certificates = Dict{String, Any}(s_slip => cert),
+        certificate_json = Dict{String, String}(s_slip => slip_json),
+        presheaf = P,
+        slippage_report = slip,
+        commitment_presheaf_audit = cpa,
+        compositional_checks = (;
+            has_global_section = !isempty(slip.global_sections),
+            slippage_detected = !slip.all_pass,
+            max_slippage = Float64(slip.max_slippage),
+            n_slipping_pairs = length(slip.slipping_pairs),
+            certificate_global_section_exact = cert_gs_matches,
+            certificate_max_slippage_exact = cert_slip_matches,
+            commitment_n_consequential = cpa === nothing ? 0 : cpa.n_consequential,
+        ),
+        all_verified = cert_gs_matches && cert_slip_matches,
+    )
+end
+
 """
     certify_case_study(result::CaseStudyResult; kwargs...) -> NamedTuple
 
@@ -471,6 +544,8 @@ Dedicated builders handle:
 - `:transboundary_fisheries`: `"shapley-core-certificate/1"` with Core membership.
 - `:futuremoss_peatlands`, `:marram_dunes`: `"faith-pd-submodularity-certificate/1"`
   (`PolymatroidFunctor`) and `"bottleneck-ne-bound/1"`.
+- `:contested_biodiversity_trolley`: `"conception-slippage/1"` (`ConceptionPresheaf`,
+  `check_conceptual_slippage`, and `commitment_presheaf_audit`).
 - `:portfolio_governance` and general fallback: `"blackwell-monitoring-certificate/1"` and
   `"pooling-bayesianity-certificate/1"`.
 """
@@ -489,6 +564,8 @@ function EcologicalCaseStudies.certify_case_study(result::CaseStudyResult; kwarg
         return _certify_transboundary_fisheries(result)
     elseif id in (:futuremoss_peatlands, :marram_dunes)
         return _certify_phylogenetic_restoration(result)
+    elseif id === :contested_biodiversity_trolley
+        return _certify_contested_biodiversity(result)
     else
         return _certify_governance_and_monitoring(result)
     end

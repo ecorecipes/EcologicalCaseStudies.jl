@@ -1023,6 +1023,94 @@ function run_resilience_side_effects(;
         :value_of_waiting_passive_ews => Float64(vow_ews.value)
     )
 
+    # Box 4 CommitmentLedger situating Case 15 in the 2x2 Observable/Latent x
+    # Uncontested/Contested taxonomy (latent dynamical resilience operationalised through
+    # plural Safe Minimum Standards rather than an arbitrary scalar utility rate).
+    c15_commitments = ConceptualCommitment[
+        ConceptualCommitment(
+            :resilience_plural_axes,
+            :resilience,
+            :substantive,
+            :biological_dimension,
+            "Plural latent dynamical axes: Freidlin-Wentzell basin barrier, non-normal transient reactivity, and Ryman-Laikre evolutionary-rescue velocity",
+            [
+                "Asymptotic local return rate (-Re lambda_1) alone",
+                "Observable standing biomass / 5-year yield KPI alone",
+            ],
+            "Resilience is latent and plural ('of what, to what?'); improving local return rate can coexist with positive reactivity and eroded basin depth.";
+            citations = ["Carpenter2001", "Donohue2016", "Arnoldi2016", "Rist2014", "NewmanPeresNeto2026"]
+        ),
+        ConceptualCommitment(
+            :sms_guardrail_formulation,
+            :resilience,
+            :representational,
+            :utility_curvature,
+            "Chance-constrained Safe Minimum Standards P(R_k >= tau_k) >= 1 - alpha keeping objective in measurable KPI units",
+            [
+                "Linear weighted scalar sum of observable yield and latent resilience",
+                "Unconstrained expected observable utility maximisation",
+            ],
+            "Avoids inventing an arbitrary exchange rate between measurable output and unobservable dynamical stability while surfacing exact shadow costs.";
+            citations = ["Bishop1978", "RockafellarUryasev2000", "HollingMeffe1996"]
+        ),
+        ConceptualCommitment(
+            :resilience_temporal_horizon,
+            :resilience,
+            :substantive,
+            :temporal_frame,
+            "25-year multi-shock escape and 12-generation evolutionary-rescue horizon",
+            [
+                "5-year calm-regime measurable KPI reporting window",
+                "Infinite-horizon steady-state asymptotics alone",
+            ],
+            "Coerced resilience appears superior in 5-year calm windows while collapsing under multi-decadal compound shocks.";
+            citations = ["Scheffer2001", "Scheffer2015", "BurgerLynch1995"]
+        ),
+        ConceptualCommitment(
+            :resilience_governance_purpose,
+            :resilience,
+            :substantive,
+            :assessment_purpose,
+            "Pre-deployment stage-gate screening to prevent coerced-resilience side-effects in accelerated adaptation",
+            [
+                "Maximising short-term measurable output without safety floors",
+                "Purely retrospective post-collapse monitoring",
+            ],
+            "Stage-gate screening couples active perturbation verification with transparent shadow-cost disclosure.";
+            citations = ["Rist2014", "Runge2011", "Canessa2015"]
+        ),
+        ConceptualCommitment(
+            :ews_and_stress_test_estimation,
+            :resilience,
+            :technical,
+            :membership_scope,
+            "Active mesocosm pulse-stress + genomic N_e assay benchmarked via Blackwell deficiency against passive EWS",
+            [
+                "Passive rolling variance and AR(1) early-warning signals alone",
+                "Short-term yield KPI monitoring alone",
+            ],
+            "Conditional on fixed resilience axes and SMS thresholds, proxy informativeness and detection accuracy are empirically testable technical properties.";
+            consequential = false,
+            citations = ["Burthe2016", "BoettigerHastings2012", "Dakos2012"]
+        ),
+    ]
+    c15_raw_ledger = CommitmentLedger(
+        "Case 15: Observable Outcomes vs. Latent Resilience Side-Effects",
+        c15_commitments;
+        notes = "2x2 taxonomy locus: Latent x Partially Contested ('of what, to what?' resilience) audited via Safe Minimum Standards."
+    )
+    c15_ledger = annotate_consequential_commitments(
+        c15_raw_ledger,
+        Dict{Symbol, Bool}(
+            :resilience_plural_axes => resilience_audit.coerced_resilience_detected,
+            :sms_guardrail_formulation => resilience_audit.guardrail_breach_detected,
+            :resilience_temporal_horizon => resilience_audit.baseline_erosion_detected,
+            :resilience_governance_purpose => resilience_audit.coerced_resilience_detected,
+            :ews_and_stress_test_estimation => false,
+        )
+    )
+    verify_commitments(c15_ledger; require_alternatives = true, require_citations = true)
+
     stages = (;
         scenario = sc,
         dynamics = dynamics_stage,
@@ -1030,6 +1118,7 @@ function run_resilience_side_effects(;
         guardrails = guardrails_stage,
         scenario_discovery = scenario_discovery_stage,
         resilience_audit = resilience_audit,
+        commitment_ledger = c15_ledger,
     )
 
     return CaseStudyResult(spec, rec_action, metrics, stages, voi_summary)

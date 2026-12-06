@@ -709,6 +709,82 @@ function export_case_robust_voi_certificate(
     return String(path)
 end
 
+function _exact_or_rationalize_payoff(
+        pt::DecisionAnalysis.PayoffTable, tol::Float64
+    )::DecisionAnalysis.PayoffTable{Rational{BigInt}}
+    actions = Symbol[Symbol(a) for a in DecisionAnalysis.action_labels(pt)]
+    states = Symbol[Symbol(s) for s in DecisionAnalysis.state_labels(pt)]
+    Q_rat = Matrix{Rational{BigInt}}(undef, size(pt.Q))
+    if eltype(pt.Q) <: Union{Integer, Rational}
+        for idx in eachindex(pt.Q)
+            Q_rat[idx] = Rational{BigInt}(pt.Q[idx])
+        end
+    else
+        for idx in eachindex(pt.Q)
+            Q_rat[idx] = _rationalize_big(pt.Q[idx], tol)
+        end
+    end
+    return DecisionAnalysis.PayoffTable(actions, states, Q_rat)
+end
+
+function _exact_or_rationalize_probs(
+        probs::AbstractVector{<:Real}, tol::Float64
+    )::Vector{Rational{BigInt}}
+    if eltype(probs) <: Union{Integer, Rational}
+        return Rational{BigInt}[Rational{BigInt}(p) for p in probs]
+    end
+    return _rationalize_prob_vector(probs, tol)
+end
+
+"""
+    export_case_conception_certificate(io_or_path, cs::DecisionAnalysis.ConceptionSet,
+                                       belief; mode=:auto, digits=4)
+
+Export a self-contained, independently checkable Lean 4.30 `"conception-robustness/1"` JSON
+certificate for a `DecisionAnalysis.ConceptionSet` under single-prior `belief`,
+certifying either convex-hull optimality of a unanimous action (`mode = :unanimous`) or
+exact pairwise separating contested-state witnesses bounding `post_info_consensus_prob < 1`
+and `residual_normative_conflict > 0` (`mode = :contested_post_info`).
+
+Preserves exact `Integer`/`Rational` entries verbatim and rationalises floating-point
+payoffs and prior probabilities (preserving exact `sum == 1//1`) to `Rational{BigInt}`
+before delegating to `DecisionAnalysis.export_conception_robustness_certificate`.
+"""
+function export_case_conception_certificate(
+        io::IO,
+        cs::DecisionAnalysis.ConceptionSet,
+        belief::Union{DecisionAnalysis.AbstractBelief, AbstractVector{<:Real}};
+        mode::Symbol = :auto,
+        digits::Integer = 4
+    )
+    digits >= 1 || throw(ArgumentError("digits must be >= 1, got $digits"))
+    tol = 10.0^(-Int(digits))
+    pts_rat = DecisionAnalysis.PayoffTable{Rational{BigInt}}[
+        _exact_or_rationalize_payoff(pt, tol) for pt in cs.payoffs
+    ]
+    cs_rat = DecisionAnalysis.ConceptionSet(
+        cs.names, pts_rat; layers = cs.layers, metadata = cs.metadata
+    )
+    raw_probs = belief isa AbstractVector ? belief : DecisionAnalysis.probabilities(belief)
+    p_rat = _exact_or_rationalize_probs(raw_probs, tol)
+    bel_rat = DecisionAnalysis.FiniteBelief(cs.states, p_rat)
+    return DecisionAnalysis.export_conception_robustness_certificate(
+        io, cs_rat, bel_rat; mode = mode
+    )
+end
+
+function export_case_conception_certificate(
+        path::AbstractString,
+        cs::DecisionAnalysis.ConceptionSet,
+        belief::Union{DecisionAnalysis.AbstractBelief, AbstractVector{<:Real}};
+        kwargs...
+    )
+    open(path, "w") do io
+        return export_case_conception_certificate(io, cs, belief; kwargs...)
+    end
+    return String(path)
+end
+
 const ShadowCostPoint = NamedTuple{
     (:min_prob, :feasible, :expected_observable, :shadow_cost_mixed, :shadow_cost_pure, :pure_action),
     Tuple{Float64, Bool, Float64, Float64, Float64, Union{Nothing, Symbol}},

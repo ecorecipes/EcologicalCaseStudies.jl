@@ -37,6 +37,7 @@ end
     charr_res = run_aquaadapt_charr(; seed = 2026, n_pva_reps = 40, n_rescue_reps = 40)
     gov_res = run_portfolio_governance(; seed = 2026)
     syn_res = run_causal_meta_voi_synthesis(; seed = 2026)
+    c17_res = run_contested_biodiversity_trolley(; seed = 2026)
 
     @testset "1. CategoricalEcologyExt: exact rational certificates & laws" begin
         # Zero ⋅ clash when both LinearAlgebra and CategoricalEcology are loaded
@@ -110,6 +111,58 @@ end
         c16 = certify_case_study(syn_res)
         @test c16.case_id === :causal_meta_voi_synthesis
         @test c16.all_verified
+
+        # Live Case 17 (ConceptionPresheaf + commitment_presheaf_audit + "conception-slippage/1")
+        c17 = certify_case_study(c17_res)
+        @test c17.case_id === :contested_biodiversity_trolley
+        @test c17.all_verified
+        @test CategoricalEcology.CONCEPTION_SLIPPAGE_CERTIFICATE_SCHEMA in c17.schemas
+        @test c17.presheaf isa CategoricalEcology.ConceptionPresheaf
+        @test !c17.compositional_checks.has_global_section
+        @test c17.compositional_checks.slippage_detected
+        @test c17.compositional_checks.max_slippage > 0.0
+        @test c17.compositional_checks.n_slipping_pairs >= 1
+        @test c17.compositional_checks.certificate_global_section_exact
+        @test c17.compositional_checks.certificate_max_slippage_exact
+        @test c17.commitment_presheaf_audit !== nothing
+        @test c17.compositional_checks.commitment_n_consequential >= 1
+
+        # Synthetic fallback dispatch for :contested_biodiversity_trolley
+        c17_fb = certify_case_study(_dummy_result(:contested_biodiversity_trolley))
+        @test c17_fb.all_verified
+        @test CategoricalEcology.CONCEPTION_SLIPPAGE_CERTIFICATE_SCHEMA in c17_fb.schemas
+        @test !c17_fb.compositional_checks.has_global_section
+
+        # Live Lean 4.30 "conception-slippage/1" verification + tamper rejection when binary exists
+        cat_bin = normpath(
+            joinpath(
+                @__DIR__, "..", "..", "..", "CategoricalEcology.jl",
+                "proofs", ".lake", "build", "bin", "check_certificate"
+            )
+        )
+        if isfile(cat_bin)
+            mktempdir() do tmp
+                slip_schema = CategoricalEcology.CONCEPTION_SLIPPAGE_CERTIFICATE_SCHEMA
+                p_valid = joinpath(tmp, "case17_slippage.json")
+                write(p_valid, c17.certificate_json[slip_schema])
+                out = read(`$cat_bin $p_valid`, String)
+                @test occursin("schema: conception-slippage/1", out)
+                @test occursin("accepted: yes", out)
+
+                # Tamper negative control: claim zero max slippage on a strictly slipping presheaf
+                tampered = replace(
+                    c17.certificate_json[slip_schema],
+                    r"\"claimed_max_slippage\"\s*:\s*\"[^\"]+\"" => "\"claimed_max_slippage\": \"0/1\"";
+                    count = 1
+                )
+                p_bad = joinpath(tmp, "case17_slippage_bad.json")
+                write(p_bad, tampered)
+                io_out = IOBuffer()
+                proc = run(pipeline(ignorestatus(`$cat_bin $p_bad`); stdout = io_out, stderr = devnull))
+                @test proc.exitcode == 1
+                @test occursin("accepted: no", String(take!(io_out)))
+            end
+        end
     end
 
     @testset "2. AshDiebackExt: live stand-scale epidemic coupling" begin

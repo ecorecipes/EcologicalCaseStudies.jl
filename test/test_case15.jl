@@ -84,6 +84,15 @@ using EcologicalCaseStudies
     @test res.metrics[:prim_top_box_density] > sd.trap_rate
     @test res.metrics[:prim_top_box_coverage] > 0.0
 
+    # Box 4 CommitmentLedger (Latent x Partially Contested locus of the 2x2 taxonomy)
+    @test hasproperty(res.stages, :commitment_ledger)
+    cl15 = res.stages.commitment_ledger
+    @test cl15 isa CommitmentLedger
+    c15_sum = verify_commitments(cl15; require_alternatives = true, require_citations = true)
+    @test c15_sum.n_commitments == 5
+    @test c15_sum.n_consequential >= 3
+    @test !isempty(render_commitments_markdown(cl15))
+
     # Determinism across repeated runs with identical seed
     res2 = run_resilience_side_effects(; seed = 2026)
     @test res2.recommended_action === res.recommended_action

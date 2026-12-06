@@ -1,14 +1,19 @@
 #!/usr/bin/env julia
 # ============================================================================
-# Verify exact rational Lean 4.30 certificates across all 16 case studies in
+# Verify exact rational Lean 4.30 certificates across all 17 case studies in
 # EcologicalCaseStudies.jl:
-#   1. All 16 / 16 "guardrail-certificate/1" witnesses + tamper negative control
+#   1. All 17 / 17 "guardrail-certificate/1" witnesses + tamper negative control
 #   2. Flagship Case 16 "voi-certificate/1" witness + tamper negative control
 #   3. Flagship Case 16 "robust-voi-certificate/1" witness + tamper negative control
+#   4. Flagship Case 17 "conception-robustness/1" witnesses (:contested_post_info
+#      and :unanimous) + tamper negative control
+#   5. Optional Flagship Case 17 "conception-slippage/1" witness + tamper negative
+#      control when CategoricalEcology is available in the active environment
 #
 # Usage:
 #   julia +1.13 --project=. scripts/verify_guardrail_certificates.jl \
-#       [--proofs-dir ../DecisionAnalysis.jl/proofs] [--out-dir path]
+#       [--proofs-dir ../DecisionAnalysis.jl/proofs] \
+#       [--cat-proofs-dir ../CategoricalEcology.jl/proofs] [--out-dir path]
 # ============================================================================
 
 using EcologicalCaseStudies
@@ -30,6 +35,7 @@ const CASE_RUNNERS = Pair{Symbol, Function}[
     :portfolio_governance => run_portfolio_governance,
     :resilience_side_effects => run_resilience_side_effects,
     :causal_meta_voi_synthesis => run_causal_meta_voi_synthesis,
+    :contested_biodiversity_trolley => run_contested_biodiversity_trolley,
 ]
 
 function _parse_cli(args::Vector{String})
@@ -38,7 +44,12 @@ function _parse_cli(args::Vector{String})
         ENV, "DECISIONANALYSIS_PROOFS_DIR",
         abspath(joinpath(repo_root, "..", "DecisionAnalysis.jl", "proofs"))
     )
+    default_cat_proofs = get(
+        ENV, "CATEGORICALECOLOGY_PROOFS_DIR",
+        abspath(joinpath(repo_root, "..", "CategoricalEcology.jl", "proofs"))
+    )
     proofs_dir = default_proofs
+    cat_proofs_dir = default_cat_proofs
     out_dir = nothing
     seed = 2026
     i = 1
@@ -46,6 +57,9 @@ function _parse_cli(args::Vector{String})
         arg = args[i]
         if arg == "--proofs-dir" && i < length(args)
             proofs_dir = abspath(args[i + 1])
+            i += 2
+        elseif arg == "--cat-proofs-dir" && i < length(args)
+            cat_proofs_dir = abspath(args[i + 1])
             i += 2
         elseif arg == "--out-dir" && i < length(args)
             out_dir = abspath(args[i + 1])
@@ -57,7 +71,7 @@ function _parse_cli(args::Vector{String})
             error("Unknown argument: $arg")
         end
     end
-    return (; proofs_dir, out_dir, seed)
+    return (; proofs_dir, cat_proofs_dir, out_dir, seed)
 end
 
 function _run_lean_checker(proofs_dir::String, cert_path::String)
@@ -95,7 +109,7 @@ function _check_tamper_rejected(
     return rejected
 end
 
-function _verify_all(proofs_dir::String, work_dir::String, seed::Int)
+function _verify_all(proofs_dir::String, cat_proofs_dir::String, work_dir::String, seed::Int)
     isdir(proofs_dir) || error(
         "Lean proofs directory not found: $proofs_dir. " *
             "Pass --proofs-dir <path/to/DecisionAnalysis.jl/proofs>."
@@ -110,7 +124,7 @@ function _verify_all(proofs_dir::String, work_dir::String, seed::Int)
     println("-"^104)
     println(
         rpad("#", 4),
-        rpad("Case ID", 28),
+        rpad("Case ID", 32),
         rpad("Divergence", 21),
         rpad("Shadow (M/P)", 19),
         rpad("Lean 4.30", 11),
@@ -120,9 +134,11 @@ function _verify_all(proofs_dir::String, work_dir::String, seed::Int)
 
     last_cert_path = ""
     case16_res = nothing
+    case17_res = nothing
     for (idx, (cid, runner)) in enumerate(CASE_RUNNERS)
         res = runner(; seed = seed)
         cid === :causal_meta_voi_synthesis && (case16_res = res)
+        cid === :contested_biodiversity_trolley && (case17_res = res)
         aud = res.stages.resilience_audit
         fname = lpad(idx, 2, '0') * "_" * string(cid) * "_guardrail.json"
         cert_path = joinpath(work_dir, fname)
@@ -144,7 +160,7 @@ function _verify_all(proofs_dir::String, work_dir::String, seed::Int)
         )
         println(
             rpad(lpad(idx, 2, '0'), 4),
-            rpad(string(cid), 28),
+            rpad(string(cid), 32),
             rpad(string(aud.divergence_class), 21),
             rpad(sc_str, 19),
             rpad(accepted ? "PASS" : "FAIL", 11),
@@ -222,19 +238,110 @@ function _verify_all(proofs_dir::String, work_dir::String, seed::Int)
         rvoi_tamper_rejected ? "REJECTED (PASS)" : "ACCEPTED (FAIL)"
     )
 
+    # Case 17 live "conception-robustness/1" verification (both :contested_post_info and :unanimous)
+    case17_res === nothing &&
+        error("Case 17 result missing for conception-robustness certificate verification.")
+    c17 = case17_res.stages.certificates
+
+    cr_cont_path = joinpath(work_dir, "17_contested_biodiversity_trolley_conception_contested.json")
+    export_case_conception_certificate(
+        cr_cont_path, c17.conception_set_exact, c17.conception_belief_exact;
+        mode = :contested_post_info
+    )
+    cr_cont_chk = _run_lean_checker(proofs_dir, cr_cont_path)
+    cr_cont_ok = cr_cont_chk.exitcode == 0 &&
+        occursin("accepted: yes", cr_cont_chk.stdout) &&
+        occursin("Certificate.RawConceptionRobustness.accepts_sound: applies", cr_cont_chk.stdout)
+    cr_cont_tamper_rejected = _check_tamper_rejected(
+        proofs_dir, cr_cont_path, work_dir, "tampered_conception_contested.json",
+        r"\"consensus_upper_bound\"\s*:\s*\"[^\"]+\"", "\"consensus_upper_bound\": \"1/1\""
+    )
+    if !cr_cont_ok
+        println("  [ERROR] Conception-robustness (contested) checker stdout:\n", cr_cont_chk.stdout)
+        isempty(cr_cont_chk.stderr) ||
+            println("  [ERROR] Conception-robustness checker stderr:\n", cr_cont_chk.stderr)
+    end
+
+    cr_unan_path = joinpath(work_dir, "17_contested_biodiversity_trolley_conception_unanimous.json")
+    export_case_conception_certificate(
+        cr_unan_path, c17.conception_set_unanimous_exact, c17.conception_belief_exact;
+        mode = :unanimous
+    )
+    cr_unan_chk = _run_lean_checker(proofs_dir, cr_unan_path)
+    cr_unan_ok = cr_unan_chk.exitcode == 0 &&
+        occursin("accepted: yes", cr_unan_chk.stdout) &&
+        occursin("Certificate.RawConceptionRobustness.accepts_sound: applies", cr_unan_chk.stdout)
+    cr_unan_tamper_rejected = _check_tamper_rejected(
+        proofs_dir, cr_unan_path, work_dir, "tampered_conception_unanimous.json",
+        r"\"unanimous_action\"\s*:\s*\d+", "\"unanimous_action\": 0"
+    )
+    if !cr_unan_ok
+        println("  [ERROR] Conception-robustness (unanimous) checker stdout:\n", cr_unan_chk.stdout)
+        isempty(cr_unan_chk.stderr) ||
+            println("  [ERROR] Conception-robustness checker stderr:\n", cr_unan_chk.stderr)
+    end
+
+    println(
+        "Conception-robustness (Case 17, contested_post_info): ", cr_cont_ok ? "PASS" : "FAIL",
+        " (Certificate.RawConceptionRobustness.accepts_sound); tamper control: ",
+        cr_cont_tamper_rejected ? "REJECTED (PASS)" : "ACCEPTED (FAIL)"
+    )
+    println(
+        "Conception-robustness (Case 17, unanimous): ", cr_unan_ok ? "PASS" : "FAIL",
+        " (Certificate.RawConceptionRobustness.accepts_sound); tamper control: ",
+        cr_unan_tamper_rejected ? "REJECTED (PASS)" : "ACCEPTED (FAIL)"
+    )
+
+    # Optional Case 17 "conception-slippage/1" verification when CategoricalEcology is loaded
+    slip_ok = true
+    slip_tamper_rejected = true
+    cat_ext = Base.get_extension(EcologicalCaseStudies, :EcologicalCaseStudiesCategoricalEcologyExt)
+    if cat_ext === nothing && Base.find_package("CategoricalEcology") !== nothing
+        @eval Main using CategoricalEcology
+        cat_ext = Base.get_extension(
+            EcologicalCaseStudies, :EcologicalCaseStudiesCategoricalEcologyExt
+        )
+    end
+    if cat_ext !== nothing && isdir(cat_proofs_dir)
+        cert17 = Base.invokelatest(certify_case_study, case17_res)
+        slip_schema = first(cert17.schemas)
+        slip_path = joinpath(work_dir, "17_contested_biodiversity_trolley_slippage.json")
+        write(slip_path, cert17.certificate_json[slip_schema])
+        slip_chk = _run_lean_checker(cat_proofs_dir, slip_path)
+        slip_ok = slip_chk.exitcode == 0 && occursin("accepted: yes", slip_chk.stdout)
+        slip_tamper_rejected = _check_tamper_rejected(
+            cat_proofs_dir, slip_path, work_dir, "tampered_conception_slippage.json",
+            r"\"claimed_max_slippage\"\s*:\s*\"[^\"]+\"", "\"claimed_max_slippage\": \"0/1\""
+        )
+        if !slip_ok
+            println("  [ERROR] Conception-slippage checker stdout:\n", slip_chk.stdout)
+            isempty(slip_chk.stderr) ||
+                println("  [ERROR] Conception-slippage checker stderr:\n", slip_chk.stderr)
+        end
+        println(
+            "Conception-slippage (Case 17, CategoricalEcology Lean 4.30): ",
+            slip_ok ? "PASS" : "FAIL",
+            "; tamper control: ",
+            slip_tamper_rejected ? "REJECTED (PASS)" : "ACCEPTED (FAIL)"
+        )
+    end
+
     return n_pass == n_total && tamper_grd_rejected &&
         voi_ok && voi_tamper_rejected &&
-        rvoi_ok && rvoi_tamper_rejected
+        rvoi_ok && rvoi_tamper_rejected &&
+        cr_cont_ok && cr_cont_tamper_rejected &&
+        cr_unan_ok && cr_unan_tamper_rejected &&
+        slip_ok && slip_tamper_rejected
 end
 
 function main()
     opts = _parse_cli(ARGS)
     ok = if opts.out_dir === nothing
         mktempdir() do tmp
-            _verify_all(opts.proofs_dir, tmp, opts.seed)
+            _verify_all(opts.proofs_dir, opts.cat_proofs_dir, tmp, opts.seed)
         end
     else
-        _verify_all(opts.proofs_dir, opts.out_dir, opts.seed)
+        _verify_all(opts.proofs_dir, opts.cat_proofs_dir, opts.out_dir, opts.seed)
     end
     ok || exit(1)
     return nothing

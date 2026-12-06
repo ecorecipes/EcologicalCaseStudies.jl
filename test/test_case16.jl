@@ -149,6 +149,15 @@ using ModelProvenance: ModelProvenance
     @test !g.value_frame_voi.all_frames_agree
     @test g.provenance_voi_audit isa ModelProvenance.ProvenanceVOIAudit
 
+    # Box 4 CommitmentLedger (Coupled Latent-Epistemic + Plural Value-Frame locus of the 2x2 taxonomy)
+    @test hasproperty(res.stages, :commitment_ledger)
+    cl16 = res.stages.commitment_ledger
+    @test cl16 isa CommitmentLedger
+    c16_sum = verify_commitments(cl16; require_alternatives = true, require_citations = true)
+    @test c16_sum.n_commitments == 5
+    @test c16_sum.n_consequential >= 3
+    @test !isempty(render_commitments_markdown(cl16))
+
     # Exact-rational export of ALL THREE Lean 4.30 schemas
     certs = res.stages.certificates
     mktempdir() do tmp

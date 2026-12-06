@@ -30,9 +30,11 @@ using LandscapeConnectivity: LandscapeConnectivity
 using LandscapeDisturbance: LandscapeDisturbance
 using MatrixProjectionModels: MatrixProjectionModels
 using ModelProvenance: ModelProvenance, VALID_EVIDENCE_GRADES, VALID_GAP_CLASSES,
-    VALID_UNCERTAINTY_AXES, LiteratureParameter, KnowledgeGap, EvidenceLedger,
-    verify_provenance, parameter_value, parameter_interval, knowledge_gaps_for,
-    evidence_table, knowledge_gap_table
+    VALID_UNCERTAINTY_AXES, VALID_COMMITMENT_LAYERS, VALID_CONTESTATION_DIMENSIONS,
+    LiteratureParameter, KnowledgeGap, EvidenceLedger, ConceptualCommitment,
+    CommitmentLedger, verify_provenance, verify_commitments, parameter_value,
+    parameter_interval, knowledge_gaps_for, evidence_table, knowledge_gap_table,
+    commitments_table, render_commitments_markdown, annotate_consequential_commitments
 using PopulationViability: PopulationViability
 using ResilienceCore: ResilienceCore
 using SocioEcologicalGames: SocioEcologicalGames
@@ -57,6 +59,7 @@ include("cases/case13_aquaadapt_charr.jl")
 include("cases/case14_portfolio_governance.jl")
 include("cases/case15_resilience_side_effects.jl")
 include("cases/case16_causal_meta_voi_synthesis.jl")
+include("cases/case17_contested_biodiversity_trolley.jl")
 include("wave7_audits.jl")
 
 # Optional extension hook stubs (implemented in ext/ when optional packages are loaded)
@@ -114,13 +117,18 @@ minimum-kinship captive pairing into conservation-genetics case studies.
 function couple_qtlsim_genetics end
 
 export VALID_EVIDENCE_GRADES, VALID_GAP_CLASSES, VALID_UNCERTAINTY_AXES,
-    LiteratureParameter, KnowledgeGap, EvidenceLedger, CaseStudySpec,
+    VALID_COMMITMENT_LAYERS, VALID_CONTESTATION_DIMENSIONS,
+    LiteratureParameter, KnowledgeGap, EvidenceLedger, ConceptualCommitment,
+    CommitmentLedger, CaseStudySpec,
     CaseStudyResult, list_case_studies, case_study_spec, parameter_value,
     parameter_interval, knowledge_gaps_for, evidence_table, knowledge_gap_table,
-    verify_provenance, ResilienceGuardrail, ProxyChannelSpec, ProxyChannelReport,
+    verify_provenance, verify_commitments, commitments_table, render_commitments_markdown,
+    annotate_consequential_commitments,
+    ResilienceGuardrail, ProxyChannelSpec, ProxyChannelReport,
     ResilienceSideEffectAudit, audit_resilience_side_effects, shadow_cost_curve,
     resilience_audit_table, export_resilience_guardrail_certificate,
     export_case_voi_certificate, export_case_robust_voi_certificate,
+    export_case_conception_certificate,
     certify_case_study,
     couple_ash_dieback_simulator, couple_aeolis_dune_simulator,
     couple_powdery_mildew_simulator, couple_chytrid_simulator, couple_qtlsim_genetics,
@@ -161,6 +169,9 @@ export VALID_EVIDENCE_GRADES, VALID_GAP_CLASSES, VALID_UNCERTAINTY_AXES,
     run_resilience_side_effects,
     # Case 16
     causal_meta_voi_synthesis_spec, causal_meta_voi_synthesis_scenario,
-    run_causal_meta_voi_synthesis
+    run_causal_meta_voi_synthesis,
+    # Case 17
+    contested_biodiversity_trolley_spec, contested_biodiversity_trolley_scenario,
+    run_contested_biodiversity_trolley
 
 end # module EcologicalCaseStudies

@@ -10,17 +10,23 @@ using ModelProvenance: ModelProvenance
         @test EcologicalCaseStudies.VALID_EVIDENCE_GRADES === ModelProvenance.VALID_EVIDENCE_GRADES
         @test EcologicalCaseStudies.VALID_GAP_CLASSES === ModelProvenance.VALID_GAP_CLASSES
         @test EcologicalCaseStudies.VALID_UNCERTAINTY_AXES === ModelProvenance.VALID_UNCERTAINTY_AXES
+        @test EcologicalCaseStudies.VALID_COMMITMENT_LAYERS === ModelProvenance.VALID_COMMITMENT_LAYERS
+        @test EcologicalCaseStudies.VALID_CONTESTATION_DIMENSIONS ===
+            ModelProvenance.VALID_CONTESTATION_DIMENSIONS
         @test EcologicalCaseStudies.LiteratureParameter === ModelProvenance.LiteratureParameter
         @test EcologicalCaseStudies.KnowledgeGap === ModelProvenance.KnowledgeGap
         @test EcologicalCaseStudies.EvidenceLedger === ModelProvenance.EvidenceLedger
+        @test EcologicalCaseStudies.ConceptualCommitment === ModelProvenance.ConceptualCommitment
+        @test EcologicalCaseStudies.CommitmentLedger === ModelProvenance.CommitmentLedger
         @test EcologicalCaseStudies.verify_provenance === ModelProvenance.verify_provenance
+        @test EcologicalCaseStudies.verify_commitments === ModelProvenance.verify_commitments
 
         ids = list_case_studies()
-        @test length(ids) == 16
-        @test length(unique(ids)) == 16
+        @test length(ids) == 17
+        @test length(unique(ids)) == 17
         slugs = [case_study_spec(id).slug for id in ids]
         @test issorted(slugs)
-        @test length(unique(slugs)) == 16
+        @test length(unique(slugs)) == 17
 
         for id in ids
             spec = case_study_spec(id)
@@ -64,5 +70,6 @@ using ModelProvenance: ModelProvenance
     include("test_cases_13_14.jl")
     include("test_case15.jl")
     include("test_case16.jl")
+    include("test_case17.jl")
     include("test_wave7_extensions.jl")
 end

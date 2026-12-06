@@ -6,9 +6,13 @@
 VALID_EVIDENCE_GRADES
 VALID_GAP_CLASSES
 VALID_UNCERTAINTY_AXES
+VALID_COMMITMENT_LAYERS
+VALID_CONTESTATION_DIMENSIONS
 LiteratureParameter
 KnowledgeGap
 EvidenceLedger
+ConceptualCommitment
+CommitmentLedger
 CaseStudySpec
 CaseStudyResult
 list_case_studies
@@ -19,10 +23,21 @@ knowledge_gaps_for
 evidence_table
 knowledge_gap_table
 verify_provenance
+verify_commitments
+commitments_table
+render_commitments_markdown
+annotate_consequential_commitments
 ModelProvenance.VALID_PRIORITIES
 ModelProvenance.ProvenanceValidationError
+ModelProvenance.CitationAuditError
+ModelProvenance.parse_bibtex_keys
+ModelProvenance.audit_citations
+ModelProvenance.validate_doi_syntax
 ModelProvenance.parameters_table
 ModelProvenance.gaps_table
+ModelProvenance.layer_counts
+ModelProvenance.dimension_counts
+ModelProvenance.commitment_summary
 ```
 
 ## Latent-Resilience Side-Effect Audit & Exact Certificates
@@ -38,6 +53,7 @@ resilience_audit_table
 export_resilience_guardrail_certificate
 export_case_voi_certificate
 export_case_robust_voi_certificate
+export_case_conception_certificate
 ```
 
 ## Case Studies 01–07
@@ -66,7 +82,7 @@ octopus_blue_crab_scenario
 run_octopus_blue_crab
 ```
 
-## Case Studies 08–16
+## Case Studies 08–17
 
 ```@docs
 yellowstone_wolves_spec
@@ -96,6 +112,9 @@ run_resilience_side_effects
 causal_meta_voi_synthesis_spec
 causal_meta_voi_synthesis_scenario
 run_causal_meta_voi_synthesis
+contested_biodiversity_trolley_spec
+contested_biodiversity_trolley_scenario
+run_contested_biodiversity_trolley
 ```
 
 ## Wave 7 Pure-MIT Cross-Case Audits

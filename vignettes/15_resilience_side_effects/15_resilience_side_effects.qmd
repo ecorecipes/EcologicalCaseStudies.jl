@@ -344,7 +344,7 @@ png_figure(plot(p_trade, p_sc; layout = (1, 2), size = (980, 400), margin = 5Plo
 
 Because latent resilience is inferred through an uncertain model, Stage 4 draws `600` continuous parameter combinations in a `DecisionAnalysis.SampleBelief` over `(coerced_erosion, nonnormal_asymmetry, genetic_dilution, shock_sigma)` and applies `DecisionAnalysis.prim_boxes` to isolate the unmeasured parameter box where naive observable optimisation collapses below guardrailed adaptation. Across the Monte Carlo ensemble, coerced-resilience traps occur in **`69.3%`** of draws, and the top PRIM box captures **`37.0%`** of all trap draws at **`100.0%` purity** (`density = 1.000`).
 
-Finally, we run the exact same `ResilienceSideEffectAudit` layer live across **all 16 / 16 case studies** in `EcologicalCaseStudies.jl` — spanning terrestrial watersheds, marine fisheries, wildlife disease, pollinator networks, woodlands, peatlands, coastal dunes, freshwater refugia, statutory governance, Case Study `15`, and Flagship Wave 7 Synthesis Case Study `16` (`causal_meta_voi_synthesis`):
+Finally, we run the exact same `ResilienceSideEffectAudit` layer live across **all 17 / 17 case studies** in `EcologicalCaseStudies.jl` — spanning terrestrial watersheds, marine fisheries, wildlife disease, pollinator networks, woodlands, peatlands, coastal dunes, freshwater refugia, statutory governance, Case Study `15`, Flagship Wave 7 Synthesis Case Study `16` (`causal_meta_voi_synthesis`), and Flagship Wave 8 Contested Biodiversity Case Study `17` (`contested_biodiversity_trolley`):
 
 ```{julia}
 all_case_runs = [
@@ -364,6 +364,7 @@ all_case_runs = [
     ("14: Portfolio Governance", run_portfolio_governance(; seed = 2026)),
     ("15: Resilience Side-Effects", res),
     ("16: Causal-Meta-VOI Synth.", run_causal_meta_voi_synthesis(; seed = 2026)),
+    ("17: Contested Biodiversity", run_contested_biodiversity_trolley(; seed = 2026)),
 ]
 
 all_rows = [
@@ -394,13 +395,13 @@ md_table(
 )
 ```
 
-Across all **16 / 16** audited ecosystems, `2` are `:aligned` (`01`, `06`), `5` exhibit `:guardrail_shortfall` (`03`, `04`, `05`, `08`, `11`), and `9` exhibit `:active_erosion` (`02`, `07`, `09`, `10`, `12`, `13`, `14`, `15`, `16`), while passive single-indicator proxies suffer Blackwell deficiencies of `0.30–0.74` (`14 / 16` proven strict garblings). Crucially, separating **active baseline erosion** (`:active_erosion`, strict coerced resilience) from **guardrail shortfall** (`:guardrail_shortfall`, improving over `no_intervention` without clearing the SMS floor) shows that this is a property of *naive single-metric deployment*, not of accelerated adaptation per se: in Case `04` (`Pollinator/HLA`) unbuffered wildflower habitat restoration improves network stability over `no_intervention` yet misses the spillover-safe floor; in Case `11` (`FutureMoss`) narrow wild plugs suffer a diversity shortfall resolved by ARIA's `assisted_crossing` (`P = 1.0`); in Case `13` (`AquaAdapt`) only naive single-loch stocking erodes genetic retention via Ryman–Laikre dilution (`-0.15`), whereas `integrated_remediation_and_split_surrogate` thermally tolerant Arctic charr achieve self-sustaining, non-coerced resilience (`P = 1.0` on both axes); and in Flagship Case `16` (`causal_meta_voi_synthesis`) `guardrailed_causal_portfolio` replaces naive `kpi_single_trait_scaleup` at `P = 1.0` across all three axes (`shadow_cost = 969/125 = 7.752` mixed / `9.690` pure).
+Across all **17 / 17** audited ecosystems, `2` are `:aligned` (`01`, `06`), `5` exhibit `:guardrail_shortfall` (`03`, `04`, `05`, `08`, `11`), and `10` exhibit `:active_erosion` (`02`, `07`, `09`, `10`, `12`, `13`, `14`, `15`, `16`, `17`), while passive single-indicator proxies suffer Blackwell deficiencies of `0.30–0.74` (`15 / 17` proven strict garblings). Crucially, separating **active baseline erosion** (`:active_erosion`, strict coerced resilience) from **guardrail shortfall** (`:guardrail_shortfall`, improving over `no_intervention` without clearing the SMS floor) shows that this is a property of *naive single-metric deployment*, not of accelerated adaptation per se: in Case `04` (`Pollinator/HLA`) unbuffered wildflower habitat restoration improves network stability over `no_intervention` yet misses the spillover-safe floor; in Case `11` (`FutureMoss`) narrow wild plugs suffer a diversity shortfall resolved by ARIA's `assisted_crossing` (`P = 1.0`); in Case `13` (`AquaAdapt`) only naive single-loch stocking erodes genetic retention via Ryman–Laikre dilution (`-0.15`), whereas `integrated_remediation_and_split_surrogate` thermally tolerant Arctic charr achieve self-sustaining, non-coerced resilience (`P = 1.0` on both axes); in Flagship Case `16` (`causal_meta_voi_synthesis`) `guardrailed_causal_portfolio` replaces naive `kpi_single_trait_scaleup` at `P = 1.0` across all three axes (`shadow_cost = 969/125 = 7.752` mixed / `9.690` pure); and in Flagship Wave 8 Case `17` (`contested_biodiversity_trolley`) `balanced_multi_facet_corridor` replaces naive BNG richness maximisation (`species_rich_mosaic`) at `P = 1.0` across all three multi-facet resilience axes (`shadow_cost = 459/80 = 5.738` mixed / `7.650` pure).
 
-Every audited case exports an exact-rational Lean 4.30 `"guardrail-certificate/1"` witness via `export_resilience_guardrail_certificate(path, aud)` (**16 / 16 accepted** live by `DecisionAnalysis.jl/proofs/.lake/build/bin/check_certificate`), and Case `16` additionally exports exact-rational **`"voi-certificate/1"`** (`evpi = 15/2`, strictly superadditive conjunctive pair `907/200`, accepted) and **`"robust-voi-certificate/1"`** (`envelope = [6, 12]`, accepted) witnesses via `export_case_voi_certificate` and `export_case_robust_voi_certificate` (with tampered negative controls verified rejected).
+Every audited case exports an exact-rational Lean 4.30 `"guardrail-certificate/1"` witness via `export_resilience_guardrail_certificate(path, aud)` (**17 / 17 accepted** live by `DecisionAnalysis.jl/proofs/.lake/build/bin/check_certificate`), Case `16` additionally exports exact-rational **`"voi-certificate/1"`** (`evpi = 15/2`, strictly superadditive conjunctive pair `907/200`, accepted) and **`"robust-voi-certificate/1"`** (`envelope = [6, 12]`, accepted) witnesses via `export_case_voi_certificate` and `export_case_robust_voi_certificate`, and Case `17` exports exact-rational **`"conception-robustness/1"`** (`contested_post_info` and `unanimous`, accepted) and optional `CategoricalEcology` **`"conception-slippage/1"`** witnesses (with all tampered negative controls verified rejected).
 
 ```{julia}
 #| label: fig-prim-and-aria-synthesis
-#| fig-cap: "Left: Continuous SampleBelief Scenario Discovery (N = 600 draws) showing coerced-resilience trap draws (red) versus safe draws (teal) in the (coerced_erosion, shock_sigma) plane, with the highest-density PRIM box boundary overlaid (100% trap purity, 37.0% coverage). Right: Cross-programme ARIA & Wave 7 synthesis audit comparing pure resilience shadow cost (as % of naive observable utility) and passive proxy Blackwell deficiency across Cases 04, 11, 12, 13, 14, 15, and 16."
+#| fig-cap: "Left: Continuous SampleBelief Scenario Discovery (N = 600 draws) showing coerced-resilience trap draws (red) versus safe draws (teal) in the (coerced_erosion, shock_sigma) plane, with the highest-density PRIM box boundary overlaid (100% trap purity, 37.0% coverage). Right: Cross-programme ARIA, Wave 7, and Wave 8 synthesis audit comparing pure resilience shadow cost (as % of naive observable utility) and passive proxy Blackwell deficiency across Cases 04, 11, 12, 13, 14, 15, 16, and 17."
 
 sd = res.stages.scenario_discovery
 er_all = sd.sample_belief.draws.coerced_erosion
@@ -438,9 +439,9 @@ plot!(
     label = "PRIM box (density=$(round(btop.density; digits = 2)), cov=$(round(btop.coverage; digits = 2)))"
 )
 
-aria_indices = [4, 11, 12, 13, 14, 15, 16]
+aria_indices = [4, 11, 12, 13, 14, 15, 16, 17]
 aria_audits = [all_case_runs[i][2].stages.resilience_audit for i in aria_indices]
-c_labels = ["C04\nPollin.", "C11\nMoss", "C12\nMarram", "C13\nCharr", "C14\nGov.", "C15\nSide-Eff.", "C16\nWave 7"]
+c_labels = ["C04\nPollin.", "C11\nMoss", "C12\nMarram", "C13\nCharr", "C14\nGov.", "C15\nSide-Eff.", "C16\nWave 7", "C17\nWave 8"]
 shadow_pcts = [
     100.0 * a.shadow_cost_pure / max(abs(a.naive_expected_observable), 1.0e-9)
     for a in aria_audits
@@ -455,12 +456,12 @@ p_aria = bar(
     alpha = 0.88,
     label = "Pure shadow cost (% obs. utility)",
     xticks = (xc, c_labels),
-    xtickfontsize = 8,
+    xtickfontsize = 7,
     ylabel = "Percentage (%)",
-    title = "Cross-Programme ARIA & Wave 7 Audit",
-    ylims = (0.0, 92.0),
+    title = "Cross-Programme ARIA, Wave 7 & Wave 8 Audit",
+    ylims = (0.0, 94.0),
     legend = :topleft,
-    legendfontsize = 8
+    legendfontsize = 7
 )
 bar!(
     p_aria, xc .+ 0.18, def_pcts;
@@ -470,7 +471,7 @@ bar!(
     label = "Passive proxy deficiency (x100)"
 )
 
-png_figure(plot(p_prim, p_aria; layout = (1, 2), size = (1000, 400), margin = 5Plots.mm))
+png_figure(plot(p_prim, p_aria; layout = (1, 2), size = (1040, 410), margin = 5Plots.mm))
 ```
 
 ## Explicit Knowledge Gaps & Research Priorities

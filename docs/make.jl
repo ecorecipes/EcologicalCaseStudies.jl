@@ -69,7 +69,7 @@ makedocs(;
         repolink = "https://github.com/ecorecipes/EcologicalCaseStudies.jl",
         edit_link = "main", size_threshold_warn = 350 * 1024,
         size_threshold = 700 * 1024,
-        search_size_threshold_warn = 1024 * 1024
+        search_size_threshold_warn = 1536 * 1024
     ),
     pages = pages
 )
