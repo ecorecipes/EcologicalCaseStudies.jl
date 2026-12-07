@@ -582,13 +582,15 @@ box captures **`37.0%`** of all trap draws at **`100.0%` purity**
 (`density = 1.000`).
 
 Finally, we run the exact same `ResilienceSideEffectAudit` layer live
-across **all 17 / 17 case studies** in `EcologicalCaseStudies.jl` —
+across **all 18 / 18 case studies** in `EcologicalCaseStudies.jl` —
 spanning terrestrial watersheds, marine fisheries, wildlife disease,
 pollinator networks, woodlands, peatlands, coastal dunes, freshwater
 refugia, statutory governance, Case Study `15`, Flagship Wave 7
-Synthesis Case Study `16` (`causal_meta_voi_synthesis`), and Flagship
-Wave 8 Contested Biodiversity Case Study `17`
-(`contested_biodiversity_trolley`):
+Synthesis Case Study `16` (`causal_meta_voi_synthesis`), Flagship Wave 8
+Contested Biodiversity Case Study `17`
+(`contested_biodiversity_trolley`), and Flagship Wave 9 Logical Dryland
+& Marsh Resilience Case Study `18`
+(`logical_dryland_and_marsh_resilience`):
 
 ``` julia
 all_case_runs = [
@@ -609,6 +611,7 @@ all_case_runs = [
     ("15: Resilience Side-Effects", res),
     ("16: Causal-Meta-VOI Synth.", run_causal_meta_voi_synthesis(; seed = 2026)),
     ("17: Contested Biodiversity", run_contested_biodiversity_trolley(; seed = 2026)),
+    ("18: Logical Dryland & Marsh", run_logical_dryland_and_marsh_resilience(; seed = 2026)),
 ]
 
 all_rows = [
@@ -658,12 +661,13 @@ md_table(
 | 15: Resilience Side-Effects | `narrow_trait_engineering` | `guardrailed_adaptation` | `active_erosion` | 3 | 14.55 | 0.74 |
 | 16: Causal-Meta-VOI Synth. | `kpi_single_trait_scaleup` | `guardrailed_causal_portfolio` | `active_erosion` | 3 | 11.6 | 0.68 |
 | 17: Contested Biodiversity | `species_rich_mosaic` | `balanced_multi_facet_corridor` | `active_erosion` | 3 | 9.41 | 0.56 |
+| 18: Logical Dryland & Marsh | `propagule_seeding_only` | `phased_soil_and_propagule_restoration` | `guardrail_shortfall` | 3 | 26.96 | 0.56 |
 
-Across all **17 / 17** audited ecosystems, `2` are `:aligned` (`01`,
-`06`), `5` exhibit `:guardrail_shortfall` (`03`, `04`, `05`, `08`,
-`11`), and `10` exhibit `:active_erosion` (`02`, `07`, `09`, `10`, `12`,
+Across all **18 / 18** audited ecosystems, `2` are `:aligned` (`01`,
+`06`), `6` exhibit `:guardrail_shortfall` (`03`, `04`, `05`, `08`, `11`,
+`18`), and `10` exhibit `:active_erosion` (`02`, `07`, `09`, `10`, `12`,
 `13`, `14`, `15`, `16`, `17`), while passive single-indicator proxies
-suffer Blackwell deficiencies of `0.30–0.74` (`15 / 17` proven strict
+suffer Blackwell deficiencies of `0.30–0.74` (`16 / 18` proven strict
 garblings). Crucially, separating **active baseline erosion**
 (`:active_erosion`, strict coerced resilience) from **guardrail
 shortfall** (`:guardrail_shortfall`, improving over `no_intervention`
@@ -680,26 +684,34 @@ charr achieve self-sustaining, non-coerced resilience (`P = 1.0` on both
 axes); in Flagship Case `16` (`causal_meta_voi_synthesis`)
 `guardrailed_causal_portfolio` replaces naive `kpi_single_trait_scaleup`
 at `P = 1.0` across all three axes (`shadow_cost = 969/125 = 7.752`
-mixed / `9.690` pure); and in Flagship Wave 8 Case `17`
+mixed / `9.690` pure); in Flagship Wave 8 Case `17`
 (`contested_biodiversity_trolley`) `balanced_multi_facet_corridor`
 replaces naive BNG richness maximisation (`species_rich_mosaic`) at
 `P = 1.0` across all three multi-facet resilience axes
-(`shadow_cost = 459/80 = 5.738` mixed / `7.650` pure).
+(`shadow_cost = 459/80 = 5.738` mixed / `7.650` pure); and in Flagship
+Wave 9 Case `18` (`logical_dryland_and_marsh_resilience`)
+`phased_soil_and_propagule_restoration` replaces naive 2-year greening
+(`propagule_seeding_only`) at `P = 1.0` across compound pulse basin
+stability, 15-year functional retention, and catchment/marsh stability
+(`shadow_cost = 12.575` mixed / `18.291` pure, passive NDVI deficiency
+`0.565`).
 
 Every audited case exports an exact-rational Lean 4.30
 `"guardrail-certificate/1"` witness via
-`export_resilience_guardrail_certificate(path, aud)` (**17 / 17
+`export_resilience_guardrail_certificate(path, aud)` (**18 / 18
 accepted** live by
 `DecisionAnalysis.jl/proofs/.lake/build/bin/check_certificate`), Case
 `16` additionally exports exact-rational **`"voi-certificate/1"`**
 (`evpi = 15/2`, strictly superadditive conjunctive pair `907/200`,
 accepted) and **`"robust-voi-certificate/1"`** (`envelope = [6, 12]`,
 accepted) witnesses via `export_case_voi_certificate` and
-`export_case_robust_voi_certificate`, and Case `17` exports
-exact-rational **`"conception-robustness/1"`** (`contested_post_info`
-and `unanimous`, accepted) and optional `CategoricalEcology`
-**`"conception-slippage/1"`** witnesses (with all tampered negative
-controls verified rejected).
+`export_case_robust_voi_certificate`, Case `17` exports exact-rational
+**`"conception-robustness/1"`** (`contested_post_info` and `unanimous`,
+accepted) and optional `CategoricalEcology`
+**`"conception-slippage/1"`** witnesses, and Case `18` exports an
+optional `CategoricalEcology` **`"boolean-petri-correspondence/1"`**
+witness verifying exact minterm Petri-net commutation with `BooleCube`
+dynamics (with all tampered negative controls verified rejected).
 
 ``` julia
 sd = res.stages.scenario_discovery
@@ -738,9 +750,9 @@ plot!(
     label = "PRIM box (density=$(round(btop.density; digits = 2)), cov=$(round(btop.coverage; digits = 2)))"
 )
 
-aria_indices = [4, 11, 12, 13, 14, 15, 16, 17]
+aria_indices = [4, 11, 12, 13, 14, 15, 16, 17, 18]
 aria_audits = [all_case_runs[i][2].stages.resilience_audit for i in aria_indices]
-c_labels = ["C04\nPollin.", "C11\nMoss", "C12\nMarram", "C13\nCharr", "C14\nGov.", "C15\nSide-Eff.", "C16\nWave 7", "C17\nWave 8"]
+c_labels = ["C04\nPoll.", "C11\nMoss", "C12\nDune", "C13\nCharr", "C14\nGov.", "C15\nSide", "C16\nW7", "C17\nW8", "C18\nW9"]
 shadow_pcts = [
     100.0 * a.shadow_cost_pure / max(abs(a.naive_expected_observable), 1.0e-9)
     for a in aria_audits
@@ -757,7 +769,7 @@ p_aria = bar(
     xticks = (xc, c_labels),
     xtickfontsize = 7,
     ylabel = "Percentage (%)",
-    title = "Cross-Programme ARIA, Wave 7 & Wave 8 Audit",
+    title = "Cross-Programme ARIA & Waves 7-9 Audit",
     ylims = (0.0, 94.0),
     legend = :topleft,
     legendfontsize = 7
@@ -770,7 +782,7 @@ bar!(
     label = "Passive proxy deficiency (x100)"
 )
 
-png_figure(plot(p_prim, p_aria; layout = (1, 2), size = (1040, 410), margin = 5Plots.mm))
+png_figure(plot(p_prim, p_aria; layout = (1, 2), size = (1080, 420), margin = 5Plots.mm))
 ```
 
 ```@raw html
@@ -783,10 +795,10 @@ Figure 4: Left: Continuous SampleBelief Scenario Discovery (N = 600
 draws) showing coerced-resilience trap draws (red) versus safe draws
 (teal) in the (coerced_erosion, shock_sigma) plane, with the
 highest-density PRIM box boundary overlaid (100% trap purity, 37.0%
-coverage). Right: Cross-programme ARIA, Wave 7, and Wave 8 synthesis
-audit comparing pure resilience shadow cost (as % of naive observable
-utility) and passive proxy Blackwell deficiency across Cases 04, 11, 12,
-13, 14, 15, 16, and 17.
+coverage). Right: Cross-programme ARIA and Waves 7-9 synthesis audit
+comparing pure resilience shadow cost (as % of naive observable utility)
+and passive proxy Blackwell deficiency across Cases 04, 11, 12, 13, 14,
+15, 16, 17, and 18.
 
 ```@raw html
 </div>

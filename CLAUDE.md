@@ -1,11 +1,13 @@
 # EcologicalCaseStudies.jl — Agent & Contributor Instructions
 
 ## Mission & Scientific Integrity Standard
-`EcologicalCaseStudies.jl` provides 17 end-to-end, literature-backed ecological case studies
+`EcologicalCaseStudies.jl` provides 18 end-to-end, literature-backed ecological case studies
 spanning individual species, populations, communities, ecosystems, and socio-ecological
 governance across the `ecorecipes` Julia 1.13 suite, including systems aligned with ARIA's
-Accelerated Adaptation programme and Wave 8 essentially contested biodiversity governance
-(Box 4 `CommitmentLedger`s + Lean 4.30 `"conception-robustness/1"` & `"conception-slippage/1"`).
+Accelerated Adaptation programme, Wave 8 essentially contested biodiversity governance
+(Box 4 `CommitmentLedger`s + Lean 4.30 `"conception-robustness/1"` & `"conception-slippage/1"`),
+and Wave 9 qualitative-to-continuous ecological networks (`LogicalEcologicalNetworks`,
+`CausalLoopDiagrams`, and Lean 4.30 `"boolean-petri-correspondence/1"`).
 
 **Strict anti-fabrication rule:**
 1. Every empirical parameter, biological assumption, and intervention claim must trace to a

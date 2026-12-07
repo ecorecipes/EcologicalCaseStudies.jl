@@ -1,14 +1,16 @@
 #!/usr/bin/env julia
 # ============================================================================
-# Verify exact rational Lean 4.30 certificates across all 17 case studies in
+# Verify exact rational Lean 4.30 certificates across all 18 case studies in
 # EcologicalCaseStudies.jl:
-#   1. All 17 / 17 "guardrail-certificate/1" witnesses + tamper negative control
+#   1. All 18 / 18 "guardrail-certificate/1" witnesses + tamper negative control
 #   2. Flagship Case 16 "voi-certificate/1" witness + tamper negative control
 #   3. Flagship Case 16 "robust-voi-certificate/1" witness + tamper negative control
 #   4. Flagship Case 17 "conception-robustness/1" witnesses (:contested_post_info
 #      and :unanimous) + tamper negative control
 #   5. Optional Flagship Case 17 "conception-slippage/1" witness + tamper negative
 #      control when CategoricalEcology is available in the active environment
+#   6. Optional Flagship Case 18 "boolean-petri-correspondence/1" witness + tamper
+#      negative control when CategoricalEcology is available in the active environment
 #
 # Usage:
 #   julia +1.13 --project=. scripts/verify_guardrail_certificates.jl \
@@ -36,6 +38,7 @@ const CASE_RUNNERS = Pair{Symbol, Function}[
     :resilience_side_effects => run_resilience_side_effects,
     :causal_meta_voi_synthesis => run_causal_meta_voi_synthesis,
     :contested_biodiversity_trolley => run_contested_biodiversity_trolley,
+    :logical_dryland_and_marsh_resilience => run_logical_dryland_and_marsh_resilience,
 ]
 
 function _parse_cli(args::Vector{String})
@@ -121,24 +124,26 @@ function _verify_all(proofs_dir::String, cat_proofs_dir::String, work_dir::Strin
     println("Verifying $n_total EcologicalCaseStudies guardrail certificates against Lean 4.30:")
     println("  proofs_dir = $proofs_dir")
     println("  seed       = $seed")
-    println("-"^104)
+    println("-"^110)
     println(
         rpad("#", 4),
-        rpad("Case ID", 32),
+        rpad("Case ID", 38),
         rpad("Divergence", 21),
         rpad("Shadow (M/P)", 19),
         rpad("Lean 4.30", 11),
         "Exact Rational Mixed Shadow Cost"
     )
-    println("-"^104)
+    println("-"^110)
 
     last_cert_path = ""
     case16_res = nothing
     case17_res = nothing
+    case18_res = nothing
     for (idx, (cid, runner)) in enumerate(CASE_RUNNERS)
         res = runner(; seed = seed)
         cid === :causal_meta_voi_synthesis && (case16_res = res)
         cid === :contested_biodiversity_trolley && (case17_res = res)
+        cid === :logical_dryland_and_marsh_resilience && (case18_res = res)
         aud = res.stages.resilience_audit
         fname = lpad(idx, 2, '0') * "_" * string(cid) * "_guardrail.json"
         cert_path = joinpath(work_dir, fname)
@@ -160,7 +165,7 @@ function _verify_all(proofs_dir::String, cat_proofs_dir::String, work_dir::Strin
         )
         println(
             rpad(lpad(idx, 2, '0'), 4),
-            rpad(string(cid), 32),
+            rpad(string(cid), 38),
             rpad(string(aud.divergence_class), 21),
             rpad(sc_str, 19),
             rpad(accepted ? "PASS" : "FAIL", 11),
@@ -172,7 +177,7 @@ function _verify_all(proofs_dir::String, cat_proofs_dir::String, work_dir::Strin
         end
     end
 
-    println("-"^104)
+    println("-"^110)
 
     # Guardrail soundness negative control
     tamper_grd_rejected = _check_tamper_rejected(
@@ -292,9 +297,12 @@ function _verify_all(proofs_dir::String, cat_proofs_dir::String, work_dir::Strin
         cr_unan_tamper_rejected ? "REJECTED (PASS)" : "ACCEPTED (FAIL)"
     )
 
-    # Optional Case 17 "conception-slippage/1" verification when CategoricalEcology is loaded
+    # Optional Case 17 "conception-slippage/1" & Case 18 "boolean-petri-correspondence/1"
+    # verification when CategoricalEcology is available in the active environment
     slip_ok = true
     slip_tamper_rejected = true
+    bp_ok = true
+    bp_tamper_rejected = true
     cat_ext = Base.get_extension(EcologicalCaseStudies, :EcologicalCaseStudiesCategoricalEcologyExt)
     if cat_ext === nothing && Base.find_package("CategoricalEcology") !== nothing
         @eval Main using CategoricalEcology
@@ -324,6 +332,30 @@ function _verify_all(proofs_dir::String, cat_proofs_dir::String, work_dir::Strin
             "; tamper control: ",
             slip_tamper_rejected ? "REJECTED (PASS)" : "ACCEPTED (FAIL)"
         )
+
+        case18_res === nothing &&
+            error("Case 18 result missing for boolean-petri-correspondence certificate verification.")
+        cert18 = Base.invokelatest(certify_case_study, case18_res)
+        bp_schema = first(cert18.schemas)
+        bp_path = joinpath(work_dir, "18_logical_dryland_and_marsh_resilience_boolean_petri.json")
+        write(bp_path, cert18.certificate_json[bp_schema])
+        bp_chk = _run_lean_checker(cat_proofs_dir, bp_path)
+        bp_ok = bp_chk.exitcode == 0 && occursin("accepted: yes", bp_chk.stdout)
+        bp_tamper_rejected = _check_tamper_rejected(
+            cat_proofs_dir, bp_path, work_dir, "tampered_boolean_petri.json",
+            r"\"petri_rhs\"\s*:\s*\[\s*\"[^\"]+\"", "\"petri_rhs\": [\"999/1\""
+        )
+        if !bp_ok
+            println("  [ERROR] Boolean-Petri checker stdout:\n", bp_chk.stdout)
+            isempty(bp_chk.stderr) ||
+                println("  [ERROR] Boolean-Petri checker stderr:\n", bp_chk.stderr)
+        end
+        println(
+            "Boolean-Petri correspondence (Case 18, CategoricalEcology Lean 4.30): ",
+            bp_ok ? "PASS" : "FAIL",
+            "; tamper control: ",
+            bp_tamper_rejected ? "REJECTED (PASS)" : "ACCEPTED (FAIL)"
+        )
     end
 
     return n_pass == n_total && tamper_grd_rejected &&
@@ -331,7 +363,8 @@ function _verify_all(proofs_dir::String, cat_proofs_dir::String, work_dir::Strin
         rvoi_ok && rvoi_tamper_rejected &&
         cr_cont_ok && cr_cont_tamper_rejected &&
         cr_unan_ok && cr_unan_tamper_rejected &&
-        slip_ok && slip_tamper_rejected
+        slip_ok && slip_tamper_rejected &&
+        bp_ok && bp_tamper_rejected
 end
 
 function main()

@@ -2,7 +2,7 @@
 
 ## Uniform Case-Study Interface
 
-Every one of the 17 case studies exposes three consistently named functions:
+Every one of the 18 case studies exposes three consistently named functions:
 
 1. `<name>_spec()::CaseStudySpec` — returns the literature metadata, verified BibTeX keys, [`LiteratureParameter`](@ref) evidence ledger, and explicit [`KnowledgeGap`](@ref) register.
 2. `<name>_scenario(; kwargs...)` — builds a deterministic scenario structure containing literature-grounded inputs ready to pass into the underlying `ecorecipes` packages (accepting keyword overrides for counterfactual stress tests).
@@ -43,14 +43,15 @@ To keep core installation pure MIT, Catlab-free, and fast to load, six optional 
 Resilience is latent, plural (*"of what, to what?"*), and vulnerable to **coerced resilience** when interventions are optimised solely on measurable short-term outcomes, while **biodiversity** is an **essentially contested concept** (Gallie 1956; Newman & Peres-Neto 2026) whose operationalisation requires transparent normative and representational choices. Rather than collapsing unobservable resilience or contested biodiversity facets into an opaque scalar utility function:
 
 - [`audit_resilience_side_effects`](@ref) delegates to `DecisionAnalysis.jl v0.1.6`'s Lean-4.30-verified guardrail engine (`ChanceGuardrail`, `guardrail_audit`, `guardrailed_evpi`, `proxy_monitor_bound`), keeping the objective strictly in measurable outcome units (`PayoffTable`), enforcing probabilistic Safe Minimum Standards ([`ResilienceGuardrail`](@ref)), reporting exact mixed and pure **shadow costs of resilience** ([`shadow_cost_curve`](@ref)), and auditing monitoring proxies (`ProxyChannelSpec`) via Blackwell `deficiency`, `is_garbling`, and `evsi`.
-- All **17 / 17** case studies populate `result.stages.resilience_audit::ResilienceSideEffectAudit` and `:audit_*` entries in `result.metrics`.
-- Cases 15–17 additionally attach Box 4 [`CommitmentLedger`](@ref) disclosures (`ModelProvenance.jl v0.1.1`) across all [`VALID_COMMITMENT_LAYERS`](@ref) and [`VALID_CONTESTATION_DIMENSIONS`](@ref), and Flagship Case 17 exports exact rational Lean 4.30 `"conception-robustness/1"` witnesses via [`export_case_conception_certificate`](@ref) (plus optional `CategoricalEcology` `"conception-slippage/1"` witnesses via [`certify_case_study`](@ref)). See the [ARIA Policy Brief](policy_brief.md) for the full cross-ecosystem synthesis table and programme-design recommendations.
+- All **18 / 18** case studies populate `result.stages.resilience_audit::ResilienceSideEffectAudit` and `:audit_*` entries in `result.metrics`.
+- Core `[deps]` also include pure-MIT `LogicalEcologicalNetworks.jl` and `CausalLoopDiagrams.jl` (Wave 9), powering Flagship Case 18 (`:logical_dryland_and_marsh_resilience`) with multi-realization ODE conversion, order-polytope ranked CLD ensembles, continuous resilience diagnostics, realization-conception VOI, and optional `CategoricalEcology` `"boolean-petri-correspondence/1"` certificates via [`certify_case_study`](@ref).
+- Cases 15–18 additionally attach Box 4 [`CommitmentLedger`](@ref) disclosures (`ModelProvenance.jl v0.1.1`) across [`VALID_COMMITMENT_LAYERS`](@ref) and [`VALID_CONTESTATION_DIMENSIONS`](@ref), and Flagship Case 17 exports exact rational Lean 4.30 `"conception-robustness/1"` witnesses via [`export_case_conception_certificate`](@ref) (plus optional `CategoricalEcology` `"conception-slippage/1"` witnesses via [`certify_case_study`](@ref)). See the [ARIA Policy Brief](policy_brief.md) for the full cross-ecosystem synthesis table and programme-design recommendations.
 
 ## Reproducing Tutorials and Citation Audits
 
 ```sh
-julia +1.13 scripts/render_vignettes.jl          # execute all 17 Quarto tutorials (.md, .html, .pdf)
+julia +1.13 scripts/render_vignettes.jl          # execute all 18 Quarto tutorials (.md, .html, .pdf)
 julia +1.13 scripts/sync_vignettes.jl            # sync Markdown & figures into docs/src/tutorials/
 julia +1.13 --project=. scripts/check_citations.jl  # fail-closed BibTeX & provenance audit
-julia +1.13 --project=. scripts/verify_guardrail_certificates.jl  # live Lean 4.30 guardrail + VOI + conception checks
+julia +1.13 --project=. scripts/verify_guardrail_certificates.jl  # live Lean 4.30 guardrail + VOI + conception + Petri checks
 ```

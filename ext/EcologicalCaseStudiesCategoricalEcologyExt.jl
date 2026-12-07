@@ -528,6 +528,98 @@ function _certify_contested_biodiversity(result::CaseStudyResult)
     )
 end
 
+function _certify_logical_petri(result::CaseStudyResult)
+    LEN = EcologicalCaseStudies.LogicalEcologicalNetworks
+    bn = LEN.dryland_vsw_network()
+    tau_exact = Rational{BigInt}[3 // 2, 3 // 5, 4 // 1]
+    test_state_exact = Rational{BigInt}[2 // 5, 3 // 5, 1 // 2]
+    inp_bistable = (P = false, R = true, A = false)
+    inp_seeding = (P = true, R = true, A = false)
+
+    if hasproperty(result.stages, :certificates)
+        c18 = result.stages.certificates
+        hasproperty(c18, :bn_dryland) && (bn = c18.bn_dryland)
+        hasproperty(c18, :petri_tau_exact) && (tau_exact = c18.petri_tau_exact)
+        hasproperty(c18, :petri_test_state_exact) &&
+            (test_state_exact = c18.petri_test_state_exact)
+        hasproperty(c18, :petri_inputs_bistable) &&
+            (inp_bistable = c18.petri_inputs_bistable)
+        hasproperty(c18, :petri_inputs_seeding) &&
+            (inp_seeding = c18.petri_inputs_seeding)
+    end
+
+    cospan = CategoricalEcology.to_petri_net(
+        bn; encoding = :minterm, tau = tau_exact, inputs = inp_bistable
+    )
+    comm_minterm = CategoricalEcology.check_boolecube_petri_commutation(
+        bn; encoding = :minterm, tau = tau_exact, inputs = inp_bistable, atol = 0
+    )
+
+    # Contrast against syntax-dependent `:clause` encoding on the Boolean-equivalent
+    # distributed dryland network `V+ = (W & V) | (W & P)` under `P = true, R = true, A = false`,
+    # where overlapping DNF clauses induce a strictly positive mass-action vs. BooleCube defect!
+    V_e, W_e, S_e = LEN.bvar(:V), LEN.bvar(:W), LEN.bvar(:S)
+    P_e, R_e, A_e = LEN.bvar(:P), LEN.bvar(:R), LEN.bvar(:A)
+    bn_distributed = LEN.BooleanNetwork(
+        Symbol[:V, :W, :S], Symbol[:P, :R, :A],
+        LEN.BooleanRule[
+            LEN.BooleanRule(:V, (W_e & V_e) | (W_e & P_e)),
+            LEN.BooleanRule(:W, R_e & S_e),
+            LEN.BooleanRule(:S, V_e | A_e),
+        ];
+        state_meaning = :functional_level,
+        boundary_mode = :open_immigration,
+        name = "Dryland VSW (Distributed DNF Syntax)"
+    )
+    comm_clause = CategoricalEcology.check_boolecube_petri_commutation(
+        bn_distributed; encoding = :clause, tau = tau_exact, inputs = inp_seeding, atol = 0
+    )
+
+    real_hill = if hasproperty(result.stages, :multi_realization_odes) &&
+            hasproperty(result.stages.multi_realization_odes, :realizations)
+        result.stages.multi_realization_odes.realizations.normalized_hill_cube
+    else
+        LEN.hill_cube(bn; n = 3.5, k = 0.5, tau = Float64.(tau_exact), normalized = true)
+    end
+    sign_nat = CategoricalEcology.check_sign_functor_naturality(
+        bn, real_hill; inputs = (P = 0.0, R = 1.0, A = 0.0)
+    )
+
+    petri_json = CategoricalEcology.export_boolean_petri_certificate(
+        nothing, bn, test_state_exact; tau = tau_exact, inputs = inp_bistable
+    )
+    cert = _parse_cert(petri_json)
+    s_bp = CategoricalEcology.BOOLEAN_PETRI_CERTIFICATE_SCHEMA
+
+    return (;
+        case_id = result.spec.id,
+        schemas = [s_bp],
+        certificates = Dict{String, Any}(s_bp => cert),
+        certificate_json = Dict{String, String}(s_bp => petri_json),
+        cospan,
+        commutation_minterm = comm_minterm,
+        commutation_clause = comm_clause,
+        sign_naturality = sign_nat,
+        compositional_checks = (;
+            minterm_commutation_exact = comm_minterm.all_pass && (comm_minterm.max_defect == 0),
+            minterm_max_defect = Float64(comm_minterm.max_defect),
+            minterm_pinvariant_pass = comm_minterm.pinvariant_pass,
+            minterm_vertex_correspondence = comm_minterm.vertex_correspondence_pass,
+            clause_syntax_defect_detected = !comm_clause.all_pass &&
+                Float64(comm_clause.max_defect) > 0.0,
+            clause_max_defect = Float64(comm_clause.max_defect),
+            sign_functor_natural = sign_nat.all_pass,
+            n_unate_edges = sign_nat.n_unate_edges,
+            n_places = comm_minterm.n_places,
+            n_transitions = comm_minterm.n_transitions,
+        ),
+        all_verified = comm_minterm.all_pass && (comm_minterm.max_defect == 0) &&
+            comm_minterm.pinvariant_pass && comm_minterm.vertex_correspondence_pass &&
+            !comm_clause.all_pass && Float64(comm_clause.max_defect) > 0.0 &&
+            sign_nat.all_pass,
+    )
+end
+
 """
     certify_case_study(result::CaseStudyResult; kwargs...) -> NamedTuple
 
@@ -546,6 +638,9 @@ Dedicated builders handle:
   (`PolymatroidFunctor`) and `"bottleneck-ne-bound/1"`.
 - `:contested_biodiversity_trolley`: `"conception-slippage/1"` (`ConceptionPresheaf`,
   `check_conceptual_slippage`, and `commitment_presheaf_audit`).
+- `:logical_dryland_and_marsh_resilience`: `"boolean-petri-correspondence/1"`
+  (`OpenPetriCospan`, exact `:minterm` vs. `:clause` `check_boolecube_petri_commutation`,
+  and `check_sign_functor_naturality`).
 - `:portfolio_governance` and general fallback: `"blackwell-monitoring-certificate/1"` and
   `"pooling-bayesianity-certificate/1"`.
 """
@@ -566,6 +661,8 @@ function EcologicalCaseStudies.certify_case_study(result::CaseStudyResult; kwarg
         return _certify_phylogenetic_restoration(result)
     elseif id === :contested_biodiversity_trolley
         return _certify_contested_biodiversity(result)
+    elseif id === :logical_dryland_and_marsh_resilience
+        return _certify_logical_petri(result)
     else
         return _certify_governance_and_monitoring(result)
     end

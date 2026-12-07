@@ -82,7 +82,7 @@ octopus_blue_crab_scenario
 run_octopus_blue_crab
 ```
 
-## Case Studies 08–17
+## Case Studies 08–18
 
 ```@docs
 yellowstone_wolves_spec
@@ -115,6 +115,9 @@ run_causal_meta_voi_synthesis
 contested_biodiversity_trolley_spec
 contested_biodiversity_trolley_scenario
 run_contested_biodiversity_trolley
+logical_dryland_and_marsh_resilience_spec
+logical_dryland_and_marsh_resilience_scenario
+run_logical_dryland_and_marsh_resilience
 ```
 
 ## Wave 7 Pure-MIT Cross-Case Audits

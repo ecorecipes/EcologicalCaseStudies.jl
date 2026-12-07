@@ -9,6 +9,7 @@ using AssistedAdaptationDesign: AssistedAdaptationDesign
 using BayesianNetworkLearning: BayesianNetworkLearning
 using BiodiversityMetrics: BiodiversityMetrics
 using BipartiteEcologicalNetworks: BipartiteEcologicalNetworks
+using CausalLoopDiagrams: CausalLoopDiagrams
 using CellularAutomataCore: CellularAutomataCore
 using CommunityMatrices: CommunityMatrices
 using ConservationPlanning: ConservationPlanning
@@ -28,6 +29,7 @@ using FoodWebDynamics: FoodWebDynamics
 using HiGHS: HiGHS
 using LandscapeConnectivity: LandscapeConnectivity
 using LandscapeDisturbance: LandscapeDisturbance
+using LogicalEcologicalNetworks: LogicalEcologicalNetworks
 using MatrixProjectionModels: MatrixProjectionModels
 using ModelProvenance: ModelProvenance, VALID_EVIDENCE_GRADES, VALID_GAP_CLASSES,
     VALID_UNCERTAINTY_AXES, VALID_COMMITMENT_LAYERS, VALID_CONTESTATION_DIMENSIONS,
@@ -60,6 +62,7 @@ include("cases/case14_portfolio_governance.jl")
 include("cases/case15_resilience_side_effects.jl")
 include("cases/case16_causal_meta_voi_synthesis.jl")
 include("cases/case17_contested_biodiversity_trolley.jl")
+include("cases/case18_logical_dryland_and_marsh_resilience.jl")
 include("wave7_audits.jl")
 
 # Optional extension hook stubs (implemented in ext/ when optional packages are loaded)
@@ -172,6 +175,9 @@ export VALID_EVIDENCE_GRADES, VALID_GAP_CLASSES, VALID_UNCERTAINTY_AXES,
     run_causal_meta_voi_synthesis,
     # Case 17
     contested_biodiversity_trolley_spec, contested_biodiversity_trolley_scenario,
-    run_contested_biodiversity_trolley
+    run_contested_biodiversity_trolley,
+    # Case 18
+    logical_dryland_and_marsh_resilience_spec, logical_dryland_and_marsh_resilience_scenario,
+    run_logical_dryland_and_marsh_resilience
 
 end # module EcologicalCaseStudies

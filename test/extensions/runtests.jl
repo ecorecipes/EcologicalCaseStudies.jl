@@ -38,6 +38,7 @@ end
     gov_res = run_portfolio_governance(; seed = 2026)
     syn_res = run_causal_meta_voi_synthesis(; seed = 2026)
     c17_res = run_contested_biodiversity_trolley(; seed = 2026)
+    c18_res = run_logical_dryland_and_marsh_resilience(; seed = 2026)
 
     @testset "1. CategoricalEcologyExt: exact rational certificates & laws" begin
         # Zero ⋅ clash when both LinearAlgebra and CategoricalEcology are loaded
@@ -133,7 +134,30 @@ end
         @test CategoricalEcology.CONCEPTION_SLIPPAGE_CERTIFICATE_SCHEMA in c17_fb.schemas
         @test !c17_fb.compositional_checks.has_global_section
 
-        # Live Lean 4.30 "conception-slippage/1" verification + tamper rejection when binary exists
+        # Live Case 18 (OpenPetriCospan + minterm vs. clause commutation + sign naturality
+        # + "boolean-petri-correspondence/1")
+        c18 = certify_case_study(c18_res)
+        @test c18.case_id === :logical_dryland_and_marsh_resilience
+        @test c18.all_verified
+        @test CategoricalEcology.BOOLEAN_PETRI_CERTIFICATE_SCHEMA in c18.schemas
+        @test c18.cospan isa CategoricalEcology.OpenPetriCospan
+        @test c18.compositional_checks.minterm_commutation_exact
+        @test c18.compositional_checks.minterm_max_defect == 0.0
+        @test c18.compositional_checks.minterm_pinvariant_pass
+        @test c18.compositional_checks.minterm_vertex_correspondence
+        @test c18.compositional_checks.clause_syntax_defect_detected
+        @test c18.compositional_checks.clause_max_defect > 0.0
+        @test c18.compositional_checks.sign_functor_natural
+        @test c18.compositional_checks.n_unate_edges >= 3
+
+        # Synthetic fallback dispatch for :logical_dryland_and_marsh_resilience
+        c18_fb = certify_case_study(_dummy_result(:logical_dryland_and_marsh_resilience))
+        @test c18_fb.all_verified
+        @test CategoricalEcology.BOOLEAN_PETRI_CERTIFICATE_SCHEMA in c18_fb.schemas
+        @test c18_fb.compositional_checks.minterm_commutation_exact
+
+        # Live Lean 4.30 "conception-slippage/1" & "boolean-petri-correspondence/1" verification
+        # + tamper rejections when binary exists
         cat_bin = normpath(
             joinpath(
                 @__DIR__, "..", "..", "..", "CategoricalEcology.jl",
@@ -161,6 +185,32 @@ end
                 proc = run(pipeline(ignorestatus(`$cat_bin $p_bad`); stdout = io_out, stderr = devnull))
                 @test proc.exitcode == 1
                 @test occursin("accepted: no", String(take!(io_out)))
+
+                # Case 18 "boolean-petri-correspondence/1" live Lean 4.30 check + tamper control
+                bp_schema = CategoricalEcology.BOOLEAN_PETRI_CERTIFICATE_SCHEMA
+                p_bp_valid = joinpath(tmp, "case18_boolean_petri.json")
+                write(p_bp_valid, c18.certificate_json[bp_schema])
+                out_bp = read(`$cat_bin $p_bp_valid`, String)
+                @test occursin("schema: boolean-petri-correspondence/1", out_bp)
+                @test occursin("accepted: yes", out_bp)
+
+                tampered_bp = replace(
+                    c18.certificate_json[bp_schema],
+                    r"\"petri_rhs\"\s*:\s*\[\s*\"[^\"]+\"" => "\"petri_rhs\": [\"999/1\"";
+                    count = 1
+                )
+                @test tampered_bp != c18.certificate_json[bp_schema]
+                p_bp_bad = joinpath(tmp, "case18_boolean_petri_bad.json")
+                write(p_bp_bad, tampered_bp)
+                io_bp_out = IOBuffer()
+                proc_bp = run(
+                    pipeline(
+                        ignorestatus(`$cat_bin $p_bp_bad`);
+                        stdout = io_bp_out, stderr = devnull
+                    )
+                )
+                @test proc_bp.exitcode == 1
+                @test occursin("accepted: no", String(take!(io_bp_out)))
             end
         end
     end

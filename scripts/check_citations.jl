@@ -35,7 +35,7 @@ function extract_qmd_citations(path::AbstractString, bib_keys::Set{String})
     # Match Pandoc citation keys inside brackets [...] or standalone @AuthorYear
     for m in
         eachmatch(
-            r"(?<![A-Za-z0-9_])@((?:[A-Z]|von|van|de)[A-Za-z0-9_:-]*\d{4}[a-z]?)",
+            r"(?<![A-Za-z0-9_])@((?:[A-Z]|von|van|de)[A-Za-z0-9_:-]*\d{4}[A-Za-z0-9_-]*)",
             stripped
         )
         k = String(m.captures[1])
