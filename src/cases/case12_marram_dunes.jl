@@ -534,9 +534,12 @@ function run_marram_dunes(; seed::Integer = 2026, kwargs...)::CaseStudyResult
         vigour_boost = 1.22
     )
 
+    # Wrap ODE RHS as an Euler step map u -> u + dt * f(u) so fixed_point solves f(u) = 0,
+    # and evaluate the continuous ODE Jacobian df/dV (stable iff J[1, 1] < 0).
+    dt_fp12 = 0.25
     fp_opt = DynamicalResilience.fixed_point(
         u -> [
-            _case12_marram_rhs(
+            u[1] + dt_fp12 * _case12_marram_rhs(
                 u[1],
                 sc.burial_opt;
                 p_max = sc.pathogen_pmax,
@@ -633,6 +636,7 @@ function run_marram_dunes(; seed::Integer = 2026, kwargs...)::CaseStudyResult
         vigour_smothering = vigour_smothering,
         vigour_hybrid_optimal = vigour_hybrid_opt,
         shoot_density_optimal = vigour_optimal_burial * sc.shoot_density_max,
+        high_attractor_optimal = fp_opt.u[1],
         jacobian_slope_optimal = jac_opt.J[1, 1],
         n_attractors_local = length(pot_local.attractors),
         potential_barrier_local = barrier_local,

@@ -167,14 +167,23 @@ end
         @test 0.0 < m[:bn_posterior_bsal_neg_swab] < m[:bn_posterior_bsal_pos_swab] < 1.0
 
         # Multi-host epidemiology & thermal mismatch invariants
+        # EcologicalCaseStudies-002: in-season NGM R0 evaluated at initial susceptible state N0
         @test 10.0 <= m[:bsal_thermal_topt_c] <= 15.0
-        @test m[:bsal_r0_no_action] > m[:bsal_r0_biosecurity] > m[:bsal_r0_shield]
-        @test m[:bsal_r0_shield] < 1.0 < m[:bsal_r0_no_action]
-        @test m[:bsal_r0_cold_consortium] < 1.0
+        @test m[:bsal_r0_no_action] > m[:bsal_r0_native_probiotic] > m[:bsal_r0_cold_consortium] > 1.0
+        @test isapprox(m[:bsal_r0_no_action], 5.7; atol = 0.25)
+        @test isapprox(m[:bsal_r0_biosecurity], 2.9; atol = 0.25)
+        @test isapprox(m[:bsal_r0_native_probiotic], 3.8; atol = 0.25)
+        @test isapprox(m[:bsal_r0_shield], 2.9; atol = 0.3)
+        @test isapprox(m[:bsal_r0_cold_consortium], 1.9; atol = 0.25)
+        # Long-run vaccinated-equilibrium threshold R0 remains subcritical under probiotic strategies
+        @test m[:bsal_r0_longrun_shield] < 1.0 < m[:bsal_r0_longrun_no_action]
+        @test m[:bsal_r0_longrun_cold_consortium] < 1.0
         @test m[:triturus_survival_180d_cold_consortium] > m[:triturus_survival_180d_native]
         @test m[:pva_extinction_prob_cold_consortium] < m[:pva_extinction_prob_biosecurity]
+        # With in-season R0 > 1 properly penalized for probiotic strategies, ex-situ assurance
+        # colony is the guardrailed pure optimum (still respecting all resilience guardrails).
         @test res.stages.resilience_audit.guardrailed_pure_action ===
-            :cold_adapted_native_consortium
+            :ex_situ_assurance_colony
         @test m[:triturus_survival_180d_no_action] <
             m[:triturus_survival_180d_biosecurity] <
             m[:triturus_survival_180d_shield]

@@ -731,31 +731,19 @@ function run_futuremoss_peatlands(; seed::Integer = 2026, kwargs...)::CaseStudyR
     km_tolerant = 0.38    # higher cell-wall elasticity / water retention (HajekBeckett2008)
     D_curr = sc.drought_stress_index
 
+    # Wrap ODE RHS as an Euler step map u -> u + dt * f(u) so fixed_point solves f(u) = 0,
+    # and evaluate the continuous ODE Jacobian df/dM (stable iff J[1, 1] < 0).
+    dt_fp = 0.25
     fp_native = DynamicalResilience.fixed_point(
-        u -> [
-            _case11_carpet_rhs(
-                u[1], D_curr,
-                km_native
-            ),
-        ],
+        u -> [u[1] + dt_fp * _case11_carpet_rhs(u[1], D_curr, km_native)],
         [0.78]
     )
     fp_tolerant = DynamicalResilience.fixed_point(
-        u -> [
-            _case11_carpet_rhs(
-                u[1], D_curr,
-                km_tolerant
-            ),
-        ],
+        u -> [u[1] + dt_fp * _case11_carpet_rhs(u[1], D_curr, km_tolerant)],
         [0.82]
     )
     jac_native = DynamicalResilience.map_jacobian(
-        u -> [
-            _case11_carpet_rhs(
-                u[1], D_curr,
-                km_native
-            ),
-        ],
+        u -> [_case11_carpet_rhs(u[1], D_curr, km_native)],
         fp_native.u
     )
 

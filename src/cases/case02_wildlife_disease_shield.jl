@@ -766,11 +766,19 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
         probiotic_treat = 0.028 * cold_eff_mult
     )
 
-    ngm_none = WildlifeEpidemiology.multihost_ngm(epi_none)
-    ngm_biosec = WildlifeEpidemiology.multihost_ngm(epi_biosec)
-    ngm_native = WildlifeEpidemiology.multihost_ngm(epi_native)
-    ngm_shield = WildlifeEpidemiology.multihost_ngm(epi_shield)
-    ngm_cold = WildlifeEpidemiology.multihost_ngm(epi_cold_consortium)
+    # In-season disease-free susceptible state [S1, S2, I1, I2, R1, R2, W] matching
+    # the 180-day outbreak initial condition (prior to multi-year vaccinated equilibrium)
+    dfe_inseason = Float64[sc.n_triturus, sc.n_lissotriton, 0.0, 0.0, 0.0, 0.0, 0.0]
+    ngm_none = WildlifeEpidemiology.multihost_ngm(epi_none; dfe = dfe_inseason)
+    ngm_biosec = WildlifeEpidemiology.multihost_ngm(epi_biosec; dfe = dfe_inseason)
+    ngm_native = WildlifeEpidemiology.multihost_ngm(epi_native; dfe = dfe_inseason)
+    ngm_shield = WildlifeEpidemiology.multihost_ngm(epi_shield; dfe = dfe_inseason)
+    ngm_cold = WildlifeEpidemiology.multihost_ngm(epi_cold_consortium; dfe = dfe_inseason)
+
+    # Long-run vaccinated-equilibrium endemic threshold R0 (for reference)
+    ngm_longrun_none = WildlifeEpidemiology.multihost_ngm(epi_none)
+    ngm_longrun_shield = WildlifeEpidemiology.multihost_ngm(epi_shield)
+    ngm_longrun_cold = WildlifeEpidemiology.multihost_ngm(epi_cold_consortium)
 
     sim_none = WildlifeEpidemiology.simulate_multihost(epi_none; tspan = (0.0, 180.0), dt = 0.5)
     sim_biosec = WildlifeEpidemiology.simulate_multihost(
@@ -802,7 +810,7 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
             ttd_newt = ttd_newt, spore_days = spore_days,
             temp_scale = sc_t
         )
-        return WildlifeEpidemiology.multihost_ngm(m_t).r0
+        return WildlifeEpidemiology.multihost_ngm(m_t; dfe = dfe_inseason).r0
     end
     thermal_curve = WildlifeEpidemiology.thermal_r0_curve(r0_temp_fn, temps_grid)
     thermal_mismatch_profile = WildlifeEpidemiology.thermal_mismatch_curve(
@@ -1147,7 +1155,7 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
             probiotic_treat = 0.06 * cov_s,
             microbiome_penalty = st.disruption
         )
-        ngm_s = WildlifeEpidemiology.multihost_ngm(m_s)
+        ngm_s = WildlifeEpidemiology.multihost_ngm(m_s; dfe = dfe_inseason)
         sim_s = WildlifeEpidemiology.simulate_multihost(m_s; tspan = (0.0, 180.0), dt = 1.0)
         surv_s = _trit_surv(sim_s)
         # Re-application logistics cost higher when persistence is short; biosafety penalty if both
@@ -1357,6 +1365,9 @@ function run_wildlife_disease_shield(; seed::Integer = 2026, kwargs...)
         :bsal_r0_native_probiotic => ngm_native.r0,
         :bsal_r0_shield => ngm_shield.r0,
         :bsal_r0_cold_consortium => ngm_cold.r0,
+        :bsal_r0_longrun_no_action => ngm_longrun_none.r0,
+        :bsal_r0_longrun_shield => ngm_longrun_shield.r0,
+        :bsal_r0_longrun_cold_consortium => ngm_longrun_cold.r0,
         :bsal_thermal_topt_c => thermal_curve.Topt,
         :bsal_thermal_r0_max => thermal_curve.r0_max,
         :probiotic_thermal_perf_at_pond => probiotic_perf_pond,
