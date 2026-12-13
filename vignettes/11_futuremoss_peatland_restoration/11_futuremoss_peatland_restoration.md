@@ -101,14 +101,24 @@ using EcologicalCaseStudies, Plots, Statistics
 spec = futuremoss_peatlands_spec()
 prov = verify_provenance(spec)
 res = run_futuremoss_peatlands(seed=2026)
+m11 = res.metrics
+en = res.stages.energetics
+tip11 = res.stages.tipping
+pl = res.stages.planning
+dec = res.stages.decision
+voi = res.voi_summary
+em = res.stages.elicitation_mc2d
+cj11 = dec.conjunctive_voi
+ge11 = dec.guardrailed_evpi
+sv11 = em.sensitivity_vs_voi
 ```
 
 ## Evidence Base and Parameter Provenance
 
 All 13 parameters in `futuremoss_peatlands_spec()` pass
-`verify_provenance(spec)`: six derive from primary empirical peatland
-studies (`:empirical`), three from UK/global meta-analyses
-(`:meta_analysis`), and four are explicitly registered `:knowledge_gap`
+`verify_provenance(spec)`: 6 derive from primary empirical peatland
+studies (`:empirical`), 3 from UK/global meta-analyses
+(`:meta_analysis`), and 4 are explicitly registered `:knowledge_gap`
 parameters anchored by `KnowledgeGap` entries below.
 
 | Parameter | Baseline \[Range\] | Units | Evidence grade | Axis | Source system / notes | Citations |
@@ -148,23 +158,21 @@ In Stage 2 (`EcosystemEnergetics`), Clymo’s analytical catotelm balance
 $500.0\text{ kg m}^{-2}$ ($47.58\text{ kg m}^{-2}$ over 1,000 years;
 Clymo (1984)). Under the <span class="nocase">Evans et al.</span> (2021)
 water-table-depth response function, degraded drained peatland
-($\text{WTD}_e = 45\text{ cm}$, carpet cover $0.15$) emits
-**$+11.46\text{ t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}$**, whereas
-rewetting to $\text{WTD}_e = 10\text{ cm}$ flips the system to a net
-sink of **$-1.584\text{ t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}$** under
-native *Sphagnum* recovery (cover $0.72$) and
-**$-2.024\text{ t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}$** under dense
-FutureMoss carpet establishment (cover $0.92$). Four-compartment
-peatland Ecological Network Analysis (`FlowNetwork`) shows total carbon
-throughflow expanding from $364.0$ to
-$505.0\text{ g C m}^{-2}\text{ yr}^{-1}$ (ascendency $1128.9$, Finn
-cycling index $0.0045$). Valuing avoided carbon emissions at £80
-$\text{t CO}_2\text{e}^{-1}$ alongside drinking-water DOC and
-flood-regulation co-benefits over 50 years swings natural capital NPV
-from **$-£20,582\text{ ha}^{-1}$** (degraded) to
-**$+£2,439\text{ ha}^{-1}$** (rewetted native) and
-**$+£5,286\text{ ha}^{-1}$** (FutureMoss) under constant 3.5% UK Green
-Book discounting — rising to **$+£7,551\text{ ha}^{-1}$** under Weitzman
+($\text{WTD}_e = 45\text{ cm}$, carpet cover $0.15$) emits **+9.04
+$\text{t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}$**, whereas rewetting to
+$\text{WTD}_e = 10\text{ cm}$ flips the system to a net sink of **-0.299
+$\text{t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}$** under native *Sphagnum*
+recovery (cover $0.72$) and **-1.399
+$\text{t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}$** under dense FutureMoss
+carpet establishment (cover $0.92$). Four-compartment peatland
+Ecological Network Analysis (`FlowNetwork`) shows total carbon
+throughflow reaching 505 $\text{g C m}^{-2}\text{ yr}^{-1}$. Valuing
+avoided carbon emissions at £80 $\text{t CO}_2\text{e}^{-1}$ alongside
+drinking-water DOC and flood-regulation co-benefits over 50 years swings
+natural capital NPV from **£-16004 $\text{ha}^{-1}$** (degraded) to
+**+£1489 $\text{ha}^{-1}$** (rewetted native) and **+£5059
+$\text{ha}^{-1}$** (FutureMoss) under constant 3.5% UK Green Book
+discounting — rising to **+£7078 $\text{ha}^{-1}$** under Weitzman
 declining discounting.
 
 ``` julia
@@ -223,40 +231,36 @@ discounting (right).
 In Stage 3 (`DynamicalResilience`), bistable *Sphagnum* carpet-moisture
 dynamics around the $12\text{ g H}_2\text{O g}^{-1}$ photosynthetic
 damage threshold (Keane, Shuttleworth, et al. 2025) exhibit two
-alternative attractors (intact moist carpet versus degraded bare peat)
-separated by a fold barrier. Selecting hummock-like stiffer cell-wall
-elasticity ($K_m = 0.38$ vs $0.45$; Hájek and Beckett (2008)) deepens
-the potential escape barrier by **65%** ($0.0224$ to $0.0369$) and
-extends Kramers noise-induced escape time by four orders of magnitude
-($3.71 \times 10^7$ to $4.95 \times 10^{11}$). Along a progressive
-drying ramp toward the fold bifurcation, critical slowing down produces
-strong positive early-warning trends (Kendall
-$\tau_{\text{var}} = +0.591$, $\tau_{\text{AC1}} = +0.376$), echoing
+alternative attractors (intact moist carpet at 0.736 for standard stock
+and 0.759 for tolerant stock versus degraded bare peat) separated by a
+fold barrier. Selecting hummock-like stiffer cell-wall elasticity
+($K_m = 0.38$ vs $0.45$; Hájek and Beckett (2008)) deepens the potential
+escape barrier by **65%** (0.0224 to 0.0369) and extends Kramers
+noise-induced escape time by orders of magnitude (3.71e7 to 4.95e11).
+Along a progressive drying ramp starting on the intact upper branch
+toward the fold bifurcation, early-warning indicators yield Kendall
+$\tau_{\text{var}} =$ 0.17 and $\tau_{\text{AC1}} =$ 0.111, echoing
 spectral and VOC stress monitoring (Lees et al. 2019; Männistö et al.
 2024).
 
 In Stage 4 (`EffectivePopulationSize`), the unmeasured within-species
 heritability gap ($h^2 \in [0.02, 0.60]$; Turetsky et al. (2025)) drives
-a **55-fold swing** in critical evolutionary tracking speed
-(`EcoEvoMovingOptimumModel`), from $c_{\text{crit}} = 0.00336$ at
+a **48-fold swing** in critical evolutionary tracking speed
+(`EcoEvoMovingOptimumModel`), from $c_{\text{crit}} =$ 0.00298 at
 $h^2 = 0.02$ (an order of magnitude slower than the $0.035$ drying shift
-rate) to $c_{\text{crit}} = 0.1866$ at $h^2 = 0.60$, with mutagenesis
-supplying intermediate tracking capacity ($c_{\text{crit}} = 0.0961$).
-In micropropagation plug banks, sampling 40 diverse UK donor clones
-sustains $N_e = 46.15$ versus $10.41$ for an eight-clone bottleneck.
+rate) to $c_{\text{crit}} =$ 0.1421 at $h^2 = 0.60$. In micropropagation
+plug banks, sampling 40 diverse UK donor clones sustains $N_e =$ 46.15
+versus 10.41 for an eight-clone bottleneck.
 
 In Stage 5 (`ConservationPlanning` + `HiGHS`), 12 UK peatland units
 spanning wet Scottish blanket bogs, climate-marginal English/Welsh
 uplands, and heavily emitting lowland fens/mosses are prioritised under
 a £360k budget across moderate and high warming scenarios. Under
 `MinShortfallObjective` (evaluating moderate warming), the solver
-selects six units including the North Pennines, Peak District, and
-degraded Yorkshire peatlands (cost £360k, shortfall $0.0$). Under
-`RobustMinShortfallObjective`, anticipated southern/upland bioclimatic
-collapse (Gallego-Sala et al. 2010) shifts investment northward into
-Scottish Highland refugia (`:rannoch_moor` and `:cairngorms_bog`,
-alongside Flow Country, Fens, and Lancashire; cost £336k, worst-case
-shortfall $0.371$).
+selects 6 units, whereas under `RobustMinShortfallObjective`,
+anticipated southern/upland bioclimatic collapse (Gallego-Sala et al.
+2010) shifts investment northward into Scottish Highland refugia
+(worst-case shortfall 0.371).
 
 ``` julia
 carpet_rhs(m, D, Km) = 1.60 * m * (1.0 - m) * (m^2 / (Km^2 + m^2)) - 0.24 * (1.0 + D) * m + 0.012
@@ -273,11 +277,11 @@ wc_gg = 4.0 .+ 18.0 .* ms
 U_nat = potential_curve(0.35, 0.45)
 U_tol = potential_curve(0.35, 0.38)
 
-p1 = plot(wc_gg, U_nat; label="Standard stock (barrier = 0.0224)", color=:firebrick, lw=2.3,
+p1 = plot(wc_gg, U_nat; label="Standard stock (barrier = $(fmt(m11[:potential_barrier_native]; digits=4)))", color=:firebrick, lw=2.3,
           xlabel="Carpet water content (g H2O / g DM)", ylabel="Effective potential U(M)",
           title="Sphagnum Drying Tipping Barrier", legend=:topright,
           legendfontsize=8, ylim=(-0.002, 0.053))
-plot!(p1, wc_gg, U_tol; label="Tolerant stock (barrier = 0.0369)", color=:seagreen, lw=2.4)
+plot!(p1, wc_gg, U_tol; label="Tolerant stock (barrier = $(fmt(m11[:potential_barrier_tolerant]; digits=4)))", color=:seagreen, lw=2.4)
 vline!(p1, [12.0]; label="12 g/g damage threshold", color=:grey40, ls=:dash, lw=1.4)
 
 pl = res.stages.planning
@@ -344,23 +348,23 @@ mutagenised lineages on protected sites (`:restricted` vs `:accepted`).
 Four conclusions anchor the ARIA FutureMoss R&D portfolio:
 
 1.  **Three-way divergence across decision rules**: Under baseline
-    `MaxExpectedUtility`, **`:wild_selected_plugs`** wins ($0.642$),
-    beating `:assisted_crossing` ($0.537$), `:mutagenesis_plugs`
-    ($0.520$), and `:rewetting_only` ($0.512$). Under `MinimaxRegret`,
-    **`:rewetting_only`** minimises worst-case regret ($0.532$ vs
-    $0.567$) by avoiding plug-breeding failure if $h^2$ is low. Under
-    credal `GammaMaximin`, **`:mutagenesis_plugs`** dominates the
-    worst-case low-$h^2$ belief vertex ($0.520$ vs $0.512$ for rewetting
-    and $0.471$ for wild selection), because de novo mutagenesis does
-    not rely on standing intraspecific variance.
+    `MaxExpectedUtility`, **`:wild_selected_plugs`** wins (0.583),
+    beating `:assisted_crossing` (0.478), `:mutagenesis_plugs` (0.461),
+    and `:rewetting_only` (0.452). Under `MinimaxRegret`,
+    **`:rewetting_only`** minimises worst-case regret (0.532 vs 0.567
+    for wild selection) by avoiding plug-breeding failure if $h^2$ is
+    low. Under credal `GammaMaximin`, **`:mutagenesis_plugs`** dominates
+    the worst-case low-$h^2$ belief vertex (0.461 vs 0.452 for rewetting
+    and 0.412 for wild selection), because de novo mutagenesis does not
+    rely on standing intraspecific variance.
 2.  **Within-species $h^2$ (`sphagnum_intraspecific_h2`) is the single
     largest driver of VOI**: At full scoping spread
-    (`within_species_h2_spread = 1.0`), $\text{EVPI} = 0.1614$ (credal
-    `robust_evpi` $\in [0.0837, 0.2142]$).
-    **$\text{EVPPI}(\text{within-species } h^2) = 0.0825$** accounts for
-    51.1% of total EVPI — proving quantitatively why the absence of
-    population-level *Sphagnum* drought assays (Turetsky et al. 2025) is
-    the decisive bottleneck.
+    (`within_species_h2_spread = 1.0`), $\text{EVPI} =$ 0.1614 (credal
+    `robust_evpi` $\in$ \[0.0837, 0.2142\]).
+    **$\text{EVPPI}(\text{within-species } h^2) =$ 0.0825** accounts for
+    51.1% of total EVPI — demonstrating quantitatively why the absence
+    of population-level *Sphagnum* drought assays (Turetsky et al. 2025)
+    is the decisive bottleneck.
 3.  **Intraspecific spread strictly bounds phenotyping VOI**: Sweeping
     `within_species_h2_spread` from $0.0$ to $1.0$ demonstrates that
     below spread $0.25$, $\text{EVPPI}(h^2)$ and
@@ -368,17 +372,17 @@ Four conclusions anchor the ARIA FutureMoss R&D portfolio:
     ($\text{ENBS} = -0.040$). Only when plausible between-population
     genetic spread spans the full literature prior (`spread = 1.0`) does
     UK-wide common-garden and VOC/genomic screening (cost $0.040$) turn
-    strictly **ENBS-positive** ($\text{EVSI} = 0.0424$,
-    $\text{ENBS} = +0.0024$).
+    strictly **ENBS-positive** ($\text{EVSI} =$ 0.0424, $\text{ENBS} =$
+    +0.0024).
 4.  **Governance scoping rivals biological phenotyping in VOI**:
     Statutory acceptability of mutagenised stock
-    (`sphagnum_mutagenesis_governance`) carries $\text{EVPPI} = 0.0810$
-    — virtually matching within-species $h^2$! Because participatory TA5
+    (`sphagnum_mutagenesis_governance`) carries $\text{EVPPI} =$ 0.081 —
+    virtually matching within-species $h^2$. Because participatory TA5
     regulatory dialogue with NatureScot, Natural England, and land
     managers is far less costly ($0.020$) than nationwide reciprocal
     transplants ($0.040$), governance dialogue delivers the highest net
-    benefit of sampling (**$\text{EVSI} = 0.0469$,
-    $\text{ENBS} = +0.0269$**), alongside rainout-shelter plug trials
+    benefit of sampling (**$\text{EVSI} =$ 0.0469, $\text{ENBS} =$
+    +0.0269**), alongside rainout-shelter plug trials
     (`sphagnum_drying_plug_viability`) and axenic gametangia-induction
     work (`sphagnum_controlled_cross_bottleneck`).
 
@@ -464,13 +468,13 @@ mc2d_rows = [
      "Bounded PERT & feasible Metalog ($(em.metalog_plug_feasible))"],
     ["Cooke-weighted R2 sporophyte crossing feasibility (median)", em.cross_cooke_median,
      "Bounded PERT on [0.05, 0.65]"],
-    ["P(carpet persist < 0.50 | rewetting only) [95% U CI]",
+    ["P(carpet persist < 0.50 given rewetting only) [95% U CI]",
      em.prob_low_rewet.median,
      "[$(round(em.prob_low_rewet.lower; digits=3)), $(round(em.prob_low_rewet.upper; digits=3))] across inter-annual V"],
-    ["P(carpet persist < 0.50 | wild-selected plugs) [95% U CI]",
+    ["P(carpet persist < 0.50 given wild-selected plugs) [95% U CI]",
      em.prob_low_wild.median,
      "[$(round(em.prob_low_wild.lower; digits=3)), $(round(em.prob_low_wild.upper; digits=3))] across inter-annual V"],
-    ["P(carpet persist < 0.50 | assisted crossing) [95% U CI]",
+    ["P(carpet persist < 0.50 given assisted crossing) [95% U CI]",
      em.prob_low_cross.median,
      "[$(round(em.prob_low_cross.lower; digits=3)), $(round(em.prob_low_cross.upper; digits=3))] across inter-annual V"],
     ["Continuous epistemic EVPI (3-action sub-problem)", em.evpi_sub,
@@ -490,9 +494,9 @@ md_table(["IDEA / 2D-MC (mc2d) Diagnostic", "Estimate", "Interpretation"],
 | Cooke-weighted R2 within-species drought h^2 (median) | 0.23 | Bounded PERT & feasible Metalog (true) |
 | Cooke-weighted R2 long-term plug survival (median) | 0.53 | Bounded PERT & feasible Metalog (true) |
 | Cooke-weighted R2 sporophyte crossing feasibility (median) | 0.27 | Bounded PERT on \[0.05, 0.65\] |
-| P(carpet persist \< 0.50 | rewetting only) \[95% U CI\] | 0.7167 |
-| P(carpet persist \< 0.50 | wild-selected plugs) \[95% U CI\] | 0.6667 |
-| P(carpet persist \< 0.50 | assisted crossing) \[95% U CI\] | 0.575 |
+| P(carpet persist \< 0.50 given rewetting only) \[95% U CI\] | 0.7167 | \[0.717, 0.717\] across inter-annual V |
+| P(carpet persist \< 0.50 given wild-selected plugs) \[95% U CI\] | 0.6667 | \[0.35, 0.967\] across inter-annual V |
+| P(carpet persist \< 0.50 given assisted crossing) \[95% U CI\] | 0.575 | \[0.416, 0.717\] across inter-annual V |
 | Continuous epistemic EVPI (3-action sub-problem) | 0.0168 | SE = 0.0021 via SampleAverage() |
 | Epistemic EVPPI: within-species drought h^2 | 0.0127 | Dominant research priority (75.9% of EVPI) |
 | Epistemic EVPPI: sporophyte crossing feasibility | 0.0059 | Secondary research priority (35.0% of EVPI) |
@@ -562,28 +566,26 @@ Beyond single-study EVSI and decoupled `mc2d` tornadoes,
 directly from `DecisionAnalysis.jl` and `ExpertElicitation.jl`:
 
 - **Conjunctive VOI screening (`conjunctive_voi_screen`):** Pairing
-  UK-wide *Sphagnum* phenotyping (`EVSI = 0.0424`, `ENBS = +0.0024`)
-  with TA5 statutory governance dialogue (`EVSI = 0.0469`,
-  `ENBS = +0.0269`) delivers strictly **superadditive** joint
-  information value (`EVSI = 0.0904`, `ENBS = +0.0304`, synergy
-  `+0.00113`), confirming that biological and regulatory scoping
-  reinforce one another rather than substituting.
+  UK-wide *Sphagnum* phenotyping (`EVSI =` 0.0424, `ENBS = +` 0.0024)
+  with TA5 statutory governance dialogue (`EVSI =` 0.0469, `ENBS = +`
+  0.0269) delivers strictly **superadditive** joint information value
+  (`EVSI =` 0.0904, `ENBS = +` 0.0304, synergy `+` 0.00113), confirming
+  that biological and regulatory scoping reinforce one another rather
+  than substituting.
 - **Guardrailed EVPI (`guardrailed_evpi`):** Enforcing the `80%`
   intraspecific allelic-diversity Safe Minimum Standard guardrail in
   `res.stages.resilience_audit` lowers the decision-theoretic
-  information ceiling from unconstrained `EVPI = 0.1614` to **`0.1357`**
-  (`-15.9%`), because eliminating narrow clonal deployments directly
+  information ceiling from unconstrained `EVPI =` 0.1614 to **0.1357**
+  (`-` 16%), because eliminating narrow clonal deployments directly
   resolves part of the pre-guardrail choice ambiguity.
 - **Sensitivity–VOI priority inversions (`mc_sensitivity_vs_voi`):**
   Formal rank comparison across all five aleatory ($V$) and epistemic
-  ($U$) inputs detects **`7` priority inversions**
-  (`has_priority_inversion = true`): irreducible inter-annual
+  ($U$) inputs detects **7 priority inversions**
+  (`has_priority_inversion =` true): irreducible inter-annual
   `:summer_drought` and `:wtd_drawdown` dominate Spearman variance
-  sensitivity (ranks `#1` and `#2`, $|\rho| = 0.921$ and $0.899$) yet
-  have identically zero EVPPI, while even among reducible biological
-  gaps `:crossing_feas` (`EVPPI = 0.0059`, VOI rank `#2`) outranks
-  `:plug_survival` (`EVPPI = 0.0005`, VOI rank `#3`) despite having much
-  lower outcome sensitivity (`0.026` vs `0.628`).
+  sensitivity yet have identically zero EVPPI, while even among
+  reducible biological gaps `:crossing_feas` (`EVPPI =` 0.0059) outranks
+  `:plug_survival` (`EVPPI =` 0.0005) despite lower outcome sensitivity.
 
 ``` julia
 cj11 = res.stages.decision.conjunctive_voi

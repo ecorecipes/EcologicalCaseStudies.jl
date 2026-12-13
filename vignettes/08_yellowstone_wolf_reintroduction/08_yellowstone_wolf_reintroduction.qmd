@@ -49,20 +49,27 @@ We execute `run_yellowstone_wolves(seed=2026)`, integrating `EffectivePopulation
 
 ```{julia}
 res = run_yellowstone_wolves(seed=2026)
+gen = res.stages.genetics
+via = res.stages.viability
+hys = res.stages.hysteresis
+fw8 = res.stages.foodweb
+gov8 = res.stages.governance
+dec = res.stages.decision
+voi = res.voi_summary
 
 md_table(
     ["Mechanistic diagnostic", "Live estimate", "Empirical / policy benchmark"],
     [
         ["7-generation founder bottleneck exact Ne", res.metrics[:founder_7gen_exact_ne], "Proportional Ne/Ng = 0.29 (vonHoldt 2008)"],
-        ["7-generation heterozygosity retention", res.metrics[:founder_7gen_retention], "86.3% matches empirical >87% (vonHoldt 2024)"],
+        ["7-generation heterozygosity retention", res.metrics[:founder_7gen_retention], "$(fmt(100 * res.metrics[:founder_7gen_retention]; digits=1))% vs empirical >87% (vonHoldt 2024)"],
         ["NRM F_ST under ESA connectivity (5.4 mig/gen)", res.metrics[:nrm_esa_fst], "Panmictic NRM metapopulation (vonHoldt 2010)"],
-        ["NRM F_ST under boundary harvest (0.4 mig/gen)", res.metrics[:nrm_harvest_fst], "16x rise in genetic differentiation"],
-        ["40-yr PVA extinction (protected, with inbreeding)", res.metrics[:pva_protected_ext_prob], "8.3% vs 0.0% without inbreeding"],
-        ["40-yr PVA extinction (boundary harvest + vortex)", res.metrics[:pva_harvest_ext_prob], "90.8% vortex collapse (final F = 0.676)"],
+        ["NRM F_ST under boundary harvest (0.4 mig/gen)", res.metrics[:nrm_harvest_fst], "$(fmt(res.metrics[:nrm_harvest_fst] / res.metrics[:nrm_esa_fst]; digits=1))x rise in genetic differentiation"],
+        ["40-yr PVA extinction (protected, with inbreeding)", res.metrics[:pva_protected_ext_prob], "$(fmt(100 * res.metrics[:pva_protected_ext_prob]; digits=1))% vs $(fmt(100 * via.vortex_protected.baseline.final_extinction_prob; digits=1))% without inbreeding"],
+        ["40-yr PVA extinction (boundary harvest + vortex)", res.metrics[:pva_harvest_ext_prob], "$(fmt(100 * res.metrics[:pva_harvest_ext_prob]; digits=1))% vortex collapse (final F = $(fmt(res.metrics[:pva_harvest_inbreeding_final]; digits=3)))"],
         ["Wolf -> willow indirect GLV press sensitivity", res.metrics[:glv_wolf_to_willow_press], "Positive net trophic cascade in linearised web"],
         ["25-yr willow height: linear cascade (wolf only)", res.metrics[:willow_25yr_linear_wolf_only], "Escapes 2.0 m threshold (Ripple-Beschta)"],
-        ["25-yr willow height: incised hysteresis (wolf only)", res.metrics[:willow_25yr_hysteresis_wolf_only], "Trapped at 0.28 m grassland state (Hobbs 2024)"],
-        ["25-yr willow height: hysteresis + BDA lift (0.80)", res.metrics[:willow_25yr_hysteresis_wolf_plus_bda], "Escapes to 3.03 m willow-beaver wetland"],
+        ["25-yr willow height: incised hysteresis (wolf only)", res.metrics[:willow_25yr_hysteresis_wolf_only], "Trapped at $(fmt(res.metrics[:willow_25yr_hysteresis_wolf_only]; digits=2)) m grassland state (Hobbs 2024)"],
+        ["25-yr willow height: hysteresis + BDA lift (0.80)", res.metrics[:willow_25yr_hysteresis_wolf_plus_bda], "Escapes to $(fmt(res.metrics[:willow_25yr_hysteresis_wolf_plus_bda]; digits=2)) m willow-beaver wetland"],
     ];
     digits=3,
 )
@@ -70,9 +77,9 @@ md_table(
 
 ### Founder Bottleneck Genetics, NRM Connectivity, and Extinction-Vortex PVA
 
-Using `EffectivePopulationSize`, the empirical 7-generation YNP census trajectory ($[31, 98, 174, 136, 108, 99, 105]$ at 3.6 years per generation) paired with $N_e / N_g = 0.29$ [@vonHoldt2008] yields an exact bottleneck effective size of $N_e = 23.9$ and a cumulative heterozygosity retention of $86.3\%$—closely matching the empirical $>87\%$ founder-genome retention documented after 25 years [@vonHoldt2024]. In the 3-deme NRM `StructuredPopulationSpec` (GYA, Central Idaho, NW Montana), reducing effective immigration into Yellowstone from ESA-era levels [$5.4\text{ gen}^{-1}$; @vonHoldt2010] to heavy boundary-harvest levels ($0.4\text{ gen}^{-1}$) raises genetic differentiation $F_{\mathrm{ST}}$ more than sixteen-fold, from $0.011$ to $0.178$.
+Using `EffectivePopulationSize`, the empirical 7-generation YNP census trajectory ($[31, 98, 174, 136, 108, 99, 105]$ at 3.6 years per generation) paired with $N_e / N_g = 0.29$ [@vonHoldt2008] yields an exact bottleneck effective size of $N_e =$ `{julia} fmt(res.metrics[:founder_7gen_exact_ne]; digits=1)` and a cumulative heterozygosity retention of `{julia} fmt(100.0 * res.metrics[:founder_7gen_retention]; digits=1)`%—closely matching the empirical $>87\%$ founder-genome retention documented after 25 years [@vonHoldt2024]. In the 3-deme NRM `StructuredPopulationSpec` (GYA, Central Idaho, NW Montana), reducing effective immigration into Yellowstone from ESA-era levels [$5.4\text{ gen}^{-1}$; @vonHoldt2010] to heavy boundary-harvest levels ($0.4\text{ gen}^{-1}$) raises genetic differentiation $F_{\mathrm{ST}}$ more than `{julia} round(Int, res.metrics[:nrm_harvest_fst] / res.metrics[:nrm_esa_fst])`-fold, from `{julia} fmt(res.metrics[:nrm_esa_fst]; digits=3)` to `{julia} fmt(res.metrics[:nrm_harvest_fst]; digits=3)`.
 
-The pack-structured `PopulationViability` extinction-vortex analysis (3.14 lethal equivalents acting on pup survival) underscores why corridor connectivity is decisive: under park-scale protection, 40-year quasi-extinction remains low ($8.3\%$ with inbreeding vs $0\%$ without). Under heavy boundary harvest, however, genetic-demographic feedback converts a $0\%$ baseline demographic risk into a **$90.8\%$ extinction-vortex collapse** (final mean inbreeding $F = 0.676$). Periodic genetic rescue (4 migrants every 4 years) reverses that collapse, cutting harvest-zone extinction from $95.8\%$ to $4.2\%$ and reducing mean inbreeding by $0.546$.
+The pack-structured `PopulationViability` extinction-vortex analysis (3.14 lethal equivalents acting on pup survival) underscores why corridor connectivity is decisive: under park-scale protection, 40-year quasi-extinction remains low (`{julia} fmt(100.0 * res.metrics[:pva_protected_ext_prob]; digits=1)`% with inbreeding vs `{julia} fmt(100.0 * via.vortex_protected.baseline.final_extinction_prob; digits=1)`% without). Under heavy boundary harvest, however, genetic-demographic feedback converts a `{julia} fmt(100.0 * via.vortex_harvest.baseline.final_extinction_prob; digits=1)`% baseline demographic risk into a **`{julia} fmt(100.0 * res.metrics[:pva_harvest_ext_prob]; digits=1)`% extinction-vortex collapse** (final mean inbreeding $F =$ `{julia} fmt(res.metrics[:pva_harvest_inbreeding_final]; digits=3)`). Periodic genetic rescue (4 migrants every 4 years) reverses that collapse, cutting harvest-zone extinction down to `{julia} fmt(100.0 * via.genetic_rescue.rescued_extinction_prob; digits=1)`% and reducing mean inbreeding by `{julia} fmt(res.metrics[:pva_rescue_inbreeding_reduction]; digits=3)`.
 
 ```{julia}
 gen = res.stages.genetics
@@ -108,12 +115,12 @@ png_figure(fig1)
 
 ### Multi-Prey Food Web and Competing Linear Cascade vs Hydrological Hysteresis
 
-In the 4-guild Yellowstone food web (`Salix` willows, elk, bison, wolves; wolf trophic level $3.0$, ATN asymptotic resilience $0.039$), the `CommunityMatrices` press-sensitivity matrix captures the asymmetric multi-prey predation described by @MacNulty2014: sustained wolf pressure strongly depresses elk ($-2.376$), barely suppresses bison ($-0.114$), and exerts a positive indirect press sensitivity on riparian willows ($+1.258$).
+In the 4-guild Yellowstone food web (`Salix` willows, elk, bison, wolves; wolf trophic level `{julia} fmt(res.metrics[:foodweb_wolf_trophic_level]; digits=1)`, ATN asymptotic resilience `{julia} fmt(res.metrics[:atn_asymptotic_resilience]; digits=3)`), the `CommunityMatrices` press-sensitivity matrix captures the asymmetric multi-prey predation described by @MacNulty2014: sustained wolf pressure strongly depresses elk (`{julia} fmt(fw8.sensitivity_matrix[2, 4]; digits=3)`), barely suppresses bison (`{julia} fmt(fw8.sensitivity_matrix[3, 4]; digits=3)`), and exerts a positive indirect press sensitivity on riparian willows (+`{julia} fmt(res.metrics[:glv_wolf_to_willow_press]; digits=3)`).
 
 Yet linear food-web sensitivity misses the physical watershed lock-in documented by @Marshall2013 and @Hobbs2024. Using `DynamicalResilience`, we contrast the monostable linear cascade model [@RippleBeschta2004; @RippleBeschta2012] against the bistable incised-stream hydrological-hysteresis model:
 
-- **Under wolf reintroduction alone on an incised stream ($\text{BDA lift} = 0$):** The 1D potential landscape $U(W)$ exhibits **two stable attractors**—an incised, heavily browsed grassland well at $W = 0.278\text{ m}$ and a willow–beaver wetland well at $W = 2.457\text{ m}$—separated by an unstable saddle at $W = 0.719\text{ m}$ (potential barrier $0.0136$, Kramers noise-induced escape time $62.8\text{ yr}$). Starting from $W_0 = 0.35\text{ m}$, 25-year willow height stays trapped at $0.278\text{ m}$, whereas the linear Ripple–Beschta model predicts rapid escape to $2.320\text{ m}$.
-- **Under natural-parameter continuation (`resilience_along`) along BDA hydrological lift ($0 \to 1$):** Raising incised water tables via beaver-dam analogues destroys the lower grassland attractor at a **fold bifurcation at $\text{BDA lift} = 0.1625$**. At $\text{BDA lift} = 0.80$, the potential becomes monostable ($1$ attractor) and riparian willows recover rapidly to $3.026\text{ m}$, well above the $2.0\text{ m}$ winter browse-escape height [@Marshall2013; @Hobbs2024].
+- **Under wolf reintroduction alone on an incised stream ($\text{BDA lift} = 0$):** The 1D potential landscape $U(W)$ exhibits **`{julia} round(Int, res.metrics[:hysteresis_n_attractors_wolf_only])` stable attractors**—an incised, heavily browsed grassland well at $W =$ `{julia} fmt(hys.potential_wolf_incised.attractors[1].x; digits=3)` m and a willow–beaver wetland well at $W =$ `{julia} fmt(hys.potential_wolf_incised.attractors[end].x; digits=3)` m—separated by an unstable saddle at $W =$ `{julia} fmt(hys.potential_wolf_incised.saddles[1].x; digits=3)` m (potential barrier `{julia} fmt(res.metrics[:hysteresis_potential_barrier]; digits=4)`, Kramers noise-induced escape time `{julia} fmt(res.metrics[:hysteresis_kramers_escape_time]; digits=1)` yr). Starting from $W_0 = 0.35\text{ m}$, 25-year willow height stays trapped at `{julia} fmt(res.metrics[:willow_25yr_hysteresis_wolf_only]; digits=3)` m, whereas the linear Ripple–Beschta model predicts rapid escape to `{julia} fmt(res.metrics[:willow_25yr_linear_wolf_only]; digits=3)` m.
+- **Under natural-parameter continuation (`resilience_along`) along BDA hydrological lift ($0 \to 1$):** Raising incised water tables via beaver-dam analogues destroys the lower grassland attractor at a **fold bifurcation at $\text{BDA lift} =$ `{julia} fmt(hys.fold_bda_threshold; digits=4)`**. At $\text{BDA lift} = 0.80$, the potential becomes monostable (`{julia} round(Int, res.metrics[:hysteresis_n_attractors_wolf_bda])` attractor) and riparian willows recover rapidly to `{julia} fmt(res.metrics[:willow_25yr_hysteresis_wolf_plus_bda]; digits=3)` m, well above the $2.0\text{ m}$ winter browse-escape height [@Marshall2013; @Hobbs2024].
 
 ```{julia}
 hys = res.stages.hysteresis
@@ -130,7 +137,7 @@ plot!(p1, pot_b.x, pot_b.U;
 scatter!(p1, [a.x for a in pot_w.attractors], [a.U for a in pot_w.attractors];
          color="#D55E00", ms=6, label="Wolf-only attractors")
 scatter!(p1, [s.x for s in pot_w.saddles], [s.U for s in pot_w.saddles];
-         color="#D55E00", marker=:xcross, ms=7, lw=2, label="Saddle (0.72 m)")
+         color="#D55E00", marker=:xcross, ms=7, lw=2, label="Saddle ($(fmt(pot_w.saddles[1].x; digits=2)) m)")
 vline!(p1, [2.0]; color="#4D4D4D", ls=:dot, lw=1.5, label="2.0 m escape height")
 
 eq_w = [e[1] for e in cont.equilibrium]
@@ -155,7 +162,7 @@ p2 = plot(cont.parameter[stab_mask], eq_w[stab_mask];
 plot!(p2, cont.parameter, upper_w;
       label="Willow-beaver wetland branch", color="#009E73", lw=2.8)
 vline!(p2, [hys.fold_bda_threshold]; color="#0072B2", ls=:dash, lw=2.0,
-       label="Fold tipping point (0.1625)")
+       label="Fold tipping point ($(fmt(hys.fold_bda_threshold; digits=4)))")
 hline!(p2, [2.0]; color="#4D4D4D", ls=:dot, lw=1.5, label="2.0 m browse-escape threshold")
 
 fig2 = plot(p1, p2; layout=(1, 2), size=(940, 390),
@@ -211,9 +218,9 @@ md_table(
 )
 ```
 
-Under the linear Ripple–Beschta hypothesis, `:nonlethal_corridor_protection` leads ($55.55$ vs $38.04$ for BDA restoration, avoiding unnecessary engineering costs). Under Hobbs–Marshall hydrological hysteresis, `:wolf_plus_bda_hydrological_restoration` dominates overwhelmingly ($67.21$ vs $9.40$). Under the 60/40 post-Hobbs (2024) prior, `:wolf_plus_bda_hydrological_restoration` wins both **Max Expected Utility** ($55.51$) and **Minimax Regret** ($17.51$).
+Under the linear Ripple–Beschta hypothesis, `:nonlethal_corridor_protection` leads (`{julia} fmt(rows_d8[3][2]; digits=2)` vs `{julia} fmt(rows_d8[4][2]; digits=2)` for BDA restoration, avoiding unnecessary engineering costs). Under Hobbs–Marshall hydrological hysteresis, `:wolf_plus_bda_hydrological_restoration` dominates overwhelmingly (`{julia} fmt(rows_d8[4][3]; digits=2)` vs `{julia} fmt(rows_d8[3][3]; digits=2)`). Under the 60/40 post-Hobbs (2024) prior, `:wolf_plus_bda_hydrological_restoration` wins both **Max Expected Utility** (`{julia} fmt(dec.meu.scores[4]; digits=2)`) and **Minimax Regret** (`{julia} fmt(dec.minimax_regret.scores[4]; digits=2)`).
 
-The resulting value-of-information decomposition [@Canessa2015] is razor-sharp: total $\mathrm{EVPI} = 7.00$, structural **EVMI** contrasting linear cascade vs hydrological hysteresis equals $7.00$, and $\mathrm{EVPPI}_{\text{cascade vs hysteresis}} = 7.00$, while gene flow and bison feedback alone have $\mathrm{EVPPI} = 0.00$. In other words, **100% of the decision-relevant value of information lies in testing whether incised-stream hydrology blocks willow escape**. Consequently, a **BACI piezometer and beaver-dam analogue pilot** delivers $\mathrm{EVSI} = 2.83$, whereas additional **winter wolf-density and bison-kill surveys** yield $\mathrm{EVSI} = 0.00$ for the riparian investment decision.
+The resulting value-of-information decomposition [@Canessa2015] is razor-sharp: total $\mathrm{EVPI} =$ `{julia} fmt(voi[:evpi]; digits=2)`, structural **EVMI** contrasting linear cascade vs hydrological hysteresis equals `{julia} fmt(voi[:evmi_cascade_vs_hysteresis]; digits=2)`, and $\mathrm{EVPPI}_{\text{cascade vs hysteresis}} =$ `{julia} fmt(voi[:evppi_cascade_vs_hysteresis]; digits=2)`, while gene flow and bison feedback alone have $\mathrm{EVPPI} =$ `{julia} fmt(max(0.0, voi[:evppi_gene_flow]); digits=2)` and `{julia} fmt(max(0.0, voi[:evppi_bison_feedback]); digits=2)`. In other words, **100% of the decision-relevant value of information lies in testing whether incised-stream hydrology blocks willow escape**. Consequently, a **BACI piezometer and beaver-dam analogue pilot** delivers $\mathrm{EVSI} =$ `{julia} fmt(voi[:evsi_hydro_pilot]; digits=2)`, whereas additional **winter wolf-density and bison-kill surveys** yield $\mathrm{EVSI} =$ `{julia} fmt(voi[:evsi_wolf_census]; digits=2)` for the riparian investment decision.
 
 ```{julia}
 lin_means = [r[2] for r in rows_d8]

@@ -12,8 +12,8 @@ Simon Frost
 - [Stage 4: Conception-Pluralistic Spatial Reserve Design
   (`ConservationPlanning`)](#stage-4-conception-pluralistic-spatial-reserve-design-conservationplanning)
 - [Stage 5: Participatory Deliberation, Inter-Conception Guardrails &
-  Lean 4.30
-  Certificates](#stage-5-participatory-deliberation-inter-conception-guardrails--lean-430-certificates)
+  Exact-Rational
+  Certificates](#stage-5-participatory-deliberation-inter-conception-guardrails--exact-rational-certificates)
 - [Stage 6: Dual Epistemic `EvidenceLedger` & Box 4
   `CommitmentLedger`](#stage-6-dual-epistemic-evidenceledger--box-4-commitmentledger)
   - [Epistemic Evidence Base](#epistemic-evidence-base)
@@ -97,7 +97,19 @@ res = run_contested_biodiversity_trolley(; seed = 2026)
 prov = res.stages.provenance_and_commitments.provenance_report
 csum = res.stages.provenance_and_commitments.commitment_summary
 aud = res.stages.resilience_audit
-ca = res.stages.conception_decision_audit.audit
+s1 = res.stages.pluralistic_biodiversity
+s2 = res.stages.conception_decision_audit
+s3 = res.stages.vuc_decomposition
+s4 = res.stages.spatial_reserve_audit
+s5 = res.stages.deliberation_and_guardrails
+ca = s2.audit
+vuc = s3.vuc_result
+flp = s3.decision_flip_attribution
+ra = s4.reserve_audit
+
+curv_status(curv) =
+    (curv.action_flipped ? "action" : "no action") * " & " *
+    (curv.enbs_sign_flipped ? "ENBS flipped" : "ENBS unchanged")
 
 md_table(
     ["Flagship Case 17 diagnostic", "Value"],
@@ -105,15 +117,15 @@ md_table(
         ["Case study ID", spec.id],
         ["Recommended portfolio", res.recommended_action],
         ["Hill profile crossing order q*", res.metrics[:hill_crossing_q_star]],
-        ["Additive vs. multiplicative beta rank flip (q = 0 / q = 1)", "yes / yes"],
+        ["Additive vs. multiplicative beta rank flip (q = 0 / q = 1)", "$(s1.beta_rank_flip_q0 ? "yes" : "no") / $(s1.beta_rank_flip_q1 ? "yes" : "no")"],
         ["Conception contestation regime", ca.contestation_regime],
         ["Unanimous / admissible / minimax-regret actions", "$(length(ca.unanimous_actions)) / $(length(ca.admissible_actions)) / $(first(ca.minimax_regret_actions))"],
         ["Post-info consensus P_cons / residual conflict", "$(round(Float64(ca.post_info_consensus_prob); digits = 3)) / $(round(Float64(ca.residual_normative_conflict); digits = 3))"],
-        ["Representational curvature flip (H vs exp(H) & GS vs 1/lambda)", "action & ENBS flipped (both)"],
+        ["Representational curvature (H vs exp(H) / GS vs 1/lambda)", "$(curv_status(s2.curvature_shannon)) / $(curv_status(s2.curvature_simpson))"],
         ["(V, U, C) Shapley shares (%)", "$(round(100 * res.metrics[:vuc_shapley_v]; digits = 1))% / $(round(100 * res.metrics[:vuc_shapley_u]; digits = 1))% / $(round(100 * res.metrics[:vuc_shapley_c]; digits = 1))%"],
         ["Spatial units (consensus / contested / excluded)", "$(Int(res.metrics[:reserve_n_consensus_units])) / $(Int(res.metrics[:reserve_n_contested_units])) / $(Int(res.metrics[:reserve_n_never_selected_units]))"],
         ["BNG KPI resilience divergence (mixed / pure shadow cost)", "$(aud.divergence_class) ($(round(aud.shadow_cost_mixed; digits = 3)) / $(round(aud.shadow_cost_pure; digits = 3)))"],
-        ["Evidence parameters / gaps / Box 4 commitments", "$(prov.n_parameters) / $(prov.n_gaps) / $(csum.n_commitments) (all 9 dimensions)"],
+        ["Evidence parameters / gaps / Box 4 commitments", "$(prov.n_parameters) / $(prov.n_gaps) / $(csum.n_commitments) (all $(length(unique(c.dimension for c in res.stages.commitment_ledger.commitments))) dimensions)"],
     ]
 )
 ```
@@ -127,7 +139,7 @@ md_table(
 | Conception contestation regime | `coupled_epistemic_normative` |
 | Unanimous / admissible / minimax-regret actions | 0 / 3 / balanced*multi*facet_corridor |
 | Post-info consensus P_cons / residual conflict | 0.0 / 1.0 |
-| Representational curvature flip (H vs exp(H) & GS vs 1/lambda) | action & ENBS flipped (both) |
+| Representational curvature (H vs exp(H) / GS vs 1/lambda) | action & ENBS flipped / action & ENBS flipped |
 | (V, U, C) Shapley shares (%) | 4.4% / 15.5% / 80.1% |
 | Spatial units (consensus / contested / excluded) | 1 / 7 / 2 |
 | BNG KPI resilience divergence (mixed / pure shadow cost) | active_erosion (5.737 / 7.65) |
@@ -143,57 +155,57 @@ rule is chosen:
     (`species_contributions`, `profile_crossings`,
     `lorenz_dominates`):** Comparing the skewed species-rich mosaic
     flagship site ($S = 11$) against the even structural-heath site
-    ($S = 7$) yields an exact Brent–Dekker Hill-number profile crossing
-    at **$q^* = 0.425$** (Hill 1973; Patil and Taillie 1982; Jost 2007).
+    ($S = 7$) yields a Brent–Dekker Hill-number profile crossing at
+    **$q^* =$ 0.425** (Hill 1973; Patil and Taillie 1982; Jost 2007).
     Neither site Lorenz-dominates or profile-dominates the other
     (`false` in both directions), whereas the restored wet-mire core
     strictly Lorenz-dominates the degraded urban-fringe buffer (`true`).
     Along Newman and Peres-Neto (2026)’s Fig. 2 species-contribution
     continuum, the share of total diversity contributed by the rarer
-    half of present species drops from **`50.0%`** under richness
-    ($q = 0$) to **`15.8%`** under Shannon entropy ($q = 1$) and just
-    **`0.2%`** under Simpson concentration ($q = 2$).
+    half of present species drops from **50%** under richness ($q = 0$)
+    to **15.8%** under Shannon entropy ($q = 1$) and **0.2%** under
+    Simpson concentration ($q = 2$).
 2.  **Additive vs. Multiplicative $\beta$-Diversity Rank Flip
     (`additive_alpha_beta_gamma`, `alpha_beta_gamma`,
     `compare_partitioning`):** Contrasting a high-$\gamma$ heterogeneous
     four-patch heathland ($\gamma = 12$, $\bar{\alpha} = 4.0$) against a
     four-patch fragmented specialist landscape ($\gamma = 8$,
-    $\bar{\alpha} = 2.0$) produces an **exact simultaneous rank
-    reversal** at both $q = 0$ and $q = 1$ (Lande 1996; Jost 2007;
-    Jurasinski et al. 2009; Baselga 2010): Lande additive $\beta$ ranks
-    the high-$\gamma$ mosaic first (`8.0` vs. `6.0`), whereas Jost
+    $\bar{\alpha} = 2.0$) produces a **simultaneous rank reversal** at
+    both $q = 0$ (`beta_rank_flip_q0 =` true) and $q = 1$
+    (`beta_rank_flip_q1 =` true; Lande (1996); Jost (2007); Jurasinski
+    et al. (2009); Baselga (2010)): at $q = 0$, Lande additive $\beta$
+    ranks the high-$\gamma$ mosaic first (8 vs. 6), whereas Jost
     multiplicative $\beta$ ranks the high-turnover fragmented patches
-    first (`4.00` vs. `3.00`).
+    first (4 vs. 3); at $q = 1$, additive Hill $\beta$ likewise ranks
+    high-$\gamma$ first (7.41 vs. 5.99), whereas multiplicative Hill
+    $\beta$ reverses to high-turnover first (4 vs. 2.86).
 3.  **Epistemic Sampling Shortfalls vs. Normative Dark Diversity
     (`shortfall_vs_dark_diversity`, `dark_diversity`,
     `fit_occupancy`):** Across the 10 planning units, mean Chao1
-    undetected richness is `0.273` species, whereas mean locally absent
-    dark diversity is **`1.713`** species under Beals smoothing (Beals
-    1984; Pärtel et al. 2011, 2013) and **`2.970`** under Carmona–Pärtel
+    undetected richness is 0.273 species, whereas mean locally absent
+    dark diversity is **1.713** species under Beals smoothing (Beals
+    1984; Pärtel et al. 2011, 2013) and **2.969** under Carmona–Pärtel
     hypergeometric co-occurrence (Carmona and Pärtel 2021). Crucially,
     on the restorable stepping-stone parcel `:wareham_corridor_north`,
-    local sampling coverage is complete (`Chao1 undetected = 0.000`,
-    zero singletons), yet Beals dark diversity equals **`2.511`**
-    species — proving that dark diversity reflects a **normative
-    membership-scope commitment**, not an empirical sampling deficit. By
-    contrast, fitting MacKenzie’s single-season occupancy model
+    local sampling coverage is complete (`Chao1 undetected =` 0.0, zero
+    singletons), yet Beals dark diversity equals **2.511** species —
+    showing that dark diversity reflects a **normative membership-scope
+    commitment**, not an empirical sampling deficit. By contrast,
+    fitting MacKenzie’s single-season occupancy model
     (`EcologicalMonitoring.fit_occupancy`; MacKenzie et al. (2002)) to
     30 plots × 4 survey visits for *Viola lactea* separates naive
-    occupancy (`0.700`) from detection-corrected occupancy
-    ($\hat{\psi} = 0.896$, $\hat{p} = 0.316$), isolating a genuine
-    **epistemic detection shortfall** (`+0.196`) reducible through
-    additional survey effort.
+    occupancy (0.7) from detection-corrected occupancy ($\hat{\psi} =$
+    0.896, $\hat{p} =$ 0.316), isolating a genuine **epistemic detection
+    shortfall** (+0.196) reducible through additional survey effort.
 
 ``` julia
-s1 = res.stages.pluralistic_biodiversity
-s2 = res.stages.conception_decision_audit
-
 trolley_rows = [
-    ["Hill crossing order q* (rich skewed vs. even moderate)", first(s1.crossings.q_crossings), "Richness wins for q < 0.425; evenness wins for q > 0.425"],
-    ["Rarity-half contribution share (richness / Shannon / Simpson)", s1.contrib_rich.shannon.rarity_half_share, "Drops from 0.500 (q=0) -> 0.158 (q=1) -> 0.002 (q=2)"],
-    ["Lande additive beta (q = 0): high-gamma vs. high-turnover", s1.add_q0_gamma.beta, "High-gamma mosaic higher (8.00 vs. 6.00)"],
-    ["Jost multiplicative beta (q = 0): high-gamma vs. high-turnover", s1.mult_q0_gamma.beta, "Rank REVERSES: high-turnover higher (4.00 vs. 3.00)"],
-    ["Wareham Corridor North: Chao1 undetected vs. Beals dark", s1.shortfall_beals.dark_richness_site[7], "Zero epistemic shortfall (0.000) yet 2.511 dark-pool species"],
+    ["Hill crossing order q* (rich skewed vs. even moderate)", first(s1.crossings.q_crossings), "Richness wins for q < $(fmt(first(s1.crossings.q_crossings); digits = 3)); evenness wins above"],
+    ["Rarity-half contribution share (Shannon q = 1)", s1.contrib_rich.shannon.rarity_half_share, "Drops $(fmt(s1.contrib_rich.richness.rarity_half_share; digits = 3)) (q=0) -> $(fmt(s1.contrib_rich.shannon.rarity_half_share; digits = 3)) (q=1) -> $(fmt(s1.contrib_rich.simpson.rarity_half_share; digits = 3)) (q=2)"],
+    ["Lande additive beta (q = 0): high-gamma vs. high-turnover", s1.add_q0_gamma.beta, "High-gamma mosaic higher ($(fmt(s1.add_q0_gamma.beta; digits = 2)) vs. $(fmt(s1.add_q0_turn.beta; digits = 2)))"],
+    ["Jost multiplicative beta (q = 0): high-gamma vs. high-turnover", s1.mult_q0_gamma.beta, "Flip = $(s1.beta_rank_flip_q0): high-turnover higher ($(fmt(s1.mult_q0_turn.beta; digits = 2)) vs. $(fmt(s1.mult_q0_gamma.beta; digits = 2)))"],
+    ["Additive vs. multiplicative beta (q = 1): high-gamma vs. turnover", s1.part_q1_gamma.additive_hill.beta, "Flip = $(s1.beta_rank_flip_q1): add $(fmt(s1.part_q1_gamma.additive_hill.beta; digits = 2)) vs. $(fmt(s1.part_q1_turn.additive_hill.beta; digits = 2)); mult $(fmt(s1.part_q1_turn.multiplicative.beta; digits = 2)) vs. $(fmt(s1.part_q1_gamma.multiplicative.beta; digits = 2))"],
+    ["Wareham Corridor North: Chao1 undetected vs. Beals dark", s1.shortfall_beals.dark_richness_site[7], "Epistemic shortfall $(fmt(s1.shortfall_beals.chao1_undetected_site[7]; digits = 3)) yet $(fmt(s1.shortfall_beals.dark_richness_site[7]; digits = 3)) dark-pool species"],
     ["Occupancy MLE psi_hat vs. naive (p_hat = $(round(s1.occupancy_fit.mean_p; digits = 3)))", s1.occupancy_fit.mean_psi, "Epistemic detection shortfall = +$(round(s1.epistemic_detection_shortfall; digits = 3)) (reducible)"],
 ]
 md_table(["Stage 1 biodiversity diagnostic", "Value", "Conceptual / operational meaning"], trolley_rows; digits = 3)
@@ -201,11 +213,12 @@ md_table(["Stage 1 biodiversity diagnostic", "Value", "Conceptual / operational 
 
 | Stage 1 biodiversity diagnostic | Value | Conceptual / operational meaning |
 |:---|---:|---:|
-| Hill crossing order q\* (rich skewed vs. even moderate) | 0.425 | Richness wins for q \< 0.425; evenness wins for q \> 0.425 |
-| Rarity-half contribution share (richness / Shannon / Simpson) | 0.158 | Drops from 0.500 (q=0) -\> 0.158 (q=1) -\> 0.002 (q=2) |
-| Lande additive beta (q = 0): high-gamma vs. high-turnover | 8.0 | High-gamma mosaic higher (8.00 vs. 6.00) |
-| Jost multiplicative beta (q = 0): high-gamma vs. high-turnover | 3.0 | Rank REVERSES: high-turnover higher (4.00 vs. 3.00) |
-| Wareham Corridor North: Chao1 undetected vs. Beals dark | 2.511 | Zero epistemic shortfall (0.000) yet 2.511 dark-pool species |
+| Hill crossing order q\* (rich skewed vs. even moderate) | 0.425 | Richness wins for q \< 0.425; evenness wins above |
+| Rarity-half contribution share (Shannon q = 1) | 0.158 | Drops 0.5 (q=0) -\> 0.158 (q=1) -\> 0.002 (q=2) |
+| Lande additive beta (q = 0): high-gamma vs. high-turnover | 8.0 | High-gamma mosaic higher (8 vs. 6) |
+| Jost multiplicative beta (q = 0): high-gamma vs. high-turnover | 3.0 | Flip = true: high-turnover higher (4 vs. 3) |
+| Additive vs. multiplicative beta (q = 1): high-gamma vs. turnover | 7.41 | Flip = true: add 7.41 vs. 5.99; mult 4 vs. 2.86 |
+| Wareham Corridor North: Chao1 undetected vs. Beals dark | 2.511 | Epistemic shortfall 0.0 yet 2.511 dark-pool species |
 | Occupancy MLE psi*hat vs. naive (p*hat = 0.316) | 0.896 | Epistemic detection shortfall = +0.196 (reducible) |
 
 ``` julia
@@ -218,7 +231,7 @@ p1 = plot(
     linewidth = 2.4,
     xlabel = "Hill diversity order (q)",
     ylabel = "Effective species (qD)",
-    title = "A. Hill Profile Crossing (q* = 0.425)",
+    title = "A. Hill Profile Crossing (q* = $(round(first(cr.q_crossings); digits = 3)))",
     titlefontsize = 10,
     guidefontsize = 9,
     tickfontsize = 8,
@@ -237,7 +250,7 @@ c_rich = s1.contrib_rich
 rank_pct = collect(1:length(c_rich.richness.cumulative_proportion)) ./ length(c_rich.richness.cumulative_proportion) .* 100.0
 p2 = plot(
     rank_pct, 100.0 .* c_rich.richness.cumulative_proportion;
-    label = "Richness q=0 (50.0% half)",
+    label = "Richness q=0 ($(round(100 * c_rich.richness.rarity_half_share; digits = 1))% half)",
     color = :forestgreen,
     linewidth = 2.2,
     xlabel = "Species rank rarest -> commonest (%)",
@@ -251,9 +264,9 @@ p2 = plot(
     ylims = (0.0, 106.0),
     legend = :topleft,
 )
-plot!(p2, rank_pct, 100.0 .* c_rich.shannon.cumulative_proportion; label = "Shannon q=1 (15.8% half)", color = :steelblue, linewidth = 2.2)
-plot!(p2, rank_pct, 100.0 .* c_rich.gini_simpson.cumulative_proportion; label = "Gini-Simpson (10.7% half)", color = :darkorange, linestyle = :dashdot, linewidth = 2.0)
-plot!(p2, rank_pct, 100.0 .* c_rich.simpson.cumulative_proportion; label = "Simpson q=2 (0.2% half)", color = :firebrick, linestyle = :dash, linewidth = 2.2)
+plot!(p2, rank_pct, 100.0 .* c_rich.shannon.cumulative_proportion; label = "Shannon q=1 ($(round(100 * c_rich.shannon.rarity_half_share; digits = 1))% half)", color = :steelblue, linewidth = 2.2)
+plot!(p2, rank_pct, 100.0 .* c_rich.gini_simpson.cumulative_proportion; label = "Gini-Simpson ($(round(100 * c_rich.gini_simpson.rarity_half_share; digits = 1))% half)", color = :darkorange, linestyle = :dashdot, linewidth = 2.0)
+plot!(p2, rank_pct, 100.0 .* c_rich.simpson.cumulative_proportion; label = "Simpson q=2 ($(round(100 * c_rich.simpson.rarity_half_share; digits = 1))% half)", color = :firebrick, linestyle = :dash, linewidth = 2.2)
 vline!(p2, [50.0]; color = :gray45, linestyle = :dot, linewidth = 1.1, label = "")
 
 # Panel C: Representational curvature expected-utility normalised score flip (H vs exp(H))
@@ -348,24 +361,23 @@ Stage 2 (`DecisionAnalysis` v0.1.6) builds a six-conception
 - `:shannon_q1`, `:functional_fdis`, `:phylogenetic_pd`, and
   `:dark_inclusive` select `:balanced_multi_facet_corridor`.
 
-Zero actions are unanimous (`unanimous_actions = []`), three active
+Zero actions are unanimous (`unanimous_actions = []`), 3 active
 portfolios are `ConceptionAdmissible`, and
 `ConceptionMinimaxRegret(; normalize = :range)` uniquely selects
-**`:balanced_multi_facet_corridor`**. Even under perfect empirical
-resolution of drought and dispersal, `post_info_consensus_prob = 0.0`
-(`residual_normative_conflict = 1.0`), certified in exact
-`Rational{BigInt}` arithmetic by Lean 4.30 `"conception-robustness/1"`!
+**:balanced_multi_facet_corridor**. Even under perfect empirical
+resolution of drought and dispersal, `post_info_consensus_prob =` 0
+(`residual_normative_conflict =` 1), exportable in exact
+`Rational{BigInt}` arithmetic via `"conception-robustness/1"`.
 
 Furthermore, `representational_curvature_audit` demonstrates a sharp
 **representational normativity flip under uncertainty**: although
 $\exp(\cdot)$ and $x \mapsto 1/(1 - x)$ are strictly increasing (and
 hence preserve deterministic single-state rankings identically),
 convexity reverses expected-utility optima under moisture uncertainty
-(`:even_heath_restoration` wins under Shannon $H$ and Gini–Simpson
-$1 - \lambda$, whereas `:species_rich_mosaic` wins under Hill $\exp(H)$
-and inverse Simpson $1/\lambda$) and flips the hydrology study’s
-Expected Net Benefit of Sampling from negative (`-0.160`, `-0.196`) to
-strongly positive (`+0.730`, `+0.578`)!
+(`action_flipped =` true for Shannon $H$ vs. $\exp(H)$ and true for
+Gini–Simpson vs. inverse Simpson) and flips the hydrology study’s
+Expected Net Benefit of Sampling from negative (-0.16, -0.196) to
+strongly positive (+0.73, +0.578).
 
 Stage 3 (`EcologicalSensitivity` v0.1.1) quantifies how much of total
 decision spread is reducible by empirical data versus driven by
@@ -374,17 +386,14 @@ decomposition (`vuc_decomposition`; Owen (2014)) and
 `decision_flip_attribution`:
 
 - **`vuc_decomposition`:** Normative conception choice **`C` accounts
-  for `80.1%`** of total Shapley variance (`aleatory V = 4.4%`,
-  `epistemic U = 15.5%`, summing identically to `100.0%`).
+  for 80.1%** of total Shapley variance (`aleatory V =` 4.4%,
+  `epistemic U =` 15.5%, summing identically to `100.0%`).
 - **`decision_flip_attribution`:** Across `(state, conception)` pairs
-  (`total_disagreement = 0.446`), **normative contestation drives
-  `75.2%`** of optimal-action switches while **epistemic state
-  uncertainty drives `24.8%`**.
+  (`total_disagreement =` 0.446), **normative contestation drives
+  75.2%** of optimal-action switches while **epistemic state uncertainty
+  drives 24.8%**.
 
 ``` julia
-s3 = res.stages.vuc_decomposition
-vuc = s3.vuc_result
-flp = s3.decision_flip_attribution
 vuc_rows = [
     ["Aleatory drought variability (V)", vuc.first_order.V, vuc.total_effect.V, vuc.shapley.V, "Irreducible inter-annual climate stochasticity"],
     ["Epistemic dispersal / detection (U)", vuc.first_order.U, vuc.total_effect.U, vuc.shapley.U, "Data-reducible via surveys & colonisation assays"],
@@ -468,10 +477,10 @@ p_beta = bar(
     legend = :topright,
 )
 bar!(p_beta, xb .+ 0.18, [s1.mult_q0_gamma.beta, s1.mult_q0_turn.beta]; bar_width = 0.34, color = :darkorange, alpha = 0.88, label = "Jost multiplicative beta (gamma / alpha)")
-annotate!(p_beta, 1 - 0.18, s1.add_q0_gamma.beta + 0.35, text("8.0", 8, :center, :navy))
-annotate!(p_beta, 2 - 0.18, s1.add_q0_turn.beta + 0.35, text("6.0", 8, :center, :navy))
-annotate!(p_beta, 1 + 0.18, s1.mult_q0_gamma.beta + 0.35, text("3.0", 8, :center, :darkorange))
-annotate!(p_beta, 2 + 0.18, s1.mult_q0_turn.beta + 0.35, text("4.0", 8, :center, :darkorange))
+annotate!(p_beta, 1 - 0.18, s1.add_q0_gamma.beta + 0.35, text("$(round(s1.add_q0_gamma.beta; digits = 1))", 8, :center, :navy))
+annotate!(p_beta, 2 - 0.18, s1.add_q0_turn.beta + 0.35, text("$(round(s1.add_q0_turn.beta; digits = 1))", 8, :center, :navy))
+annotate!(p_beta, 1 + 0.18, s1.mult_q0_gamma.beta + 0.35, text("$(round(s1.mult_q0_gamma.beta; digits = 1))", 8, :center, :darkorange))
+annotate!(p_beta, 2 + 0.18, s1.mult_q0_turn.beta + 0.35, text("$(round(s1.mult_q0_turn.beta; digits = 1))", 8, :center, :darkorange))
 
 # Panel D: (V, U, C) Shapley & Decision-Flip Attribution
 vuc_lbls = ["V\n(Aleatory)", "U\n(Epistemic)", "C\n(Normative)", "Flip:\nEpistemic", "Flip:\nNormative"]
@@ -525,26 +534,24 @@ budget-constrained systematic conservation planning audit
 `conception_reserve_audit(..., optimizer = HiGHS.Optimizer)`, budget
 `£900k`; Margules and Pressey (2000)). Across the 10 UK planning units:
 
-- **Consensus core (`1` unit):** `:arne_wet_mire` is selected by **all 6
-  / 6 conceptions** (`selection_frequency = 1.000`), anchoring no-regret
+- **Consensus core (1 unit):** `:arne_wet_mire` is selected by **all 6 /
+  6 conceptions** (`selection_frequency = 1.000`), anchoring no-regret
   protection immediately.
-- **Contested units (`7` units):** `:purbeck_chalk_fringe`,
+- **Contested units (7 units):** `:purbeck_chalk_fringe`,
   `:morden_bare_mosaic`, `:wareham_corridor_north`,
   `:wareham_corridor_south`, `:studland_dry_heath`,
   `:hartland_even_heath`, and `:winfrith_even_scrub` switch in or out
   depending on whether managers optimise richness, Shannon evenness,
   Simpson dominance, `FDis`, Faith’s PD, or dark-diversity potential
-  (mean off-diagonal Jaccard overlap = **`0.433`**).
-- **Never-selected units (`2` units):** `:breck_acid_grass` and degraded
+  (mean off-diagonal Jaccard overlap = **0.433**).
+- **Never-selected units (2 units):** `:breck_acid_grass` and degraded
   `:poole_edge_buffer` are excluded under every conception
   (`selection_frequency = 0.000`).
 - **Asymmetric cross-conception shortfalls:** Optimising a single metric
-  leaves rival facets severely under-protected — reaching up to
-  **`65.2%` shortfall** off-diagonal!
+  leaves rival facets severely under-protected — reaching up to **65.2%
+  shortfall** off-diagonal.
 
 ``` julia
-s4 = res.stages.spatial_reserve_audit
-ra = s4.reserve_audit
 res_rows = [
     [
         row.unit,
@@ -597,7 +604,7 @@ p_freq = bar(
     ylims = (0.0, 118.0),
 )
 hline!(p_freq, [100.0]; color = :navy, linestyle = :dash, linewidth = 1.2)
-annotate!(p_freq, 5.5, 110.0, text("Navy = consensus (1) | Orange = contested (7) | Grey = excluded (2)", 7, :center))
+annotate!(p_freq, 5.5, 110.0, text("Navy = consensus ($(Int(res.metrics[:reserve_n_consensus_units]))) | Orange = contested ($(Int(res.metrics[:reserve_n_contested_units]))) | Grey = excluded ($(Int(res.metrics[:reserve_n_never_selected_units])))", 7, :center))
 
 c_short = ["Rich\nq=0", "Shan\nq=1", "Simp\nq=2", "Dark\npool", "Func\nFDis", "Phylo\nPD"]
 sf_pct = 100.0 .* ra.cross_conception_shortfall
@@ -639,47 +646,51 @@ conception governs spatial protection.
 
 </div>
 
-## Stage 5: Participatory Deliberation, Inter-Conception Guardrails & Lean 4.30 Certificates
+## Stage 5: Participatory Deliberation, Inter-Conception Guardrails & Exact-Rational Certificates
 
 When empirical VOI cannot resolve residual normative disagreement
-(`post_info_consensus_prob = 0.0`), conservation governance shifts from
+(`post_info_consensus_prob =` 0), conservation governance shifts from
 pure data collection to transparent **deliberative reconciliation** and
 **Safe Minimum Standard guardrails**:
 
 1.  **Participatory Deliberation (`ExpertElicitation` +
     `SocioEcologicalGames`):** Elicited Swing weights (Winterfeldt and
-    Edwards 1986) and consistent Saaty AHP priorities
-    (`CR = 0.004 < 0.10`; Saaty (1980)) feed directly into **PROMETHEE
-    II** outranking (Brans and Vincke 1985), **Schulze Condorcet
-    beatpath** social choice (Schulze 2011), and **Nash bargaining**
-    (Nash 1950) over the convex portfolio frontier. Every deliberative
-    rule converges on **`:balanced_multi_facet_corridor`**
-    (`PROMETHEE net flow = +0.693`, Schulze rank \#1, strictly positive
+    Edwards 1986) and consistent Saaty AHP priorities (`CR =` 0.004
+    $< 0.10$; Saaty (1980)) feed directly into **PROMETHEE II**
+    outranking (Brans and Vincke 1985), **Schulze Condorcet beatpath**
+    social choice (Schulze 2011), and **Nash bargaining** (Nash 1950)
+    over the convex portfolio frontier. Every deliberative rule
+    converges on **`:balanced_multi_facet_corridor`**
+    (`PROMETHEE net flow = +` 0.693, Schulze rank \#1, strictly positive
     Nash gains across all six conceptions).
 2.  **Inter-Conception & BNG SMS Guardrails
     (`conception_guardrail_audit` + `ResilienceSideEffectAudit`):**
-    Optimising `:richness_q0` (`shadow_cost_mixed = 0.950`) or
-    `:simpson_q2` (`0.937` mixed / `1.249` pure) subject to `82%`
-    statewise retention floors across rival facets exposes active facet
-    erosion (`:active_erosion`). Similarly, under England’s headline BNG
+    Optimising `:richness_q0` (`shadow_cost_mixed =` 0.95) or
+    `:simpson_q2` (0.937 mixed) subject to `82%` statewise retention
+    floors across rival facets exposes active facet erosion
+    (`:active_erosion`). Similarly, under England’s headline BNG
     richness KPI (`Q_obs_bng`), naive maximisation selects
-    `:species_rich_mosaic` (`E = 81.30`) while actively eroding
+    :species_rich_mosaic (`E =` 81.3) while actively eroding
     evenness/functional stability, phylogenetic/dark integrity, and
     corridor metapopulation $N_e$. Enforcing `75%` Safe Minimum
     Standards shifts the pure recommendation to
-    **`:balanced_multi_facet_corridor`** (`E = 73.65`, `P = 1.0` on all
-    three axes) at exact rational mixed shadow cost **`459/80 = 5.738`**
-    (`7.650` pure), while passive single-visit walkover checklists
-    suffer Blackwell deficiency **`0.559`** (`is_garbling = true`).
-3.  **Live Lean 4.30 Exact-Rational Verification:** Exporting
+    **:balanced_multi_facet_corridor** (`E =` 73.65, `P = 1.0` on all
+    three axes) at exact rational mixed shadow cost **`459/80 =` 5.737**
+    (7.65 pure), while passive single-visit walkover checklists suffer
+    Blackwell deficiency **0.559** (`is_garbling =` true).
+3.  **Exact-Rational Certificate Export (Offline Lean 4.30
+    Verification):** Case 17 supports exporting
     `"guardrail-certificate/1"` (`shadow_cost_mixed = 459/80`),
     `"conception-robustness/1"` (both `:contested_post_info` certifying
     `post_info_consensus_prob <= 0` / `residual_normative_conflict >= 1`
     AND `:unanimous` on the corridor-vs-status-quo dominance benchmark),
     and optional `CategoricalEcology` `"conception-slippage/1"`
     (`ConceptionPresheaf` with empty global sections and exact max
-    slippage) all pass live verification against the audited **Lean
-    4.30** checkers with every tampered negative control rejected.
+    slippage). This vignette does not invoke Lean during rendering;
+    independent offline verification (including tampered negative
+    controls) runs via `scripts/verify_guardrail_certificates.jl`
+    against the Lean 4.30 checkers built in sibling repositories
+    `DecisionAnalysis.jl/proofs` and `CategoricalEcology.jl/proofs`.
 
 | Action | E\[headline_bng_richness_kpi\] | E\[evenness_functional_stability\] | P(evenness_functional_stability \>= 0.65) | E\[phylogenetic_dark_integrity\] | P(phylogenetic_dark_integrity \>= 0.7) | E\[genetic_connectivity_margin\] | P(genetic_connectivity_margin \>= 0.72) | Guardrail policy weight |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -770,7 +781,7 @@ p_sc = plot(
     legend = :topleft,
 )
 plot!(p_sc, mps, scp; marker = :diamond, markersize = 5, color = :navy, linestyle = :dash, linewidth = 2.4, label = "Pure corridor shadow cost")
-annotate!(p_sc, 0.77, 4.35, text("Lean 4.30 exact:\n459/80 = 5.738", 8, :center, :teal))
+annotate!(p_sc, 0.77, 4.35, text("Mixed LP exact:\n$(round(aud.shadow_cost_mixed; digits = 3))", 8, :center, :teal))
 
 # Panel D: Box 4 CommitmentLedger layer & consequentiality summary
 cl = res.stages.commitment_ledger
@@ -916,12 +927,12 @@ KMGBF Target 1 and England’s Statutory BNG:
     UK heathland trolley problem, **80.1%** of `(V, U, C)` Shapley
     variance and **75.2%** of optimal-action flips stem from normative
     conception choice rather than empirical uncertainty
-    (`post_info_consensus_prob = 0.0`).
+    (`post_info_consensus_prob =` 0).
 2.  **Never confuse epistemic sampling shortfalls with normative dark
     diversity.** Repeated-visit occupancy models (`fit_occupancy`) and
-    Chao1/coverage address missing detections (`+0.196` occupancy
-    shortfall), whereas locally absent dark diversity (`2.51` species at
-    `:wareham_corridor_north` despite `Chao1 = 0.0`) is a species-pool
+    Chao1/coverage address missing detections (+0.196 occupancy
+    shortfall), whereas locally absent dark diversity (2.51 species at
+    `:wareham_corridor_north` despite `Chao1 =` 0) is a species-pool
     scope commitment.
 3.  **Audit representational curvature under uncertainty.** Switching
     between Shannon $H$ and Hill $\exp(H)$ (or Gini–Simpson and inverse
@@ -929,13 +940,14 @@ KMGBF Target 1 and England’s Statutory BNG:
     studies have positive ENBS, even though deterministic site rankings
     never change.
 4.  **Pair Box 4 `CommitmentLedger`s with consensus spatial cores, SMS
-    guardrails, and Lean 4.30 certificates.** Protecting consensus core
-    parcels immediately (`:arne_wet_mire`), reconciling contested
+    guardrails, and exact-rational certificates.** Protecting consensus
+    core parcels immediately (`:arne_wet_mire`), reconciling contested
     parcels through Swing/AHP, PROMETHEE, Schulze, and Nash charters
-    (`:balanced_multi_facet_corridor`), and exporting exact rational
-    Lean 4.30 witnesses (`"guardrail-certificate/1"`,
-    `"conception-robustness/1"`, `"conception-slippage/1"`) makes
-    contested biodiversity trade-offs transparent and auditable.
+    (`:balanced_multi_facet_corridor`), and exporting exact-rational
+    JSON witnesses (`"guardrail-certificate/1"`,
+    `"conception-robustness/1"`, `"conception-slippage/1"`) for offline
+    Lean 4.30 verification makes contested biodiversity trade-offs
+    transparent and auditable.
 
 ## References
 

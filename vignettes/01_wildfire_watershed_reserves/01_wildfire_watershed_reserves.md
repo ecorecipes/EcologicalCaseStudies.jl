@@ -116,21 +116,21 @@ md_table(["Provenance metric", "Value"],
 println(evidence_table(spec; pandoc_citations=true))
 ```
 
-| Parameter | Baseline \[Range\] | Units | Evidence grade | Source system / notes | Citations |
-|----|---:|----|----|----|----|
-| **Dead 1-h surface fine-fuel load** (`fuel_load_1h`) | 0.674 \[0.337, 1.3\] | kg/m^2 | `:empirical` | Western US conifer timber litter and understory — Baseline matches Anderson Model 10 (:timber_litter_understory, 0.674 kg/m^2); lower bound is Anderson Model 8 (0.337 kg/m^2); upper bound is Scott & Burgan TL8 long-needle pine (1.300 kg/m^2). | (Anderson 1982; Scott and Burgan 2005) |
-| **Dead fuel moisture of extinction** (`moisture_extinction`) | 0.25 \[0.2, 0.35\] | fraction | `:empirical` | Western US conifer and shrubland fuel models — Baseline 0.25 matches Anderson Model 10 and Scott & Burgan TU5; lower bound 0.20 matches brush/chaparral; upper bound 0.35 matches TL8. | (Rothermel 1972; Anderson 1982; Scott and Burgan 2005) |
-| **Post-fire SCS Curve Number shift after high-severity burn** (`postfire_cn_shift`) | 25.0 \[15.0, 35.0\] | CN units | `:empirical` | Burned conifer watersheds (Cerro Grande NM; Lykorrema Greece) — Soulis (2018) measured a mean post-fire increase of ~25 CN units; Springer & Hawkins (2005) and BAER practice shift forested CN upward by 15-35 units under high burn severity. | (Springer and Hawkins 2005; Soulis 2018) |
-| **Post-fire 30-min rainfall intensity threshold for peak-flow amplification** (`postfire_rainfall_threshold`) | 10.0 \[8.0, 15.0\] | mm/h | `:empirical` | Colorado Front Range and western US burned montane catchments — Moody & Martin (2001b) identified a critical ~10 mm/h I_30 rainfall intensity threshold above which post-fire peak discharge amplifies nonlinearly. | (Moody and Martin 2001a, 2001b) |
-| **Post-fire channel sediment yield within two years of wildfire** (`postfire_sediment_yield`) | 240.0 \[82.0, 415.0\] | t/ha | `:meta_analysis` | Western US burned catchments (1927-2007 synthesis) — Moody & Martin (2009) 80-year synthesis: mean channel sediment yield 240 t/ha, mean hillslope yield 82 t/ha, hillslope maxima \<415 t/ha. | (Moody and Martin 2009) |
-| **Minimum effective population size to avoid short-term inbreeding depression** (`ne_short_term_threshold`) | 100.0 \[50.0, 150.0\] | individuals | `:meta_analysis` | Wild diploid vertebrate populations (global synthesis) — Frankham et al. (2014) revised the legacy N_e \>= 50 rule upward to N_e \>= 100 to limit inbreeding depression in wild populations. | (Frankham et al. 2014) |
-| **Minimum effective population size to retain long-term evolutionary potential** (`ne_long_term_threshold`) | 1000.0 \[500.0, 1500.0\] | individuals | `:meta_analysis` | Wild diploid vertebrate populations (global synthesis) — Frankham et al. (2014) revised the legacy N_e \>= 500 rule upward to N_e \>= 1000 for retaining quantitative-genetic adaptive potential. | (Frankham et al. 2014) |
-| **Effective-to-adult-census population size ratio (N_e / N_c)** (`ne_nc_ratio`) | 0.23 \[0.1, 0.35\] | dimensionless | `:meta_analysis` | Paired wild population estimates across taxa — Palstra & Fraser (2012) reported a median paired N_e/N_c of 0.23; Frankham et al. (2014) recommend 0.10-0.20 as a conservative planning ratio. | (Palstra and Fraser 2012; Frankham et al. 2014) |
-| **Genome-wide diploid lethal equivalents (2B) in wild populations** (`diploid_lethal_equivalents`) | 12.3 \[6.3, 18.0\] | lethal equivalents | `:meta_analysis` | Wild birds and mammals (meta-analysis; transferred prior for salmonids) — O’Grady et al. (2006) estimated 12.3 total diploid lethal equivalents (~6.3 acting on survival to age 1). | (O’Grady et al. 2006) |
-| **Proportional budget saving of reverse conservation auction vs fixed-price scheme** (`auction_cost_saving_fraction`) | 0.22 \[0.16, 0.29\] | fraction | `:proxy_taxon` | Agri-environmental and BushTender native-vegetation procurement contracts — Latacz-Lohmann & Van der Hamsvoort (1997) simulated 16-29% savings over fixed-rate schemes; Stoneham et al. (2003) documented strong cost efficiency in BushTender. Transferred from agricultural/woodland contracts to montane fuel-reduction easements. | (Latacz-Lohmann and Van der Hamsvoort 1997; Ferraro 2008; Stoneham et al. 2003) |
-| **Multiplicative increase in circuit-theoretic dispersal resistance across severely burned corridors** (`postfire_dispersal_resistance_multiplier`) | 4.0 \[1.5, 15.0\] | dimensionless | `:knowledge_gap` | Post-fire montane stream and riparian corridors (unmeasured) — Genuine empirical gap: Dunham et al. (2003) establish that connectivity governs post-fire fish recolonisation, but resistance-surface multipliers across burn-severity gradients are not empirically calibrated. | (McRae et al. 2008; Saura and Pascual-Hortal 2007; Dunham et al. 2003) |
-| **Fractional landowner bid markup above private opportunity cost under repeated auctions** (`landowner_bid_shading_factor`) | 0.25 \[0.0, 0.6\] | fraction | `:knowledge_gap` | Private forest landowners in multi-round watershed tenders (unmeasured) — Genuine governance gap: theoretical models show information rents and bid shading increase in repeated discriminatory tenders, but empirical shading distributions in wildfire-mitigation auctions are largely unmeasured. | (Latacz-Lohmann and Van der Hamsvoort 1997; Ferraro 2008) |
-| **Multi-decadal climate-driven drift in fire-season dead fine-fuel moisture** (`fuel_moisture_climate_trend`) | -0.015 \[-0.04, 0.0\] | fraction/decade | `:knowledge_gap` | Western US montane conifer catchments under non-stationary warming (unmeasured) — Genuine climate-fuel non-stationarity gap: Rothermel spread rates respond nonlinearly near moisture of extinction, yet catchment-scale dead fine-fuel moisture trends are poorly constrained. | (Rothermel 1972; Scott and Burgan 2005) |
+| Parameter | Baseline \[Range\] | Units | Evidence grade | Axis | Source system / notes | Citations |
+|----|---:|----|----|----|----|----|
+| **Dead 1-h surface fine-fuel load** (`fuel_load_1h`) | 0.674 \[0.337, 1.3\] | kg/m^2 | `:empirical` | `:epistemic` | Western US conifer timber litter and understory — Baseline matches Anderson Model 10 (:timber_litter_understory, 0.674 kg/m^2); lower bound is Anderson Model 8 (0.337 kg/m^2); upper bound is Scott & Burgan TL8 long-needle pine (1.300 kg/m^2). | (Anderson 1982; Scott and Burgan 2005) |
+| **Dead fuel moisture of extinction** (`moisture_extinction`) | 0.25 \[0.2, 0.35\] | fraction | `:empirical` | `:epistemic` | Western US conifer and shrubland fuel models — Baseline 0.25 matches Anderson Model 10 and Scott & Burgan TU5; lower bound 0.20 matches brush/chaparral; upper bound 0.35 matches TL8. | (Rothermel 1972; Anderson 1982; Scott and Burgan 2005) |
+| **Post-fire SCS Curve Number shift after high-severity burn** (`postfire_cn_shift`) | 25.0 \[15.0, 35.0\] | CN units | `:empirical` | `:epistemic` | Burned conifer watersheds (Cerro Grande NM; Lykorrema Greece) — Soulis (2018) measured a mean post-fire increase of ~25 CN units; Springer & Hawkins (2005) and BAER practice shift forested CN upward by 15-35 units under high burn severity. | (Springer and Hawkins 2005; Soulis 2018) |
+| **Post-fire 30-min rainfall intensity threshold for peak-flow amplification** (`postfire_rainfall_threshold`) | 10.0 \[8.0, 15.0\] | mm/h | `:empirical` | `:epistemic` | Colorado Front Range and western US burned montane catchments — Moody & Martin (2001b) identified a critical ~10 mm/h I_30 rainfall intensity threshold above which post-fire peak discharge amplifies nonlinearly. | (Moody and Martin 2001a, 2001b) |
+| **Post-fire channel sediment yield within two years of wildfire** (`postfire_sediment_yield`) | 240.0 \[82.0, 415.0\] | t/ha | `:meta_analysis` | `:epistemic` | Western US burned catchments (1927-2007 synthesis) — Moody & Martin (2009) 80-year synthesis: mean channel sediment yield 240 t/ha, mean hillslope yield 82 t/ha, hillslope maxima \<415 t/ha. | (Moody and Martin 2009) |
+| **Minimum effective population size to avoid short-term inbreeding depression** (`ne_short_term_threshold`) | 100.0 \[50.0, 150.0\] | individuals | `:meta_analysis` | `:epistemic` | Wild diploid vertebrate populations (global synthesis) — Frankham et al. (2014) revised the legacy N_e \>= 50 rule upward to N_e \>= 100 to limit inbreeding depression in wild populations. | (Frankham et al. 2014) |
+| **Minimum effective population size to retain long-term evolutionary potential** (`ne_long_term_threshold`) | 1000.0 \[500.0, 1500.0\] | individuals | `:meta_analysis` | `:epistemic` | Wild diploid vertebrate populations (global synthesis) — Frankham et al. (2014) revised the legacy N_e \>= 500 rule upward to N_e \>= 1000 for retaining quantitative-genetic adaptive potential. | (Frankham et al. 2014) |
+| **Effective-to-adult-census population size ratio (N_e / N_c)** (`ne_nc_ratio`) | 0.23 \[0.1, 0.35\] | dimensionless | `:meta_analysis` | `:epistemic` | Paired wild population estimates across taxa — Palstra & Fraser (2012) reported a median paired N_e/N_c of 0.23; Frankham et al. (2014) recommend 0.10-0.20 as a conservative planning ratio. | (Palstra and Fraser 2012; Frankham et al. 2014) |
+| **Genome-wide diploid lethal equivalents (2B) in wild populations** (`diploid_lethal_equivalents`) | 12.3 \[6.3, 18.0\] | lethal equivalents | `:meta_analysis` | `:epistemic` | Wild birds and mammals (meta-analysis; transferred prior for salmonids) — O’Grady et al. (2006) estimated 12.3 total diploid lethal equivalents (~6.3 acting on survival to age 1). | (O’Grady et al. 2006) |
+| **Proportional budget saving of reverse conservation auction vs fixed-price scheme** (`auction_cost_saving_fraction`) | 0.22 \[0.16, 0.29\] | fraction | `:proxy_taxon` | `:epistemic` | Agri-environmental and BushTender native-vegetation procurement contracts — Latacz-Lohmann & Van der Hamsvoort (1997) simulated 16-29% savings over fixed-rate schemes; Stoneham et al. (2003) documented strong cost efficiency in BushTender. Transferred from agricultural/woodland contracts to montane fuel-reduction easements. | (Latacz-Lohmann and Van der Hamsvoort 1997; Ferraro 2008; Stoneham et al. 2003) |
+| **Multiplicative increase in circuit-theoretic dispersal resistance across severely burned corridors** (`postfire_dispersal_resistance_multiplier`) | 4.0 \[1.5, 15.0\] | dimensionless | `:knowledge_gap` | `:epistemic` | Post-fire montane stream and riparian corridors (unmeasured) — Genuine empirical gap: Dunham et al. (2003) establish that connectivity governs post-fire fish recolonisation, but resistance-surface multipliers across burn-severity gradients are not empirically calibrated. | (McRae et al. 2008; Saura and Pascual-Hortal 2007; Dunham et al. 2003) |
+| **Fractional landowner bid markup above private opportunity cost under repeated auctions** (`landowner_bid_shading_factor`) | 0.25 \[0.0, 0.6\] | fraction | `:knowledge_gap` | `:epistemic` | Private forest landowners in multi-round watershed tenders (unmeasured) — Genuine governance gap: theoretical models show information rents and bid shading increase in repeated discriminatory tenders, but empirical shading distributions in wildfire-mitigation auctions are largely unmeasured. | (Latacz-Lohmann and Van der Hamsvoort 1997; Ferraro 2008) |
+| **Multi-decadal climate-driven drift in fire-season dead fine-fuel moisture** (`fuel_moisture_climate_trend`) | -0.015 \[-0.04, 0.0\] | fraction/decade | `:knowledge_gap` | `:epistemic` | Western US montane conifer catchments under non-stationary warming (unmeasured) — Genuine climate-fuel non-stationarity gap: Rothermel spread rates respond nonlinearly near moisture of extinction, yet catchment-scale dead fine-fuel moisture trends are poorly constrained. | (Rothermel 1972; Scott and Burgan 2005) |
 
 Three methodological caveats accompany this evidence base. First,
 `LandscapeDisturbance.jl` implements exact Rothermel surface-fire spread
@@ -161,6 +161,8 @@ We execute the deterministic seeded pipeline
 res = run_wildfire_watershed(seed=2026)
 m = res.metrics
 st = res.stages
+dec = st.decision
+voi = res.voi_summary
 println("Recommended strategy (MEU): ", res.recommended_action)
 ```
 
@@ -172,40 +174,38 @@ The montane catchment spans a $16 \times 16$ elevation raster
 ($90\,\mathrm{m}$ cells, $207.4\,\mathrm{ha}$ total area) with two
 headwater tributary valleys converging southward. Under baseline dead
 fine-fuel moisture ($m_d = 0.095$), Anderson Model 10 conifer fuels
-produce a Rothermel surface rate of spread of
-$16.69\,\mathrm{m\,min^{-1}}$. Under two decades of severe climate
-drying ($m_d = 0.025$), spread rate surges by $50.5\%$ to
-$25.11\,\mathrm{m\,min^{-1}}$.
+produce a Rothermel surface rate of spread of 16.69
+$\mathrm{m\,min^{-1}}$. Under two decades of severe climate drying
+($m_d = 0.025$), spread rate surges by 50.5% to 25.11
+$\mathrm{m\,min^{-1}}$.
 
 Following two southerly foothill ignitions under upslope wind
-($8.5\,\mathrm{m\,s^{-1}}$), an unmitigated fire burns
-$64.80\,\mathrm{ha}$, raising mean storm runoff during a
-$52\,\mathrm{mm}$ post-fire convective event from $0.96\,\mathrm{mm}$ to
-$5.22\,\mathrm{mm}$ ($5.46\times$) and mobilising $12{,}829\,\mathrm{t}$
-of channel sediment. Installing a mid-catchment fuel break reduces
-burned area by $65.0\%$ to $22.68\,\mathrm{ha}$ and halves mean runoff
-to $2.20\,\mathrm{mm}$; combining the fuel break with southern-approach
-prescribed thinning cuts burned area by $85.0\%$ to $9.72\,\mathrm{ha}$,
-limits storm runoff to $1.25\,\mathrm{mm}$, and reduces sediment
-mobilisation by $90.4\%$ to $1{,}228\,\mathrm{t}$.
+($8.5\,\mathrm{m\,s^{-1}}$), an unmitigated fire burns 64.8
+$\mathrm{ha}$, raising mean storm runoff during a $52\,\mathrm{mm}$
+post-fire convective event from 0.96 $\mathrm{mm}$ to 5.22 $\mathrm{mm}$
+(5.46×) and mobilising 12829 $\mathrm{t}$ of channel sediment.
+Installing a mid-catchment fuel break reduces burned area by 65% to
+22.68 $\mathrm{ha}$ and cuts mean runoff to 2.2 $\mathrm{mm}$; combining
+the fuel break with southern-approach prescribed thinning cuts burned
+area by 85% to 9.72 $\mathrm{ha}$, limits storm runoff to 1.25
+$\mathrm{mm}$, and reduces sediment mobilisation by 90.4% to 1228
+$\mathrm{t}$.
 
 On the pre-fire catchment, a presence–absence logistic species
 distribution model fitted to $84$ coldwater survey locations achieves
-$\mathrm{ROC\text{-}AUC} = 0.841$, and the intact stream network
-maintains a Dendritic Connectivity Index of $\mathrm{DCI} = 100.0$.
+$\mathrm{ROC\text{-}AUC} =$ 0.841, and the intact stream network
+maintains a Dendritic Connectivity Index of $\mathrm{DCI} =$ 100.
 Translating habitat suitability into a circuit-theoretic resistance
 surface (McRae et al. 2008) and applying a $4\times$ baseline post-fire
 resistance multiplier reveals sharp connectivity divergence across
 treatments. Unmitigated burning elevates mean pairwise effective
-resistance across the six tributary patches from $494.3$ to $847.0$
-($+71.3\%$), collapsing the Probability of Connectivity (Saura and
-Pascual-Hortal 2007) by $79.6\%$ (from $0.1067$ to $0.0218$) and the
-Integral Index of Connectivity by $89.1\%$ (from $0.0811$ to $0.0088$).
-By contrast, a mid-catchment fuel break keeps mean resistance at $504.4$
-and retains $99.4\%$ of pre-fire $\mathrm{PC}$ ($0.1061$).
-Patch-importance decomposition ($\mathrm{dPC}$) identifies the two upper
-refugia (`nw_headwater`, $37.59\%$; `ne_headwater`, $33.58\%$) and
-mid-fork connectors (`east_fork`, $32.52\%$; `west_fork`, $31.27\%$) as
+resistance across the six tributary patches from 494.3 to 847 (+71.3%),
+collapsing the Probability of Connectivity (Saura and Pascual-Hortal
+2007) by 79.6% (from 0.1067 to 0.0218) and the Integral Index of
+Connectivity by 89.1% (from 0.081 to 0.0088). By contrast, a
+mid-catchment fuel break keeps mean resistance at 504.4 and retains
+99.4% of pre-fire $\mathrm{PC}$ (0.1061). Patch-importance decomposition
+($\mathrm{dPC}$) identifies the upper refugia and mid-fork connectors as
 the structural anchors of catchment connectivity.
 
 ``` julia
@@ -263,30 +263,30 @@ png_figure(fig1)
 Translating post-fire patch survival and pairwise resistance into a
 six-deme backward migration matrix demonstrates how landscape
 connectivity governs genetic viability. Under unmitigated wildfire, the
-Hössjer–Laikre–Ryman eigenvalue metapopulation $N_e$ drops from $215.4$
-to $98.1$, breaching the revised short-term inbreeding threshold of
+Hössjer–Laikre–Ryman eigenvalue metapopulation $N_e$ drops from 215.4 to
+98.1, breaching the revised short-term inbreeding threshold of
 $N_e \ge 100$ (Frankham et al. 2014). Over an eight-generation post-fire
 demographic trough ($24$ calendar years at a $3$-year generation
-length), exact cumulative bottleneck $N_e$ collapses to $33.44$ (closely
-matching the harmonic mean of $33.47$). A mid-catchment fuel break
-preserves metapopulation $N_e = 209.8$ and bottleneck $N_e = 178.9$,
-while combined fuel treatment sustains bottleneck $N_e = 201.1$ — twice
-the short-term threshold ($2.01\times$), yet still only $20.1\%$ of the
-long-term evolutionary benchmark ($N_e \ge 1000$), highlighting the need
-for regional corridor links beyond a single catchment.
+length), exact cumulative bottleneck $N_e$ collapses to 33.44. A
+mid-catchment fuel break preserves metapopulation $N_e =$ 209.8 and
+bottleneck $N_e =$ 178.9, while combined fuel treatment sustains
+bottleneck $N_e =$ 201.1 — 2.01× the short-term threshold, yet still
+only 20.1% of the long-term evolutionary benchmark ($N_e \ge 1000$),
+highlighting the need for regional corridor links beyond a single
+catchment.
 
 Coupling this genetic erosion into a 30-year stochastic three-stage
 population viability analysis with $2B = 12.3$ diploid lethal
 equivalents (O’Grady et al. 2006) exposes a dramatic extinction vortex.
 Without inbreeding feedback, post-fire demographic catastrophes alone
-produce a $56.9\%$ quasi-extinction probability ($N < 25$) under no
-action. Once inbreeding depression acts on juvenile survival and adult
-fecundity (mean terminal inbreeding $F = 0.450$), quasi-extinction
-surges to $95.0\%$ (`PersistenceResilience` $= 0.050$, normalised
-`RecoveryDebtResilience` $= 0.447$). Protecting upper refugia via fuel
-breaks cuts 30-year quasi-extinction to $1.88\%$, and combined treatment
-eliminates quasi-extinction completely ($0.0\%$, persistence resilience
-$= 1.00$, recovery debt $= 0.157$).
+produce a 56.9% quasi-extinction probability ($N < 25$) under no action.
+Once inbreeding depression acts on juvenile survival and adult fecundity
+(mean terminal inbreeding $F =$ 0.45), quasi-extinction surges to 95%
+(`PersistenceResilience` $=$ 0.05, normalised `RecoveryDebtResilience`
+$=$ 0.447). Protecting upper refugia via fuel breaks cuts 30-year
+quasi-extinction to 1.88%, and combined treatment eliminates
+quasi-extinction (0%, persistence resilience $=$ 1, recovery debt $=$
+0.157).
 
 ``` julia
 vb = st.genetics_pva.vortex_base
@@ -294,17 +294,17 @@ vf = st.genetics_pva.vortex_break
 vc = st.genetics_pva.vortex_combo
 
 p2a = plot(vb.times, 100.0 .* vb.extinction_prob;
-           label="No action (inbreeding vortex: 95.0%)", color=:crimson, linewidth=2.5,
+           label="No action (inbreeding vortex: $(fmt(100.0 * vb.final_extinction_prob; digits=1))%)", color=:crimson, linewidth=2.5,
            xlabel="Years post-fire", ylabel="Quasi-extinction probability (%)",
            title="30-year cutthroat trout extinction vortex", ylims=(-2, 132),
            legend=:topleft)
 plot!(p2a, vb.times, 100.0 .* vb.baseline.extinction_prob;
-      label="No action (demography only: 56.9%)", color=:darkorange, linestyle=:dash,
+      label="No action (demography only: $(fmt(100.0 * vb.baseline.final_extinction_prob; digits=1))%)", color=:darkorange, linestyle=:dash,
       linewidth=2.2)
 plot!(p2a, vf.times, 100.0 .* vf.extinction_prob;
-      label="Fuel break (1.9%)", color=:steelblue, linewidth=2.2)
+      label="Fuel break ($(fmt(100.0 * vf.final_extinction_prob; digits=1))%)", color=:steelblue, linewidth=2.2)
 plot!(p2a, vc.times, 100.0 .* vc.extinction_prob;
-      label="Break + thinning (0.0%)", color=:forestgreen, linewidth=2.2)
+      label="Break + thinning ($(fmt(100.0 * vc.final_extinction_prob; digits=1))%)", color=:forestgreen, linewidth=2.2)
 
 ne_labels = ["No action", "Fuel break", "Break + thin"]
 bn_vals = [m[:bottleneck_ne_no_action], m[:bottleneck_ne_fuel_break], m[:bottleneck_ne_combined]]
@@ -334,27 +334,25 @@ refugia, and intact canopy) under a fixed budget of $260.0$ illustrates
 how spatial compactness and risk aversion shape reserve selection
 (Margules and Pressey 2000; Beyer et al. 2016). Introducing a
 boundary-length modifier ($\mathrm{BLM} = 0.012$) in exact HiGHS MILP
-optimisation trims total reserve boundary length by $27.3\%$ (from $44$
-to $32$ edges), consolidating fragmented parcels into contiguous
-headwater blocks. Solving the Conditional Value-at-Risk
-(`CVaRPortfolioObjective`) across baseline, climate-dried, and
-fuel-break fire scenarios deploys $259.22$ of the budget to hedge
-against severe drying fires.
+optimisation trims total reserve boundary length by 27.3% (from 44 to 32
+edges), consolidating fragmented parcels into contiguous headwater
+blocks. Solving the Conditional Value-at-Risk (`CVaRPortfolioObjective`)
+across baseline, climate-dried, and fuel-break fire scenarios deploys
+259.22 of the budget to hedge against severe drying fires.
 
 Procuring fuel-treatment and riparian easements from $16$ private
 landowners along the reserve interface demonstrates why auction design
 governs conservation return (Latacz-Lohmann and Van der Hamsvoort 1997;
 Stoneham et al. 2003; Ferraro 2008). A dominant-strategy truthful
-Vickrey–Clarke–Groves (VCG) reverse auction enrols $8$ winning
-landowners delivering $25.44$ ecological benefit units at a total agency
-payment of $168.13$ (including $47.91$ in information rents), saving
-$16.3\%$ relative to an apples-to-apples uniform posted-price benchmark
-— directly aligned with the $16\text{--}29\%$ savings simulated by
-Latacz-Lohmann and Van der Hamsvoort (1997). By contrast, under a
-discriminatory pay-as-bid auction with budget $220.0$, strategic
-landowner bid shading directly erodes conservation area: rising from
-$25\%$ to $60\%$ markup cuts procured conservation benefit by $17.3\%$,
-from $34.25$ down to $28.32$ units.
+Vickrey–Clarke–Groves (VCG) reverse auction enrols 8 winning landowners
+delivering 25.44 ecological benefit units at a total agency payment of
+168.13 (including 47.91 in information rents), saving 16.3% relative to
+an apples-to-apples uniform posted-price benchmark — directly aligned
+with the $16\text{--}29\%$ savings simulated by Latacz-Lohmann and Van
+der Hamsvoort (1997). By contrast, under a discriminatory pay-as-bid
+auction with budget $220.0$, strategic landowner bid shading directly
+erodes conservation area: rising from $25\%$ to $60\%$ markup cuts
+procured conservation benefit by 17.3%, from 34.25 down to 28.32 units.
 
 ``` julia
 md_table(["Spatial / procurement benchmark", "Metric", "Value"],
@@ -389,12 +387,12 @@ catchments. The complete knowledge-gap register is printed directly from
 println(knowledge_gap_table(spec))
 ```
 
-| Gap ID | Parameter | Priority | What is unknown | Decision impact | Model treatment | Empirical study to close gap |
-|----|----|----|----|----|----|----|
-| `gap_postfire_dispersal_resistance` | `postfire_dispersal_resistance_multiplier` | `high` | Empirical circuit-theoretic dispersal resistance across severely burned, sediment-choked stream reaches and riparian corridors is unmeasured across burn-severity gradients. | Underestimating post-fire resistance overstates PC/IIC connectivity and gene flow, inflating effective population size (N_e) and masking post-fire genetic bottlenecks and extirpation risk. | Sensitivity sweep and EVPI/EVPPI across \[1.5, 15.0\] multiplying high-severity cell resistance in LandscapeConnectivity.jl, propagated into bottleneck N_e and PVA extinction risk. | Post-fire telemetry, PIT-tag movement, and landscape-genetic F_ST / isolation-by-resistance sampling across paired burned and unburned tributary junctions over 1-5 years post-fire. |
-| `gap_landowner_bid_shading` | `landowner_bid_shading_factor` | `high` | Landowner strategic bid-shading and information-rent extraction in multi-round watershed fuel-treatment procurement auctions are empirically unquantified. | Heavy bid shading erodes the cost advantage of discriminatory auctions over VCG mechanisms or fixed-price contracts, reducing hectares of fuel break and reserve connectivity procured under a fixed budget. | Credal-set and auction-mechanism comparison (reverse_auction_vcg vs reverse_auction_discriminatory in SocioEcologicalGames.jl) across bid-shading factor \[0.0, 0.60\]. | Controlled field-auction pilot comparing discriminatory pay-as-bid versus truthful VCG/uniform-price rounds coupled with post-auction private-cost audits and landowner choice experiments. |
-| `gap_fuel_moisture_nonstationarity` | `fuel_moisture_climate_trend` | `high` | Catchment-scale decadal trends in summer dead fine-fuel moisture under compounding heatwaves and drought are non-stationary and poorly constrained. | Lower dead fine-fuel moisture nonlinearly increases Rothermel reaction intensity and rate of spread, shifting optimal reserve placement and boundary-length penalty (BLM) away from static historical fire-hazard maps. | Multi-scenario climate-drift ensemble over \[-0.040, 0.0\] fraction/decade in LandscapeDisturbance.jl, evaluated with minimax-regret and Gamma-maximin decision rules in DecisionAnalysis.jl. | Long-term automated fuel-moisture-stick and microclimate sensor network stratified by elevation, aspect, and canopy thinning treatments across the catchment. |
-| `gap_coupled_fire_hydrology_structure` | `structural` | `medium` | Spatially explicit interactions between burn-severity patchiness, hydrophobic soil decay timescales, and threshold debris-flow extirpation of headwater fish reaches are simplified by static SCS-CN shifts. | Lumped Curve Number runoff shifts may misestimate debris-flow probability in steep first- and second-order channels where channel incision drives the majority of sediment yield. | Competing structural comparison of lumped SCS-CN runoff amplification against threshold channel-scour mortality in headwater planning units and CVaR reserve selection. | Paired gauged-catchment monitoring of storm I_30, soil water repellency recovery, suspended-sediment yield, and reach-scale salmonid survival for 5 years post-fire. |
+| Gap ID | Target | Class | Axis | Priority | Est. cost | What is unknown | Decision impact | Model treatment | Closure study |
+|----|----|----|----|----|---:|----|----|----|----|
+| `gap_postfire_dispersal_resistance` | `postfire_dispersal_resistance_multiplier` | `:parametric` | `:epistemic` | `:high` | — | Empirical circuit-theoretic dispersal resistance across severely burned, sediment-choked stream reaches and riparian corridors is unmeasured across burn-severity gradients. | Underestimating post-fire resistance overstates PC/IIC connectivity and gene flow, inflating effective population size (N_e) and masking post-fire genetic bottlenecks and extirpation risk. | Sensitivity sweep and EVPI/EVPPI across \[1.5, 15.0\] multiplying high-severity cell resistance in LandscapeConnectivity.jl, propagated into bottleneck N_e and PVA extinction risk. | Post-fire telemetry, PIT-tag movement, and landscape-genetic F_ST / isolation-by-resistance sampling across paired burned and unburned tributary junctions over 1-5 years post-fire. |
+| `gap_landowner_bid_shading` | `landowner_bid_shading_factor` | `:parametric` | `:epistemic` | `:high` | — | Landowner strategic bid-shading and information-rent extraction in multi-round watershed fuel-treatment procurement auctions are empirically unquantified. | Heavy bid shading erodes the cost advantage of discriminatory auctions over VCG mechanisms or fixed-price contracts, reducing hectares of fuel break and reserve connectivity procured under a fixed budget. | Credal-set and auction-mechanism comparison (reverse_auction_vcg vs reverse_auction_discriminatory in SocioEcologicalGames.jl) across bid-shading factor \[0.0, 0.60\]. | Controlled field-auction pilot comparing discriminatory pay-as-bid versus truthful VCG/uniform-price rounds coupled with post-auction private-cost audits and landowner choice experiments. |
+| `gap_fuel_moisture_nonstationarity` | `fuel_moisture_climate_trend` | `:parametric` | `:epistemic` | `:high` | — | Catchment-scale decadal trends in summer dead fine-fuel moisture under compounding heatwaves and drought are non-stationary and poorly constrained. | Lower dead fine-fuel moisture nonlinearly increases Rothermel reaction intensity and rate of spread, shifting optimal reserve placement and boundary-length penalty (BLM) away from static historical fire-hazard maps. | Multi-scenario climate-drift ensemble over \[-0.040, 0.0\] fraction/decade in LandscapeDisturbance.jl, evaluated with minimax-regret and Gamma-maximin decision rules in DecisionAnalysis.jl. | Long-term automated fuel-moisture-stick and microclimate sensor network stratified by elevation, aspect, and canopy thinning treatments across the catchment. |
+| `gap_coupled_fire_hydrology_structure` | `structural` | `:structural` | `:epistemic` | `:medium` | — | Spatially explicit interactions between burn-severity patchiness, hydrophobic soil decay timescales, and threshold debris-flow extirpation of headwater fish reaches are simplified by static SCS-CN shifts. | Lumped Curve Number runoff shifts may misestimate debris-flow probability in steep first- and second-order channels where channel incision drives the majority of sediment yield. | Competing structural comparison of lumped SCS-CN runoff amplification against threshold channel-scour mortality in headwater planning units and CVaR reserve selection. | Paired gauged-catchment monitoring of storm I_30, soil water repellency recovery, suspended-sediment yield, and reach-scale salmonid survival for 5 years post-fire. |
 
 To evaluate which gaps actually alter watershed management decisions,
 `DecisionAnalysis.jl` evaluates five candidate strategies across the
@@ -427,41 +425,38 @@ Two striking decision-theoretic results emerge from this comparison:
 
 1.  **Decision-rule sensitivity under severe uncertainty.** Under the
     baseline prior, `MaxExpectedUtility` selects
-    `:vcg_reserve_and_fuel_break` ($E[U] = 98.18$, gaining $+76.39$ over
+    `:vcg_reserve_and_fuel_break` ($E[U] =$ 98.18, gaining +76.39 over
     `:no_intervention`), narrowly ahead of
-    `:integrated_adaptive_watershed` ($97.31$). `MinimaxRegret` concurs
-    with `:vcg_reserve_and_fuel_break` (worst regret $17.09$ vs
-    $20.58$). Under `GammaMaximin` over the credal set, however, the
-    ranking flips to `:integrated_adaptive_watershed` ($95.44$ vs
-    $95.37$) because severe fuel drying penalises unthinned southern
-    fuel approaches.
+    `:integrated_adaptive_watershed` (97.31). `MinimaxRegret` concurs
+    with `:vcg_reserve_and_fuel_break` (worst regret 17.09 vs 20.58).
+    Under `GammaMaximin` over the credal set, however, the ranking flips
+    to `:integrated_adaptive_watershed` (95.44 vs 95.37) because severe
+    fuel drying penalises unthinned southern fuel approaches.
 2.  **Biological sensitivity does not imply value of information.**
     Across the eight states, `:vcg_reserve_and_fuel_break` wins in all
-    four stationary-fuel states ($112.98\text{--}113.48$) and under
-    low-resistance drying with high bid shading ($87.71$), whereas
-    `:integrated_adaptive_watershed` wins whenever fuels dry rapidly
-    under low bid shading ($102.05\text{--}102.08$) or under
-    simultaneous drying, high resistance, and high shading ($86.31$).
+    four stationary-fuel states and under low-resistance drying with
+    high bid shading, whereas `:integrated_adaptive_watershed` wins
+    whenever fuels dry rapidly under low bid shading or under
+    simultaneous drying, high resistance, and high shading.
     Consequently, total Expected Value of Perfect Information is
-    $\mathrm{EVPI} = 4.880$ utility units (credal Gamma-maximin robust
-    EVPI $= 5.116$, spanning $[3.172, 5.168]$), and almost all of it is
+    $\mathrm{EVPI} =$ 4.88 utility units (credal Gamma-maximin robust
+    EVPI $=$ 5.116, spanning \[3.172, 5.168\]), and almost all of it is
     concentrated in just two gaps:
     - **Fuel-moisture climate trend
-      (`:gap_fuel_moisture_nonstationarity`)**: $\mathrm{EVPPI} = 4.768$
-      ($97.7\%$ of total EVPI) — resolving whether catchment fuels are
+      (`:gap_fuel_moisture_nonstationarity`)**: $\mathrm{EVPPI} =$ 4.768
+      (97.7% of total EVPI) — resolving whether catchment fuels are
       drying is the single decisive research priority.
     - **Landowner bid shading (`:gap_landowner_bid_shading`)**:
-      $\mathrm{EVPPI} = 3.147$ ($64.5\%$ of EVPI) — resolving strategic
+      $\mathrm{EVPPI} =$ 3.147 (64.5% of EVPI) — resolving strategic
       markup determines whether a discriminatory procurement tranche
       outperforms pure VCG auctions.
     - **Post-fire dispersal resistance
-      (`:gap_postfire_dispersal_resistance`)**:
-      $\mathrm{EVPPI} = 0.000$! Despite driving a $79.6\%$ collapse in
-      $\mathrm{PC}$ and a sharp drop in $N_e$ under unmitigated fire,
-      measuring post-fire stream resistance *in isolation* never changes
-      the optimal management choice because fuel-break plus reserve
-      protection dominates across both low ($1.5\times$) and high
-      ($15\times$) resistance regimes.
+      (`:gap_postfire_dispersal_resistance`)**: $\mathrm{EVPPI} =$ 0.0.
+      Despite driving a 79.6% collapse in $\mathrm{PC}$ and a sharp drop
+      in $N_e$ under unmitigated fire, measuring post-fire stream
+      resistance *in isolation* never changes the optimal management
+      choice because fuel-break plus reserve protection dominates across
+      both low ($1.5\times$) and high ($15\times$) resistance regimes.
     - **Structural fire–hydrology coupling
       (`:gap_coupled_fire_hydrology_structure`)**: replacing lumped
       SCS-CN shifts with reach-scale debris-flow scour thresholds
@@ -473,12 +468,11 @@ Two striking decision-theoretic results emerge from this comparison:
 Finally, a realistic imperfect field programme combining post-fire
 PIT-tag telemetry with an automated fuel-moisture-stick network (four
 composite signals with $76\%$ accuracy, study cost $0.35$) achieves an
-Expected Value of Sample Information of $\mathrm{EVSI} = 3.104$ and a
-strongly positive Expected Net Benefit of Sampling of
-$\mathrm{ENBS} = 2.754$.
+Expected Value of Sample Information of $\mathrm{EVSI} =$ 3.104 and a
+strongly positive Expected Net Benefit of Sampling of $\mathrm{ENBS} =$
+2.754.
 
 ``` julia
-voi = res.voi_summary
 md_table(["Value-of-information metric", "Utility units", "Share of EVPI (%)"],
          [["EVPI (all 3 parametric gaps)", voi[:evpi], 100.0],
           ["EVPPI: Fuel-moisture climate trend", voi[:evppi_fuel_moisture_climate_trend],
@@ -491,7 +485,7 @@ md_table(["Value-of-information metric", "Utility units", "Share of EVPI (%)"],
            100.0 * voi[:evsi_telemetry_and_fuel_sensors] / voi[:evpi]],
           ["ENBS: Telemetry + fuel-moisture study (cost = 0.35)", voi[:enbs_telemetry_and_fuel_sensors],
            100.0 * voi[:enbs_telemetry_and_fuel_sensors] / voi[:evpi]],
-          ["Robust EVPI (Gamma-maximin; credal [3.17, 5.17])", voi[:robust_evpi_gamma_maximin],
+          ["Robust EVPI (Gamma-maximin; credal [$(fmt(voi[:robust_evpi_lower]; digits=2)), $(fmt(voi[:robust_evpi_upper]; digits=2))])", voi[:robust_evpi_gamma_maximin],
            100.0 * voi[:robust_evpi_gamma_maximin] / voi[:evpi]]];
          digits=3)
 ```

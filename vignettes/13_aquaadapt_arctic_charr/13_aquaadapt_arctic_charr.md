@@ -139,6 +139,18 @@ using EcologicalCaseStudies, Plots
 spec = aquaadapt_charr_spec()
 res = run_aquaadapt_charr(; seed=2026)
 prov = verify_provenance(spec)
+dem = res.stages.demography
+gen = res.stages.genetics
+sc = res.stages.scenario
+pva = res.stages.pva
+mon = res.stages.monitoring
+ed = mon.edna_design
+dec = res.stages.decision
+em = res.stages.elicitation_mc2d
+cj13 = dec.conjunctive_voi
+ge13 = dec.guardrailed_evpi
+sv13 = em.sensitivity_vs_voi
+ba13 = case_breeding_design_audit(res)
 
 md_table(["Audit field", "Value"],
          [["Case study ID", spec.id],
@@ -206,15 +218,13 @@ hypoxia severity `0.45`.
 `MatrixProjectionModels` builds a 9-age-class Leslie matrix calibrated
 to Windermere/Scottish loch female life history (maturity at age 6,
 relative fecundity $485\,\text{eggs}\,(100\,\text{g})^{-1}$). Under cool
-oxic conditions, the population grows robustly ($\lambda = 1.111$, net
-reproductive rate $R_0 = 2.109$, cohort generation time
-$T_g = 6.16\,\text{yr}$, overlapping-generation demographic
-$N_e = 212.8$, $N_e / N_c = 0.236$), with elasticity concentrated in
-juvenile survival (`0.568`) and adult survival (`0.290`) over fecundity
-(`0.142`).
+oxic conditions, the population grows robustly ($\lambda =$ 1.111, net
+reproductive rate $R_0 =$ 2.109, cohort generation time $T_g =$ 6.16 yr,
+overlapping-generation demographic $N_e =$ 212.8, $N_e / N_c =$ 0.236),
+with elasticity concentrated in juvenile survival (0.568) and adult
+survival (0.29) over fecundity (0.142).
 
 ``` julia
-dem = res.stages.demography
 demo_rows = [
     ["Cool oxic baseline (+0.00 degC, hypoxia 0.00)", dem.lambda_cool,
      "Persistently growing; `R_0` = $(round(dem.r0_cool; digits=2)), `T_g` = $(round(dem.generation_time; digits=2)) yr"],
@@ -242,10 +252,10 @@ md_table(["Demographic regime", "Asymptotic lambda", "Ecological diagnosis"],
 
 A crucial management conclusion emerges immediately: **neither stressor
 can be ignored**. Forty years of warming alone pushes $\lambda$ down to
-`0.963`, profundal hypoxia drives it further to `0.897` (collapsing
-deterministic abundance from `900` to `10.0` fish), and catchment
-phosphorus mitigation alone still leaves $\lambda = 0.956 < 1$. Positive
-long-term growth ($\lambda = 1.060$) is recovered only when profundal
+0.963, profundal hypoxia drives it further to 0.897 (collapsing
+deterministic abundance from `900` to 10 fish), and catchment phosphorus
+mitigation alone still leaves $\lambda =$ 0.956 $< 1$. Positive
+long-term growth ($\lambda =$ 1.06) is recovered only when profundal
 oxygen remediation is coupled with a $+0.95\,^\circ\text{C}$ shift in
 thermal tolerance.
 
@@ -255,41 +265,38 @@ thermal tolerance.
 using `EffectivePopulationSize` and `EcologicalInterfaces`:
 
 1.  **Ryman–Laikre supportive-breeding $N_e$ reduction.** With wild
-    $N_{e,w} = 180.0$ and post-cryopreservation surrogate donor
-    $N_{e,c} = 18.0$, the exact neutrality threshold above which
+    $N_{e,w} =$ 180 and post-cryopreservation surrogate donor
+    $N_{e,c} =$ 18, the exact neutrality threshold above which
     supportive breeding causes net $N_e$ loss is
-    $x^* = 2 N_c / (N_c + N_w) = 0.182$ (`18.2%` reproductive
+    $x^* = 2 N_c / (N_c + N_w) =$ 0.182 (18.2% reproductive
     contribution). At baseline stocking ($x = 0.25$), combined $N_e$
-    falls by `15.8%` to `151.6`; under heavy extant-loch supplementation
-    ($x = 0.55$), combined $N_e$ collapses by `69.0%` to `55.8` —
-    closely echoing the empirical ~66% Hood River steelhead collapse
-    (Christie et al. 2012). Across six charr generations (~37–40 years),
+    falls by 15.8% to 151.6; under heavy extant-loch supplementation
+    ($x = 0.55$), combined $N_e$ collapses by 69% to 55.8 — closely
+    echoing the empirical ~66% Hood River steelhead collapse (Christie
+    et al. 2012). Across six charr generations (~37–40 years),
     `EffectivePopulationSize.bottleneck_ne` shows that split-loch refuge
     banking maintains an exact multi-generation bottleneck $N_e$ of
-    `168.2` (`98.2%` cumulative heterozygosity retention), compared with
-    `103.5` (`97.1%`) under status-quo decline and only `63.5` (`95.4%`)
-    under heavy single-loch supplementation.
-2.  **Moving-optimum critical speed versus warming pace.** At
-    $T_g = 6.16\,\text{yr}\,\text{gen}^{-1}$, summer lake warming of
+    168.2 (98.2% cumulative heterozygosity retention), compared with
+    103.5 (97.1%) under status-quo decline and only 63.5 (95.4%) under
+    heavy single-loch supplementation.
+2.  **Moving-optimum critical speed versus warming pace.** At $T_g =$
+    6.16 yr/gen, summer lake warming of
     $0.34\,^\circ\text{C}\,\text{decade}^{-1}$ translates into a
-    per-generation optimum shift of `0.209` phenotypic standard
-    deviations per generation. Sweeping narrow-sense heritability
+    per-generation optimum shift of 0.209 phenotypic standard deviations
+    per generation. Sweeping narrow-sense heritability
     $h^2 \in [0, 0.48]$ reveals critical evolutionary tracking speeds
-    $c_{\text{crit}}$ of `0.010` at low warm-acclimated $h^2 = 0.05$,
-    `0.048` at scoping wild $h^2 = 0.25$, `0.078` at the optimistic
-    rainbow-trout proxy $h^2 = 0.41$ (Perry et al. 2005), and `0.092`
-    even at $h^2 = 0.48$. **Every single critical speed falls well short
-    of the empirical $0.209$ warming rate** — demonstrating
-    mechanistically why slow-maturing wild UK charr cannot rely on
-    unaided in-situ evolutionary rescue and require either surrogate
-    host generation-time compression (`4.11×` via 1.5-yr brook trout
-    hosts; Yoshizaki and Yazawa (2019); Hutchings (1993)) or cool-refuge
+    $c_{\text{crit}}$ of 0.009 at low warm-acclimated $h^2 = 0.05$,
+    0.043 at scoping wild $h^2 = 0.25$, 0.071 at the optimistic
+    rainbow-trout proxy $h^2 = 0.41$ (Perry et al. 2005), and 0.083 even
+    at $h^2 = 0.48$. **Every single critical speed falls well short of
+    the empirical 0.209 warming rate** — demonstrating mechanistically
+    why slow-maturing wild UK charr cannot rely on unaided in-situ
+    evolutionary rescue and require either surrogate host
+    generation-time compression (4.11× via 1.5-yr brook trout hosts;
+    Yoshizaki and Yazawa (2019); Hutchings (1993)) or cool-refuge
     relocation.
 
 ``` julia
-gen = res.stages.genetics
-sc = res.stages.scenario
-
 # Left panel: exact Ryman-Laikre curve
 p_rl = plot(gen.stocking_grid, gen.ryman_laikre_ne_curve;
             xlabel="Hatchery reproductive share (x)",
@@ -298,17 +305,17 @@ p_rl = plot(gen.stocking_grid, gen.ryman_laikre_ne_curve;
             color=:navy, linewidth=2.6, ylims=(0, 268), legend=:top,
             legend_columns=2, legendfontsize=7, label="Combined N_e(x)")
 hline!(p_rl, [sc.wild_ne]; color=:gray40, linestyle=:dash, linewidth=1.6,
-       label="Wild N_{e,w} = 180")
+       label="Wild N_{e,w} = $(round(Int, sc.wild_ne))")
 vline!(p_rl, [gen.ryman_laikre_neutral_x]; color=:goldenrod, linestyle=:dot,
-       linewidth=2.0, label="Neutrality x* = 0.182")
+       linewidth=2.0, label="Neutrality x* = $(fmt(gen.ryman_laikre_neutral_x; digits=3))")
 scatter!(p_rl, [sc.stocking_prop, 0.55],
          [gen.ryman_laikre_ne_baseline, gen.ryman_laikre_ne_heavy];
          color=[:darkorange, :firebrick], markersize=6,
-         label="x = 0.25 & x = 0.55")
+         label="x = $(sc.stocking_prop) & x = 0.55")
 annotate!(p_rl, sc.stocking_prop + 0.04, gen.ryman_laikre_ne_baseline + 8,
-          text("N_e = 151.6\n(-15.8%)", 8, :left, :darkorange))
+          text("N_e = $(fmt(gen.ryman_laikre_ne_baseline; digits=1))\n(-$(fmt(100.0 * gen.ryman_laikre_reduction_baseline; digits=1))%)", 8, :left, :darkorange))
 annotate!(p_rl, 0.55 + 0.03, gen.ryman_laikre_ne_heavy + 16,
-          text("N_e = 55.8\n(-69.0%)", 8, :left, :firebrick))
+          text("N_e = $(fmt(gen.ryman_laikre_ne_heavy; digits=1))\n(-$(fmt(100.0 * gen.ryman_laikre_reduction_heavy; digits=1))%)", 8, :left, :firebrick))
 
 # Right panel: moving-optimum critical speed c_crit vs h^2
 p_evo = plot(gen.h2_sweep, gen.c_crit_sweep;
@@ -319,14 +326,15 @@ p_evo = plot(gen.h2_sweep, gen.c_crit_sweep;
              ylims=(0.0, 0.25), legend=:left, legendfontsize=8,
              label="Critical speed c_crit(h^2)")
 hline!(p_evo, [gen.warming_speed_per_gen]; color=:firebrick, linestyle=:dash,
-       linewidth=2.2, label="UK lake warming (0.209 / gen)")
+       linewidth=2.2, label="UK lake warming ($(fmt(gen.warming_speed_per_gen; digits=3)) / gen)")
 scatter!(p_evo, [0.05, sc.h2_wild, sc.h2_proxy],
          [gen.critical_speed_low.value, gen.critical_speed_wild.value,
           gen.critical_speed_proxy.value];
          color=[:firebrick, :darkorange, :navy], marker=:diamond, markersize=6,
-         label="Low (0.05), wild (0.25), proxy (0.41)")
+         label="Low (0.05), wild ($(sc.h2_wild)), proxy ($(sc.h2_proxy))")
+gap_ratio = gen.warming_speed_per_gen / gen.critical_speed_proxy.value
 annotate!(p_evo, 0.24, 0.175,
-          text("Unaided evolution cannot\ntrack warming (gap > 2.6x)\n-> surrogate 4.11x compression",
+          text("Unaided evolution cannot\ntrack warming (gap > $(fmt(gap_ratio; digits=1))x)\n-> surrogate $(fmt(gen.surrogate_generation_compression; digits=2))x compression",
                8, :center, :firebrick))
 
 p1 = plot(p_rl, p_evo; layout=(1, 2), size=(960, 400), margin=5Plots.mm)
@@ -338,13 +346,12 @@ png_figure(p1)
 ![](13_aquaadapt_arctic_charr_files/figure-commonmark/fig-ryman-laikre-evolution-output-1.png)
 
 Figure 1: Left: Exact Ryman-Laikre combined effective population size
-N_e(x) versus hatchery reproductive share x for N\_{e,w} = 180 and
-cryopreserved donor N\_{e,c} = 18, highlighting the neutrality threshold
-x\* = 0.182 and the 69.0% N_e collapse under heavy extant-loch stocking
-(x = 0.55). Right: Lande/EffectivePopulationSize moving-optimum critical
+N_e(x) versus hatchery reproductive share x, highlighting the neutrality
+threshold x\* and the N_e collapse under heavy extant-loch stocking (x =
+0.55). Right: Lande/EffectivePopulationSize moving-optimum critical
 tracking speed c_crit across narrow-sense heritability h^2 in \[0,
 0.48\], remaining strictly below the empirical UK per-generation warming
-pace (0.209 SD/gen) even at the optimistic salmonid proxy h^2 = 0.41.
+pace even at the optimistic salmonid proxy h^2 = 0.41.
 
 </div>
 
@@ -398,15 +405,14 @@ md_table(["Stochastic 40-yr PVA scenario", "P(quasi-ext.)", "Median final N",
 | Severe F2 hybrid breakdown (F2 penalty = 0.65, hypoxic) | 1.0 | 0.0 | 0.34 | 1.213 |
 
 Without intervention, the focal loch faces certain 40-year
-quasi-extinction (`P = 1.000`, median final abundance `0.0`).
-Matched-donor thermal rescue paired with oxygen mitigation cuts
-quasi-extinction risk to `0.017` (`1.7%`, median final abundance
-`218.5`, final $F = 0.035$), and moderate F2 outbreeding cost (`0.20`)
-raises risk modestly to `0.042` (`164.5` fish). Under severe F2 hybrid
-breakdown (`0.65`) in a hypoxic loch, however, stocking fails completely
-(`P = 1.000`, final $F = 0.340$, $N_e = 1.2$), mirroring the
-catastrophic F2 collapse documented in divergent pink salmon lineages
-(Gharrett et al. 1999).
+quasi-extinction ($P =$ 1.0, median final abundance 0). Matched-donor
+thermal rescue paired with oxygen mitigation cuts quasi-extinction risk
+to 0.017 (1.7%, median final abundance 218.5, final $F =$ 0.035), and
+moderate F2 outbreeding cost (`0.20`) raises risk modestly to 0.042
+(164.5 fish). Under severe F2 hybrid breakdown (`0.65`) in a hypoxic
+loch, however, stocking fails completely ($P =$ 1.0, final $F =$ 0.34,
+$N_e =$ 1.2), mirroring the catastrophic F2 collapse documented in
+divergent pink salmon lineages (Gharrett et al. 1999).
 
 ``` julia
 # Left panel: lambda across 5 demographic regimes
@@ -431,13 +437,13 @@ p_pva = plot(; xlabel="Year", ylabel="Median abundance (total fish)",
              title="40-Yr Genetic-Rescue PVA vs F2 Breakdown",
              ylims=(-20, 960), legend=:topright, legendfontsize=8)
 plot!(p_pva, t_pva, pva.severe_f2_breakdown.baseline.median_abundance;
-      label="Baseline squeeze (P_ext=1.00)", color=:gray35, linestyle=:dash, linewidth=2.2)
+      label="Baseline squeeze (P_ext=$(fmt(pva.baseline_extinction_prob; digits=2)))", color=:gray35, linestyle=:dash, linewidth=2.2)
 plot!(p_pva, t_pva, pva.benign_rescue.rescued.median_abundance;
-      label="Benign matched rescue (P_ext=0.02)", color=:forestgreen, linewidth=2.6)
+      label="Benign matched rescue (P_ext=$(fmt(pva.benign_rescued_extinction_prob; digits=2)))", color=:forestgreen, linewidth=2.6)
 plot!(p_pva, t_pva, pva.moderate_f2_rescue.rescued.median_abundance;
-      label="Moderate F2 cost 0.20 (P_ext=0.04)", color=:navy, linewidth=2.2)
+      label="Moderate F2 cost 0.20 (P_ext=$(fmt(pva.moderate_f2_extinction_prob; digits=2)))", color=:navy, linewidth=2.2)
 plot!(p_pva, t_pva, pva.severe_f2_breakdown.rescued.median_abundance;
-      label="Severe F2 breakdown 0.65 (P_ext=1.00)", color=:firebrick, linestyle=:dot, linewidth=2.4)
+      label="Severe F2 breakdown 0.65 (P_ext=$(fmt(pva.severe_f2_extinction_prob; digits=2)))", color=:firebrick, linestyle=:dot, linewidth=2.4)
 hline!(p_pva, [40.0]; color=:firebrick, linestyle=:dashdot, linewidth=1.2,
        label="Quasi-extinction threshold (40)")
 
@@ -481,7 +487,7 @@ md_table(["eDNA surveillance diagnostic", "Optimal value"],
           ["Single-sample detection probability", ed.p_sample],
           ["Site-level detection probability", ed.p_site],
           ["Shannon mutual information (bits)", mon.edna_mutual_information_bits],
-          ["Posterior P(occupied | 0 detections)", mon.p_occupied_given_zero_detections]];
+          ["Posterior P(occupied given 0 detections)", mon.p_occupied_given_zero_detections]];
          digits=3)
 ```
 
@@ -493,14 +499,13 @@ md_table(["eDNA surveillance diagnostic", "Optimal value"],
 | Single-sample detection probability              |                0.624 |
 | Site-level detection probability                 |                0.947 |
 | Shannon mutual information (bits)                |                0.612 |
-| Posterior P(occupied                             |        0 detections) |
+| Posterior P(occupied given 0 detections)         |                0.121 |
 
-Allocating `S = 10` lochs × `J = 3` water samples × `K = 2` qPCR
-replicates (cost `390.0`) achieves `94.7%` site-level detection (`0.612`
-bits of Shannon mutual information), pulling posterior occupancy
-probability down from `0.720` to `0.121` upon zero detections —
-confirming that adding water samples outperforms multiplying PCR
-replicates on the same bottle.
+Allocating `S =` 10 lochs × `J =` 3 water samples × `K =` 2 qPCR
+replicates (cost 390) achieves 94.7% site-level detection (0.612 bits of
+Shannon mutual information), pulling posterior occupancy probability
+down from `0.720` to 0.121 upon zero detections — confirming that adding
+water samples outperforms multiplying PCR replicates on the same bottle.
 
 ### Stage 5: Multi-Action Decision Analysis & Optional Extension Hooks
 
@@ -541,17 +546,17 @@ md_table(["Management action", "MEU", "Max regret", "CVaR(25%)",
 
 The decision table delivers an unambiguous structural result:
 **`:integrated_remediation_and_split_surrogate` strictly dominates every
-other action across all 8 states** (`59.47` to `72.97`) and all 4
-vertices of the credal set (`64.86` to `69.60`), topping
-MaxExpectedUtility (`66.97`), MinimaxRegret (`0.00`), CVaR(25%)
-(`59.99`), Gamma-Maximin (`64.86`), and Info-Gap robustness (`1.00` at
-utility floor `50.0`). By contrast, `:single_loch_surrogate_extant`
-exhibits the lowest expected utility (`13.16`), the worst tail risk
-(`CVaR = -5.78`), and an extreme `76.1`-point swing (`-6.96` in
-`:low_h2_severe_hypox` up to `+69.13` in `:high_h2_benign_warm`) because
-releasing surrogate fish directly into an unremediated extant loch
-simultaneously exposes the native population to Ryman–Laikre $N_e$
-collapse, F2 outbreeding breakdown, and profundal deoxygenation.
+other action across all 8 states** (59.47 to 72.97) and all 4 vertices
+of the credal set, topping MaxExpectedUtility (66.97), MinimaxRegret
+(0), CVaR(25%) (59.99), Gamma-Maximin (64.86), and Info-Gap robustness
+(1 at utility floor `50.0`). By contrast,
+`:single_loch_surrogate_extant` exhibits the lowest expected utility
+(13.16), the worst tail risk (`CVaR =` -5.78), and an extreme 76.1-point
+swing (-6.96 in `:low_h2_severe_hypox` up to +69.13 in
+`:high_h2_benign_warm`) because releasing surrogate fish directly into
+an unremediated extant loch simultaneously exposes the native population
+to Ryman–Laikre $N_e$ collapse, F2 outbreeding breakdown, and profundal
+deoxygenation.
 
 Two optional weak-dependency extensions further deepen this case study
 when loaded in a local Julia environment:
@@ -585,35 +590,35 @@ thermal adaptation.
 Inspecting the live VOI diagnostics reveals a striking **conjunctive
 information threshold** connecting all five gaps:
 
-1.  **Full 5-action problem (`EVPI = 0.000`).** When managers have the
+1.  **Full 5-action problem (`EVPI =` 0.0).** When managers have the
     capital to deploy `:integrated_remediation_and_split_surrogate`, all
-    three single-gap EVPPIs and noisy-assay EVSIs equal `0.000` (giving
+    three single-gap EVPPIs and noisy-assay EVSIs equal 0.0 (giving
     negative net benefits equal to assay cost: `-1.5`, `-2.0`, and
     `-0.8`). Because split-loch refuge banking decoupled from catchment
     phosphorus remediation hedges against low wild $h^2$, severe F2
     breakdown, *and* hypoxia dominance simultaneously, no research trial
     can reverse the optimal choice.
-2.  **Budget-constrained 3-action problem (`EVPI = 4.335`) — strict
+2.  **Budget-constrained 3-action problem (`EVPI =` 4.335) — strict
     superadditivity of information.** When split-loch capital is
     unavailable and managers must choose among `:no_intervention`,
-    `:habitat_phosphorus_remediation` (MEU `28.25`), and
-    `:single_loch_surrogate_extant` (MEU `13.16`),
+    `:habitat_phosphorus_remediation` (MEU 28.25), and
+    `:single_loch_surrogate_extant` (MEU 13.16),
     `:single_loch_surrogate_extant` beats habitat remediation **only**
-    in the single conjunctive state `:high_h2_benign_warm` (`69.13` vs
-    `30.59`). As verified live below, resolving *any one* gap alone
+    in the single conjunctive state `:high_h2_benign_warm` (69.13 vs
+    30.59). As verified live below, resolving *any one* gap alone
     (`:gap_wild_charr_h2`, `:gap_inter_loch_outbreeding`, or
     `:gap_hypoxia_vs_temperature_binding`) yields **zero EVPPI and zero
-    EVSI** because the remaining two unresolved hazards keep habitat
-    remediation optimal! Positive EVSI emerges only when assays are
-    combined in pairs (`h^2 + DO`: `0.578`; `h^2 + F2`: `1.182`;
-    `F2 + DO`: `1.521`) or as a full 3-assay bundle (`EVSI = 2.345`
-    against combined cost `4.3`, still leaving `ENBS = -1.955`).
+    EVSI** (0.0) because the remaining two unresolved hazards keep
+    habitat remediation optimal! Positive EVSI emerges only when assays
+    are combined in pairs (0.578–1.521) or as a full 3-assay bundle
+    (`EVSI =` 2.345 against combined cost `4.3`, still leaving `ENBS =`
+    -1.955).
 3.  **Remaining operational gaps (`:gap_surrogate_fry_wild_survival` and
     `:gap_ryman_laikre_vs_thermal_rescue`).** Both govern the
     operational feasibility of establishing cool-refuge populations
     without over-harvesting wild broodstock: low surrogate-fry survival
     (`[0.05, 0.85]`) inflates required stocking pulses, which pushes
-    extant-loch stocking share $x$ above $x^* = 0.182$ and accelerates
+    extant-loch stocking share $x$ above $x^* =$ 0.182 and accelerates
     Ryman–Laikre diversity erosion — making enclosed mesocosm survival
     trials and SNP parentage monitoring essential prerequisites for
     AquaAdapt field deployment.
@@ -738,10 +743,10 @@ mc2d_rows = [
      "Bounded PERT & feasible Metalog ($(em.metalog_outb_feasible))"],
     ["Cooke-weighted R2 surrogate fry wild survival (median)", em.fry_cooke_median,
      "Bounded PERT on [0.05, 0.90]"],
-    ["P(persist < 0.50 | single-loch stocking) [95% U CI]",
+    ["P(persist < 0.50 given single-loch stocking) [95% U CI]",
      em.prob_low_single.median,
      "[$(round(em.prob_low_single.lower; digits=3)), $(round(em.prob_low_single.upper; digits=3))] across inter-annual V"],
-    ["P(persist < 0.50 | integrated + split refuge) [95% U CI]",
+    ["P(persist < 0.50 given integrated + split refuge) [95% U CI]",
      em.prob_low_integrated.median,
      "[$(round(em.prob_low_integrated.lower; digits=3)), $(round(em.prob_low_integrated.upper; digits=3))] across inter-annual V"],
     ["Continuous epistemic EVPI (3-action sub-problem)", em.evpi_sub,
@@ -759,8 +764,8 @@ md_table(["IDEA / 2D-MC (mc2d) Diagnostic", "Estimate", "Interpretation"],
 | Cooke-weighted R2 wild CTmax h^2 (median) | 0.216 | Bounded PERT & feasible Metalog (true) |
 | Cooke-weighted R2 F2 outbreeding penalty (median) | 0.265 | Bounded PERT & feasible Metalog (true) |
 | Cooke-weighted R2 surrogate fry wild survival (median) | 0.438 | Bounded PERT on \[0.05, 0.90\] |
-| P(persist \< 0.50 | single-loch stocking) \[95% U CI\] | 0.858 |
-| P(persist \< 0.50 | integrated + split refuge) \[95% U CI\] | 0.0 |
+| P(persist \< 0.50 given single-loch stocking) \[95% U CI\] | 0.858 | \[0.508, 0.992\] across inter-annual V |
+| P(persist \< 0.50 given integrated + split refuge) \[95% U CI\] | 0.0 | \[0.0, 0.0\] across inter-annual V |
 | Continuous epistemic EVPI (3-action sub-problem) | 0.646 | SE = 0.187 via SampleAverage() |
 | Epistemic EVPPI: wild CTmax h^2 (SplineRegression) | 0.381 | Dominant reducible research priority (59.0% of EVPI) |
 
@@ -830,38 +835,32 @@ tie AquaAdapt’s demography, quantitative genetics, and VOI into four
 Wave 7 diagnostics:
 
 - **Formal conjunctive VOI screening (`conjunctive_voi_screen`):** On
-  the budget-constrained 3-action sub-problem (`EVPI = 4.335`),
-  `hidden_conjunctive_value = true` certifies mathematically that
-  **every single assay has `EVSI = 0.000`**, whereas pairwise
-  (`0.578`–`1.521`) and three-assay (`2.345`) bundles unlock pure
-  superadditive synergy (`max_synergy = +2.345`).
+  the budget-constrained 3-action sub-problem (`EVPI =` 4.335),
+  `hidden_conjunctive_value =` true confirms that **every single assay
+  has `EVSI =` 0.0**, whereas pairwise (0.578–1.521) and three-assay
+  (2.345) bundles unlock pure superadditive synergy (`max_synergy = +`
+  2.345).
 - **Guardrailed EVPI (`guardrailed_evpi`):** Under the two-axis latent
   resilience guardrails in `res.stages.resilience_audit` (Ryman–Laikre
   genetic retention and evolutionary-rescue margin), chance-constrained
-  `guardrailed_evpi = 0.374` bounds residual research value once coerced
+  `guardrailed_evpi =` 0.374 bounds residual research value once coerced
   single-loch stocking is ruled out.
 - **Sensitivity–VOI priority inversions (`mc_sensitivity_vs_voi`):**
   Across inter-annual climate/hypoxia variability ($V$) and biological
-  uncertainty ($U$), `mc_sensitivity_vs_voi` flags **`2` strict
-  aleatory-vs-epistemic inversions**: `:summer_warm` (`-0.932`, rank
-  `#1`) and `:hypoxia` (`-0.816`, rank `#2`) dominate outcome variance
-  with zero EVPPI, whereas reducible wild thermal heritability
-  `:h2_wild` ranks `#3` in sensitivity yet **`#1` in VOI**
-  (`EVPPI = 0.381`, `59.0%` of `EVPI = 0.646`).
+  uncertainty ($U$), `mc_sensitivity_vs_voi` flags **2 strict
+  aleatory-vs-epistemic inversions**: `:summer_warm` and `:hypoxia`
+  dominate outcome variance with zero EVPPI, whereas reducible wild
+  thermal heritability `:h2_wild` ranks `#1` in VOI (`EVPPI =` 0.381,
+  59% of `EVPI =` 0.646).
 - **Quantitative-genetic breeding & refuge audit
   (`case_breeding_design_audit`):** Propagating AquaAdapt’s
   `SelectionProgramme` over 10 generations with Bulmer variance erosion
-  (`14.5%` loss) and hatchery-to-wild $G \times E$ attenuation (`50.8%`
-  retention) lowers cumulative captive gain (`4.381`) to `2.224`
-  realised wild units, while Ryman–Laikre `optimal_broodstock_split`
-  caps stocking at `0.406` to hold `ne_ratio = 0.500` (`N_e = 90.0`).
+  (14.5% loss) and hatchery-to-wild $G \times E$ attenuation (50.8%
+  retention) lowers cumulative captive gain (4.381) to 2.224 realised
+  wild units, while Ryman–Laikre `optimal_broodstock_split` caps
+  stocking at 0.406 to hold `ne_ratio =` 0.5 ($N_e =$ 90).
 
 ``` julia
-cj13 = res.stages.decision.conjunctive_voi
-ge13 = res.stages.decision.guardrailed_evpi
-sv13 = res.stages.elicitation_mc2d.sensitivity_vs_voi
-ba13 = case_breeding_design_audit(res)
-
 w7_rows13 = [
     ["3-action conjunctive VOI (single max vs. 3-assay bundle)",
      "$(round(maximum(cj13.single_evsi); digits = 3)) -> $(round(cj13.triples[1].evsi; digits = 3))",
@@ -869,7 +868,7 @@ w7_rows13 = [
     ["Guardrailed EVPI (resilience-audited problem)", ge13,
      "Residual VOI ceiling after enforcing Ryman-Laikre & evo-rescue SMS floors"],
     ["mc2d sensitivity-vs-VOI inversions", length(sv13.priority_inversions),
-     "Aleatory summer_warm & hypoxia rank #1-#2 (EVPPI = 0); epistemic h2_wild ranks #1 VOI (EVPPI = 0.381)"],
+     "Aleatory summer_warm & hypoxia rank #1-#2 (EVPPI = 0); epistemic h2_wild ranks #1 VOI (EVPPI = $(round(em.evppi_h2; digits = 3)))"],
     ["10-gen SelectionProgramme (captive -> wild gain)",
      "$(round(ba13.cumulative_captive_gain; digits = 3)) -> $(round(ba13.cumulative_wild_gain; digits = 3))",
      "G x E retention = $(round(100 * ba13.gxe_retention_ratio; digits = 1))%; Bulmer erosion = $(round(100 * ba13.bulmer_erosion_fraction; digits = 1))%; opt stocking = $(round(ba13.optimal_stocking_fraction; digits = 3))"],

@@ -102,35 +102,40 @@ using EcologicalCaseStudies, Plots, Statistics
 spec = marram_dunes_spec()
 prov = verify_provenance(spec)
 res = run_marram_dunes(seed=2026)
+m12 = res.metrics
+dyn12 = res.stages.dynamics
+bio = res.stages.biodiversity
+gp = res.stages.genetics_pva
+dec = res.stages.decision
+voi = res.voi_summary
 ```
 
 ## Evidence Base and Parameter Provenance
 
 All 15 parameters in `marram_dunes_spec()` pass
 `verify_provenance(spec)`: 10 derive from direct empirical marram
-measurements (`:empirical`), one from an *Ammophila* burial
-meta-synthesis (`:meta_analysis`), and four are explicitly registered
-`:knowledge_gap` parameters (plus one structural biomechanical gap on
-root tensile strength $T_r$ documented in the knowledge-gap register
-below).
+measurements (`:empirical`), 1 from an *Ammophila* burial meta-synthesis
+(`:meta_analysis`), and 4 are explicitly registered `:knowledge_gap`
+parameters (plus one structural biomechanical gap on root tensile
+strength $T_r$ documented in the knowledge-gap register below).
 
-| Parameter | Baseline \[Range\] | Units | Evidence grade | Source system / notes | Citations |
-|----|---:|----|----|----|----|
-| **Seasonal sand burial rate maximising marram shoot growth** (`burial_opt_seasonal`) | 0.31 \[0.27, 0.35\] | m season^-1 | `:empirical` | Dutch coastal foredunes (UAV-imaging field fit, C. arenaria) — Peak growth stimulation measured at 0.31 m per growing season (1 Apr - 30 Sep, 183 days; Nolet2018). | (<span class="nocase">Nolet et al.</span> 2018; Huiskes 1979) |
-| **Upper annual sand burial threshold triggering smothering mortality** (`burial_lethal_annual`) | 0.9 \[0.8, 1.0\] | m yr^-1 | `:meta_analysis` | Ammophila spp. coastal foredunes — Mature Ammophila tolerates gradual accretion up to ~0.8-1.0 m yr^-1 (~78-96 cm yr^-1); rapid/instantaneous burial exceeding exposed canopy height (~0.10 m) smothers shoots (MaunLapierre1984). | (Maun 1998, 2009; Huiskes 1979; Maun and Lapierre 1984) |
-| **Clonal rhizome step-size Levy exponent mu of A. arenaria** (`levy_expansion_exponent`) | 1.98 \[1.5, 2.2\] | dimensionless | `:empirical` | European foredunes (C. arenaria; lower bound A. breviligulata mu=1.5) — Heavy-tailed Levy-like clonal expansion (mu = 1.98) creates patchy shoot clusters that optimise early sand trapping and vertical dune building (Reijers2019); shifts toward Brownian under abundant sediment (Reijers2021). | (<span class="nocase">Reijers et al.</span> 2019, 2021) |
-| **Closed-stand shoot density N_max of mature marram** (`shoot_density_max`) | 470.0 \[250.0, 1000.0\] | shoots m^-2 | `:empirical` | North Sea coastal foredunes (C. arenaria) — Biomechanical field measurements of mature C. arenaria stands (Kosmalla2025); canopy height h_max = 0.80 m \[0.65, 1.00\] m. | (Kosmalla et al. 2025; Huiskes 1979) |
-| **Relative growth rate of shoot density during full growing season** (`shoot_rgr`) | 6.3 \[4.0, 8.0\] | yr^-1 | `:empirical` | C. arenaria mesocosm & planted Belgian foredune — Derived from 1-year mesocosm shoot expansion (Reijers2021); planted marram measurably builds foredune volume over 3 yr (Strypsteen2024). | (<span class="nocase">Reijers et al.</span> 2021; Strypsteen et al. 2024) |
-| **Root:shoot mass ratio under heavy burial (0.52 m season^-1)** (`root_shoot_ratio_buried`) | 2.5 \[0.5, 3.2\] | kg kg^-1 | `:empirical` | C. arenaria burial mesocosm — Shifts plastically from 0.5 (no burial) to 1.0 (0.26 m/season) to 2.5 (0.52 m/season) (Reijers2021); buried shoots and fine roots increase wave-swash erosion resistance (DeBattisti2020; root reinforcement c_max \<= 5.0 kPa, Figlus2014). | (<span class="nocase">Reijers et al.</span> 2021; De Battisti and Griffin 2020; Figlus et al. 2014) |
-| **Front expansion speed of spreading marram patch** (`lateral_spread_speed`) | 0.4 \[0.3, 0.5\] | m season^-1 | `:empirical` | Dutch barrier-island foredunes — Measured lateral expansion rate of foredune marram patches (Keijsers2015). | (Keijsers et al. 2015) |
-| **Relative root-zone soil moisture at marram wilting (s_w)** (`wilting_soil_moisture`) | 0.096 \[0.024, 0.114\] | dimensionless | `:empirical` | C. arenaria root-zone ecohydrology (Z_r = 0.5 m, porosity 0.42) — Stomatal closure starts at s\* = 0.145 \[0.120, 0.155\], field capacity s_fc = 0.16; marram sustains leaf water for ~21 d below wilting (Dixon2004). | (Homberger et al. 2024, 2026; Dixon et al. 2004) |
-| **Continuous seawater submergence duration halving rhizome bud survival (D_50)** (`seawater_submergence_d50`) | 9.1 \[1.0, 20.0\] | days | `:empirical` | Ammophila arenaria rhizome fragments (California) — 80% survival after 7 d and 13% after 13 d relative to controls; measured on rhizome fragments rather than intact adult tussocks (Aptekar2000). | (Aptekar and Rejmánek 2000) |
-| **Fractional biomass/vigour reduction under accumulated root-zone soil pathogens without fresh burial (p_max)** (`pathogen_vigour_loss_max`) | 0.7 \[0.4, 0.9\] | fraction | `:empirical` | Dutch & European foredunes (A. arenaria live vs sterilised sand) — Live home-rhizosphere sand (root-feeding nematodes and soil pathogens) reduces marram biomass by \>50-70% vs gamma-irradiated controls (VanDerPutten1993); nematodes colonise fresh sand within ~1 month (VanDerStoel2002) while AMF partially suppress them (DeLaPena2006). | (<span class="nocase">van der Putten et al.</span> 1993; <span class="nocase">van der Stoel et al.</span> 2002; <span class="nocase">De La Peña et al.</span> 2006; Van De Walle et al. 2023) |
-| **Shoot frontal width per unit canopy height (a_f) for drag partitioning** (`aeolian_frontal_width`) | 0.026 \[0.013, 0.026\] | m | `:empirical` | Ammophila wind-tunnel & AeoLiS ecomorphodynamic models — Governs frontal area index and shear-stress reduction in aeolian transport models (HoonhoutDeVries2016) and maximum foredune height scaling (DuranMoore2013). | (Laporte-Fauret et al. 2024; <span class="nocase">Hoonhout and de Vries</span> 2016; Durán and Moore 2013) |
-| **Genomic-prediction accuracy (r) decay with genetic distance (F_ST) from training panel in wild C. arenaria** (`gp_cross_pop_accuracy_decay`) | 0.25 \[0.05, 0.65\] | correlation | `:knowledge_gap` | Wild UK/European C. arenaria populations (unmeasured; proxy evidence from wild Passer domesticus in Aase2025) — Across-population GP accuracy in wild house sparrows drops sharply and becomes highly variable as F_ST rises (Aase2025); no wild marram GP training panel or cross-population decay curve yet exists. Scoping prior interval only. | (Aase et al. 2025; Meuwissen et al. 2001; Aitken and Whitlock 2013) |
-| **Loss rate of open-sand specialist guild occupancy per unit increase in marram sward cover/vigour above mosaic optimum** (`vigour_specialist_guild_tradeoff`) | 0.45 \[0.15, 0.85\] | fraction | `:knowledge_gap` | UK coastal dune systems (sand lizard, natterjack toad, open-sand flora vs dune-slack specialists) — Over-stabilisation is documented across NW Europe (Provoost2011; Pye2014), but the quantitative dose-response linking enhanced/repatriated marram clonal vigour to open-sand vs dune-slack specialist persistence is unmeasured. Scoping prior interval only. | (Provoost et al. 2011; Pye et al. 2014; Delgado-Fernandez et al. 2019) |
-| **Rate modifier of root-zone nematode/pathogen accumulation on repatriated Australian or hybrid marram genotypes in UK dune sands** (`enhanced_clone_pathogen_feedback`) | 1.0 \[0.4, 1.6\] | dimensionless | `:knowledge_gap` | Repatriated/hybrid C. arenaria in UK dune soils (unmeasured) — Whether faster-growing Australian/hybrid genotypes escape UK local nematodes (enemy release) or rapidly accumulate higher root-antagonist loads (VanDeWalle2023) is empirically unknown. Scoping prior interval only. | (<span class="nocase">van der Putten et al.</span> 1993; <span class="nocase">van der Stoel et al.</span> 2002; Van De Walle et al. 2023; <span class="nocase">De La Peña et al.</span> 2006) |
-| **Relative governance weight on coastal flood-defence utility vs dynamic bare-sand biodiversity (TA5 plural value frames)** (`plural_value_frame_weight_defence`) | 0.5 \[0.1, 0.9\] | weight | `:knowledge_gap` | UK coastal dune governance (Environment Agency, Natural England, local communities, TA5 Briel/Davey) — Flood-defence engineering values tall, dense, stabilised dunes (Temmerman2013), whereas biodiversity conservation and nature-centric frames value dynamic bare-sand mosaics (DelgadoFernandez2019). Structurally normative uncertainty. | (Temmerman et al. 2013; Delgado-Fernandez et al. 2019; Provoost et al. 2011) |
+| Parameter | Baseline \[Range\] | Units | Evidence grade | Axis | Source system / notes | Citations |
+|----|---:|----|----|----|----|----|
+| **Seasonal sand burial rate maximising marram shoot growth** (`burial_opt_seasonal`) | 0.31 \[0.27, 0.35\] | m season^-1 | `:empirical` | `:epistemic` | Dutch coastal foredunes (UAV-imaging field fit, C. arenaria) — Peak growth stimulation measured at 0.31 m per growing season (1 Apr - 30 Sep, 183 days; Nolet2018). | (<span class="nocase">Nolet et al.</span> 2018; Huiskes 1979) |
+| **Upper annual sand burial threshold triggering smothering mortality** (`burial_lethal_annual`) | 0.9 \[0.8, 1.0\] | m yr^-1 | `:meta_analysis` | `:epistemic` | Ammophila spp. coastal foredunes — Mature Ammophila tolerates gradual accretion up to ~0.8-1.0 m yr^-1 (~78-96 cm yr^-1); rapid/instantaneous burial exceeding exposed canopy height (~0.10 m) smothers shoots (MaunLapierre1984). | (Maun 1998, 2009; Huiskes 1979; Maun and Lapierre 1984) |
+| **Clonal rhizome step-size Levy exponent mu of A. arenaria** (`levy_expansion_exponent`) | 1.98 \[1.5, 2.2\] | dimensionless | `:empirical` | `:epistemic` | European foredunes (C. arenaria; lower bound A. breviligulata mu=1.5) — Heavy-tailed Levy-like clonal expansion (mu = 1.98) creates patchy shoot clusters that optimise early sand trapping and vertical dune building (Reijers2019); shifts toward Brownian under abundant sediment (Reijers2021). | (<span class="nocase">Reijers et al.</span> 2019, 2021) |
+| **Closed-stand shoot density N_max of mature marram** (`shoot_density_max`) | 470.0 \[250.0, 1000.0\] | shoots m^-2 | `:empirical` | `:epistemic` | North Sea coastal foredunes (C. arenaria) — Biomechanical field measurements of mature C. arenaria stands (Kosmalla2025); canopy height h_max = 0.80 m \[0.65, 1.00\] m. | (Kosmalla et al. 2025; Huiskes 1979) |
+| **Relative growth rate of shoot density during full growing season** (`shoot_rgr`) | 6.3 \[4.0, 8.0\] | yr^-1 | `:empirical` | `:epistemic` | C. arenaria mesocosm & planted Belgian foredune — Derived from 1-year mesocosm shoot expansion (Reijers2021); planted marram measurably builds foredune volume over 3 yr (Strypsteen2024). | (<span class="nocase">Reijers et al.</span> 2021; Strypsteen et al. 2024) |
+| **Root:shoot mass ratio under heavy burial (0.52 m season^-1)** (`root_shoot_ratio_buried`) | 2.5 \[0.5, 3.2\] | kg kg^-1 | `:empirical` | `:epistemic` | C. arenaria burial mesocosm — Shifts plastically from 0.5 (no burial) to 1.0 (0.26 m/season) to 2.5 (0.52 m/season) (Reijers2021); buried shoots and fine roots increase wave-swash erosion resistance (DeBattisti2020; root reinforcement c_max \<= 5.0 kPa, Figlus2014). | (<span class="nocase">Reijers et al.</span> 2021; De Battisti and Griffin 2020; Figlus et al. 2014) |
+| **Front expansion speed of spreading marram patch** (`lateral_spread_speed`) | 0.4 \[0.3, 0.5\] | m season^-1 | `:empirical` | `:epistemic` | Dutch barrier-island foredunes — Measured lateral expansion rate of foredune marram patches (Keijsers2015). | (Keijsers et al. 2015) |
+| **Relative root-zone soil moisture at marram wilting (s_w)** (`wilting_soil_moisture`) | 0.096 \[0.024, 0.114\] | dimensionless | `:empirical` | `:epistemic` | C. arenaria root-zone ecohydrology (Z_r = 0.5 m, porosity 0.42) — Stomatal closure starts at s\* = 0.145 \[0.120, 0.155\], field capacity s_fc = 0.16; marram sustains leaf water for ~21 d below wilting (Dixon2004). | (Homberger et al. 2024, 2026; Dixon et al. 2004) |
+| **Continuous seawater submergence duration halving rhizome bud survival (D_50)** (`seawater_submergence_d50`) | 9.1 \[1.0, 20.0\] | days | `:empirical` | `:epistemic` | Ammophila arenaria rhizome fragments (California) — 80% survival after 7 d and 13% after 13 d relative to controls; measured on rhizome fragments rather than intact adult tussocks (Aptekar2000). | (Aptekar and Rejmánek 2000) |
+| **Fractional biomass/vigour reduction under accumulated root-zone soil pathogens without fresh burial (p_max)** (`pathogen_vigour_loss_max`) | 0.7 \[0.4, 0.9\] | fraction | `:empirical` | `:epistemic` | Dutch & European foredunes (A. arenaria live vs sterilised sand) — Live home-rhizosphere sand (root-feeding nematodes and soil pathogens) reduces marram biomass by \>50-70% vs gamma-irradiated controls (VanDerPutten1993); nematodes colonise fresh sand within ~1 month (VanDerStoel2002) while AMF partially suppress them (DeLaPena2006). | (<span class="nocase">van der Putten et al.</span> 1993; <span class="nocase">van der Stoel et al.</span> 2002; <span class="nocase">De La Peña et al.</span> 2006; Van De Walle et al. 2023) |
+| **Shoot frontal width per unit canopy height (a_f) for drag partitioning** (`aeolian_frontal_width`) | 0.026 \[0.013, 0.026\] | m | `:empirical` | `:epistemic` | Ammophila wind-tunnel & AeoLiS ecomorphodynamic models — Governs frontal area index and shear-stress reduction in aeolian transport models (HoonhoutDeVries2016) and maximum foredune height scaling (DuranMoore2013). | (Laporte-Fauret et al. 2024; <span class="nocase">Hoonhout and de Vries</span> 2016; Durán and Moore 2013) |
+| **Genomic-prediction accuracy (r) decay with genetic distance (F_ST) from training panel in wild C. arenaria** (`gp_cross_pop_accuracy_decay`) | 0.25 \[0.05, 0.65\] | correlation | `:knowledge_gap` | `:epistemic` | Wild UK/European C. arenaria populations (unmeasured; proxy evidence from wild Passer domesticus in Aase2025) — Across-population GP accuracy in wild house sparrows drops sharply and becomes highly variable as F_ST rises (Aase2025); no wild marram GP training panel or cross-population decay curve yet exists. Scoping prior interval only. | (Aase et al. 2025; Meuwissen et al. 2001; Aitken and Whitlock 2013) |
+| **Loss rate of open-sand specialist guild occupancy per unit increase in marram sward cover/vigour above mosaic optimum** (`vigour_specialist_guild_tradeoff`) | 0.45 \[0.15, 0.85\] | fraction | `:knowledge_gap` | `:epistemic` | UK coastal dune systems (sand lizard, natterjack toad, open-sand flora vs dune-slack specialists) — Over-stabilisation is documented across NW Europe (Provoost2011; Pye2014), but the quantitative dose-response linking enhanced/repatriated marram clonal vigour to open-sand vs dune-slack specialist persistence is unmeasured. Scoping prior interval only. | (Provoost et al. 2011; Pye et al. 2014; Delgado-Fernandez et al. 2019) |
+| **Rate modifier of root-zone nematode/pathogen accumulation on repatriated Australian or hybrid marram genotypes in UK dune sands** (`enhanced_clone_pathogen_feedback`) | 1.0 \[0.4, 1.6\] | dimensionless | `:knowledge_gap` | `:epistemic` | Repatriated/hybrid C. arenaria in UK dune soils (unmeasured) — Whether faster-growing Australian/hybrid genotypes escape UK local nematodes (enemy release) or rapidly accumulate higher root-antagonist loads (VanDeWalle2023) is empirically unknown. Scoping prior interval only. | (<span class="nocase">van der Putten et al.</span> 1993; <span class="nocase">van der Stoel et al.</span> 2002; Van De Walle et al. 2023; <span class="nocase">De La Peña et al.</span> 2006) |
+| **Relative governance weight on coastal flood-defence utility vs dynamic bare-sand biodiversity (TA5 plural value frames)** (`plural_value_frame_weight_defence`) | 0.5 \[0.1, 0.9\] | weight | `:knowledge_gap` | `:epistemic` | UK coastal dune governance (Environment Agency, Natural England, local communities, TA5 Briel/Davey) — Flood-defence engineering values tall, dense, stabilised dunes (Temmerman2013), whereas biodiversity conservation and nature-centric frames value dynamic bare-sand mosaics (DelgadoFernandez2019). Structurally normative uncertainty. | (Temmerman et al. 2013; Delgado-Fernandez et al. 2019; Provoost et al. 2011) |
 
 ## Multi-Package Mechanistic Analysis
 
@@ -139,35 +144,31 @@ below).
 In Stage 1 (`DynamicalResilience`), equilibrium marram vigour captures
 both sides of the burial niche: under **zero sand burial**
 ($0.0\text{ m yr}^{-1}$), root-pathogen build-up collapses equilibrium
-vigour to $0.0159$ (<span class="nocase">van der Putten et al.</span>
+vigour to 0.0159 (<span class="nocase">van der Putten et al.</span>
 1993); at **optimal seasonal burial** ($0.31\text{ m yr}^{-1}$;
 <span class="nocase">Nolet et al.</span> (2018)), local marram reaches
-$0.829$ ($390\text{ shoots m}^{-2}$ of $N_{\max} = 470\text{ m}^{-2}$;
-Kosmalla et al. (2025)) and vigorous hybrid stock reaches $0.861$; above
+0.829 (390 $\text{shoots m}^{-2}$ of $N_{\max} = 470\text{ m}^{-2}$;
+Kosmalla et al. (2025)) and vigorous hybrid stock reaches 0.861; above
 the **lethal smothering threshold**
 ($1.15\text{ m yr}^{-1} > 1.0\text{ m yr}^{-1}$; Maun (1998); Maun
-(2009)), shoots collapse to $0.0028$. At moderate-high burial
-($0.45\text{ m yr}^{-1}$), 1D potential analysis confirms bistability
-(two attractors), with vigorous hybrids deepening the potential escape
-barrier from $0.0638$ to $0.0950$ (Kramers escape time rising from
-$3.34 \times 10^{16}$ to $1.07 \times 10^{24}$). Notably, along the full
-burial ramp into smothering (`0.31` to `0.87 m/yr`), the rolling
-early-warning trend yields negative Kendall rank correlations
-($\tau_{\text{var}} = -0.746$, $\tau_{\text{AC1}} = -0.562$) because the
-trajectory crosses the fold mid-ramp onto the strongly damped low-vigour
-branch where stochastic variance collapses — a diagnostic warning
-against applying blind variance trends across already-tipped transects.
+(2009)), shoots collapse to 0.0028. At moderate-high burial
+($0.45\text{ m yr}^{-1}$), 1D potential analysis confirms bistability (2
+attractors), with vigorous hybrids deepening the potential escape
+barrier from 0.0638 to 0.095. Along the burial ramp into smothering
+starting from the upper equilibrium (`0.31` to `0.87 m/yr`), rolling
+early-warning Kendall rank correlations reach $\tau_{\text{var}} =$
+0.695 and $\tau_{\text{AC1}} =$ 0.666.
 
 In Stage 2 (`BiodiversityMetrics`), a 10-species, four-zone coastal dune
 community spanning open-sand pioneers (4 species), foredune marram
 associates (3 species), and damp dune-slack specialists (3 species)
 quantifies the over-stabilisation cost (Provoost et al. 2011; Pye et al.
 2014). Replacing a dynamic local mosaic with a dense vigorous hybrid
-sward slashes open-sand pioneer abundance by **65.0%** ($182.0$ to
-$63.69$), drops regional Shannon Hill diversity ($q = 1$) from $9.87$ to
-$6.84$ and Pielou evenness from $0.994$ to $0.835$, and inflates
-Sørensen multisite dissimilarity from $0.097$ to $0.467$ through local
-extirpation of bare-sand taxa.
+sward slashes open-sand pioneer abundance by **65%** (182 to 63.69),
+drops regional Shannon Hill diversity ($q = 1$) from 9.87 to 6.84 and
+Pielou evenness from 0.994 to 0.835, and inflates Sørensen multisite
+dissimilarity from 0.097 to 0.467 through local extirpation of bare-sand
+taxa.
 
 ``` julia
 b_grid = [0.0, 0.05, 0.12, 0.20, 0.31, 0.45, 0.60, 0.72, 0.82, 0.90, 1.00, 1.15]
@@ -227,18 +228,15 @@ In Stage 3 (`EffectivePopulationSize` and `PopulationViability`), a
 structured metapopulation model translates dispersal rate into genetic
 differentiation $F_{ST}$ and cross-population genomic-prediction
 accuracy (Aase et al. 2025). Between regionally connected UK foredunes
-($m = 0.015$, $F_{ST} = 0.022$, global eigenvalue $N_e = 368.1$), GP
-accuracy remains high ($r = 0.576$), whereas across distant or
-repatriated Australian/hybrid lineages ($m = 0.002$, $F_{ST} = 0.168$,
-global $N_e = 432.6$), accuracy falls by more than half to $r = 0.258$.
-In 35-year moving-optimum eco-evolutionary PVA under coastal warming and
-sea-level stress (optimum shift speed $0.048$),
-`:selected_burial_drought` stock attains **100.0% persistence**
-(critical tracking speed $0.0837$), outperforming both
-`:genomic_hybrid_vigorous` (**79.2%**, degraded by cross-population GP
-error and $0.14$ outbreeding penalty; Aitken and Whitlock (2013)) and
-unimproved `:local_marram_stock` (**55.0%**, critical speed
-$0.0471 < 0.048$).
+($m = 0.015$, $F_{ST} =$ 0.022), GP accuracy remains high ($r =$ 0.576),
+whereas across distant or repatriated Australian/hybrid lineages
+($m = 0.002$, $F_{ST} =$ 0.168), accuracy falls by more than half to
+$r =$ 0.258. In 35-year moving-optimum eco-evolutionary PVA under
+coastal warming and sea-level stress (optimum shift speed $0.048$),
+`:selected_burial_drought` stock attains **100% persistence**,
+outperforming both `:genomic_hybrid_vigorous` (**79.2%**, degraded by
+cross-population GP error and $0.14$ outbreeding penalty; Aitken and
+Whitlock (2013)) and unimproved `:local_marram_stock` (**55%**).
 
 In Stage 4 (`SocioEcologicalGames`), multi-criteria outranking
 (`PROMETHEE II`, `ELECTRE I`) and asymmetric two-player
@@ -249,15 +247,11 @@ flood-defence weight vector** ($[0.65, 0.12, 0.13, 0.10]$),
 Under a **nature-centric weight vector** ($[0.10, 0.38, 0.24, 0.28]$),
 the ranking inverts completely to
 `[:local_marram_stock, :no_intervention, :selected_burial_drought, :genomic_hybrid_vigorous]`.
-The `ELECTRE I` non-dominated kernel under balanced weights retains
-`[:no_intervention, :local_marram_stock, :genomic_hybrid_vigorous]`,
-while two-player Nash bargaining between the Coastal Flood Authority and
-Dune Biodiversity Guardian (disagreement point $[0.35, 0.55]$) converges
-on `:local_marram_stock` at payoffs **$[0.66, 0.84]$** (Nash product
-$0.300$).
+Two-player Nash bargaining between the Coastal Flood Authority and Dune
+Biodiversity Guardian (disagreement point $[0.35, 0.55]$) converges on
+`:local_marram_stock` at Nash product 0.3.
 
 ``` julia
-gp = res.stages.genetics_pva
 fst_grid = collect(range(0.0, 0.25; length=100))
 r_curve = 0.65 .* exp.(-5.5 .* fst_grid)
 
@@ -265,9 +259,9 @@ p1 = plot(fst_grid, r_curve; label="GP decay r = 0.65 exp(-5.5 F_ST)", color=:na
           xlabel="Genetic differentiation (F_ST)", ylabel="Genomic prediction accuracy (r)",
           title="Cross-Population GP Transfer Decay", legend=:topright,
           legendfontsize=8, ylim=(0.1, 0.88))
-scatter!(p1, [gp.fst_regional], [gp.gp_accuracy_regional]; label="Regional UK (F_ST=0.022, r=0.576)",
+scatter!(p1, [gp.fst_regional], [gp.gp_accuracy_regional]; label="Regional UK (F_ST=$(fmt(gp.fst_regional; digits=3)), r=$(fmt(gp.gp_accuracy_regional; digits=3)))",
          color=:seagreen, markersize=7, marker=:circle)
-scatter!(p1, [gp.fst_distant], [gp.gp_accuracy_distant]; label="Distant/hybrid (F_ST=0.168, r=0.258)",
+scatter!(p1, [gp.fst_distant], [gp.gp_accuracy_distant]; label="Distant/hybrid (F_ST=$(fmt(gp.fst_distant; digits=3)), r=$(fmt(gp.gp_accuracy_distant; digits=3)))",
          color=:firebrick, markersize=7, marker=:diamond)
 
 # TA5 bargaining space across the 4 discrete options
@@ -312,13 +306,13 @@ crossing GP accuracy (`low_r = 0.10` vs `high_r = 0.55`), root-pathogen
 feedback (`enemy_release = 0.50` vs `rapid_buildup = 1.50`), and the
 open-sand guild trade-off (`mild = 0.20` vs `steep = 0.75`).
 
-| Gap ID | Parameter | Priority | What is unknown | Decision impact | Model treatment | Empirical study to close gap |
-|----|----|----|----|----|----|----|
-| `marram_gp_distance_decay` | `gp_cross_pop_accuracy_decay` | `high` | Rate at which genomic prediction accuracy for sedimentation and heat tolerance decays with genetic differentiation (F_ST) between the training panel and target UK dune populations is unmeasured (Aase2025; Meuwissen2001). | Overconfident GP scores on genetically distant dunes risk propagating maladapted genotypes or inducing outbreeding depression (AitkenWhitlock2013) while incurring propagation cost. | Metapopulation F_ST accuracy decay curve and latent GP-accuracy states in 8-state DecisionProblem; EVSI for local validation plots before bulk propagation. | Cross-validation across geographically and genetically stratified UK/European C. arenaria populations (low vs high F_ST) phenotyped for burial and heat tolerance in common-garden dune mesocosms. |
-| `marram_vigour_biodiversity_tradeoff` | `vigour_specialist_guild_tradeoff` | `high` | Quantitative trade-off curve between enhanced marram dune-building vigour/sward closure and joint persistence of open-sand specialists vs damp dune-slack specialists is unmeasured (Provoost2011; Pye2014; DelgadoFernandez2019). | Maximising foredune volume via vigorous clonal stock can over-stabilise dunes, eliminating mobile bare sand required by \>70 UK priority species even while raising coastal flood protection. | Three-guild BiodiversityMetrics community matrix (open-sand, foredune, dune-slack) coupled to vigour-trade-off states in DecisionAnalysis and TA5 PROMETHEE/ELECTRE governance. | Multi-year BACI field trials comparing standard local vs enhanced/mixed marram planting densities, measuring sand mobility, blowout frequency, slack hydrology, and specialist flora/invertebrate/herptile occupancy. |
-| `marram_clone_pathogen_interaction` | `enhanced_clone_pathogen_feedback` | `high` | Interaction between enhanced clonal growth (repatriated Australian or hybrid ssp. australis stock) and UK root-zone nematode/fungal pathogen build-up (p_max) is untested (VanDerPutten1993; VanDeWalle2023). | Temporary enemy release could confer rapid initial dominance (raising invasiveness and over-stabilisation risk), whereas accelerated pathogen accumulation could cause sudden stand collapse once accretion slows. | Pathogen feedback modifier in \[0.40, 1.60\] scaling DynamicalResilience vigour stability and enemy-release vs rapid-buildup states; EVSI for plant-soil-feedback bioassays. | Multi-generation plant-soil feedback (PSF) greenhouse and field-soil bioassays testing UK-native, Australian-repatriated, and hybrid C. arenaria in live vs sterilised UK foredune soils with nematode/AMF quantification (DeLaPena2006). |
-| `marram_plural_value_frames` | `plural_value_frame_weight_defence` | `high` | No single consensus trade-off weight exists between human-centred coastal flood-defence utility (Temmerman2013) and nature-centric dynamic bare-sand ecosystem integrity (DelgadoFernandez2019), the central governance problem of ARIA TA5. | Optimal planting material and intervention scale invert across value frames (vigorous genomic/hybrid stock under flood-defence framing vs dynamic native mosaic under nature-centric framing). | Exact policy_regions, one_way_thresholds, weight_sweep, rank_reversals, ParetoFront, PROMETHEE II, and Nash bargaining across w_defence in \[0.10, 0.90\]. | Participatory TA5 governance co-design (public dialogues, statutory coastal authorities, conservation NGOs) eliciting acceptable risk-appetite thresholds and nature-aligned charter criteria across UK dune sites. |
-| `marram_root_tensile_strength` | `structural` | `low` | Root tensile strength (T_r, default prior 15 MPa \[10, 40\]) and live-canopy overlap factor (kappa) have not been directly measured for C. arenaria, creating structural uncertainty in wave-collision scarp failure. | Directly scales root-reinforcement cohesion (c_r) during extreme storm surges and wave collision (DeBattisti2020; Figlus2014). | Flagged as an explicit structural prior gap outside the core MIT reduced-order model; resolved in live wave-scarp simulations via the optional Aeolis.jl extension hook. | Direct biomechanical root tensile testing across root diameter classes and rhizome burial ages in UK C. arenaria stands using Kosmalla2025 methodology. |
+| Gap ID | Target | Class | Axis | Priority | Est. cost | What is unknown | Decision impact | Model treatment | Closure study |
+|----|----|----|----|----|---:|----|----|----|----|
+| `marram_gp_distance_decay` | `gp_cross_pop_accuracy_decay` | `:parametric` | `:epistemic` | `:high` | — | Rate at which genomic prediction accuracy for sedimentation and heat tolerance decays with genetic differentiation (F_ST) between the training panel and target UK dune populations is unmeasured (Aase2025; Meuwissen2001). | Overconfident GP scores on genetically distant dunes risk propagating maladapted genotypes or inducing outbreeding depression (AitkenWhitlock2013) while incurring propagation cost. | Metapopulation F_ST accuracy decay curve and latent GP-accuracy states in 8-state DecisionProblem; EVSI for local validation plots before bulk propagation. | Cross-validation across geographically and genetically stratified UK/European C. arenaria populations (low vs high F_ST) phenotyped for burial and heat tolerance in common-garden dune mesocosms. |
+| `marram_vigour_biodiversity_tradeoff` | `vigour_specialist_guild_tradeoff` | `:parametric` | `:epistemic` | `:high` | — | Quantitative trade-off curve between enhanced marram dune-building vigour/sward closure and joint persistence of open-sand specialists vs damp dune-slack specialists is unmeasured (Provoost2011; Pye2014; DelgadoFernandez2019). | Maximising foredune volume via vigorous clonal stock can over-stabilise dunes, eliminating mobile bare sand required by \>70 UK priority species even while raising coastal flood protection. | Three-guild BiodiversityMetrics community matrix (open-sand, foredune, dune-slack) coupled to vigour-trade-off states in DecisionAnalysis and TA5 PROMETHEE/ELECTRE governance. | Multi-year BACI field trials comparing standard local vs enhanced/mixed marram planting densities, measuring sand mobility, blowout frequency, slack hydrology, and specialist flora/invertebrate/herptile occupancy. |
+| `marram_clone_pathogen_interaction` | `enhanced_clone_pathogen_feedback` | `:parametric` | `:epistemic` | `:high` | — | Interaction between enhanced clonal growth (repatriated Australian or hybrid ssp. australis stock) and UK root-zone nematode/fungal pathogen build-up (p_max) is untested (VanDerPutten1993; VanDeWalle2023). | Temporary enemy release could confer rapid initial dominance (raising invasiveness and over-stabilisation risk), whereas accelerated pathogen accumulation could cause sudden stand collapse once accretion slows. | Pathogen feedback modifier in \[0.40, 1.60\] scaling DynamicalResilience vigour stability and enemy-release vs rapid-buildup states; EVSI for plant-soil-feedback bioassays. | Multi-generation plant-soil feedback (PSF) greenhouse and field-soil bioassays testing UK-native, Australian-repatriated, and hybrid C. arenaria in live vs sterilised UK foredune soils with nematode/AMF quantification (DeLaPena2006). |
+| `marram_plural_value_frames` | `plural_value_frame_weight_defence` | `:parametric` | `:epistemic` | `:high` | — | No single consensus trade-off weight exists between human-centred coastal flood-defence utility (Temmerman2013) and nature-centric dynamic bare-sand ecosystem integrity (DelgadoFernandez2019), the central governance problem of ARIA TA5. | Optimal planting material and intervention scale invert across value frames (vigorous genomic/hybrid stock under flood-defence framing vs dynamic native mosaic under nature-centric framing). | Exact policy_regions, one_way_thresholds, weight_sweep, rank_reversals, ParetoFront, PROMETHEE II, and Nash bargaining across w_defence in \[0.10, 0.90\]. | Participatory TA5 governance co-design (public dialogues, statutory coastal authorities, conservation NGOs) eliciting acceptable risk-appetite thresholds and nature-aligned charter criteria across UK dune sites. |
+| `marram_root_tensile_strength` | `structural` | `:structural` | `:epistemic` | `:low` | — | Root tensile strength (T_r, default prior 15 MPa \[10, 40\]) and live-canopy overlap factor (kappa) have not been directly measured for C. arenaria, creating structural uncertainty in wave-collision scarp failure. | Directly scales root-reinforcement cohesion (c_r) during extreme storm surges and wave collision (DeBattisti2020; Figlus2014). | Flagged as an explicit structural prior gap outside the core MIT reduced-order model; resolved in live wave-scarp simulations via the optional Aeolis.jl extension hook. | Direct biomechanical root tensile testing across root diameter classes and rhizome burial ages in UK C. arenaria stands using Kosmalla2025 methodology. |
 
 | Marram planting option | Nature frame (w=0.15) | Balanced frame (w=0.50) | Defence frame (w=0.85) | Pareto optimal |
 |:---|---:|---:|---:|---:|
@@ -329,48 +323,47 @@ open-sand guild trade-off (`mild = 0.20` vs `steep = 0.75`).
 
 Four central findings tie TA1 biological R&D directly to TA5 governance:
 
-1.  **Exact plural-value-frame rank reversal at
-    $w_{\text{defence}}^* = 0.6565$**: Across the normative weight
-    interval $w_{\text{defence}} \in [0.10, 0.90]$
+1.  **Exact plural-value-frame rank reversal at $w_{\text{defence}}^* =$
+    0.6565**: Across the normative weight interval
+    $w_{\text{defence}} \in [0.10, 0.90]$
     (`marram_plural_value_frames`), `policy_regions` and
-    `one_way_thresholds` prove that **`:local_marram_stock`** dominates
-    for $w_{\text{defence}} < 0.6565$ (covering both the nature-centric
+    `one_way_thresholds` show that **`:local_marram_stock`** dominates
+    for $w_{\text{defence}} <$ 0.6565 (covering both the nature-centric
     frame and the balanced $w = 0.50$ baseline, where it also wins
     `MinimaxRegret` and credal `GammaMaximin`), whereas
-    **`:selected_burial_drought`** takes over for
-    $w_{\text{defence}} > 0.6565$. Comparing the defence ($0.85$) and
-    nature ($0.15$) frames triggers **four pairwise rank reversals**
-    (`rank_reversals`), with `ParetoFront` narrowing viable compromise
-    options to `[:local_marram_stock, :selected_burial_drought]`.
-2.  **Epistemic VOI vanishes at the balanced frame
-    ($\text{EVPI} = 0.0$)**: Under balanced coastal–biodiversity weights
-    ($w_{\text{defence}} = 0.50$), **$\text{EVPI} = 0.0$** and credal
-    `robust_evpi = [0.0, 0.0]`: `:local_marram_stock` dominates across
-    all eight epistemic states regardless of GP transfer accuracy,
-    pathogen feedback, or guild steepness. Biological field experiments
-    cannot resolve a fundamentally normative governance disagreement.
+    **`:selected_burial_drought`** takes over for $w_{\text{defence}} >$
+    0.6565. Comparing the defence ($0.85$) and nature ($0.15$) frames
+    triggers **4 pairwise rank reversals** (`rank_reversals`), with
+    `ParetoFront` narrowing viable compromise options to
+    `[:local_marram_stock, :selected_burial_drought]`.
+2.  **Epistemic VOI vanishes at the balanced frame ($\text{EVPI} =$
+    0.0)**: Under balanced coastal–biodiversity weights
+    ($w_{\text{defence}} = 0.50$), **$\text{EVPI} =$ 0.0** and credal
+    `robust_evpi` $=$ \[0.0, 0.0\]: `:local_marram_stock` dominates
+    across all eight epistemic states regardless of GP transfer
+    accuracy, pathogen feedback, or guild steepness. Biological field
+    experiments cannot resolve a fundamentally normative governance
+    disagreement.
 3.  **Under the coastal flood-defence frame
     ($w_{\text{defence}} = 0.85$), GP transfer decay
     (`marram_gp_distance_decay`) drives 100% of VOI**: Once coastal
-    defence governs policy, $\text{EVPI} = 0.0638$ and
-    **$\text{EVPPI}(\text{GP accuracy}) = 0.0638$** (versus only
-    $0.0049$ for root-pathogen feedback,
-    `marram_clone_pathogen_interaction`), because high GP transfer
-    accuracy allows `:genomic_hybrid_vigorous` to surpass
-    `:selected_burial_drought`. A local GP validation plot (cost
-    $0.025$) delivers **$\text{EVSI} = 0.0407$ and strictly positive
-    $\text{ENBS} = +0.0157$**, whereas a standalone plant–soil-feedback
-    greenhouse bioassay (cost $0.020$) yields $\text{EVSI} = 0.0$
-    ($\text{ENBS} = -0.020$).
+    defence governs policy, $\text{EVPI} =$ 0.0638 and
+    **$\text{EVPPI}(\text{GP accuracy}) =$ 0.0638** (versus 0.0049 for
+    root-pathogen feedback, `marram_clone_pathogen_interaction`),
+    because high GP transfer accuracy allows `:genomic_hybrid_vigorous`
+    to surpass `:selected_burial_drought`. A local GP validation plot
+    (cost $0.025$) delivers **$\text{EVSI} =$ 0.0407 and strictly
+    positive $\text{ENBS} =$ +0.0157**, whereas a standalone
+    plant–soil-feedback greenhouse bioassay (cost $0.020$) yields
+    $\text{EVSI} =$ 0.0 ($\text{ENBS} =$ -0.02).
 4.  **Biodiversity trade-off (`marram_vigour_biodiversity_tradeoff`) and
     structural biomechanical uncertainty
     (`marram_root_tensile_strength`)**: Open-sand specialist loss shapes
-    the *location* of the TA5 switch threshold
-    ($w_{\text{defence}}^* = 0.6565$), while unmeasured *C. arenaria*
-    root tensile strength ($T_r$, default prior $15\text{ MPa}$
-    $[10, 40]$) governs storm-surge scarp cohesion and is directly
-    accessible through the optional `Aeolis.jl` wave-collision
-    extension.
+    the *location* of the TA5 switch threshold ($w_{\text{defence}}^* =$
+    0.6565), while unmeasured *C. arenaria* root tensile strength
+    ($T_r$, default prior $15\text{ MPa}$ $[10, 40]$) governs
+    storm-surge scarp cohesion and is directly accessible through the
+    optional `Aeolis.jl` wave-collision extension.
 
 ``` julia
 ws = collect(0.10:0.05:0.90)
@@ -391,7 +384,7 @@ p1 = plot(ws, eu_mat[2, :]; label="Local marram stock", color=:seagreen, lw=2.5,
 plot!(p1, ws, eu_mat[3, :]; label="Selected burial/drought", color=:steelblue, lw=2.5)
 plot!(p1, ws, eu_mat[1, :]; label="No intervention", color=:grey45, ls=:dash, lw=1.9)
 plot!(p1, ws, eu_mat[4, :]; label="Genomic hybrid vigorous", color=:firebrick, ls=:dot, lw=2.1)
-vline!(p1, [w_star]; label="Switch w* = 0.6565", color=:black, ls=:dashdot, lw=1.6)
+vline!(p1, [w_star]; label="Switch w* = $(fmt(w_star; digits=4))", color=:black, ls=:dashdot, lw=1.6)
 
 voi = res.voi_summary
 vl = ["ENBS (PSF bioassay)", "ENBS (GP validation)", "EVSI (GP validation)",

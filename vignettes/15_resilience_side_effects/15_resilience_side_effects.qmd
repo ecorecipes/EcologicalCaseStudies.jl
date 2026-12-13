@@ -29,6 +29,12 @@ spec = resilience_side_effects_spec()
 res = run_resilience_side_effects(; seed = 2026)
 prov = verify_provenance(spec)
 aud = res.stages.resilience_audit
+dyn = res.stages.dynamics
+obs = res.stages.observability
+grd = res.stages.guardrails
+sd = res.stages.scenario_discovery
+btop = sd.prim_top_box
+actions = aud.actions
 
 md_table(
     ["Audit field", "Value"],
@@ -66,13 +72,11 @@ println(evidence_table(spec; pandoc_citations = true))
 
 Stage 1 evaluates five management strategies (`:no_intervention`, `:yield_intensification`, `:narrow_trait_engineering`, `:guardrailed_adaptation`, and `:portfolio_adaptive_probing`) across three independent dynamical models:
 
-1. **Bistable fold-bifurcation potential landscapes (`DynamicalResilience.potential_1d`):** Under intensive coercion (`:yield_intensification` and `:narrow_trait_engineering`), nominal carrying capacity rises, pushing the observable equilibrium standing stock $x^*$ **upward** (`0.700` under `:no_intervention` to `0.924` under `:narrow_trait_engineering`). Simultaneously, nonlinear extraction/trait lock-in pulls the unstable saddle upward (`0.222` to `0.547`), collapsing the Freidlin–Wentzell escape barrier $\Delta V$ by **71%** (`0.0141` to `0.0041`). By contrast, `:guardrailed_adaptation` accepts a slightly lower standing stock (`0.891`) while more than tripling the barrier (`0.0473`, over $11\times$ deeper than coerced engineering).
-2. **Asymptotic return rate versus transient reactivity (`ResilienceCore.ContinuousJacobian`):** Tight single-axis control in `:narrow_trait_engineering` genuinely *increases* asymptotic local resilience $-\operatorname{Re}(\lambda_1)$ (`0.448` to `0.549`), yet asymmetric off-diagonal community feedback flips transient reactivity $\nu_0$ from negative (`-0.240`) to strongly positive (`+0.365`), amplifying short-term perturbations to $1.263\times$ initial size (`max_amplification`) before decay begins [@NeubertCaswell1997; @Arnoldi2016]. `:guardrailed_adaptation` maintains strongly negative reactivity (`-0.515`, `max_amplification = 1.000`).
-3. **Supportive-breeding genetic dilution (`EffectivePopulationSize.RymanLaikreEffectiveSize` + `EcoEvoMovingOptimumModel`):** Relying on a narrow engineered or hatchery donor cohort (`donor_ne_ratio = 0.08`, `captive_fraction = 0.45`) depresses total effective size from `250.0` to `88.2` (`RymanLaikreEffectiveSize`), dropping the Bürger–Lynch critical evolutionary-rescue speed $v_c$ (`0.038 SD/gen`) far below the background environmental-change speed (`0.110 SD/gen`). Diverse guardrailed broodstock maintains $N_e = 379.6$ and $v_c = 0.152 > 0.110\text{ SD/gen}$.
+1. **Bistable fold-bifurcation potential landscapes (`DynamicalResilience.potential_1d`):** Under intensive coercion (`:yield_intensification` and `:narrow_trait_engineering`), nominal carrying capacity rises, pushing the observable equilibrium standing stock $x^*$ **upward** (`{julia} fmt(dyn.pot_by_action[:no_intervention].x_star; digits=3)` under `:no_intervention` to `{julia} fmt(dyn.pot_by_action[:narrow_trait_engineering].x_star; digits=3)` under `:narrow_trait_engineering`). Simultaneously, nonlinear extraction/trait lock-in pulls the unstable saddle upward, collapsing the Freidlin–Wentzell escape barrier $\Delta V$ by **`{julia} round(Int, 100.0 * (1.0 - dyn.pot_by_action[:narrow_trait_engineering].barrier / dyn.pot_by_action[:no_intervention].barrier))`%** (`{julia} fmt(dyn.pot_by_action[:no_intervention].barrier; digits=4)` to `{julia} fmt(dyn.pot_by_action[:narrow_trait_engineering].barrier; digits=4)`). By contrast, `:guardrailed_adaptation` accepts a slightly lower standing stock (`{julia} fmt(dyn.pot_by_action[:guardrailed_adaptation].x_star; digits=3)`) while deepening the barrier to `{julia} fmt(dyn.pot_by_action[:guardrailed_adaptation].barrier; digits=4)` (over `{julia} round(Int, dyn.pot_by_action[:guardrailed_adaptation].barrier / dyn.pot_by_action[:narrow_trait_engineering].barrier)`× deeper than coerced engineering).
+2. **Asymptotic return rate versus transient reactivity (`ResilienceCore.ContinuousJacobian`):** Tight single-axis control in `:narrow_trait_engineering` genuinely *increases* asymptotic local resilience $-\operatorname{Re}(\lambda_1)$ (`{julia} fmt(dyn.comm_by_action[:no_intervention].asymptotic_resilience; digits=3)` to `{julia} fmt(dyn.comm_by_action[:narrow_trait_engineering].asymptotic_resilience; digits=3)`), yet asymmetric off-diagonal community feedback flips transient reactivity $\nu_0$ from negative (`{julia} fmt(dyn.comm_by_action[:no_intervention].reactivity; digits=3)`) to strongly positive (+`{julia} fmt(dyn.comm_by_action[:narrow_trait_engineering].reactivity; digits=3)`), amplifying short-term perturbations to `{julia} fmt(dyn.comm_by_action[:narrow_trait_engineering].max_amplification; digits=3)`× initial size (`max_amplification`) before decay begins [@NeubertCaswell1997; @Arnoldi2016]. `:guardrailed_adaptation` maintains strongly negative reactivity (`{julia} fmt(dyn.comm_by_action[:guardrailed_adaptation].reactivity; digits=3)`, `max_amplification =` `{julia} fmt(dyn.comm_by_action[:guardrailed_adaptation].max_amplification; digits=3)`).
+3. **Supportive-breeding genetic dilution (`EffectivePopulationSize.RymanLaikreEffectiveSize` + `EcoEvoMovingOptimumModel`):** Relying on a narrow engineered or hatchery donor cohort (`donor_ne_ratio = 0.08`, `captive_fraction = 0.45`) depresses total effective size from `{julia} fmt(dyn.ne_wild; digits=1)` to `{julia} fmt(dyn.ne_narrow_ryman_laikre; digits=1)` (`RymanLaikreEffectiveSize`), dropping the Bürger–Lynch critical evolutionary-rescue speed $v_c$ (`{julia} fmt(dyn.critical_speed_narrow; digits=3)` SD/gen) far below the background environmental-change speed (`0.110 SD/gen`). Diverse guardrailed broodstock maintains $N_e =$ `{julia} fmt(dyn.ne_diverse_guardrailed; digits=1)` and $v_c =$ `{julia} fmt(dyn.critical_speed_guardrailed; digits=3)` $> 0.110\text{ SD/gen}$.
 
 ```{julia}
-dyn = res.stages.dynamics
-actions = aud.actions
 stage1_rows = [
     [
         a,
@@ -163,8 +167,6 @@ If resilience cannot be observed directly, can managers simply watch measurable 
 4. `:pulse_stress_and_genomics` (active mesocosm pulse-perturbation stress test + genomic $N_e$ panel).
 
 ```{julia}
-obs = res.stages.observability
-grd = res.stages.guardrails
 evsi_collapse_map = Dict(
     :observable_yield_only => grd.evsi_yield_collapse,
     :passive_ews_monitoring => grd.evsi_ews_collapse,
@@ -196,7 +198,7 @@ md_table(
 )
 ```
 
-All three passive or single-axis monitoring streams are strict Blackwell garblings of the combined pulse-stress + genomic stress test (`is_garbling = true`; the reference itself trivially satisfies $\delta = 0$), carrying large Le Cam deficiencies (`0.738` for yield KPIs, `0.719` for passive EWS, and `0.669` for genetics alone) and **zero** decision-changing EVSI (`0.000`) on the multi-hazard collapse problem because none resolves all three orthogonal latent hazards simultaneously. Only the combined experimental pulse-stress and genomic assay attains positive collapse-avoidance EVSI (`0.295`, capturing `34.8%` of `EVPI = 0.846`).
+All three passive or single-axis monitoring streams are strict Blackwell garblings of the combined pulse-stress + genomic stress test (`is_garbling = true`; the reference itself trivially satisfies $\delta = 0$), carrying large Le Cam deficiencies (`{julia} fmt(aud.proxy_channels[1].blackwell_deficiency; digits=3)` for yield KPIs, `{julia} fmt(aud.proxy_channels[2].blackwell_deficiency; digits=3)` for passive EWS, and `{julia} fmt(aud.proxy_channels[3].blackwell_deficiency; digits=3)` for genetics alone) and **zero** decision-changing EVSI (`{julia} fmt(grd.evsi_yield_collapse; digits=3)`) on the multi-hazard collapse problem because none resolves all three orthogonal latent hazards simultaneously. Only the combined experimental pulse-stress and genomic assay attains positive collapse-avoidance EVSI (`{julia} fmt(grd.evsi_stress_collapse; digits=3)`, capturing `{julia} fmt(100.0 * grd.evsi_stress_collapse / grd.evpi_collapse; digits=1)`% of `EVPI =` `{julia} fmt(grd.evpi_collapse; digits=3)`).
 
 ```{julia}
 #| label: fig-proxy-observability-deficiency
@@ -272,7 +274,7 @@ Instead of forcing unobservable resilience into a scalar utility function, `audi
 println(resilience_audit_table(aud; digits = 3))
 ```
 
-Naive `MaxExpectedUtility` on the measurable 5-year outcome chooses `:narrow_trait_engineering` (`E[Q_obs] = 90.26`), which **breaches all three latent resilience guardrails** (`P_basin = 0.000`, `P_reactivity = 0.337`, `P_evo_rescue = 0.000`). Enforcing the `80%` chance-constraint guardrails shifts the optimal pure strategy to `:guardrailed_adaptation` (`E[Q_obs] = 77.13`, `100%` compliance on all three latent axes) at a transparent **pure shadow cost of `13.13` measurable outcome points** (`10.50` points for the mixed LP policy blending `80%` `:guardrailed_adaptation` with `20%` `:narrow_trait_engineering`).
+Naive `MaxExpectedUtility` on the measurable 5-year outcome chooses `{julia} ":" * String(aud.naive_action)` (`E[Q_obs] =` `{julia} fmt(aud.naive_expected_observable; digits=2)`), which **breaches all three latent resilience guardrails** (`P_basin =` `{julia} fmt(aud.guardrail_prob_by_axis[:basin_stability_barrier][aud.naive_action]; digits=3)`, `P_reactivity =` `{julia} fmt(aud.guardrail_prob_by_axis[:transient_reactivity_margin][aud.naive_action]; digits=3)`, `P_evo_rescue =` `{julia} fmt(aud.guardrail_prob_by_axis[:evolutionary_rescue_margin][aud.naive_action]; digits=3)`). Enforcing the `80%` chance-constraint guardrails shifts the optimal pure strategy to `{julia} ":" * String(aud.guardrailed_pure_action)` (`E[Q_obs] =` `{julia} fmt(aud.expected_observable_by_action[aud.guardrailed_pure_action]; digits=2)`, `100%` compliance on all three latent axes) at a transparent **pure shadow cost of `{julia} fmt(aud.shadow_cost_pure; digits=2)` measurable outcome points** (`{julia} fmt(aud.shadow_cost_mixed; digits=2)` points for the mixed LP policy).
 
 ```{julia}
 #| label: fig-guardrails-and-shadow-cost
@@ -342,7 +344,7 @@ png_figure(plot(p_trade, p_sc; layout = (1, 2), size = (980, 400), margin = 5Plo
 
 ### Stage 4: Scenario Discovery (`prim_boxes`) & Cross-Programme ARIA Synthesis
 
-Because latent resilience is inferred through an uncertain model, Stage 4 draws `600` continuous parameter combinations in a `DecisionAnalysis.SampleBelief` over `(coerced_erosion, nonnormal_asymmetry, genetic_dilution, shock_sigma)` and applies `DecisionAnalysis.prim_boxes` to isolate the unmeasured parameter box where naive observable optimisation collapses below guardrailed adaptation. Across the Monte Carlo ensemble, coerced-resilience traps occur in **`69.3%`** of draws, and the top PRIM box captures **`37.0%`** of all trap draws at **`100.0%` purity** (`density = 1.000`).
+Because latent resilience is inferred through an uncertain model, Stage 4 draws `600` continuous parameter combinations in a `DecisionAnalysis.SampleBelief` over `(coerced_erosion, nonnormal_asymmetry, genetic_dilution, shock_sigma)` and applies `DecisionAnalysis.prim_boxes` to isolate the unmeasured parameter box where naive observable optimisation collapses below guardrailed adaptation. Across the Monte Carlo ensemble, coerced-resilience traps occur in **`{julia} fmt(100.0 * sd.trap_rate; digits=1)`%** of draws, and the top PRIM box captures **`{julia} fmt(100.0 * btop.coverage; digits=1)`%** of all trap draws at **`{julia} fmt(100.0 * btop.density; digits=1)`% purity** (`density =` `{julia} fmt(btop.density; digits=3)`).
 
 Finally, we run the exact same `ResilienceSideEffectAudit` layer live across **all 18 / 18 case studies** in `EcologicalCaseStudies.jl` — spanning terrestrial watersheds, marine fisheries, wildlife disease, pollinator networks, woodlands, peatlands, coastal dunes, freshwater refugia, statutory governance, Case Study `15`, Flagship Wave 7 Synthesis Case Study `16` (`causal_meta_voi_synthesis`), Flagship Wave 8 Contested Biodiversity Case Study `17` (`contested_biodiversity_trolley`), and Flagship Wave 9 Logical Dryland & Marsh Resilience Case Study `18` (`logical_dryland_and_marsh_resilience`):
 
@@ -381,6 +383,17 @@ all_rows = [
     ] for (lbl, r) in all_case_runs
 ]
 
+all_audits = [r.stages.resilience_audit for (_, r) in all_case_runs]
+n_aligned = count(a -> a.divergence_class === :aligned, all_audits)
+n_shortfall = count(a -> a.divergence_class === :guardrail_shortfall, all_audits)
+n_erosion = count(a -> a.divergence_class === :active_erosion, all_audits)
+def_min = minimum(a.proxy_channels[1].blackwell_deficiency for a in all_audits)
+def_max = maximum(a.proxy_channels[1].blackwell_deficiency for a in all_audits)
+n_garblings = count(a -> a.proxy_channels[1].is_garbling_of_reference, all_audits)
+aud16 = all_audits[16]
+aud17 = all_audits[17]
+aud18 = all_audits[18]
+
 md_table(
     [
         "Case study",
@@ -396,15 +409,14 @@ md_table(
 )
 ```
 
-Across all **18 / 18** audited ecosystems, `2` are `:aligned` (`01`, `06`), `6` exhibit `:guardrail_shortfall` (`03`, `04`, `05`, `08`, `11`, `18`), and `10` exhibit `:active_erosion` (`02`, `07`, `09`, `10`, `12`, `13`, `14`, `15`, `16`, `17`), while passive single-indicator proxies suffer Blackwell deficiencies of `0.30–0.74` (`16 / 18` proven strict garblings). Crucially, separating **active baseline erosion** (`:active_erosion`, strict coerced resilience) from **guardrail shortfall** (`:guardrail_shortfall`, improving over `no_intervention` without clearing the SMS floor) shows that this is a property of *naive single-metric deployment*, not of accelerated adaptation per se: in Case `04` (`Pollinator/HLA`) unbuffered wildflower habitat restoration improves network stability over `no_intervention` yet misses the spillover-safe floor; in Case `11` (`FutureMoss`) narrow wild plugs suffer a diversity shortfall resolved by ARIA's `assisted_crossing` (`P = 1.0`); in Case `13` (`AquaAdapt`) only naive single-loch stocking erodes genetic retention via Ryman–Laikre dilution (`-0.15`), whereas `integrated_remediation_and_split_surrogate` thermally tolerant Arctic charr achieve self-sustaining, non-coerced resilience (`P = 1.0` on both axes); in Flagship Case `16` (`causal_meta_voi_synthesis`) `guardrailed_causal_portfolio` replaces naive `kpi_single_trait_scaleup` at `P = 1.0` across all three axes (`shadow_cost = 969/125 = 7.752` mixed / `9.690` pure); in Flagship Wave 8 Case `17` (`contested_biodiversity_trolley`) `balanced_multi_facet_corridor` replaces naive BNG richness maximisation (`species_rich_mosaic`) at `P = 1.0` across all three multi-facet resilience axes (`shadow_cost = 459/80 = 5.738` mixed / `7.650` pure); and in Flagship Wave 9 Case `18` (`logical_dryland_and_marsh_resilience`) `phased_soil_and_propagule_restoration` replaces naive 2-year greening (`propagule_seeding_only`) at `P = 1.0` across compound pulse basin stability, 15-year functional retention, and catchment/marsh stability (`shadow_cost = 12.575` mixed / `18.291` pure, passive NDVI deficiency `0.565`).
+Across all **18 / 18** audited ecosystems, `{julia} n_aligned` are `:aligned`, `{julia} n_shortfall` exhibit `:guardrail_shortfall`, and `{julia} n_erosion` exhibit `:active_erosion`, while passive single-indicator proxies suffer Blackwell deficiencies of `{julia} fmt(def_min; digits=2)`–`{julia} fmt(def_max; digits=2)` (`{julia} n_garblings` / 18 strict Blackwell garblings). Crucially, separating **active baseline erosion** (`:active_erosion`, strict coerced resilience) from **guardrail shortfall** (`:guardrail_shortfall`, improving over `no_intervention` without clearing the SMS floor) shows that this is a property of *naive single-metric deployment*, not of accelerated adaptation per se: in Case `04` (`Pollinator/HLA`) unbuffered wildflower habitat restoration improves network stability over `no_intervention` yet misses the spillover-safe floor; in Case `11` (`FutureMoss`) narrow wild plugs suffer a diversity shortfall resolved by ARIA's `assisted_crossing` (`P = 1.0`); in Case `13` (`AquaAdapt`) only naive single-loch stocking erodes genetic retention via Ryman–Laikre dilution, whereas `integrated_remediation_and_split_surrogate` thermally tolerant Arctic charr achieve self-sustaining, non-coerced resilience (`P = 1.0` on both axes); in Flagship Case `16` (`causal_meta_voi_synthesis`) `guardrailed_causal_portfolio` replaces naive `kpi_single_trait_scaleup` at `P = 1.0` across all three axes (`shadow_cost =` `{julia} fmt(aud16.shadow_cost_mixed; digits=3)` mixed / `{julia} fmt(aud16.shadow_cost_pure; digits=3)` pure); in Flagship Wave 8 Case `17` (`contested_biodiversity_trolley`) `balanced_multi_facet_corridor` replaces naive BNG richness maximisation (`species_rich_mosaic`) at `P = 1.0` across all three multi-facet resilience axes (`shadow_cost =` `{julia} fmt(aud17.shadow_cost_mixed; digits=3)` mixed / `{julia} fmt(aud17.shadow_cost_pure; digits=3)` pure); and in Flagship Wave 9 Case `18` (`logical_dryland_and_marsh_resilience`) `phased_soil_and_propagule_restoration` replaces naive 2-year greening (`propagule_seeding_only`) at `P = 1.0` across compound pulse basin stability, 15-year functional retention, and catchment/marsh stability (`shadow_cost =` `{julia} fmt(aud18.shadow_cost_mixed; digits=3)` mixed / `{julia} fmt(aud18.shadow_cost_pure; digits=3)` pure, passive NDVI deficiency `{julia} fmt(aud18.proxy_channels[1].blackwell_deficiency; digits=3)`).
 
-Every audited case exports an exact-rational Lean 4.30 `"guardrail-certificate/1"` witness via `export_resilience_guardrail_certificate(path, aud)` (**18 / 18 accepted** live by `DecisionAnalysis.jl/proofs/.lake/build/bin/check_certificate`), Case `16` additionally exports exact-rational **`"voi-certificate/1"`** (`evpi = 15/2`, strictly superadditive conjunctive pair `907/200`, accepted) and **`"robust-voi-certificate/1"`** (`envelope = [6, 12]`, accepted) witnesses via `export_case_voi_certificate` and `export_case_robust_voi_certificate`, Case `17` exports exact-rational **`"conception-robustness/1"`** (`contested_post_info` and `unanimous`, accepted) and optional `CategoricalEcology` **`"conception-slippage/1"`** witnesses, and Case `18` exports an optional `CategoricalEcology` **`"boolean-petri-correspondence/1"`** witness verifying exact minterm Petri-net commutation with `BooleCube` dynamics (with all tampered negative controls verified rejected).
+Every audited case can export an exact-rational `"guardrail-certificate/1"` JSON witness via `export_resilience_guardrail_certificate(path, aud)` — alongside `"voi-certificate/1"` and `"robust-voi-certificate/1"` for Case `16`, `"conception-robustness/1"` and optional `CategoricalEcology` `"conception-slippage/1"` for Case `17`, and optional `CategoricalEcology` `"boolean-petri-correspondence/1"` for Case `18`. Note that this vignette does not invoke Lean during rendering; independent machine verification of all exported certificates (plus tampered negative controls) is performed offline via `scripts/verify_guardrail_certificates.jl` against the Lean 4.30 checker binaries built in sibling repositories `DecisionAnalysis.jl/proofs` and `CategoricalEcology.jl/proofs`.
 
 ```{julia}
 #| label: fig-prim-and-aria-synthesis
-#| fig-cap: "Left: Continuous SampleBelief Scenario Discovery (N = 600 draws) showing coerced-resilience trap draws (red) versus safe draws (teal) in the (coerced_erosion, shock_sigma) plane, with the highest-density PRIM box boundary overlaid (100% trap purity, 37.0% coverage). Right: Cross-programme ARIA and Waves 7-9 synthesis audit comparing pure resilience shadow cost (as % of naive observable utility) and passive proxy Blackwell deficiency across Cases 04, 11, 12, 13, 14, 15, 16, 17, and 18."
+#| fig-cap: "Left: Continuous SampleBelief Scenario Discovery (N = 600 draws) showing coerced-resilience trap draws (red) versus safe draws (teal) in the (coerced_erosion, shock_sigma) plane, with the highest-density PRIM box boundary overlaid. Right: Cross-programme ARIA and Waves 7-9 synthesis audit comparing pure resilience shadow cost (as % of naive observable utility) and passive proxy Blackwell deficiency across Cases 04, 11, 12, 13, 14, 15, 16, 17, and 18."
 
-sd = res.stages.scenario_discovery
 er_all = sd.sample_belief.draws.coerced_erosion
 sh_all = sd.sample_belief.draws.shock_sigma
 traps = sd.trap_cases
@@ -428,7 +440,6 @@ scatter!(
     markersize = 3.5,
     label = "Coerced-resilience trap ($(round(100 * sd.trap_rate; digits = 1))%)"
 )
-btop = sd.prim_top_box
 lo_er, hi_er = btop.bounds[:coerced_erosion]
 lo_sh, hi_sh = btop.bounds[:shock_sigma]
 plot!(
@@ -487,6 +498,6 @@ println(knowledge_gap_table(spec))
 
 1. **Do not put unobservable resilience into a single scalar utility function.** Keep measurable objectives (`Q_obs`) separate from mechanistically inferred latent resilience axes (`ResilienceGuardrail`), and use chance-constrained safe-minimum-standard guardrails (`DecisionAnalysis.constrained_policy_model`) to surface the exact shadow cost in measurable outcome.
 2. **Audit multiple resilience definitions simultaneously.** As Stage 1 illustrates numerically (cf. Neubert & Caswell 1997; Arnoldi et al. 2016), improving asymptotic return rate ($-\operatorname{Re}\lambda_1$) can worsen transient reactivity ($\nu_0 > 0$) and shrink basin depth ($\Delta V$) at the same time.
-3. **Never rely on passive KPIs or noisy EWS alone to certify resilience.** Passive single-stream proxies are strict Blackwell garblings with deficiencies of `0.30–0.74` across all six ARIA cases; pre-deployment resilience certification requires active perturbation/stress trials paired with genomic $N_e$ diagnostics.
+3. **Never rely on passive KPIs or noisy EWS alone to certify resilience.** Passive single-stream proxies are strict Blackwell garblings in `{julia} n_garblings` of 18 cases with deficiencies of `{julia} fmt(def_min; digits=2)`–`{julia} fmt(def_max; digits=2)`; pre-deployment resilience certification requires active perturbation/stress trials paired with genomic $N_e$ diagnostics.
 
 ## References

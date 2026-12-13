@@ -2,16 +2,19 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Simon Frost" />
   <title>ARIA FutureMoss: UK Peatland Sphagnum Restoration Under Warming, Drying Thresholds, and Unmeasured Intraspecific Variance</title>
   <style>
 
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 
 ul.task-list[class]{list-style: none;}
@@ -252,13 +255,23 @@ phenotyping Value of Information.</p>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>spec <span class="op">=</span> <span class="fu">futuremoss_peatlands_spec</span>()</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>prov <span class="op">=</span> <span class="fu">verify_provenance</span>(spec)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> <span class="fu">run_futuremoss_peatlands</span>(seed<span class="op">=</span><span class="fl">2026</span>)</span></code></pre></div>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> <span class="fu">run_futuremoss_peatlands</span>(seed<span class="op">=</span><span class="fl">2026</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>m11 <span class="op">=</span> res.metrics</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>en <span class="op">=</span> res.stages.energetics</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>tip11 <span class="op">=</span> res.stages.tipping</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>pl <span class="op">=</span> res.stages.planning</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>dec <span class="op">=</span> res.stages.decision</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>voi <span class="op">=</span> res.voi_summary</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>em <span class="op">=</span> res.stages.elicitation_mc2d</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>cj11 <span class="op">=</span> dec.conjunctive_voi</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>ge11 <span class="op">=</span> dec.guardrailed_evpi</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>sv11 <span class="op">=</span> em.sensitivity_vs_voi</span></code></pre></div>
 <h1 id="evidence-base-and-parameter-provenance">Evidence Base and
 Parameter Provenance</h1>
 <p>All 13 parameters in <code>futuremoss_peatlands_spec()</code> pass
-<code>verify_provenance(spec)</code>: six derive from primary empirical
-peatland studies (<code>:empirical</code>), three from UK/global
-meta-analyses (<code>:meta_analysis</code>), and four are explicitly
+<code>verify_provenance(spec)</code>: 6 derive from primary empirical
+peatland studies (<code>:empirical</code>), 3 from UK/global
+meta-analyses (<code>:meta_analysis</code>), and 4 are explicitly
 registered <code>:knowledge_gap</code> parameters anchored by
 <code>KnowledgeGap</code> entries below.</p>
 <table>
@@ -505,38 +518,33 @@ peatland
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">WTD</mtext><mi>e</mi></msub><mo>=</mo><mn>45</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> cm</mtext></mrow></mrow><annotation encoding="application/x-tex">\text{WTD}_e = 45\text{ cm}</annotation></semantics></math>,
 carpet cover
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.15</mn><annotation encoding="application/x-tex">0.15</annotation></semantics></math>)
-emits
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>11.46</mn><msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> t CO</mtext></mrow><mn>2</mn></msub><msup><mtext mathvariant="normal">e ha</mtext><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> yr</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">+11.46\text{ t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}</annotation></semantics></math></strong>,
+emits <strong>+9.04
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">t CO</mtext><mn>2</mn></msub><msup><mtext mathvariant="normal">e ha</mtext><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> yr</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\text{t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}</annotation></semantics></math></strong>,
 whereas rewetting to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">WTD</mtext><mi>e</mi></msub><mo>=</mo><mn>10</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> cm</mtext></mrow></mrow><annotation encoding="application/x-tex">\text{WTD}_e = 10\text{ cm}</annotation></semantics></math>
-flips the system to a net sink of
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1.584</mn><msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> t CO</mtext></mrow><mn>2</mn></msub><msup><mtext mathvariant="normal">e ha</mtext><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> yr</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">-1.584\text{ t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}</annotation></semantics></math></strong>
+flips the system to a net sink of <strong>-0.299
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">t CO</mtext><mn>2</mn></msub><msup><mtext mathvariant="normal">e ha</mtext><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> yr</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\text{t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}</annotation></semantics></math></strong>
 under native <em>Sphagnum</em> recovery (cover
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.72</mn><annotation encoding="application/x-tex">0.72</annotation></semantics></math>)
-and
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2.024</mn><msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> t CO</mtext></mrow><mn>2</mn></msub><msup><mtext mathvariant="normal">e ha</mtext><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> yr</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">-2.024\text{ t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}</annotation></semantics></math></strong>
+and <strong>-1.399
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">t CO</mtext><mn>2</mn></msub><msup><mtext mathvariant="normal">e ha</mtext><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> yr</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\text{t CO}_2\text{e ha}^{-1}\text{ yr}^{-1}</annotation></semantics></math></strong>
 under dense FutureMoss carpet establishment (cover
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.92</mn><annotation encoding="application/x-tex">0.92</annotation></semantics></math>).
 Four-compartment peatland Ecological Network Analysis
-(<code>FlowNetwork</code>) shows total carbon throughflow expanding from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>364.0</mn><annotation encoding="application/x-tex">364.0</annotation></semantics></math>
-to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>505.0</mn><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> g C m</mtext></mrow><mrow><mi>−</mi><mn>2</mn></mrow></msup><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> yr</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">505.0\text{ g C m}^{-2}\text{ yr}^{-1}</annotation></semantics></math>
-(ascendency
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1128.9</mn><annotation encoding="application/x-tex">1128.9</annotation></semantics></math>,
-Finn cycling index
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0045</mn><annotation encoding="application/x-tex">0.0045</annotation></semantics></math>).
+(<code>FlowNetwork</code>) shows total carbon throughflow reaching 505
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mtext mathvariant="normal">g C m</mtext><mrow><mi>−</mi><mn>2</mn></mrow></msup><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> yr</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\text{g C m}^{-2}\text{ yr}^{-1}</annotation></semantics></math>.
 Valuing avoided carbon emissions at £80
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">t CO</mtext><mn>2</mn></msub><msup><mtext mathvariant="normal">e</mtext><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\text{t CO}_2\text{e}^{-1}</annotation></semantics></math>
 alongside drinking-water DOC and flood-regulation co-benefits over 50
-years swings natural capital NPV from
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>£</mi><mn>20</mn><mo>,</mo><mn>582</mn><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ha</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">-£20,582\text{ ha}^{-1}</annotation></semantics></math></strong>
-(degraded) to
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>£</mi><mn>2</mn><mo>,</mo><mn>439</mn><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ha</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">+£2,439\text{ ha}^{-1}</annotation></semantics></math></strong>
-(rewetted native) and
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>£</mi><mn>5</mn><mo>,</mo><mn>286</mn><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ha</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">+£5,286\text{ ha}^{-1}</annotation></semantics></math></strong>
+years swings natural capital NPV from <strong>£-16004
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mtext mathvariant="normal">ha</mtext><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\text{ha}^{-1}</annotation></semantics></math></strong>
+(degraded) to <strong>+£1489
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mtext mathvariant="normal">ha</mtext><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\text{ha}^{-1}</annotation></semantics></math></strong>
+(rewetted native) and <strong>+£5059
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mtext mathvariant="normal">ha</mtext><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\text{ha}^{-1}</annotation></semantics></math></strong>
 (FutureMoss) under constant 3.5% UK Green Book discounting — rising to
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>£</mi><mn>7</mn><mo>,</mo><mn>551</mn><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ha</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">+£7,551\text{ ha}^{-1}</annotation></semantics></math></strong>
+<strong>+£7078
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mtext mathvariant="normal">ha</mtext><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\text{ha}^{-1}</annotation></semantics></math></strong>
 under Weitzman declining discounting.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">ghg_curve</span>(wtd, cover)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    co2 <span class="op">=</span> <span class="fl">3.0</span> <span class="op">*</span> ((wtd <span class="op">-</span> <span class="fl">10.0</span>) <span class="op">/</span> <span class="fl">10.0</span>)</span>
@@ -591,66 +599,52 @@ Peatland Triage</h2>
 <em>Sphagnum</em> carpet-moisture dynamics around the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> g H</mtext></mrow><mn>2</mn></msub><msup><mtext mathvariant="normal">O g</mtext><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">12\text{ g H}_2\text{O g}^{-1}</annotation></semantics></math>
 photosynthetic damage threshold (Keane, Shuttleworth, et al. 2025)
-exhibit two alternative attractors (intact moist carpet versus degraded
-bare peat) separated by a fold barrier. Selecting hummock-like stiffer
-cell-wall elasticity
+exhibit two alternative attractors (intact moist carpet at 0.736 for
+standard stock and 0.759 for tolerant stock versus degraded bare peat)
+separated by a fold barrier. Selecting hummock-like stiffer cell-wall
+elasticity
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>m</mi></msub><mo>=</mo><mn>0.38</mn></mrow><annotation encoding="application/x-tex">K_m = 0.38</annotation></semantics></math>
 vs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.45</mn><annotation encoding="application/x-tex">0.45</annotation></semantics></math>;
 Hájek and Beckett (2008)) deepens the potential escape barrier by
-<strong>65%</strong>
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0224</mn><annotation encoding="application/x-tex">0.0224</annotation></semantics></math>
-to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0369</mn><annotation encoding="application/x-tex">0.0369</annotation></semantics></math>)
-and extends Kramers noise-induced escape time by four orders of
-magnitude
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.71</mn><mo>×</mo><msup><mn>10</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">3.71 \times 10^7</annotation></semantics></math>
-to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.95</mn><mo>×</mo><msup><mn>10</mn><mn>11</mn></msup></mrow><annotation encoding="application/x-tex">4.95 \times 10^{11}</annotation></semantics></math>).
-Along a progressive drying ramp toward the fold bifurcation, critical
-slowing down produces strong positive early-warning trends (Kendall
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mtext mathvariant="normal">var</mtext></msub><mo>=</mo><mi>+</mi><mn>0.591</mn></mrow><annotation encoding="application/x-tex">\tau_{\text{var}} = +0.591</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mtext mathvariant="normal">AC1</mtext></msub><mo>=</mo><mi>+</mi><mn>0.376</mn></mrow><annotation encoding="application/x-tex">\tau_{\text{AC1}} = +0.376</annotation></semantics></math>),
-echoing spectral and VOC stress monitoring (Lees et al. 2019; Männistö
-et al. 2024).</p>
+<strong>65%</strong> (0.0224 to 0.0369) and extends Kramers
+noise-induced escape time by orders of magnitude (3.71e7 to 4.95e11).
+Along a progressive drying ramp starting on the intact upper branch
+toward the fold bifurcation, early-warning indicators yield Kendall
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mtext mathvariant="normal">var</mtext></msub><mo>=</mo></mrow><annotation encoding="application/x-tex">\tau_{\text{var}} =</annotation></semantics></math>
+0.17 and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mtext mathvariant="normal">AC1</mtext></msub><mo>=</mo></mrow><annotation encoding="application/x-tex">\tau_{\text{AC1}} =</annotation></semantics></math>
+0.111, echoing spectral and VOC stress monitoring (Lees et al. 2019;
+Männistö et al. 2024).</p>
 <p>In Stage 4 (<code>EffectivePopulationSize</code>), the unmeasured
 within-species heritability gap
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mn>2</mn></msup><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0.02</mn><mo>,</mo><mn>0.60</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">h^2 \in [0.02, 0.60]</annotation></semantics></math>;
-Turetsky et al. (2025)) drives a <strong>55-fold swing</strong> in
+Turetsky et al. (2025)) drives a <strong>48-fold swing</strong> in
 critical evolutionary tracking speed
 (<code>EcoEvoMovingOptimumModel</code>), from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mtext mathvariant="normal">crit</mtext></msub><mo>=</mo><mn>0.00336</mn></mrow><annotation encoding="application/x-tex">c_{\text{crit}} = 0.00336</annotation></semantics></math>
-at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mtext mathvariant="normal">crit</mtext></msub><mo>=</mo></mrow><annotation encoding="application/x-tex">c_{\text{crit}} =</annotation></semantics></math>
+0.00298 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mn>2</mn></msup><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">h^2 = 0.02</annotation></semantics></math>
 (an order of magnitude slower than the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.035</mn><annotation encoding="application/x-tex">0.035</annotation></semantics></math>
 drying shift rate) to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mtext mathvariant="normal">crit</mtext></msub><mo>=</mo><mn>0.1866</mn></mrow><annotation encoding="application/x-tex">c_{\text{crit}} = 0.1866</annotation></semantics></math>
-at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mn>2</mn></msup><mo>=</mo><mn>0.60</mn></mrow><annotation encoding="application/x-tex">h^2 = 0.60</annotation></semantics></math>,
-with mutagenesis supplying intermediate tracking capacity
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mtext mathvariant="normal">crit</mtext></msub><mo>=</mo><mn>0.0961</mn></mrow><annotation encoding="application/x-tex">c_{\text{crit}} = 0.0961</annotation></semantics></math>).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mtext mathvariant="normal">crit</mtext></msub><mo>=</mo></mrow><annotation encoding="application/x-tex">c_{\text{crit}} =</annotation></semantics></math>
+0.1421 at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mn>2</mn></msup><mo>=</mo><mn>0.60</mn></mrow><annotation encoding="application/x-tex">h^2 = 0.60</annotation></semantics></math>.
 In micropropagation plug banks, sampling 40 diverse UK donor clones
 sustains
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>e</mi></msub><mo>=</mo><mn>46.15</mn></mrow><annotation encoding="application/x-tex">N_e = 46.15</annotation></semantics></math>
-versus
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10.41</mn><annotation encoding="application/x-tex">10.41</annotation></semantics></math>
-for an eight-clone bottleneck.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>e</mi></msub><mo>=</mo></mrow><annotation encoding="application/x-tex">N_e =</annotation></semantics></math>
+46.15 versus 10.41 for an eight-clone bottleneck.</p>
 <p>In Stage 5 (<code>ConservationPlanning</code> + <code>HiGHS</code>),
 12 UK peatland units spanning wet Scottish blanket bogs,
 climate-marginal English/Welsh uplands, and heavily emitting lowland
 fens/mosses are prioritised under a £360k budget across moderate and
 high warming scenarios. Under <code>MinShortfallObjective</code>
-(evaluating moderate warming), the solver selects six units including
-the North Pennines, Peak District, and degraded Yorkshire peatlands
-(cost £360k, shortfall
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0</mn><annotation encoding="application/x-tex">0.0</annotation></semantics></math>).
-Under <code>RobustMinShortfallObjective</code>, anticipated
-southern/upland bioclimatic collapse (Gallego-Sala et al. 2010) shifts
-investment northward into Scottish Highland refugia
-(<code>:rannoch_moor</code> and <code>:cairngorms_bog</code>, alongside
-Flow Country, Fens, and Lancashire; cost £336k, worst-case shortfall
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.371</mn><annotation encoding="application/x-tex">0.371</annotation></semantics></math>).</p>
+(evaluating moderate warming), the solver selects 6 units, whereas under
+<code>RobustMinShortfallObjective</code>, anticipated southern/upland
+bioclimatic collapse (Gallego-Sala et al. 2010) shifts investment
+northward into Scottish Highland refugia (worst-case shortfall
+0.371).</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">carpet_rhs</span>(m, D, Km) <span class="op">=</span> <span class="fl">1.60</span> <span class="op">*</span> m <span class="op">*</span> (<span class="fl">1.0</span> <span class="op">-</span> m) <span class="op">*</span> (m<span class="op">^</span><span class="fl">2</span> <span class="op">/</span> (Km<span class="op">^</span><span class="fl">2</span> <span class="op">+</span> m<span class="op">^</span><span class="fl">2</span>)) <span class="op">-</span> <span class="fl">0.24</span> <span class="op">*</span> (<span class="fl">1.0</span> <span class="op">+</span> D) <span class="op">*</span> m <span class="op">+</span> <span class="fl">0.012</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>ms <span class="op">=</span> <span class="fu">collect</span>(<span class="fu">range</span>(<span class="fl">0.0</span>, <span class="fl">1.0</span>; length<span class="op">=</span><span class="fl">400</span>))</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>dm <span class="op">=</span> ms[<span class="fl">2</span>] <span class="op">-</span> ms[<span class="fl">1</span>]</span>
@@ -665,11 +659,11 @@ Flow Country, Fens, and Lancashire; cost £336k, worst-case shortfall
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>U_nat <span class="op">=</span> <span class="fu">potential_curve</span>(<span class="fl">0.35</span>, <span class="fl">0.45</span>)</span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>U_tol <span class="op">=</span> <span class="fu">potential_curve</span>(<span class="fl">0.35</span>, <span class="fl">0.38</span>)</span>
 <span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>p1 <span class="op">=</span> <span class="fu">plot</span>(wc_gg, U_nat; label<span class="op">=</span><span class="st">&quot;Standard stock (barrier = 0.0224)&quot;</span>, color<span class="op">=:</span>firebrick, lw<span class="op">=</span><span class="fl">2.3</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>p1 <span class="op">=</span> <span class="fu">plot</span>(wc_gg, U_nat; label<span class="op">=</span><span class="st">&quot;Standard stock (barrier = </span><span class="sc">$</span>(<span class="fu">fmt</span>(m11[<span class="op">:</span>potential_barrier_native]; digits<span class="op">=</span><span class="fl">4</span>))<span class="st">)&quot;</span>, color<span class="op">=:</span>firebrick, lw<span class="op">=</span><span class="fl">2.3</span>,</span>
 <span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>          xlabel<span class="op">=</span><span class="st">&quot;Carpet water content (g H2O / g DM)&quot;</span>, ylabel<span class="op">=</span><span class="st">&quot;Effective potential U(M)&quot;</span>,</span>
 <span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>          title<span class="op">=</span><span class="st">&quot;Sphagnum Drying Tipping Barrier&quot;</span>, legend<span class="op">=:</span>topright,</span>
 <span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>          legendfontsize<span class="op">=</span><span class="fl">8</span>, ylim<span class="op">=</span>(<span class="op">-</span><span class="fl">0.002</span>, <span class="fl">0.053</span>))</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="fu">plot!</span>(p1, wc_gg, U_tol; label<span class="op">=</span><span class="st">&quot;Tolerant stock (barrier = 0.0369)&quot;</span>, color<span class="op">=:</span>seagreen, lw<span class="op">=</span><span class="fl">2.4</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="fu">plot!</span>(p1, wc_gg, U_tol; label<span class="op">=</span><span class="st">&quot;Tolerant stock (barrier = </span><span class="sc">$</span>(<span class="fu">fmt</span>(m11[<span class="op">:</span>potential_barrier_tolerant]; digits<span class="op">=</span><span class="fl">4</span>))<span class="st">)&quot;</span>, color<span class="op">=:</span>seagreen, lw<span class="op">=</span><span class="fl">2.4</span>)</span>
 <span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="fu">vline!</span>(p1, [<span class="fl">12.0</span>]; label<span class="op">=</span><span class="st">&quot;12 g/g damage threshold&quot;</span>, color<span class="op">=:</span>grey40, ls<span class="op">=:</span>dash, lw<span class="op">=</span><span class="fl">1.4</span>)</span>
 <span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>pl <span class="op">=</span> res.stages.planning</span>
@@ -866,46 +860,34 @@ options.</td>
 <ol type="1">
 <li><strong>Three-way divergence across decision rules</strong>: Under
 baseline <code>MaxExpectedUtility</code>,
-<strong><code>:wild_selected_plugs</code></strong> wins
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.642</mn><annotation encoding="application/x-tex">0.642</annotation></semantics></math>),
-beating <code>:assisted_crossing</code>
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.537</mn><annotation encoding="application/x-tex">0.537</annotation></semantics></math>),
-<code>:mutagenesis_plugs</code>
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.520</mn><annotation encoding="application/x-tex">0.520</annotation></semantics></math>),
-and <code>:rewetting_only</code>
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.512</mn><annotation encoding="application/x-tex">0.512</annotation></semantics></math>).
-Under <code>MinimaxRegret</code>,
+<strong><code>:wild_selected_plugs</code></strong> wins (0.583), beating
+<code>:assisted_crossing</code> (0.478), <code>:mutagenesis_plugs</code>
+(0.461), and <code>:rewetting_only</code> (0.452). Under
+<code>MinimaxRegret</code>,
 <strong><code>:rewetting_only</code></strong> minimises worst-case
-regret
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.532</mn><annotation encoding="application/x-tex">0.532</annotation></semantics></math>
-vs
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.567</mn><annotation encoding="application/x-tex">0.567</annotation></semantics></math>)
-by avoiding plug-breeding failure if
+regret (0.532 vs 0.567 for wild selection) by avoiding plug-breeding
+failure if
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mn>2</mn></msup><annotation encoding="application/x-tex">h^2</annotation></semantics></math>
 is low. Under credal <code>GammaMaximin</code>,
 <strong><code>:mutagenesis_plugs</code></strong> dominates the
 worst-case
 low-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mn>2</mn></msup><annotation encoding="application/x-tex">h^2</annotation></semantics></math>
-belief vertex
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.520</mn><annotation encoding="application/x-tex">0.520</annotation></semantics></math>
-vs
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.512</mn><annotation encoding="application/x-tex">0.512</annotation></semantics></math>
-for rewetting and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.471</mn><annotation encoding="application/x-tex">0.471</annotation></semantics></math>
-for wild selection), because de novo mutagenesis does not rely on
-standing intraspecific variance.</li>
+belief vertex (0.461 vs 0.452 for rewetting and 0.412 for wild
+selection), because de novo mutagenesis does not rely on standing
+intraspecific variance.</li>
 <li><strong>Within-species
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mn>2</mn></msup><annotation encoding="application/x-tex">h^2</annotation></semantics></math>
 (<code>sphagnum_intraspecific_h2</code>) is the single largest driver of
 VOI</strong>: At full scoping spread
 (<code>within_species_h2_spread = 1.0</code>),
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">EVPI</mtext><mo>=</mo><mn>0.1614</mn></mrow><annotation encoding="application/x-tex">\text{EVPI} = 0.1614</annotation></semantics></math>
-(credal <code>robust_evpi</code>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0.0837</mn><mo>,</mo><mn>0.2142</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\in [0.0837, 0.2142]</annotation></semantics></math>).
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">EVPPI</mtext><mo stretchy="false" form="prefix">(</mo><mrow><mtext mathvariant="normal">within-species </mtext><mspace width="0.333em"></mspace></mrow><msup><mi>h</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.0825</mn></mrow><annotation encoding="application/x-tex">\text{EVPPI}(\text{within-species } h^2) = 0.0825</annotation></semantics></math></strong>
-accounts for 51.1% of total EVPI — proving quantitatively why the
-absence of population-level <em>Sphagnum</em> drought assays (Turetsky
-et al. 2025) is the decisive bottleneck.</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">EVPI</mtext><mo>=</mo></mrow><annotation encoding="application/x-tex">\text{EVPI} =</annotation></semantics></math>
+0.1614 (credal <code>robust_evpi</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∈</mo><annotation encoding="application/x-tex">\in</annotation></semantics></math>
+[0.0837, 0.2142]).
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">EVPPI</mtext><mo stretchy="false" form="prefix">(</mo><mrow><mtext mathvariant="normal">within-species </mtext><mspace width="0.333em"></mspace></mrow><msup><mi>h</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo></mrow><annotation encoding="application/x-tex">\text{EVPPI}(\text{within-species } h^2) =</annotation></semantics></math>
+0.0825</strong> accounts for 51.1% of total EVPI — demonstrating
+quantitatively why the absence of population-level <em>Sphagnum</em>
+drought assays (Turetsky et al. 2025) is the decisive bottleneck.</li>
 <li><strong>Intraspecific spread strictly bounds phenotyping
 VOI</strong>: Sweeping <code>within_species_h2_spread</code> from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0</mn><annotation encoding="application/x-tex">0.0</annotation></semantics></math>
@@ -924,23 +906,26 @@ literature prior (<code>spread = 1.0</code>) does UK-wide common-garden
 and VOC/genomic screening (cost
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.040</mn><annotation encoding="application/x-tex">0.040</annotation></semantics></math>)
 turn strictly <strong>ENBS-positive</strong>
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">EVSI</mtext><mo>=</mo><mn>0.0424</mn></mrow><annotation encoding="application/x-tex">\text{EVSI} = 0.0424</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">ENBS</mtext><mo>=</mo><mi>+</mi><mn>0.0024</mn></mrow><annotation encoding="application/x-tex">\text{ENBS} = +0.0024</annotation></semantics></math>).</li>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">EVSI</mtext><mo>=</mo></mrow><annotation encoding="application/x-tex">\text{EVSI} =</annotation></semantics></math>
+0.0424,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">ENBS</mtext><mo>=</mo></mrow><annotation encoding="application/x-tex">\text{ENBS} =</annotation></semantics></math>
++0.0024).</li>
 <li><strong>Governance scoping rivals biological phenotyping in
 VOI</strong>: Statutory acceptability of mutagenised stock
 (<code>sphagnum_mutagenesis_governance</code>) carries
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">EVPPI</mtext><mo>=</mo><mn>0.0810</mn></mrow><annotation encoding="application/x-tex">\text{EVPPI} = 0.0810</annotation></semantics></math>
-— virtually matching within-species
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mn>2</mn></msup><annotation encoding="application/x-tex">h^2</annotation></semantics></math>!
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">EVPPI</mtext><mo>=</mo></mrow><annotation encoding="application/x-tex">\text{EVPPI} =</annotation></semantics></math>
+0.081 — virtually matching within-species
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mn>2</mn></msup><annotation encoding="application/x-tex">h^2</annotation></semantics></math>.
 Because participatory TA5 regulatory dialogue with NatureScot, Natural
 England, and land managers is far less costly
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.020</mn><annotation encoding="application/x-tex">0.020</annotation></semantics></math>)
 than nationwide reciprocal transplants
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.040</mn><annotation encoding="application/x-tex">0.040</annotation></semantics></math>),
 governance dialogue delivers the highest net benefit of sampling
-(<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">EVSI</mtext><mo>=</mo><mn>0.0469</mn></mrow><annotation encoding="application/x-tex">\text{EVSI} = 0.0469</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">ENBS</mtext><mo>=</mo><mi>+</mi><mn>0.0269</mn></mrow><annotation encoding="application/x-tex">\text{ENBS} = +0.0269</annotation></semantics></math></strong>),
-alongside rainout-shelter plug trials
+(<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">EVSI</mtext><mo>=</mo></mrow><annotation encoding="application/x-tex">\text{EVSI} =</annotation></semantics></math>
+0.0469,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">ENBS</mtext><mo>=</mo></mrow><annotation encoding="application/x-tex">\text{ENBS} =</annotation></semantics></math>
++0.0269</strong>), alongside rainout-shelter plug trials
 (<code>sphagnum_drying_plug_viability</code>) and axenic
 gametangia-induction work
 (<code>sphagnum_controlled_cross_bottleneck</code>).</li>
@@ -1027,13 +1012,13 @@ direct <code>mc_to_sample_belief</code> continuous epistemic EVPPI in
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;Bounded PERT &amp; feasible Metalog (</span><span class="sc">$</span>(em.metalog_plug_feasible)<span class="st">)&quot;</span>],</span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;Cooke-weighted R2 sporophyte crossing feasibility (median)&quot;</span>, em.cross_cooke_median,</span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;Bounded PERT on [0.05, 0.65]&quot;</span>],</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;P(carpet persist &lt; 0.50 | rewetting only) [95% U CI]&quot;</span>,</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;P(carpet persist &lt; 0.50 given rewetting only) [95% U CI]&quot;</span>,</span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>     em.prob_low_rewet.median,</span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;[</span><span class="sc">$</span>(<span class="fu">round</span>(em.prob_low_rewet.lower; digits<span class="op">=</span><span class="fl">3</span>))<span class="st">, </span><span class="sc">$</span>(<span class="fu">round</span>(em.prob_low_rewet.upper; digits<span class="op">=</span><span class="fl">3</span>))<span class="st">] across inter-annual V&quot;</span>],</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;P(carpet persist &lt; 0.50 | wild-selected plugs) [95% U CI]&quot;</span>,</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;P(carpet persist &lt; 0.50 given wild-selected plugs) [95% U CI]&quot;</span>,</span>
 <span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>     em.prob_low_wild.median,</span>
 <span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;[</span><span class="sc">$</span>(<span class="fu">round</span>(em.prob_low_wild.lower; digits<span class="op">=</span><span class="fl">3</span>))<span class="st">, </span><span class="sc">$</span>(<span class="fu">round</span>(em.prob_low_wild.upper; digits<span class="op">=</span><span class="fl">3</span>))<span class="st">] across inter-annual V&quot;</span>],</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;P(carpet persist &lt; 0.50 | assisted crossing) [95% U CI]&quot;</span>,</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;P(carpet persist &lt; 0.50 given assisted crossing) [95% U CI]&quot;</span>,</span>
 <span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>     em.prob_low_cross.median,</span>
 <span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;[</span><span class="sc">$</span>(<span class="fu">round</span>(em.prob_low_cross.lower; digits<span class="op">=</span><span class="fl">3</span>))<span class="st">, </span><span class="sc">$</span>(<span class="fu">round</span>(em.prob_low_cross.upper; digits<span class="op">=</span><span class="fl">3</span>))<span class="st">] across inter-annual V&quot;</span>],</span>
 <span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;Continuous epistemic EVPI (3-action sub-problem)&quot;</span>, em.evpi_sub,</span>
@@ -1076,19 +1061,22 @@ feasibility (median)</td>
 <td style="text-align: right;">Bounded PERT on [0.05, 0.65]</td>
 </tr>
 <tr>
-<td style="text-align: left;">P(carpet persist &lt; 0.50</td>
-<td style="text-align: right;">rewetting only) [95% U CI]</td>
+<td style="text-align: left;">P(carpet persist &lt; 0.50 given rewetting
+only) [95% U CI]</td>
 <td style="text-align: right;">0.7167</td>
+<td style="text-align: right;">[0.717, 0.717] across inter-annual V</td>
 </tr>
 <tr>
-<td style="text-align: left;">P(carpet persist &lt; 0.50</td>
-<td style="text-align: right;">wild-selected plugs) [95% U CI]</td>
+<td style="text-align: left;">P(carpet persist &lt; 0.50 given
+wild-selected plugs) [95% U CI]</td>
 <td style="text-align: right;">0.6667</td>
+<td style="text-align: right;">[0.35, 0.967] across inter-annual V</td>
 </tr>
 <tr>
-<td style="text-align: left;">P(carpet persist &lt; 0.50</td>
-<td style="text-align: right;">assisted crossing) [95% U CI]</td>
+<td style="text-align: left;">P(carpet persist &lt; 0.50 given assisted
+crossing) [95% U CI]</td>
 <td style="text-align: right;">0.575</td>
+<td style="text-align: right;">[0.416, 0.717] across inter-annual V</td>
 </tr>
 <tr>
 <td style="text-align: left;">Continuous epistemic EVPI (3-action
@@ -1175,40 +1163,33 @@ diagnostics directly from <code>DecisionAnalysis.jl</code> and
 <ul>
 <li><strong>Conjunctive VOI screening
 (<code>conjunctive_voi_screen</code>):</strong> Pairing UK-wide
-<em>Sphagnum</em> phenotyping (<code>EVSI = 0.0424</code>,
-<code>ENBS = +0.0024</code>) with TA5 statutory governance dialogue
-(<code>EVSI = 0.0469</code>, <code>ENBS = +0.0269</code>) delivers
+<em>Sphagnum</em> phenotyping (<code>EVSI =</code> 0.0424,
+<code>ENBS = +</code> 0.0024) with TA5 statutory governance dialogue
+(<code>EVSI =</code> 0.0469, <code>ENBS = +</code> 0.0269) delivers
 strictly <strong>superadditive</strong> joint information value
-(<code>EVSI = 0.0904</code>, <code>ENBS = +0.0304</code>, synergy
-<code>+0.00113</code>), confirming that biological and regulatory
+(<code>EVSI =</code> 0.0904, <code>ENBS = +</code> 0.0304, synergy
+<code>+</code> 0.00113), confirming that biological and regulatory
 scoping reinforce one another rather than substituting.</li>
 <li><strong>Guardrailed EVPI (<code>guardrailed_evpi</code>):</strong>
 Enforcing the <code>80%</code> intraspecific allelic-diversity Safe
 Minimum Standard guardrail in <code>res.stages.resilience_audit</code>
 lowers the decision-theoretic information ceiling from unconstrained
-<code>EVPI = 0.1614</code> to <strong><code>0.1357</code></strong>
-(<code>-15.9%</code>), because eliminating narrow clonal deployments
-directly resolves part of the pre-guardrail choice ambiguity.</li>
+<code>EVPI =</code> 0.1614 to <strong>0.1357</strong> (<code>-</code>
+16%), because eliminating narrow clonal deployments directly resolves
+part of the pre-guardrail choice ambiguity.</li>
 <li><strong>Sensitivity–VOI priority inversions
 (<code>mc_sensitivity_vs_voi</code>):</strong> Formal rank comparison
 across all five aleatory
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>)
 and epistemic
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>)
-inputs detects <strong><code>7</code> priority inversions</strong>
-(<code>has_priority_inversion = true</code>): irreducible inter-annual
+inputs detects <strong>7 priority inversions</strong>
+(<code>has_priority_inversion =</code> true): irreducible inter-annual
 <code>:summer_drought</code> and <code>:wtd_drawdown</code> dominate
-Spearman variance sensitivity (ranks <code>#1</code> and
-<code>#2</code>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>ρ</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>0.921</mn></mrow><annotation encoding="application/x-tex">|\rho| = 0.921</annotation></semantics></math>
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.899</mn><annotation encoding="application/x-tex">0.899</annotation></semantics></math>)
-yet have identically zero EVPPI, while even among reducible biological
-gaps <code>:crossing_feas</code> (<code>EVPPI = 0.0059</code>, VOI rank
-<code>#2</code>) outranks <code>:plug_survival</code>
-(<code>EVPPI = 0.0005</code>, VOI rank <code>#3</code>) despite having
-much lower outcome sensitivity (<code>0.026</code> vs
-<code>0.628</code>).</li>
+Spearman variance sensitivity yet have identically zero EVPPI, while
+even among reducible biological gaps <code>:crossing_feas</code>
+(<code>EVPPI =</code> 0.0059) outranks <code>:plug_survival</code>
+(<code>EVPPI =</code> 0.0005) despite lower outcome sensitivity.</li>
 </ul>
 <div class="sourceCode" id="cb7"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>cj11 <span class="op">=</span> res.stages.decision.conjunctive_voi</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>ge11 <span class="op">=</span> res.stages.decision.guardrailed_evpi</span>
