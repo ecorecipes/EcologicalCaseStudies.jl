@@ -486,7 +486,7 @@ println(knowledge_gap_table(spec))
 ## Practical Take-Home for Accelerated Adaptation
 
 1. **Do not put unobservable resilience into a single scalar utility function.** Keep measurable objectives (`Q_obs`) separate from mechanistically inferred latent resilience axes (`ResilienceGuardrail`), and use chance-constrained safe-minimum-standard guardrails (`DecisionAnalysis.constrained_policy_model`) to surface the exact shadow cost in measurable outcome.
-2. **Audit multiple resilience definitions simultaneously.** As Stage 1 proves mathematically, improving asymptotic return rate ($-\operatorname{Re}\lambda_1$) can worsen transient reactivity ($\nu_0 > 0$) and shrink basin depth ($\Delta V$) at the same time.
+2. **Audit multiple resilience definitions simultaneously.** As Stage 1 illustrates numerically (cf. Neubert & Caswell 1997; Arnoldi et al. 2016), improving asymptotic return rate ($-\operatorname{Re}\lambda_1$) can worsen transient reactivity ($\nu_0 > 0$) and shrink basin depth ($\Delta V$) at the same time.
 3. **Never rely on passive KPIs or noisy EWS alone to certify resilience.** Passive single-stream proxies are strict Blackwell garblings with deficiencies of `0.30–0.74` across all six ARIA cases; pre-deployment resilience certification requires active perturbation/stress trials paired with genomic $N_e$ diagnostics.
 
 ## References

@@ -467,7 +467,7 @@ function _build_bsal_multihost_model(;
     )
     # Species 1: Triturus cristatus (highly susceptible); Species 2: Lissotriton helveticus (tolerant carrier)
     # Direct transmission scaled by thermal performance curve & microbiome disruption vulnerability
-    # Calibrated so baseline field R_0 ~ 3.6-4.2 (Stegen 2017 / Canessa 2018)
+    # Calibrated for salamander chytrid field baseline (peak thermal R_0 ≈ 2.41 at 12.5 °C; cf. Stegen 2017 / Canessa 2018)
     sus_mult = 1.0 + 0.45 * microbiome_penalty
     beta_mat = temp_scale .* sus_mult .* [
         0.00011 0.000085;
