@@ -286,7 +286,7 @@ Execute the full Case Study 04 (`04_pollinator_tipping_rescue`) multi-package pi
    transmission routes, `Gusachenko2020`), plus `CoinfectionModel` for DWV–DIP viral
    interference (`coinfection_r0`, `coinfection_invasion_r0`, `simulate_coinfection`).
 3. `EffectivePopulationSize` & `PopulationViability`: Diploid Wright (`sex_ratio_ne`) vs
-   exact haplodiploid ``N_e = 9 N_f N_m / (4 N_f + 2 N_m)`` (`ZayedPacker2005`,
+   exact haplodiploid ``N_e = 9 N_f N_m / (4 N_m + 2 N_f)`` (`ZayedPacker2005`,
    `Ellis2006`), exact bottleneck ``N_e`` (`bottleneck_ne`), single-locus CSD sterile
    diploid-male colony-growth feedback propagated into `MovingOptimumPVAModel`
    (`simulate_moving_optimum`, `EvolutionaryRescueResilience`, `CriticalSpeedResilience`)

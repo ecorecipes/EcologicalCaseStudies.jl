@@ -307,6 +307,8 @@ end
         @test res.stages.network.rewire_action isa
             BipartiteEcologicalNetworks.BehaviouralRewiring
         @test res.stages.genetics_pva.ne_haplodiploid.value ≈ m[:ne_haplodiploid]
+        @test m[:ne_haplodiploid] ≈
+            (9.0 * sc.n_queens * sc.n_males) / (4.0 * sc.n_males + 2.0 * sc.n_queens) atol = 1.0e-12
         @test res.stages.genetics_pva.csd_load.diploid_male_fraction ≈
             m[:csd_diploid_male_fraction]
         @test m[:ne_haplodiploid] < m[:ne_diploid_wright]
