@@ -108,20 +108,20 @@ md_table(["Provenance metric", "Value"],
 println(evidence_table(spec; pandoc_citations=true))
 ```
 
-| Parameter | Baseline \[Range\] | Units | Evidence grade | Source system / notes | Citations |
-|----|---:|----|----|----|----|
-| **Small pelagic forage-fish production-to-biomass ratio (P/B)** (`forage_pb_ratio`) | 1.28 \[1.16, 1.9\] | yr^-1 | `:empirical` | Southern Benguela upwelling anchovy (Engraulis) and sardine (Sardinops) — Shannon et al. (2003) parameterised southern Benguela small pelagic P/B at 1.16-1.40 yr^-1 for adult pools and up to ~1.9 yr^-1 in multi-stanza configurations; baseline 1.28 is the adult midpoint. | (Shannon et al. 2003; Cury et al. 2000) |
-| **Small pelagic forage-fish consumption-to-biomass ratio (Q/B)** (`forage_qb_ratio`) | 13.3 \[12.0, 14.4\] | yr^-1 | `:empirical` | Southern Benguela upwelling anchovy and sardine — Shannon et al. (2003) parameterised southern Benguela small pelagic Q/B in 12.0-14.4 yr^-1 across 1980s and 1990s mass-balanced Ecopath models. | (Shannon et al. 2003) |
-| **Ecosim foraging-arena prey vulnerability multiplier (v)** (`ecosim_vulnerability`) | 2.0 \[1.2, 10.0\] | dimensionless | `:meta_analysis` | Ecopath with Ecosim marine food webs — Christensen & Walters (2004) default v = 2.0 (mixed control); values near 1.2 represent strong bottom-up donor control, whereas v \>= 10 represents strong top-down predator control. | (Christensen and Walters 2004) |
-| **Critical forage-fish biomass fraction preserving seabird breeding success (B / B_max)** (`forage_seabird_threshold`) | 0.346 \[0.3, 0.4\] | B / B_max | `:meta_analysis` | Global synthesis of 14 seabird species across 7 marine ecosystems — Cury et al. (2011) identified a consistent global inflection at 34.6% (one-third) of maximum observed prey biomass, below which seabird breeding success declines sharply and becomes volatile. | (Cury et al. 2011) |
-| **Ecosystem network relative ascendency (A / C) centre of the Window of Vitality** (`ena_relative_ascendency_target`) | 0.4 \[0.36, 0.44\] | dimensionless | `:meta_analysis` | Empirical ecological flow networks (meta-synthesis) — Ulanowicz et al. (2009) showed sustainable trophic networks cluster within a Window of Vitality centred near A/C = 0.40 (associated with 1/e = 0.368, optimal band 0.36-0.44), balancing efficiency against overhead. | (Ulanowicz 1986, 2004; Ulanowicz et al. 2009) |
-| **Climate-warming fractional reduction in stock Maximum Sustainable Yield** (`warming_msy_decline_fraction`) | 0.041 \[0.01, 0.15\] | fraction | `:meta_analysis` | Global temperature-dependent assessment of 235 marine fish stocks — Free et al. (2019) estimated a 4.1% global average MSY decline from historical ocean warming (1930-2010), with regional losses exceeding 15% in strongly warming shelf ecosystems. | (Free et al. 2019) |
-| **Share of commercially exploited marine species straddling multiple EEZs** (`transboundary_stock_share`) | 0.67 \[0.5, 0.85\] | fraction | `:meta_analysis` | Global EEZ overlap of 913 exploited marine species (n = 633 transboundary) — Palacios-Abrantes et al. (2020) found 67% of global exploited marine species (633 stocks) are transboundary across two or more Exclusive Economic Zones, motivating strategic multi-nation harvesting models (Munro 1979; Levhari & Mirman 1980). | (Palacios-Abrantes et al. 2020; Munro 1979) |
-| **Fraction of assessed marine fish stocks below B_MSY requiring rebuilding** (`global_rebuilding_stock_fraction`) | 0.63 \[0.45, 0.75\] | fraction | `:meta_analysis` | Global stock assessments and large marine ecosystems — Worm et al. (2009) found 63% of assessed stocks worldwide sat below B_MSY and required lower exploitation rates to rebuild biomass and ecosystem services (Worm et al. 2006). | (Worm et al. 2009, 2006) |
-| **Annual economic discount factor of competing national fleets (delta)** (`fleet_discount_factor`) | 0.95 \[0.85, 0.99\] | yr^-1 | `:expert_elicitation` | Transboundary fisheries bioeconomic management models — Standard annual discount-factor range (r = 1%-17.6% yr^-1) controlling the divergence between cooperative sole-owner yield (Munro 1979) and non-cooperative Cournot-Nash depletion (Levhari & Mirman 1980 Great Fish War). | (Munro 1979; Levhari and Mirman 1980; Punt et al. 2016) |
-| **Critical forage-biomass threshold (B / K) for irreversible regime shift under compound warming and fishing** (`compound_warming_regime_threshold`) | 0.25 \[0.15, 0.45\] | B / K | `:knowledge_gap` | Upwelling wasp-waist ecosystems under future warming (unmeasured) — Genuine empirical gap: historical upwelling flips (e.g., anchovy-sardine alternations, Cury et al. 2000) occurred under lower mean temperatures; the fold-bifurcation threshold under compound warming and multi-fleet fishing is unknown. Scoping interval. | (Scheffer et al. 2001; Dakos et al. 2012; Cury et al. 2000; Free et al. 2019) |
-| **Fraction of agreed Total Allowable Catch leaked via IUU fishing or quota non-compliance** (`transboundary_iuu_leakage_fraction`) | 0.15 \[0.05, 0.35\] | fraction of TAC | `:knowledge_gap` | Transboundary pelagic RFMO fleets (unmeasured) — Genuine governance gap: Sumaila et al. (2020) estimated 8-14 million t/yr (USD 26-50 billion/yr) in global illicit marine trade, but fleet-specific IUU leakage response when cooperative quotas tighten in a shared stock is unmeasured. Scoping interval. | (Sumaila et al. 2020; Levhari and Mirman 1980) |
-| **Nonlinear functional-response shape exponent of upper-trophic predators at low forage biomass** (`predator_low_forage_saturation_exponent`) | 1.5 \[1.0, 3.0\] | dimensionless | `:knowledge_gap` | Piscivorous fish and seabirds below 0.34 B_max (unmeasured) — Genuine mechanistic gap: whether predator mortality and recruitment respond linearly (1.0), as Type-II hyperbolae, or via steep sigmoidal prey-switching/Allee collapse (3.0) below the Cury et al. (2011) threshold is poorly constrained in Ecosim. Scoping interval. | (Cury et al. 2011; Christensen and Walters 2004) |
+| Parameter | Baseline \[Range\] | Units | Evidence grade | Axis | Source system / notes | Citations |
+|----|---:|----|----|----|----|----|
+| **Small pelagic forage-fish production-to-biomass ratio (P/B)** (`forage_pb_ratio`) | 1.28 \[1.16, 1.9\] | yr^-1 | `:empirical` | `:epistemic` | Southern Benguela upwelling anchovy (Engraulis) and sardine (Sardinops) — Shannon et al. (2003) parameterised southern Benguela small pelagic P/B at 1.16-1.40 yr^-1 for adult pools and up to ~1.9 yr^-1 in multi-stanza configurations; baseline 1.28 is the adult midpoint. | (Shannon et al. 2003; Cury et al. 2000) |
+| **Small pelagic forage-fish consumption-to-biomass ratio (Q/B)** (`forage_qb_ratio`) | 13.3 \[12.0, 14.4\] | yr^-1 | `:empirical` | `:epistemic` | Southern Benguela upwelling anchovy and sardine — Shannon et al. (2003) parameterised southern Benguela small pelagic Q/B in 12.0-14.4 yr^-1 across 1980s and 1990s mass-balanced Ecopath models. | (Shannon et al. 2003) |
+| **Ecosim foraging-arena prey vulnerability multiplier (v)** (`ecosim_vulnerability`) | 2.0 \[1.2, 10.0\] | dimensionless | `:meta_analysis` | `:epistemic` | Ecopath with Ecosim marine food webs — Christensen & Walters (2004) default v = 2.0 (mixed control); values near 1.2 represent strong bottom-up donor control, whereas v \>= 10 represents strong top-down predator control. | (Christensen and Walters 2004) |
+| **Critical forage-fish biomass fraction preserving seabird breeding success (B / B_max)** (`forage_seabird_threshold`) | 0.346 \[0.3, 0.4\] | B / B_max | `:meta_analysis` | `:epistemic` | Global synthesis of 14 seabird species across 7 marine ecosystems — Cury et al. (2011) identified a consistent global inflection at 34.6% (one-third) of maximum observed prey biomass, below which seabird breeding success declines sharply and becomes volatile. | (Cury et al. 2011) |
+| **Ecosystem network relative ascendency (A / C) centre of the Window of Vitality** (`ena_relative_ascendency_target`) | 0.4 \[0.36, 0.44\] | dimensionless | `:meta_analysis` | `:epistemic` | Empirical ecological flow networks (meta-synthesis) — Ulanowicz et al. (2009) showed sustainable trophic networks cluster within a Window of Vitality centred near A/C = 0.40 (associated with 1/e = 0.368, optimal band 0.36-0.44), balancing efficiency against overhead. | (Ulanowicz 1986, 2004; Ulanowicz et al. 2009) |
+| **Climate-warming fractional reduction in stock Maximum Sustainable Yield** (`warming_msy_decline_fraction`) | 0.041 \[0.01, 0.15\] | fraction | `:meta_analysis` | `:epistemic` | Global temperature-dependent assessment of 235 marine fish stocks — Free et al. (2019) estimated a 4.1% global average MSY decline from historical ocean warming (1930-2010), with regional losses exceeding 15% in strongly warming shelf ecosystems. | (Free et al. 2019) |
+| **Share of commercially exploited marine species straddling multiple EEZs** (`transboundary_stock_share`) | 0.67 \[0.5, 0.85\] | fraction | `:meta_analysis` | `:epistemic` | Global EEZ overlap of 913 exploited marine species (n = 633 transboundary) — Palacios-Abrantes et al. (2020) found 67% of global exploited marine species (633 stocks) are transboundary across two or more Exclusive Economic Zones, motivating strategic multi-nation harvesting models (Munro 1979; Levhari & Mirman 1980). | (Palacios-Abrantes et al. 2020; Munro 1979) |
+| **Fraction of assessed marine fish stocks below B_MSY requiring rebuilding** (`global_rebuilding_stock_fraction`) | 0.63 \[0.45, 0.75\] | fraction | `:meta_analysis` | `:epistemic` | Global stock assessments and large marine ecosystems — Worm et al. (2009) found 63% of assessed stocks worldwide sat below B_MSY and required lower exploitation rates to rebuild biomass and ecosystem services (Worm et al. 2006). | (Worm et al. 2009, 2006) |
+| **Annual economic discount factor of competing national fleets (delta)** (`fleet_discount_factor`) | 0.95 \[0.85, 0.99\] | yr^-1 | `:expert_elicitation` | `:epistemic` | Transboundary fisheries bioeconomic management models — Standard annual discount-factor range (r = 1%-17.6% yr^-1) controlling the divergence between cooperative sole-owner yield (Munro 1979) and non-cooperative Cournot-Nash depletion (Levhari & Mirman 1980 Great Fish War). | (Munro 1979; Levhari and Mirman 1980; Punt et al. 2016) |
+| **Critical forage-biomass threshold (B / K) for irreversible regime shift under compound warming and fishing** (`compound_warming_regime_threshold`) | 0.25 \[0.15, 0.45\] | B / K | `:knowledge_gap` | `:epistemic` | Upwelling wasp-waist ecosystems under future warming (unmeasured) — Genuine empirical gap: historical upwelling flips (e.g., anchovy-sardine alternations, Cury et al. 2000) occurred under lower mean temperatures; the fold-bifurcation threshold under compound warming and multi-fleet fishing is unknown. Scoping interval. | (Scheffer et al. 2001; Dakos et al. 2012; Cury et al. 2000; Free et al. 2019) |
+| **Fraction of agreed Total Allowable Catch leaked via IUU fishing or quota non-compliance** (`transboundary_iuu_leakage_fraction`) | 0.15 \[0.05, 0.35\] | fraction of TAC | `:knowledge_gap` | `:epistemic` | Transboundary pelagic RFMO fleets (unmeasured) — Genuine governance gap: Sumaila et al. (2020) estimated 8-14 million t/yr (USD 26-50 billion/yr) in global illicit marine trade, but fleet-specific IUU leakage response when cooperative quotas tighten in a shared stock is unmeasured. Scoping interval. | (Sumaila et al. 2020; Levhari and Mirman 1980) |
+| **Nonlinear functional-response shape exponent of upper-trophic predators at low forage biomass** (`predator_low_forage_saturation_exponent`) | 1.5 \[1.0, 3.0\] | dimensionless | `:knowledge_gap` | `:epistemic` | Piscivorous fish and seabirds below 0.34 B_max (unmeasured) — Genuine mechanistic gap: whether predator mortality and recruitment respond linearly (1.0), as Type-II hyperbolae, or via steep sigmoidal prey-switching/Allee collapse (3.0) below the Cury et al. (2011) threshold is poorly constrained in Ecosim. Scoping interval. | (Cury et al. 2011; Christensen and Walters 2004) |
 
 Four modelling caveats apply. First, Ecopath assumes mass balance over a
 reference period, whereas Ecosim foraging-arena dynamics depend
@@ -147,6 +147,10 @@ stages.
 res = run_transboundary_fisheries(seed=2026)
 m = res.metrics
 st = res.stages
+dec = st.decision
+voi = res.voi_summary
+gm = st.games
+ms = st.mse
 println("Recommended strategy (MEU): ", res.recommended_action)
 ```
 
@@ -246,7 +250,7 @@ u_p = 1e3 .* (pot_p.U .- pot_p.U[idx_ref])
 u_h = 1e3 .* (pot_h.U .- pot_h.U[idx_ref])
 
 p1b = plot(pot_p.x, u_p; color=:steelblue, linewidth=2.4,
-           label="Precautionary F = 0.04 (barrier = 1.81e-3)",
+           label="Precautionary F = 0.04 (barrier = $(round(m[:potential_barrier_precautionary]; sigdigits=3)))",
            xlabel="Normalised forage biomass (B / K)",
            ylabel="Shifted potential 1000 * [U(x) - U(0.60)]",
            title="Fold-bifurcation potential landscape", xlims=(0.05, 0.95),
@@ -336,13 +340,13 @@ md_table(["Harvest Control Rule (25-yr closed-loop MSE)", "Mean annual yield", "
 
 ``` julia
 p2a = plot(gm.gfw_sim_coop.times, gm.gfw_sim_coop.biomass;
-           color=:forestgreen, linewidth=2.5, label="Cooperative sole owner (eq. = 0.377)",
+           color=:forestgreen, linewidth=2.5, label="Cooperative sole owner (eq. = $(fmt(m[:fishwar_coop_biomass]; digits=3)))",
            xlabel="Year", ylabel="Normalised stock biomass",
            title="3-nation Great Fish War (Levhari-Mirman 1980)", ylims=(0.0, 0.56),
            legend=:topright)
 plot!(p2a, gm.gfw_sim_nash.times, gm.gfw_sim_nash.biomass;
       color=:crimson, linestyle=:dash, linewidth=2.5,
-      label="Markov-Perfect Nash (eq. = 0.107)")
+      label="Markov-Perfect Nash (eq. = $(fmt(m[:fishwar_nash_biomass]; digits=3)))")
 hline!(p2a, [m[:fishwar_coop_biomass]]; color=:forestgreen, linestyle=:dot, alpha=0.6, label="")
 hline!(p2a, [m[:fishwar_nash_biomass]]; color=:crimson, linestyle=:dot, alpha=0.6, label="")
 
@@ -381,23 +385,23 @@ fisheries.
 println(knowledge_gap_table(spec))
 ```
 
-| Gap ID | Parameter | Priority | What is unknown | Decision impact | Model treatment | Empirical study to close gap |
-|----|----|----|----|----|----|----|
-| `gap_compound_regime_threshold` | `compound_warming_regime_threshold` | `high` | The critical forage-biomass threshold triggering an irreversible wasp-waist regime shift under simultaneous ocean warming and multi-nation harvesting is empirically unknown. | If the tipping threshold shifts upward from 0.15 to 0.45 B/K under warming, conventional B_MSY-targeted quotas cross the fold bifurcation before stock assessments detect recruitment failure. | Operating-model ensemble over \[0.15, 0.45\] B/K inside closed-loop MSE (AdaptiveManagement.jl + EcosystemEnergetics.jl), evaluating hockey-stick harvest control rules (Punt 2016) and EVPI. | Long-term coupled acoustic-trawl biomass surveys, larval survival telemetry, and multi-stanza climate-forced ecosystem hindcasts across contrasting upwelling El Nino and warming anomalies. |
-| `gap_iuu_compliance_leakage` | `transboundary_iuu_leakage_fraction` | `high` | Fleet-level illegal, unreported, and unregulated (IUU) catch leakage and quota-cheating elasticity in response to stricter transboundary catch limits are unmeasured. | Unobserved IUU leakage causes actual fishing mortality to exceed target F, destabilising cooperative Nash bargaining (Munro 1979) into a Great Fish War depletion race (Levhari & Mirman 1980). | Implementation-error sweep over \[0.05, 0.35\] in AdaptiveManagement.jl MSE and coalition-stability analysis (SocioEcologicalGames.jl Great Fish War & cooperative Shapley/core sharing with enforcement penalties). | Mandatory AIS/VMS satellite vessel-tracking cross-validated against independent electronic observer cameras, port-state landing audits, and catch-documentation forensics. |
-| `gap_predator_functional_response` | `predator_low_forage_saturation_exponent` | `high` | Functional-response curvature and prey-switching breakdown of predatory fish and seabirds when forage biomass falls below 0.34 B_max are poorly resolved. | Steep nonlinear saturation (exponent \> 2) produces abrupt trophic cascades and predator collapse with severe hysteresis even if forage fisheries are temporarily closed. | Parametric sweep of predator vulnerability and nonlinear mortality across \[1.0, 3.0\] in EcosystemEnergetics.jl Ecosim simulations coupled to DynamicalResilience.jl bifurcation diagnostics. | Multi-year predator diet-composition metabarcoding, biologging foraging-effort energetics, and fledging-success time series across experimentally or naturally low forage-fish years. |
-| `gap_ews_false_alarm_structure` | `structural` | `medium` | Statistical early-warning signals (lag-1 autocorrelation, rising variance; Dakos et al. 2012) suffer unknown false-positive and false-negative rates under stochastic pelagic recruitment, survey observation error, and non-stationary warming. | Relying on noisy EWS triggers to enact emergency fishery closures risks either costly false-alarm moratoria or delayed intervention past a critical transition. | Structural comparison in DynamicalResilience.jl + AdaptiveManagement.jl MSE pitting EWS-triggered precautionary closures against biomass-escapement harvest control rules (Cury 2011 one-third floor) under observation noise. | Retrospective receiver-operating-characteristic (ROC) benchmarking of EWS indicators across historical collapsed and non-collapsed RAM Legacy and upwelling pelagic time series. |
+| Gap ID | Target | Class | Axis | Priority | Est. cost | What is unknown | Decision impact | Model treatment | Closure study |
+|----|----|----|----|----|---:|----|----|----|----|
+| `gap_compound_regime_threshold` | `compound_warming_regime_threshold` | `:parametric` | `:epistemic` | `:high` | — | The critical forage-biomass threshold triggering an irreversible wasp-waist regime shift under simultaneous ocean warming and multi-nation harvesting is empirically unknown. | If the tipping threshold shifts upward from 0.15 to 0.45 B/K under warming, conventional B_MSY-targeted quotas cross the fold bifurcation before stock assessments detect recruitment failure. | Operating-model ensemble over \[0.15, 0.45\] B/K inside closed-loop MSE (AdaptiveManagement.jl + EcosystemEnergetics.jl), evaluating hockey-stick harvest control rules (Punt 2016) and EVPI. | Long-term coupled acoustic-trawl biomass surveys, larval survival telemetry, and multi-stanza climate-forced ecosystem hindcasts across contrasting upwelling El Nino and warming anomalies. |
+| `gap_iuu_compliance_leakage` | `transboundary_iuu_leakage_fraction` | `:parametric` | `:epistemic` | `:high` | — | Fleet-level illegal, unreported, and unregulated (IUU) catch leakage and quota-cheating elasticity in response to stricter transboundary catch limits are unmeasured. | Unobserved IUU leakage causes actual fishing mortality to exceed target F, destabilising cooperative Nash bargaining (Munro 1979) into a Great Fish War depletion race (Levhari & Mirman 1980). | Implementation-error sweep over \[0.05, 0.35\] in AdaptiveManagement.jl MSE and coalition-stability analysis (SocioEcologicalGames.jl Great Fish War & cooperative Shapley/core sharing with enforcement penalties). | Mandatory AIS/VMS satellite vessel-tracking cross-validated against independent electronic observer cameras, port-state landing audits, and catch-documentation forensics. |
+| `gap_predator_functional_response` | `predator_low_forage_saturation_exponent` | `:parametric` | `:epistemic` | `:high` | — | Functional-response curvature and prey-switching breakdown of predatory fish and seabirds when forage biomass falls below 0.34 B_max are poorly resolved. | Steep nonlinear saturation (exponent \> 2) produces abrupt trophic cascades and predator collapse with severe hysteresis even if forage fisheries are temporarily closed. | Parametric sweep of predator vulnerability and nonlinear mortality across \[1.0, 3.0\] in EcosystemEnergetics.jl Ecosim simulations coupled to DynamicalResilience.jl bifurcation diagnostics. | Multi-year predator diet-composition metabarcoding, biologging foraging-effort energetics, and fledging-success time series across experimentally or naturally low forage-fish years. |
+| `gap_ews_false_alarm_structure` | `structural` | `:structural` | `:epistemic` | `:medium` | — | Statistical early-warning signals (lag-1 autocorrelation, rising variance; Dakos et al. 2012) suffer unknown false-positive and false-negative rates under stochastic pelagic recruitment, survey observation error, and non-stationary warming. | Relying on noisy EWS triggers to enact emergency fishery closures risks either costly false-alarm moratoria or delayed intervention past a critical transition. | Structural comparison in DynamicalResilience.jl + AdaptiveManagement.jl MSE pitting EWS-triggered precautionary closures against biomass-escapement harvest control rules (Cury 2011 one-third floor) under observation noise. | Retrospective receiver-operating-characteristic (ROC) benchmarking of EWS indicators across historical collapsed and non-collapsed RAM Legacy and upwelling pelagic time series. |
 
 In our stochastic warming-and-harvest ramp approaching the fold
 bifurcation (`DynamicalResilience.jl`), Gaussian-detrended early-warning
 indicators (Dakos et al. 2012) exhibit a clear signature of critical
-slowing down: Kendall rank correlations reach
-$\tau_{\mathrm{AC1}} = +0.442$ for rolling lag-1 autocorrelation and
-$\tau_{\mathrm{Var}} = +0.442$ for rolling variance. However, as
-recorded in `:gap_ews_false_alarm_structure`, single-realisation EWS
-trends remain vulnerable to observation noise and recruitment
-autocorrelation, reinforcing the value of precautionary
-biomass-escapement rules over reactive EWS-only closures.
+slowing down: Kendall rank correlations reach $\tau_{\mathrm{AC1}} =$
+0.58 for rolling lag-1 autocorrelation and $\tau_{\mathrm{Var}} =$ 0.784
+for rolling variance. However, as recorded in
+`:gap_ews_false_alarm_structure`, single-realisation EWS trends remain
+vulnerable to observation noise and recruitment autocorrelation,
+reinforcing the value of precautionary biomass-escapement rules over
+reactive EWS-only closures.
 
 Across the $2 \times 2 \times 2 = 8$-state decision grid crossing
 compound warming regime-shift threshold ($0.16$ vs $0.42\,B/K$),
@@ -408,7 +412,6 @@ MSE payoffs across a three-prior credal set (baseline, precautionary,
 optimistic).
 
 ``` julia
-dec = st.decision
 act_labels = ["No intervention (Fish War)", "Unilateral fixed F_MSY",
               "Cooperative Cury floor HCR", "Cooperative adaptive + VMS enforcement"]
 md_table(["Strategy", "MEU (baseline prior)", "Gamma-maximin (worst prior)", "Minimax regret"],
@@ -429,43 +432,40 @@ pattern:
 
 1.  **Unanimous cross-rule optimality of cooperative enforcement.**
     `:cooperative_adaptive_enforcement` wins decisively under
-    `MaxExpectedUtility` ($E[U] = 44.82$, gaining $+121.52$ over the
-    Fish War baseline), `GammaMaximin` ($36.04$ vs $22.70$ for
-    unenforced Cury floor), and `MinimaxRegret` ($7.85$ vs $24.55$).
-    Unilateral $F_{\mathrm{MSY}}$ yields negative expected utility
-    ($-38.27$) because unmitigated IUU and warming still drive
-    collapses.
+    `MaxExpectedUtility` ($E[U] =$ 44.82, gaining +121.52 over the Fish
+    War baseline), `GammaMaximin` (36.04 vs 22.7 for unenforced Cury
+    floor), and `MinimaxRegret` (7.85 vs 24.55). Unilateral
+    $F_{\mathrm{MSY}}$ yields negative expected utility (-38.27) because
+    unmitigated IUU and warming still drive collapses.
 2.  **Low total EVPI dominated by a single ecological threshold.**
     Across the eight states, `:cooperative_adaptive_enforcement` wins in
-    $6$ of $8$ states; only when *both* the warming tipping threshold is
+    6 of $8$ states; only when *both* the warming tipping threshold is
     low ($0.16\,B/K$) *and* IUU leakage is benign ($5\%$) does the
-    cheaper `:cooperative_cury_floor_hcr` outperform it
-    ($75.79\text{--}78.30$). Total $\mathrm{EVPI} = 1.894$ utility units
-    (credal Gamma-maximin robust EVPI $= 0.968$, credal interval
-    $[0.968, 2.866]$).
+    cheaper `:cooperative_cury_floor_hcr` outperform it. Total
+    $\mathrm{EVPI} =$ 1.894 utility units (credal Gamma-maximin robust
+    EVPI $=$ 0.968, credal interval \[0.968, 2.866\]).
     - **Compound warming regime threshold
-      (`:gap_compound_regime_threshold`)**: $\mathrm{EVPPI} = 1.421$
-      ($75.1\%$ of total EVPI) — the sole parameter whose standalone
+      (`:gap_compound_regime_threshold`)**: $\mathrm{EVPPI} =$ 1.421
+      (75.1% of total EVPI) — the sole parameter whose standalone
       resolution can alter whether strict enforcement overhead is
       justified.
     - **IUU compliance leakage (`:gap_iuu_compliance_leakage`)** and
       **predator functional-response curvature
       (`:gap_predator_functional_response`)**: both yield
-      $\mathrm{EVPPI} = 0.000$ in isolation! Even if IUU leakage is
-      confirmed low ($5\%$), the unresolved $50\%$ chance of a high
+      $\mathrm{EVPPI} =$ 0.0 and 0.0 in isolation. Even if IUU leakage
+      is confirmed low ($5\%$), the unresolved $50\%$ chance of a high
       warming tipping threshold ($0.42\,B/K$) still favours strict
       adaptive enforcement; likewise, predator saturation curvature
       changes welfare magnitudes without reversing action order.
       Nevertheless, resolving tipping threshold and IUU leakage
-      *jointly* unlocks the remaining $0.472$ units between
+      *jointly* unlocks the remaining 0.472 units between
       $\mathrm{EVPPI}_{\mathrm{threshold}}$ and full $\mathrm{EVPI}$.
 3.  **Positive net value of joint monitoring.** A coupled acoustic-trawl
     survey and AIS/VMS satellite compliance audit ($4$ signals, $79\%$
-    accuracy, study cost $0.45$) delivers $\mathrm{EVSI} = 0.775$ and a
-    positive $\mathrm{ENBS} = 0.325$.
+    accuracy, study cost $0.45$) delivers $\mathrm{EVSI} =$ 0.775 and a
+    positive $\mathrm{ENBS} =$ 0.325.
 
 ``` julia
-voi = res.voi_summary
 md_table(["Value-of-information metric", "Utility units", "Share of EVPI (%)"],
          [["EVPI (all 3 parametric gaps)", voi[:evpi], 100.0],
           ["EVPPI: Compound warming regime threshold", voi[:evppi_warming_regime_threshold],
@@ -478,7 +478,7 @@ md_table(["Value-of-information metric", "Utility units", "Share of EVPI (%)"],
            100.0 * voi[:evsi_acoustic_vms_audit] / voi[:evpi]],
           ["ENBS: Acoustic + VMS audit (cost = 0.45)", voi[:enbs_acoustic_vms_audit],
            100.0 * voi[:enbs_acoustic_vms_audit] / voi[:evpi]],
-          ["Robust EVPI (Gamma-maximin; credal [0.97, 2.87])", voi[:robust_evpi_gamma_maximin],
+          ["Robust EVPI (Gamma-maximin; credal [$(fmt(voi[:robust_evpi_lower]; digits=2)), $(fmt(voi[:robust_evpi_upper]; digits=2))])", voi[:robust_evpi_gamma_maximin],
            100.0 * voi[:robust_evpi_gamma_maximin] / voi[:evpi]]];
          digits=3)
 ```
@@ -499,12 +499,12 @@ var_finite = filter(isfinite, ews.variance)
 var_norm = ews.variance ./ max(maximum(var_finite), 1e-9)
 
 p3a = plot(ews.t, ews.ac1; color=:steelblue, linewidth=2.2,
-           label="Rolling AC(1) (tau = +$(round(m[:ews_tau_ac1]; digits=2)))",
+           label="Rolling AC(1) (tau = $(m[:ews_tau_ac1] >= 0 ? "+" : "")$(round(m[:ews_tau_ac1]; digits=2)))",
            xlabel="Warming-ramp time (years)", ylabel="Indicator value / normalised variance",
            title="Critical slowing down approaching fold (Dakos 2012)",
            ylims=(0.0, 1.32), legend=:topright)
 plot!(p3a, ews.t, var_norm; color=:crimson, linestyle=:dash, linewidth=2.2,
-      label="Normalised variance (tau = +$(round(m[:ews_tau_variance]; digits=2)))")
+      label="Normalised variance (tau = $(m[:ews_tau_variance] >= 0 ? "+" : "")$(round(m[:ews_tau_variance]; digits=2)))")
 
 voi_names = ["EVPI", "EVPPI:\nTipping", "EVPPI:\nIUU", "EVPPI:\nPredator", "EVSI:\nAudit", "ENBS:\nAudit"]
 voi_vals = [voi[:evpi], voi[:evppi_warming_regime_threshold],
@@ -531,174 +531,216 @@ png_figure(fig3)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
+<div id="refs" class="references csl-bib-body hanging-indent">
 ```
 
 ```@raw html
-<div id="ref-ChristensenWalters2004" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-ChristensenWalters2004" class="csl-entry">
 ```
 
-Christensen, Villy, and Carl J. Walters. 2004. “Ecopath with Ecosim: Methods, Capabilities and Limitations.” *Ecological Modelling* 172 (2–4): 109–39. <https://doi.org/10.1016/j.ecolmodel.2003.09.003>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Cury2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Cury, Philippe M., Ian L. Boyd, Sylvain Bonhommeau, et al. 2011. “Global Seabird Response to Forage Fish Depletion—One-Third for the Birds.” *Science* 334 (6063): 1703–6. <https://doi.org/10.1126/science.1212928>.
+Christensen, Villy, and Carl J. Walters. 2004. “Ecopath with Ecosim:
+Methods, Capabilities and Limitations.” *Ecological Modelling* 172
+(2–4): 109–39. <https://doi.org/10.1016/j.ecolmodel.2003.09.003>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Cury2000" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Cury2011" class="csl-entry">
 ```
 
-Cury, Philippe, Andrew Bakun, Robert J. M. Crawford, et al. 2000. “Small Pelagics in Upwelling Systems: Patterns of Interaction and Structural Changes in ‘Wasp-Waist’ Ecosystems.” *ICES Journal of Marine Science* 57 (3): 603–18. <https://doi.org/10.1006/jmsc.2000.0712>.
+Cury, Philippe M., Ian L. Boyd, Sylvain Bonhommeau, et al. 2011. “Global
+Seabird Response to Forage Fish Depletion—One-Third for the Birds.”
+*Science* 334 (6063): 1703–6. <https://doi.org/10.1126/science.1212928>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Dakos2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Cury2000" class="csl-entry">
 ```
 
-Dakos, Vasilis, Stephen R. Carpenter, William A. Brock, et al. 2012. “Methods for Detecting Early Warnings of Critical Transitions in Time Series Illustrated Using Simulated Ecological Data.” *PLOS ONE* 7 (7): e41010. <https://doi.org/10.1371/journal.pone.0041010>.
+Cury, Philippe, Andrew Bakun, Robert J. M. Crawford, et al. 2000. “Small
+Pelagics in Upwelling Systems: Patterns of Interaction and Structural
+Changes in ‘Wasp-Waist’ Ecosystems.” *ICES Journal of Marine Science* 57
+(3): 603–18. <https://doi.org/10.1006/jmsc.2000.0712>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Free2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Dakos2012" class="csl-entry">
 ```
 
-Free, Christopher M., James T. Thorson, Malin L. Pinsky, Kiva L. Oken, John Wiedenmann, and Olaf P. Jensen. 2019. “Impacts of Historical Warming on Marine Fisheries Production.” *Science* 363 (6430): 979–83. <https://doi.org/10.1126/science.aau1758>.
+Dakos, Vasilis, Stephen R. Carpenter, William A. Brock, et al. 2012.
+“Methods for Detecting Early Warnings of Critical Transitions in Time
+Series Illustrated Using Simulated Ecological Data.” *PLOS ONE* 7 (7):
+e41010. <https://doi.org/10.1371/journal.pone.0041010>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-LevhariMirman1980" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Free2019" class="csl-entry">
 ```
 
-Levhari, David, and Leonard J. Mirman. 1980. “The Great Fish War: An Example Using a Dynamic Cournot–Nash Solution.” *The Bell Journal of Economics* 11 (1): 322–34. <https://doi.org/10.2307/3003395>.
+Free, Christopher M., James T. Thorson, Malin L. Pinsky, Kiva L. Oken,
+John Wiedenmann, and Olaf P. Jensen. 2019. “Impacts of Historical
+Warming on Marine Fisheries Production.” *Science* 363 (6430): 979–83.
+<https://doi.org/10.1126/science.aau1758>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Munro1979" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-LevhariMirman1980" class="csl-entry">
 ```
 
-Munro, Gordon R. 1979. “The Optimal Management of Transboundary Renewable Resources.” *Canadian Journal of Economics* 12 (3): 355–76. <https://doi.org/10.2307/134727>.
+Levhari, David, and Leonard J. Mirman. 1980. “The Great Fish War: An
+Example Using a Dynamic Cournot–Nash Solution.” *The Bell Journal of
+Economics* 11 (1): 322–34. <https://doi.org/10.2307/3003395>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-PalaciosAbrantes2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Munro1979" class="csl-entry">
 ```
 
-Palacios-Abrantes, Juliano, Gabriel Reygondeau, Colette C. C. Wabnitz, and William W. L. Cheung. 2020. “The Transboundary Nature of the World’s Exploited Marine Species.” *Scientific Reports* 10: 17668. <https://doi.org/10.1038/s41598-020-74644-2>.
+Munro, Gordon R. 1979. “The Optimal Management of Transboundary
+Renewable Resources.” *Canadian Journal of Economics* 12 (3): 355–76.
+<https://doi.org/10.2307/134727>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Punt2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-PalaciosAbrantes2020" class="csl-entry">
 ```
 
-Punt, André E., Doug S. Butterworth, Carryn L. de Moor, José A. A. De Oliveira, and Malcolm Haddon. 2016. “Management Strategy Evaluation: Best Practices.” *Fish and Fisheries* 17 (2): 303–34. <https://doi.org/10.1111/faf.12104>.
+Palacios-Abrantes, Juliano, Gabriel Reygondeau, Colette C. C. Wabnitz,
+and William W. L. Cheung. 2020. “The Transboundary Nature of the World’s
+Exploited Marine Species.” *Scientific Reports* 10: 17668.
+<https://doi.org/10.1038/s41598-020-74644-2>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Scheffer2001" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Punt2016" class="csl-entry">
 ```
 
-Scheffer, Marten, Steve Carpenter, Jonathan A. Foley, Carl Folke, and Brian Walker. 2001. “Catastrophic Shifts in Ecosystems.” *Nature* 413 (6856): 591–96. <https://doi.org/10.1038/35098000>.
+Punt, André E., Doug S. Butterworth, Carryn L. de Moor, José A. A. De
+Oliveira, and Malcolm Haddon. 2016. “Management Strategy Evaluation:
+Best Practices.” *Fish and Fisheries* 17 (2): 303–34.
+<https://doi.org/10.1111/faf.12104>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Shannon2003" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Scheffer2001" class="csl-entry">
 ```
 
-Shannon, Lynne J., Coleen L. Moloney, Astrid Jarre, and John G. Field. 2003. “Trophic Flows in the Southern Benguela During the 1980s and 1990s.” *Journal of Marine Systems* 39 (1–2): 83–116. <https://doi.org/10.1016/S0924-7963(02)00250-6>.
+Scheffer, Marten, Steve Carpenter, Jonathan A. Foley, Carl Folke, and
+Brian Walker. 2001. “Catastrophic Shifts in Ecosystems.” *Nature* 413
+(6856): 591–96. <https://doi.org/10.1038/35098000>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Sumaila2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Shannon2003" class="csl-entry">
 ```
 
-Sumaila, U. Rashid, Dirk Zeller, Lynette Hood, Maria Lourdes D. Palomares, Vicky Li, and Daniel Pauly. 2020. “Illicit Trade in Marine Fish Catch and Its Effects on Ecosystems and People Worldwide.” *Science Advances* 6 (9): eaaz3801. <https://doi.org/10.1126/sciadv.aaz3801>.
+Shannon, Lynne J., Coleen L. Moloney, Astrid Jarre, and John G. Field.
+2003. “Trophic Flows in the Southern Benguela During the 1980s and
+1990s.” *Journal of Marine Systems* 39 (1–2): 83–116.
+<https://doi.org/10.1016/S0924-7963(02)00250-6>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Ulanowicz1986" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Sumaila2020" class="csl-entry">
 ```
 
-Ulanowicz, Robert E. 1986. *Growth and Development: Ecosystems Phenomenology*. Springer-Verlag. <https://doi.org/10.1007/978-1-4612-4916-0>.
+Sumaila, U. Rashid, Dirk Zeller, Lynette Hood, Maria Lourdes D.
+Palomares, Vicky Li, and Daniel Pauly. 2020. “Illicit Trade in Marine
+Fish Catch and Its Effects on Ecosystems and People Worldwide.” *Science
+Advances* 6 (9): eaaz3801. <https://doi.org/10.1126/sciadv.aaz3801>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Ulanowicz2004" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Ulanowicz1986" class="csl-entry">
 ```
 
-Ulanowicz, Robert E. 2004. “Quantitative Methods for Ecological Network Analysis.” *Computational Biology and Chemistry* 28 (5–6): 321–39. <https://doi.org/10.1016/j.compbiolchem.2004.09.001>.
+Ulanowicz, Robert E. 1986. *Growth and Development: Ecosystems
+Phenomenology*. Springer-Verlag.
+<https://doi.org/10.1007/978-1-4612-4916-0>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Ulanowicz2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Ulanowicz2004" class="csl-entry">
 ```
 
-Ulanowicz, Robert E., Sally J. Goerner, Bernard Lietaer, and Rocio Gomez. 2009. “Quantifying Sustainability: Resilience, Efficiency and the Return of Information Theory.” *Ecological Complexity* 6 (1): 27–36. <https://doi.org/10.1016/j.ecocom.2008.10.005>.
+Ulanowicz, Robert E. 2004. “Quantitative Methods for Ecological Network
+Analysis.” *Computational Biology and Chemistry* 28 (5–6): 321–39.
+<https://doi.org/10.1016/j.compbiolchem.2004.09.001>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Worm2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Ulanowicz2009" class="csl-entry">
 ```
 
-Worm, Boris, Edward B. Barbier, Nicola Beaumont, et al. 2006. “Impacts of Biodiversity Loss on Ocean Ecosystem Services.” *Science* 314 (5800): 787–90. <https://doi.org/10.1126/science.1132294>.
+Ulanowicz, Robert E., Sally J. Goerner, Bernard Lietaer, and Rocio
+Gomez. 2009. “Quantifying Sustainability: Resilience, Efficiency and the
+Return of Information Theory.” *Ecological Complexity* 6 (1): 27–36.
+<https://doi.org/10.1016/j.ecocom.2008.10.005>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Worm2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Worm2006" class="csl-entry">
 ```
 
-Worm, Boris, Ray Hilborn, Julia K. Baum, et al. 2009. “Rebuilding Global Fisheries.” *Science* 325 (5940): 578–85. <https://doi.org/10.1126/science.1173146>.
+Worm, Boris, Edward B. Barbier, Nicola Beaumont, et al. 2006. “Impacts
+of Biodiversity Loss on Ocean Ecosystem Services.” *Science* 314 (5800):
+787–90. <https://doi.org/10.1126/science.1132294>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Worm2009" class="csl-entry">
+```
+
+Worm, Boris, Ray Hilborn, Julia K. Baum, et al. 2009. “Rebuilding Global
+Fisheries.” *Science* 325 (5940): 578–85.
+<https://doi.org/10.1126/science.1173146>.
 
 ```@raw html
 </div>

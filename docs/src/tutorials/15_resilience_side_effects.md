@@ -93,6 +93,12 @@ spec = resilience_side_effects_spec()
 res = run_resilience_side_effects(; seed = 2026)
 prov = verify_provenance(spec)
 aud = res.stages.resilience_audit
+dyn = res.stages.dynamics
+obs = res.stages.observability
+grd = res.stages.guardrails
+sd = res.stages.scenario_discovery
+btop = sd.prim_top_box
+actions = aud.actions
 
 md_table(
     ["Audit field", "Value"],
@@ -118,11 +124,11 @@ md_table(
 |:---|---:|
 | Case study ID | `resilience_side_effects` |
 | Naive observable-optimal action | `narrow_trait_engineering` |
-| Guardrailed recommended action | `guardrailed_adaptation` |
+| Guardrailed recommended action | `portfolio_adaptive_probing` |
 | Divergence class | `active_erosion` |
 | Guardrails breached by naive choice | `basin_stability_barrier`, `transient_reactivity_margin`, `evolutionary_rescue_margin` |
 | Axes eroded below baseline | `basin_stability_barrier`, `transient_reactivity_margin`, `evolutionary_rescue_margin` |
-| Shadow cost of resilience (mixed / pure) | 10.5 / 13.13 |
+| Shadow cost of resilience (mixed / pure) | 13.86 / 17.32 |
 | Total literature parameters | 14 |
 | Empirical / meta-analysis / proxy / elicitation / gap | 2 / 4 / 2 / 2 / 4 |
 | Explicit knowledge gaps | 5 |
@@ -168,39 +174,35 @@ three independent dynamical models:
     (`DynamicalResilience.potential_1d`):** Under intensive coercion
     (`:yield_intensification` and `:narrow_trait_engineering`), nominal
     carrying capacity rises, pushing the observable equilibrium standing
-    stock $x^*$ **upward** (`0.700` under `:no_intervention` to `0.924`
-    under `:narrow_trait_engineering`). Simultaneously, nonlinear
-    extraction/trait lock-in pulls the unstable saddle upward (`0.222`
-    to `0.547`), collapsing the Freidlin–Wentzell escape barrier
-    $\Delta V$ by **71%** (`0.0141` to `0.0041`). By contrast,
-    `:guardrailed_adaptation` accepts a slightly lower standing stock
-    (`0.891`) while more than tripling the barrier (`0.0473`, over
-    $11\times$ deeper than coerced engineering).
+    stock $x^*$ **upward** (0.7 under `:no_intervention` to 0.924 under
+    `:narrow_trait_engineering`). Simultaneously, nonlinear
+    extraction/trait lock-in pulls the unstable saddle upward,
+    collapsing the Freidlin–Wentzell escape barrier $\Delta V$ by
+    **71%** (0.0141 to 0.0041). By contrast, `:guardrailed_adaptation`
+    accepts a slightly lower standing stock (0.891) while deepening the
+    barrier to 0.0473 (over 12× deeper than coerced engineering).
 2.  **Asymptotic return rate versus transient reactivity
     (`ResilienceCore.ContinuousJacobian`):** Tight single-axis control
     in `:narrow_trait_engineering` genuinely *increases* asymptotic
-    local resilience $-\operatorname{Re}(\lambda_1)$ (`0.448` to
-    `0.549`), yet asymmetric off-diagonal community feedback flips
-    transient reactivity $\nu_0$ from negative (`-0.240`) to strongly
-    positive (`+0.365`), amplifying short-term perturbations to
-    $1.263\times$ initial size (`max_amplification`) before decay begins
-    (Neubert and Caswell 1997; Arnoldi et al. 2016).
-    `:guardrailed_adaptation` maintains strongly negative reactivity
-    (`-0.515`, `max_amplification = 1.000`).
+    local resilience $-\operatorname{Re}(\lambda_1)$ (0.447 to 0.549),
+    yet asymmetric off-diagonal community feedback flips transient
+    reactivity $\nu_0$ from negative (-0.24) to strongly positive
+    (+0.365), amplifying short-term perturbations to 1.263× initial size
+    (`max_amplification`) before decay begins (Neubert and Caswell 1997;
+    Arnoldi et al. 2016). `:guardrailed_adaptation` maintains strongly
+    negative reactivity (-0.515, `max_amplification =` 1.0).
 3.  **Supportive-breeding genetic dilution
     (`EffectivePopulationSize.RymanLaikreEffectiveSize` +
     `EcoEvoMovingOptimumModel`):** Relying on a narrow engineered or
     hatchery donor cohort (`donor_ne_ratio = 0.08`,
-    `captive_fraction = 0.45`) depresses total effective size from
-    `250.0` to `88.2` (`RymanLaikreEffectiveSize`), dropping the
-    Bürger–Lynch critical evolutionary-rescue speed $v_c$
-    (`0.038 SD/gen`) far below the background environmental-change speed
-    (`0.110 SD/gen`). Diverse guardrailed broodstock maintains
-    $N_e = 379.6$ and $v_c = 0.152 > 0.110\text{ SD/gen}$.
+    `captive_fraction = 0.45`) depresses total effective size from 250
+    to 88.2 (`RymanLaikreEffectiveSize`), dropping the Bürger–Lynch
+    critical evolutionary-rescue speed $v_c$ (0.03 SD/gen) far below the
+    background environmental-change speed (`0.110 SD/gen`). Diverse
+    guardrailed broodstock maintains $N_e =$ 379.6 and $v_c =$ 0.121
+    $> 0.110\text{ SD/gen}$.
 
 ``` julia
-dyn = res.stages.dynamics
-actions = aud.actions
 stage1_rows = [
     [
         a,
@@ -230,11 +232,11 @@ md_table(
 
 | Strategy | Observable eq. x\* | Potential barrier dV | Asymptotic -Re(l1) | Reactivity nu_0 | Max amplification | Evo-rescue margin (v_c - v) |
 |:---|---:|---:|---:|---:|---:|---:|
-| `no_intervention` | 0.7004 | 0.0141 | 0.4475 | -0.2399 | 1.0 | -0.0025 |
-| `yield_intensification` | 0.8944 | 0.005 | 0.4815 | 0.319 | 1.2466 | -0.0186 |
-| `narrow_trait_engineering` | 0.9242 | 0.0041 | 0.5486 | 0.3652 | 1.2625 | -0.0721 |
-| `guardrailed_adaptation` | 0.8913 | 0.0473 | 0.7192 | -0.5153 | 1.0 | 0.0417 |
-| `portfolio_adaptive_probing` | 0.862 | 0.042 | 0.7064 | -0.5376 | 1.0 | 0.0585 |
+| `no_intervention` | 0.7004 | 0.0141 | 0.4475 | -0.2399 | 1.0 | -0.024 |
+| `yield_intensification` | 0.8944 | 0.005 | 0.4815 | 0.319 | 1.2466 | -0.0369 |
+| `narrow_trait_engineering` | 0.9242 | 0.0041 | 0.5486 | 0.3652 | 1.2625 | -0.0797 |
+| `guardrailed_adaptation` | 0.8913 | 0.0473 | 0.7192 | -0.5153 | 1.0 | 0.0113 |
+| `portfolio_adaptive_probing` | 0.862 | 0.042 | 0.7064 | -0.5376 | 1.0 | 0.0248 |
 
 ``` julia
 p_pot = plot(;
@@ -326,8 +328,6 @@ over the 8 latent resilience states
     stress test + genomic $N_e$ panel).
 
 ``` julia
-obs = res.stages.observability
-grd = res.stages.guardrails
 evsi_collapse_map = Dict(
     :observable_yield_only => grd.evsi_yield_collapse,
     :passive_ews_monitoring => grd.evsi_ews_collapse,
@@ -364,18 +364,18 @@ md_table(
 | `observable_yield_only` | 0.7375 | yes | 0.0 | 0.0 | 0.0345 |
 | `passive_ews_monitoring` | 0.7185 | yes | 0.0 | 0.0 | 0.0336 |
 | `genetic_ne_panel` | 0.6687 | yes | 0.0 | 0.0 | 0.0313 |
-| `pulse_stress_and_genomics` | 0.0 | yes | 0.0 | 0.2945 | 0.0 |
+| `pulse_stress_and_genomics` | 0.0 | yes | 0.0 | 0.2665 | 0.0 |
 
 All three passive or single-axis monitoring streams are strict Blackwell
 garblings of the combined pulse-stress + genomic stress test
 (`is_garbling = true`; the reference itself trivially satisfies
-$\delta = 0$), carrying large Le Cam deficiencies (`0.738` for yield
-KPIs, `0.719` for passive EWS, and `0.669` for genetics alone) and
-**zero** decision-changing EVSI (`0.000`) on the multi-hazard collapse
-problem because none resolves all three orthogonal latent hazards
+$\delta = 0$), carrying large Le Cam deficiencies (0.738 for yield KPIs,
+0.718 for passive EWS, and 0.669 for genetics alone) and **zero**
+decision-changing EVSI (0.0) on the multi-hazard collapse problem
+because none resolves all three orthogonal latent hazards
 simultaneously. Only the combined experimental pulse-stress and genomic
-assay attains positive collapse-avoidance EVSI (`0.295`, capturing
-`34.8%` of `EVPI = 0.846`).
+assay attains positive collapse-avoidance EVSI (0.267, capturing 32.2%
+of `EVPI =` 0.828).
 
 ``` julia
 p_ts = plot(
@@ -468,22 +468,20 @@ across all three latent resilience axes via
 
 | Action | E\[measurable_5yr_outcome\] | E\[basin_stability_barrier\] | P(basin_stability_barrier \>= 0.012) | E\[transient_reactivity_margin\] | P(transient_reactivity_margin \>= -0.25) | E\[evolutionary_rescue_margin\] | P(evolutionary_rescue_margin \>= 0.0) | Guardrail policy weight |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `no_intervention` | 49.752 | 0.013 | 1.0 | 0.21 | 1.0 | -0.007 | 0.502 (breach) | 0.0 |
-| `yield_intensification` (Pareto) | 80.64 | 0.004 | 0.0 (breach) | -0.567 | 0.337 (breach) | -0.038 | 0.0 (breach) | 0.0 |
-| `narrow_trait_engineering` (naive, Pareto) | 90.26 | 0.003 | 0.0 (breach) | -0.65 | 0.337 (breach) | -0.077 | 0.0 (breach) | 0.2 |
-| `guardrailed_adaptation` (guardrailed-pure, Pareto) | 77.13 | 0.047 | 1.0 | 0.478 | 1.0 | 0.039 | 1.0 | 0.8 |
-| `portfolio_adaptive_probing` (Pareto) | 72.938 | 0.043 | 1.0 | 0.513 | 1.0 | 0.057 | 1.0 | 0.0 |
+| `no_intervention` | 49.752 | 0.013 | 1.0 | 0.21 | 1.0 | -0.029 | 0.502 (breach) | 0.0 |
+| `yield_intensification` (Pareto) | 80.64 | 0.004 | 0.0 (breach) | -0.567 | 0.337 (breach) | -0.057 | 0.0 (breach) | 0.0 |
+| `narrow_trait_engineering` (naive, Pareto) | 90.26 | 0.003 | 0.0 (breach) | -0.65 | 0.337 (breach) | -0.085 | 0.0 (breach) | 0.2 |
+| `guardrailed_adaptation` (Pareto) | 77.13 | 0.047 | 1.0 | 0.478 | 1.0 | 0.009 | 0.502 (breach) | 0.0 |
+| `portfolio_adaptive_probing` (guardrailed-pure, Pareto) | 72.938 | 0.043 | 1.0 | 0.513 | 1.0 | 0.023 | 1.0 | 0.8 |
 
 Naive `MaxExpectedUtility` on the measurable 5-year outcome chooses
-`:narrow_trait_engineering` (`E[Q_obs] = 90.26`), which **breaches all
-three latent resilience guardrails** (`P_basin = 0.000`,
-`P_reactivity = 0.337`, `P_evo_rescue = 0.000`). Enforcing the `80%`
-chance-constraint guardrails shifts the optimal pure strategy to
-`:guardrailed_adaptation` (`E[Q_obs] = 77.13`, `100%` compliance on all
-three latent axes) at a transparent **pure shadow cost of `13.13`
-measurable outcome points** (`10.50` points for the mixed LP policy
-blending `80%` `:guardrailed_adaptation` with `20%`
-`:narrow_trait_engineering`).
+:narrow_trait_engineering (`E[Q_obs] =` 90.26), which **breaches all
+three latent resilience guardrails** (`P_basin =` 0.0, `P_reactivity =`
+0.337, `P_evo_rescue =` 0.0). Enforcing the `80%` chance-constraint
+guardrails shifts the optimal pure strategy to
+:portfolio_adaptive_probing (`E[Q_obs] =` 72.94, `100%` compliance on
+all three latent axes) at a transparent **pure shadow cost of 17.32
+measurable outcome points** (13.86 points for the mixed LP policy).
 
 ``` julia
 min_sat = [
@@ -577,9 +575,9 @@ Because latent resilience is inferred through an uncertain model, Stage
 and applies `DecisionAnalysis.prim_boxes` to isolate the unmeasured
 parameter box where naive observable optimisation collapses below
 guardrailed adaptation. Across the Monte Carlo ensemble,
-coerced-resilience traps occur in **`69.3%`** of draws, and the top PRIM
-box captures **`37.0%`** of all trap draws at **`100.0%` purity**
-(`density = 1.000`).
+coerced-resilience traps occur in **69.3%** of draws, and the top PRIM
+box captures **37%** of all trap draws at **100% purity** (`density =`
+1.0).
 
 Finally, we run the exact same `ResilienceSideEffectAudit` layer live
 across **all 18 / 18 case studies** in `EcologicalCaseStudies.jl` —
@@ -627,6 +625,17 @@ all_rows = [
     ] for (lbl, r) in all_case_runs
 ]
 
+all_audits = [r.stages.resilience_audit for (_, r) in all_case_runs]
+n_aligned = count(a -> a.divergence_class === :aligned, all_audits)
+n_shortfall = count(a -> a.divergence_class === :guardrail_shortfall, all_audits)
+n_erosion = count(a -> a.divergence_class === :active_erosion, all_audits)
+def_min = minimum(a.proxy_channels[1].blackwell_deficiency for a in all_audits)
+def_max = maximum(a.proxy_channels[1].blackwell_deficiency for a in all_audits)
+n_garblings = count(a -> a.proxy_channels[1].is_garbling_of_reference, all_audits)
+aud16 = all_audits[16]
+aud17 = all_audits[17]
+aud18 = all_audits[18]
+
 md_table(
     [
         "Case study",
@@ -645,7 +654,7 @@ md_table(
 | Case study | Naive observable choice | Guardrailed pure choice | Divergence class | Breaches | Pure shadow cost (%) | Passive proxy deficiency |
 |:---|---:|---:|---:|---:|---:|---:|
 | 01: Wildfire Watershed | `fuel_breaks_only` | `fuel_breaks_only` | `aligned` | 0 | 0 | 0.45 |
-| 02: Wildlife Disease SHIELD | `swab_triggered_native_probiotic` | `cold_adapted_native_consortium` | `active_erosion` | 1 | 8.53 | 0.64 |
+| 02: Wildlife Disease SHIELD | `ex_situ_assurance_colony` | `ex_situ_assurance_colony` | `aligned` | 0 | 0 | 0.64 |
 | 03: Transboundary Fisheries | `cooperative_cury_floor_hcr` | `cooperative_adaptive_enforcement` | `guardrail_shortfall` | 1 | 17.13 | 0.52 |
 | 04: Pollinator/HLA | `floral_habitat_restoration` | `pesticide_reduction` | `guardrail_shortfall` | 1 | 13.09 | 0.66 |
 | 05: Ash Dieback | `fast_flowering_breeding` | `mature_tree_ribozyme_graft` | `guardrail_shortfall` | 1 | 114.52 | 0.46 |
@@ -658,63 +667,56 @@ md_table(
 | 12: Marram Dunes | `genomic_hybrid_vigorous` | `local_marram_stock` | `active_erosion` | 2 | 21.37 | 0.3 |
 | 13: AquaAdapt Charr | `single_loch_surrogate_extant` | `integrated_remediation_and_split_surrogate` | `active_erosion` | 2 | 23 | 0.34 |
 | 14: Portfolio Governance | `instrumental_high_leverage` | `plural_adaptive_gated_portfolio` | `active_erosion` | 2 | 7.2 | 0.58 |
-| 15: Resilience Side-Effects | `narrow_trait_engineering` | `guardrailed_adaptation` | `active_erosion` | 3 | 14.55 | 0.74 |
+| 15: Resilience Side-Effects | `narrow_trait_engineering` | `portfolio_adaptive_probing` | `active_erosion` | 3 | 19.19 | 0.74 |
 | 16: Causal-Meta-VOI Synth. | `kpi_single_trait_scaleup` | `guardrailed_causal_portfolio` | `active_erosion` | 3 | 11.6 | 0.68 |
 | 17: Contested Biodiversity | `species_rich_mosaic` | `balanced_multi_facet_corridor` | `active_erosion` | 3 | 9.41 | 0.56 |
 | 18: Logical Dryland & Marsh | `propagule_seeding_only` | `phased_soil_and_propagule_restoration` | `guardrail_shortfall` | 3 | 26.96 | 0.56 |
 
-Across all **18 / 18** audited ecosystems, `2` are `:aligned` (`01`,
-`06`), `6` exhibit `:guardrail_shortfall` (`03`, `04`, `05`, `08`, `11`,
-`18`), and `10` exhibit `:active_erosion` (`02`, `07`, `09`, `10`, `12`,
-`13`, `14`, `15`, `16`, `17`), while passive single-indicator proxies
-suffer Blackwell deficiencies of `0.30–0.74` (`16 / 18` proven strict
-garblings). Crucially, separating **active baseline erosion**
-(`:active_erosion`, strict coerced resilience) from **guardrail
-shortfall** (`:guardrail_shortfall`, improving over `no_intervention`
-without clearing the SMS floor) shows that this is a property of *naive
-single-metric deployment*, not of accelerated adaptation per se: in Case
-`04` (`Pollinator/HLA`) unbuffered wildflower habitat restoration
-improves network stability over `no_intervention` yet misses the
-spillover-safe floor; in Case `11` (`FutureMoss`) narrow wild plugs
-suffer a diversity shortfall resolved by ARIA’s `assisted_crossing`
-(`P = 1.0`); in Case `13` (`AquaAdapt`) only naive single-loch stocking
-erodes genetic retention via Ryman–Laikre dilution (`-0.15`), whereas
-`integrated_remediation_and_split_surrogate` thermally tolerant Arctic
-charr achieve self-sustaining, non-coerced resilience (`P = 1.0` on both
-axes); in Flagship Case `16` (`causal_meta_voi_synthesis`)
+Across all **18 / 18** audited ecosystems, 3 are `:aligned`, 6 exhibit
+`:guardrail_shortfall`, and 9 exhibit `:active_erosion`, while passive
+single-indicator proxies suffer Blackwell deficiencies of 0.3–0.74 (16 /
+18 strict Blackwell garblings). Crucially, separating **active baseline
+erosion** (`:active_erosion`, strict coerced resilience) from
+**guardrail shortfall** (`:guardrail_shortfall`, improving over
+`no_intervention` without clearing the SMS floor) shows that this is a
+property of *naive single-metric deployment*, not of accelerated
+adaptation per se: in Case `04` (`Pollinator/HLA`) unbuffered wildflower
+habitat restoration improves network stability over `no_intervention`
+yet misses the spillover-safe floor; in Case `11` (`FutureMoss`) narrow
+wild plugs suffer a diversity shortfall resolved by ARIA’s
+`assisted_crossing` (`P = 1.0`); in Case `13` (`AquaAdapt`) only naive
+single-loch stocking erodes genetic retention via Ryman–Laikre dilution,
+whereas `integrated_remediation_and_split_surrogate` thermally tolerant
+Arctic charr achieve self-sustaining, non-coerced resilience (`P = 1.0`
+on both axes); in Flagship Case `16` (`causal_meta_voi_synthesis`)
 `guardrailed_causal_portfolio` replaces naive `kpi_single_trait_scaleup`
-at `P = 1.0` across all three axes (`shadow_cost = 969/125 = 7.752`
-mixed / `9.690` pure); in Flagship Wave 8 Case `17`
-(`contested_biodiversity_trolley`) `balanced_multi_facet_corridor`
-replaces naive BNG richness maximisation (`species_rich_mosaic`) at
-`P = 1.0` across all three multi-facet resilience axes
-(`shadow_cost = 459/80 = 5.738` mixed / `7.650` pure); and in Flagship
-Wave 9 Case `18` (`logical_dryland_and_marsh_resilience`)
+at `P = 1.0` across all three axes (`shadow_cost =` 7.752 mixed / 9.69
+pure); in Flagship Wave 8 Case `17` (`contested_biodiversity_trolley`)
+`balanced_multi_facet_corridor` replaces naive BNG richness maximisation
+(`species_rich_mosaic`) at `P = 1.0` across all three multi-facet
+resilience axes (`shadow_cost =` 5.737 mixed / 7.65 pure); and in
+Flagship Wave 9 Case `18` (`logical_dryland_and_marsh_resilience`)
 `phased_soil_and_propagule_restoration` replaces naive 2-year greening
 (`propagule_seeding_only`) at `P = 1.0` across compound pulse basin
 stability, 15-year functional retention, and catchment/marsh stability
-(`shadow_cost = 12.575` mixed / `18.291` pure, passive NDVI deficiency
-`0.565`).
+(`shadow_cost =` 12.575 mixed / 18.291 pure, passive NDVI deficiency
+0.565).
 
-Every audited case exports an exact-rational Lean 4.30
-`"guardrail-certificate/1"` witness via
-`export_resilience_guardrail_certificate(path, aud)` (**18 / 18
-accepted** live by
-`DecisionAnalysis.jl/proofs/.lake/build/bin/check_certificate`), Case
-`16` additionally exports exact-rational **`"voi-certificate/1"`**
-(`evpi = 15/2`, strictly superadditive conjunctive pair `907/200`,
-accepted) and **`"robust-voi-certificate/1"`** (`envelope = [6, 12]`,
-accepted) witnesses via `export_case_voi_certificate` and
-`export_case_robust_voi_certificate`, Case `17` exports exact-rational
-**`"conception-robustness/1"`** (`contested_post_info` and `unanimous`,
-accepted) and optional `CategoricalEcology`
-**`"conception-slippage/1"`** witnesses, and Case `18` exports an
-optional `CategoricalEcology` **`"boolean-petri-correspondence/1"`**
-witness verifying exact minterm Petri-net commutation with `BooleCube`
-dynamics (with all tampered negative controls verified rejected).
+Every audited case can export an exact-rational
+`"guardrail-certificate/1"` JSON witness via
+`export_resilience_guardrail_certificate(path, aud)` — alongside
+`"voi-certificate/1"` and `"robust-voi-certificate/1"` for Case `16`,
+`"conception-robustness/1"` and optional `CategoricalEcology`
+`"conception-slippage/1"` for Case `17`, and optional
+`CategoricalEcology` `"boolean-petri-correspondence/1"` for Case `18`.
+Note that this vignette does not invoke Lean during rendering;
+independent machine verification of all exported certificates (plus
+tampered negative controls) is performed offline via
+`scripts/verify_guardrail_certificates.jl` against the Lean 4.30 checker
+binaries built in sibling repositories `DecisionAnalysis.jl/proofs` and
+`CategoricalEcology.jl/proofs`.
 
 ``` julia
-sd = res.stages.scenario_discovery
 er_all = sd.sample_belief.draws.coerced_erosion
 sh_all = sd.sample_belief.draws.shock_sigma
 traps = sd.trap_cases
@@ -738,7 +740,6 @@ scatter!(
     markersize = 3.5,
     label = "Coerced-resilience trap ($(round(100 * sd.trap_rate; digits = 1))%)"
 )
-btop = sd.prim_top_box
 lo_er, hi_er = btop.bounds[:coerced_erosion]
 lo_sh, hi_sh = btop.bounds[:shock_sigma]
 plot!(
@@ -794,11 +795,10 @@ png_figure(plot(p_prim, p_aria; layout = (1, 2), size = (1080, 420), margin = 5P
 Figure 4: Left: Continuous SampleBelief Scenario Discovery (N = 600
 draws) showing coerced-resilience trap draws (red) versus safe draws
 (teal) in the (coerced_erosion, shock_sigma) plane, with the
-highest-density PRIM box boundary overlaid (100% trap purity, 37.0%
-coverage). Right: Cross-programme ARIA and Waves 7-9 synthesis audit
-comparing pure resilience shadow cost (as % of naive observable utility)
-and passive proxy Blackwell deficiency across Cases 04, 11, 12, 13, 14,
-15, 16, 17, and 18.
+highest-density PRIM box boundary overlaid. Right: Cross-programme ARIA
+and Waves 7-9 synthesis audit comparing pure resilience shadow cost (as
+% of naive observable utility) and passive proxy Blackwell deficiency
+across Cases 04, 11, 12, 13, 14, 15, 16, 17, and 18.
 
 ```@raw html
 </div>
@@ -824,206 +824,255 @@ and passive proxy Blackwell deficiency across Cases 04, 11, 12, 13, 14,
     (`DecisionAnalysis.constrained_policy_model`) to surface the exact
     shadow cost in measurable outcome.
 2.  **Audit multiple resilience definitions simultaneously.** As Stage 1
-    proves mathematically, improving asymptotic return rate
+    illustrates numerically (cf. Neubert & Caswell 1997; Arnoldi et
+    al. 2016), improving asymptotic return rate
     ($-\operatorname{Re}\lambda_1$) can worsen transient reactivity
     ($\nu_0 > 0$) and shrink basin depth ($\Delta V$) at the same time.
 3.  **Never rely on passive KPIs or noisy EWS alone to certify
     resilience.** Passive single-stream proxies are strict Blackwell
-    garblings with deficiencies of `0.30–0.74` across all six ARIA
-    cases; pre-deployment resilience certification requires active
+    garblings in 16 of 18 cases with deficiencies of 0.3–0.74;
+    pre-deployment resilience certification requires active
     perturbation/stress trials paired with genomic $N_e$ diagnostics.
 
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
+<div id="refs" class="references csl-bib-body hanging-indent">
 ```
 
 ```@raw html
-<div id="ref-Arnoldi2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Arnoldi2016" class="csl-entry">
 ```
 
-Arnoldi, Jean-François, Michel Loreau, and Bart Haegeman. 2016. “Resilience, Reactivity and Variability: A Mathematical Comparison of Ecological Stability Measures.” *Journal of Theoretical Biology* 389: 47–59. <https://doi.org/10.1016/j.jtbi.2015.10.012>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-BenHaim2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Ben-Haim, Yakov. 2006. *Info-Gap Decision Theory: Decisions Under Severe Uncertainty*. 2nd ed. Academic Press. <https://doi.org/10.1016/B978-0-12-373552-2.X5000-0>.
+Arnoldi, Jean-François, Michel Loreau, and Bart Haegeman. 2016.
+“Resilience, Reactivity and Variability: A Mathematical Comparison of
+Ecological Stability Measures.” *Journal of Theoretical Biology* 389:
+47–59. <https://doi.org/10.1016/j.jtbi.2015.10.012>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Bishop1978" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-BenHaim2006" class="csl-entry">
 ```
 
-Bishop, Richard C. 1978. “Endangered Species and Uncertainty: The Economics of a Safe Minimum Standard.” *American Journal of Agricultural Economics* 60 (1): 10–18. <https://doi.org/10.2307/1240156>.
+Ben-Haim, Yakov. 2006. *Info-Gap Decision Theory: Decisions Under Severe
+Uncertainty*. 2nd ed. Academic Press.
+<https://doi.org/10.1016/B978-0-12-373552-2.X5000-0>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-BoettigerHastings2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Bishop1978" class="csl-entry">
 ```
 
-Boettiger, Carl, and Alan Hastings. 2012. “Quantifying Limits to Detection of Early Warning for Critical Transitions.” *Journal of the Royal Society Interface* 9 (75): 2527–39. <https://doi.org/10.1098/rsif.2012.0125>.
+Bishop, Richard C. 1978. “Endangered Species and Uncertainty: The
+Economics of a Safe Minimum Standard.” *American Journal of Agricultural
+Economics* 60 (1): 10–18. <https://doi.org/10.2307/1240156>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-BurgerLynch1995" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-BoettigerHastings2012" class="csl-entry">
 ```
 
-Bürger, Reinhard, and Michael Lynch. 1995. “Evolution and Extinction in a Changing Environment: A Quantitative-Genetic Analysis.” *Evolution* 49 (1): 151–63. <https://doi.org/10.1111/j.1558-5646.1995.tb05967.x>.
+Boettiger, Carl, and Alan Hastings. 2012. “Quantifying Limits to
+Detection of Early Warning for Critical Transitions.” *Journal of the
+Royal Society Interface* 9 (75): 2527–39.
+<https://doi.org/10.1098/rsif.2012.0125>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Burthe2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-BurgerLynch1995" class="csl-entry">
 ```
 
-Burthe, Sarah J., Peter A. Henrys, Ian D. Mackay, et al. 2016. “Do Early Warning Indicators Consistently Predict Nonlinear Change in Long-Term Ecological Data?” *Journal of Applied Ecology* 53 (3): 666–76. <https://doi.org/10.1111/1365-2664.12519>.
+Bürger, Reinhard, and Michael Lynch. 1995. “Evolution and Extinction in
+a Changing Environment: A Quantitative-Genetic Analysis.” *Evolution* 49
+(1): 151–63. <https://doi.org/10.1111/j.1558-5646.1995.tb05967.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Canessa2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Burthe2016" class="csl-entry">
 ```
 
-Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et al. 2015. “When Do We Need More Data? A Primer on Calculating the Value of Information for Applied Ecologists.” *Methods in Ecology and Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
+Burthe, Sarah J., Peter A. Henrys, Ian D. Mackay, et al. 2016. “Do Early
+Warning Indicators Consistently Predict Nonlinear Change in Long-Term
+Ecological Data?” *Journal of Applied Ecology* 53 (3): 666–76.
+<https://doi.org/10.1111/1365-2664.12519>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Carpenter2001" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Canessa2015" class="csl-entry">
 ```
 
-Carpenter, Stephen, Brian Walker, J. Marty Anderies, and Nick Abel. 2001. “From Metaphor to Measurement: Resilience of What to What?” *Ecosystems* 4 (8): 765–81. <https://doi.org/10.1007/s10021-001-0045-9>.
+Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et
+al. 2015. “When Do We Need More Data? A Primer on Calculating the Value
+of Information for Applied Ecologists.” *Methods in Ecology and
+Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Dakos2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Carpenter2001" class="csl-entry">
 ```
 
-Dakos, Vasilis, Stephen R. Carpenter, William A. Brock, et al. 2012. “Methods for Detecting Early Warnings of Critical Transitions in Time Series Illustrated Using Simulated Ecological Data.” *PLOS ONE* 7 (7): e41010. <https://doi.org/10.1371/journal.pone.0041010>.
+Carpenter, Stephen, Brian Walker, J. Marty Anderies, and Nick Abel.
+2001. “From Metaphor to Measurement: Resilience of What to What?”
+*Ecosystems* 4 (8): 765–81. <https://doi.org/10.1007/s10021-001-0045-9>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Donohue2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Dakos2012" class="csl-entry">
 ```
 
-Donohue, Ian, Helmut Hillebrand, José M. Montoya, et al. 2016. “Navigating the Complexity of Ecological Stability.” *Ecology Letters* 19 (9): 1172–85. <https://doi.org/10.1111/ele.12648>.
+Dakos, Vasilis, Stephen R. Carpenter, William A. Brock, et al. 2012.
+“Methods for Detecting Early Warnings of Critical Transitions in Time
+Series Illustrated Using Simulated Ecological Data.” *PLOS ONE* 7 (7):
+e41010. <https://doi.org/10.1371/journal.pone.0041010>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-HollingMeffe1996" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Donohue2016" class="csl-entry">
 ```
 
-Holling, C. S., and Gary K. Meffe. 1996. “Command and Control and the Pathology of Natural Resource Management.” *Conservation Biology* 10 (2): 328–37. <https://doi.org/10.1046/j.1523-1739.1996.10020328.x>.
+Donohue, Ian, Helmut Hillebrand, José M. Montoya,
+et al. 2016. “Navigating the Complexity of Ecological Stability.”
+*Ecology Letters* 19 (9): 1172–85. <https://doi.org/10.1111/ele.12648>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-NeubertCaswell1997" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-HollingMeffe1996" class="csl-entry">
 ```
 
-Neubert, Michael G., and Hal Caswell. 1997. “Alternatives to Resilience for Measuring the Responses of Ecological Systems to Perturbations.” *Ecology* 78 (3): 653–65. [https://doi.org/10.1890/0012-9658(1997)078\[0653:ATRFMT\]2.0.CO;2](https://doi.org/10.1890/0012-9658(1997)078[0653:ATRFMT]2.0.CO;2).
+Holling, C. S., and Gary K. Meffe. 1996. “Command and Control and the
+Pathology of Natural Resource Management.” *Conservation Biology* 10
+(2): 328–37. <https://doi.org/10.1046/j.1523-1739.1996.10020328.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Regan2005" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-NeubertCaswell1997" class="csl-entry">
 ```
 
-Regan, Helen M., Yakov Ben-Haim, Bill Langford, et al. 2005. “Robust Decision-Making Under Severe Uncertainty for Conservation Management.” *Ecological Applications* 15 (4): 1471–77. <https://doi.org/10.1890/03-5419>.
+Neubert, Michael G., and Hal Caswell. 1997. “Alternatives to Resilience
+for Measuring the Responses of Ecological Systems to Perturbations.”
+*Ecology* 78 (3): 653–65.
+[https://doi.org/10.1890/0012-9658(1997)078\[0653:ATRFMT\]2.0.CO;2](https://doi.org/10.1890/0012-9658(1997)078[0653:ATRFMT]2.0.CO;2).
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Rist2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Regan2005" class="csl-entry">
 ```
 
-Rist, Lucy, Adam Felton, Magnus Nyström, et al. 2014. “Applying Resilience Thinking to Production Ecosystems.” *Ecosphere* 5 (6): art73. <https://doi.org/10.1890/ES13-00330.1>.
+Regan, Helen M., Yakov Ben-Haim, Bill Langford, et al. 2005. “Robust
+Decision-Making Under Severe Uncertainty for Conservation Management.”
+*Ecological Applications* 15 (4): 1471–77.
+<https://doi.org/10.1890/03-5419>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RockafellarUryasev2000" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Rist2014" class="csl-entry">
 ```
 
-Rockafellar, R. Tyrrell, and Stanislav Uryasev. 2000. “Optimization of Conditional Value-at-Risk.” *The Journal of Risk* 2 (3): 21–41. <https://doi.org/10.21314/JOR.2000.038>.
+Rist, Lucy, Adam Felton, Magnus Nyström, et al. 2014. “Applying
+Resilience Thinking to Production Ecosystems.” *Ecosphere* 5 (6): art73.
+<https://doi.org/10.1890/ES13-00330.1>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Runge2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-RockafellarUryasev2000" class="csl-entry">
 ```
 
-Runge, Michael C., Sarah J. Converse, and James E. Lyons. 2011. “Which Uncertainty? Using Expert Elicitation and Expected Value of Information to Design an Adaptive Program.” *Biological Conservation* 144 (4): 1214–23. <https://doi.org/10.1016/j.biocon.2010.12.020>.
+Rockafellar, R. Tyrrell, and Stanislav Uryasev. 2000. “Optimization of
+Conditional Value-at-Risk.” *The Journal of Risk* 2 (3): 21–41.
+<https://doi.org/10.21314/JOR.2000.038>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RymanLaikre1991" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Runge2011" class="csl-entry">
 ```
 
-Ryman, Nils, and Linda Laikre. 1991. “Effects of Supportive Breeding on the Genetically Effective Population Size.” *Conservation Biology* 5 (3): 325–29. <https://doi.org/10.1111/j.1523-1739.1991.tb00144.x>.
+Runge, Michael C., Sarah J. Converse, and James E. Lyons. 2011. “Which
+Uncertainty? Using Expert Elicitation and Expected Value of Information
+to Design an Adaptive Program.” *Biological Conservation* 144 (4):
+1214–23. <https://doi.org/10.1016/j.biocon.2010.12.020>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Scheffer2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-RymanLaikre1991" class="csl-entry">
 ```
 
-Scheffer, Marten, Stephen R. Carpenter, Vasilis Dakos, and Egbert H. van Nes. 2015. “Generic Indicators of Ecological Resilience: Inferring the Chance of a Critical Transition.” *Annual Review of Ecology, Evolution, and Systematics* 46: 145–67. <https://doi.org/10.1146/annurev-ecolsys-112414-054242>.
+Ryman, Nils, and Linda Laikre. 1991. “Effects of Supportive Breeding on
+the Genetically Effective Population Size.” *Conservation Biology* 5
+(3): 325–29. <https://doi.org/10.1111/j.1523-1739.1991.tb00144.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Scheffer2001" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Scheffer2015" class="csl-entry">
 ```
 
-Scheffer, Marten, Steve Carpenter, Jonathan A. Foley, Carl Folke, and Brian Walker. 2001. “Catastrophic Shifts in Ecosystems.” *Nature* 413 (6856): 591–96. <https://doi.org/10.1038/35098000>.
+Scheffer, Marten, Stephen R. Carpenter, Vasilis Dakos, and Egbert H. van
+Nes. 2015. “Generic Indicators of Ecological Resilience: Inferring the
+Chance of a Critical Transition.” *Annual Review of Ecology, Evolution,
+and Systematics* 46: 145–67.
+<https://doi.org/10.1146/annurev-ecolsys-112414-054242>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Scheffer2001" class="csl-entry">
+```
+
+Scheffer, Marten, Steve Carpenter, Jonathan A. Foley, Carl Folke, and
+Brian Walker. 2001. “Catastrophic Shifts in Ecosystems.” *Nature* 413
+(6856): 591–96. <https://doi.org/10.1038/35098000>.
 
 ```@raw html
 </div>

@@ -2,16 +2,19 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Simon Frost" />
   <title>Adriatic Octopus vulgaris–Callinectes sapidus Biocontrol Synthesis</title>
   <style>
 
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 
 ul.task-list[class]{list-style: none;}
@@ -196,8 +199,7 @@ around rocky dens (Arechavala-Lopez et al. 2019; Katsanevakis and
 Verriopoulos 2006), and cannot persist inside warm brackish inner-lagoon
 nurseries where juvenile <em>C. sapidus</em> recruit (Garside et al.
 2015; Marchessaux et al. 2023). Predator contact is therefore
-bottlenecked at marine coastal barriers and tidal inlets (Raymond et al.
-2020).</li>
+bottlenecked at marine coastal barriers and tidal inlets.</li>
 <li><strong>Semelparity, shelter overcompensation, and prey
 switching:</strong> <em>O. vulgaris</em> lives only 12–20 months before
 post-brooding senescence (Mangold 1983; Zaragoza et al. 2026),
@@ -296,6 +298,7 @@ crab size refuge)</td>
 <th style="text-align: right;">Baseline [Range]</th>
 <th>Units</th>
 <th>Evidence grade</th>
+<th>Axis</th>
 <th>Source system / notes</th>
 <th>Citations</th>
 </tr>
@@ -307,6 +310,7 @@ intake</strong> (<code>octo_adult_soft_intake_g_d</code>)</td>
 <td style="text-align: right;">415.0 [272.0, 415.0]</td>
 <td>g day^-1</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Western Mediterranean captive trials (15 octopuses, 18 C, salinity
 36.5) — 415 g/d in ~2 kg adults; 272 g/d mean in ~1 kg subadults
 (329/299/190 g/d across small/large/XL crabs). Upper capacity only, not
@@ -319,6 +323,7 @@ mass</strong> (<code>crab_soft_tissue_fraction</code>)</td>
 <td style="text-align: right;">0.539 [0.443, 0.635]</td>
 <td>proportion</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Mediterranean Callinectes sapidus — 53.9 +/- 9.6% of whole-crab wet
 mass used to convert soft-tissue consumption into whole-crab
 equivalents.</td>
@@ -330,6 +335,7 @@ equivalents.</td>
 <td style="text-align: right;">5.25 [1.4, 10.9]</td>
 <td>ind ha^-1</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Mallorca coastal reefs (PIT-tag SCR, 72 tagged) and Eastern
 Mediterranean SCUBA transects — Declined from 8.0 (5.8-10.9) to 2.5
 (1.4-4.2) ind/ha over 6 months; loss confounds mortality and
@@ -343,6 +349,7 @@ dens</strong> (<code>octo_activity_radius_m</code>)</td>
 <td style="text-align: right;">121.8 [94.3, 152.7]</td>
 <td>m</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Mallorca PIT-tag open spatial capture-recapture — Median activity
 radius 121.8 m (95% CI 94.3-152.7 m, ~4.6 ha home range), defining
 coastal reef foraging scale.</td>
@@ -354,6 +361,7 @@ coastal reef foraging scale.</td>
 <td style="text-align: right;">16.0 [12.0, 20.0]</td>
 <td>months</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Balearic Islands and Western Mediterranean — 12-20 month semelparous
 life cycle (74,985-291,759 oocytes per female); post-brooding senescence
 dissipates single-pulse stocking gains.</td>
@@ -365,6 +373,7 @@ dissipates single-pulse stocking gains.</td>
 <td style="text-align: right;">11.0 [10.0, 12.0]</td>
 <td>cm ML</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Balearic Islands Western Mediterranean — Ontogenetic diet shift
 toward finfish and generalist prey near ~11 cm mantle length limits
 crustacean specialisation.</td>
@@ -376,6 +385,7 @@ crustacean specialisation.</td>
 <td style="text-align: right;">15.0 [7.0, 23.0]</td>
 <td>ind m^-2</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Mediterranean and Adriatic lagoonal surveys (Sicily, Lesina,
 Northern Adriatic) — 15 +/- 8 ind m^-2 winter juvenile recruitment
 pulses across Mediterranean lagoons with pronounced Adriatic spatial
@@ -389,6 +399,7 @@ females</strong> (<code>crab_ovigerous_fecundity_m</code>)</td>
 <td style="text-align: right;">1.575 [0.99, 2.16]</td>
 <td>million eggs</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Mediterranean Sea coastal migration corridors — Sept-Oct
 seaward-migrating ovigerous females carry 0.99-2.16 million eggs; wild
 O. vulgaris predation confirmed on 4 migrating females.</td>
@@ -401,6 +412,7 @@ blue-crab diet</strong>
 <td style="text-align: right;">-1.1 [-1.5, -0.5]</td>
 <td>permil</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Ebro Delta open coastal waters — -1.1 permil fractionation shift
 (opposite to canonical +3.4 permil enrichment), degrading uncorrected
 stable-isotope diet monitoring EVSI.</td>
@@ -412,6 +424,7 @@ vulgaris</strong> (<code>shepherd_overcomp_beta</code>)</td>
 <td style="text-align: right;">1.8 [1.1, 2.2]</td>
 <td>dimensionless</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Asturias Bay of Biscay 19-season depletion models (Atlantic stock
 proxy) — Strong overcompensatory Shepherd recruitment indicating
 shelter/den limitation; transferred as Atlantic stock proxy to Adriatic
@@ -424,6 +437,7 @@ predation</strong> (<code>crab_size_refuge_cw_mm</code>)</td>
 <td style="text-align: right;">70.0 [60.0, 85.0]</td>
 <td>mm CW</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Octopus tehuelchus-Carcinus maenas experiments (proxy) + Falco2025
 XL C. sapidus — ~70 mm CW refuge with larger crabs counter-attacking and
 using sandy burial refuge, corroborated by declining subadult O.
@@ -436,6 +450,7 @@ curvature</strong> (<code>field_crab_diet_share</code>)</td>
 <td style="text-align: right;">0.45 [0.15, 0.85]</td>
 <td>proportion</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured in wild Adriatic O. vulgaris populations — Captive trials
 and 3 wild sightings do not identify field diet fraction, Type-II vs
 Type-III switching, or non-target clam grazing.</td>
@@ -449,6 +464,7 @@ lagoonal C. sapidus</strong>
 <td style="text-align: right;">0.45 [0.15, 0.85]</td>
 <td>proportion</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured in northern Adriatic lagoon-barrier complexes —
 Stenohaline marine O. vulgaris cannot persist inside warm brackish
 inner-lagoon crab nurseries, restricting contact largely to tidal
@@ -462,6 +478,7 @@ vulgaris</strong> (<code>paralarval_to_settled_survival</code>)</td>
 <td style="text-align: right;">0.002 [0.0001, 0.02]</td>
 <td>probability</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured in Emilia-Romagna 2026 Octo-Blu pilot (~150,000
 paralarvae) — No published release-to-settlement survival curve or BACI
 crab decline exists; paralarval culture carries severe welfare
@@ -474,6 +491,7 @@ rebounds</strong> (<code>crab_cannibalism_kappa</code>)</td>
 <td style="text-align: right;">0.02 [0.004, 0.046]</td>
 <td>ha ind^-1</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured in Adriatic C. sapidus (structural warning from Seadrift
 Lagoon C. maenas) — Strong adult-on-juvenile cannibalism creates a
 Seadrift-style Hydra rebound under adult-biased baited trapping.</td>
@@ -485,6 +503,7 @@ vulgaris</strong> (<code>illegal_unreported_octo_mort</code>)</td>
 <td style="text-align: right;">0.004 [0.001, 0.012]</td>
 <td>day^-1</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured around Adriatic artificial reefs and no-take reserves —
 PIT-tag loss confounds mortality and emigration; MPA predator control
 relies critically on enforcement compliance.</td>
@@ -497,6 +516,7 @@ Verriopoulos 2006)</td>
 <td style="text-align: right;">0.8 [0.05, 2.5]</td>
 <td>ind ha^-1 day^-1</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured per lagoon across expanding Adriatic subpopulations —
 Open coastal megalopal advection can swamp local predator suppression
 even when local ovigerous females are intercepted.</td>
@@ -809,19 +829,25 @@ laboratory intake rates from reliable Adriatic biocontrol policy.</p>
 <thead>
 <tr>
 <th>Gap ID</th>
-<th>Parameter</th>
+<th>Target</th>
+<th>Class</th>
+<th>Axis</th>
 <th>Priority</th>
+<th style="text-align: right;">Est. cost</th>
 <th>What is unknown</th>
 <th>Decision impact</th>
 <th>Model treatment</th>
-<th>Empirical study to close gap</th>
+<th>Closure study</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>octo_field_functional_response</code></td>
 <td><code>field_crab_diet_share</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Wild functional response (Holling II vs Type III switching) and
 realised diet share of O. vulgaris on C. sapidus versus native bivalves
 and finfish in the Adriatic.</td>
@@ -837,7 +863,10 @@ delta15N proxies).</td>
 <tr>
 <td><code>octo_salinity_spatial_overlap</code></td>
 <td><code>salinity_habitat_overlap</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Realised spatial-temporal overlap between stenohaline marine O.
 vulgaris around coastal barriers and euryhaline C. sapidus inside
 brackish lagoons.</td>
@@ -854,7 +883,10 @@ inlets during Sept-Oct migrations.</td>
 <tr>
 <td><code>octo_paralarval_stocking_survival</code></td>
 <td><code>paralarval_to_settled_survival</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Post-release paralarval-to-settled survival curve of
 hatchery-stocked O. vulgaris (Octo-Blu pilot) under coastal currents and
 Shepherd shelter crowding.</td>
@@ -871,7 +903,10 @@ over 18 months.</td>
 <tr>
 <td><code>crab_hydra_cannibalism</code></td>
 <td><code>crab_cannibalism_kappa</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Strength of adult-on-juvenile cannibalism density dependence in
 Adriatic C. sapidus populations.</td>
 <td>Strong cannibalism creates a Seadrift-style Hydra rebound under
@@ -887,7 +922,10 @@ Adriatic lagoons.</td>
 <tr>
 <td><code>octo_illegal_fishing_mortality</code></td>
 <td><code>illegal_unreported_octo_mort</code></td>
-<td><code>medium</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:medium</code></td>
+<td style="text-align: right;">—</td>
 <td>Magnitude of illegal, unreported, or recreational fishing mortality
 on O. vulgaris occupying nearshore artificial dens and no-take
 reserves.</td>
@@ -903,7 +941,10 @@ and MPAs.</td>
 <tr>
 <td><code>crab_adriatic_larval_openness</code></td>
 <td><code>adriatic_larval_immigration</code></td>
-<td><code>medium</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:medium</code></td>
+<td style="text-align: right;">—</td>
 <td>Relative share of local lagoon juvenile recruitment arriving from
 open-Adriatic megalopal advection versus locally spawned ovigerous
 females.</td>
@@ -1300,15 +1341,6 @@ and Predatory Interactions Between the Blue Crab,
 <span class="nocase">Callinectes sapidus</span>, and Native Species in
 Open Waters of the Ebro Delta.” <em>Estuarine, Coastal and Shelf
 Science</em> 298: 108638. <a href="https://doi.org/10.1016/j.ecss.2024.108638">https://doi.org/10.1016/j.ecss.2024.108638</a>.</p>
-</div>
-
-<div id="ref-Raymond2020" class="csl-entry">
-
-<p>Raymond, Carolyn V., Li Wen, Neil Mitchell, Luciana Möller, Luciano
-B. Beheregaray, and Ayesha I. T. Tulloch. 2020. “Combining Species
-Distribution Models and Value of Information Analysis for Spatial
-Allocation of Conservation Resources.” <em>Journal of Applied
-Ecology</em> 57 (4): 819–30. <a href="https://doi.org/10.1111/1365-2664.13580">https://doi.org/10.1111/1365-2664.13580</a>.</p>
 </div>
 
 <div id="ref-RoaUreta2021" class="csl-entry">

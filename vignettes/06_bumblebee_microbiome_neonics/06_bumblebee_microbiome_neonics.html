@@ -2,16 +2,19 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Simon Frost" />
   <title>Engineering the Bumblebee Gut Microbiome Against Neonicotinoids</title>
   <style>
 
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 
 ul.task-list[class]{list-style: none;}
@@ -212,8 +215,8 @@ detoxification, whereas <em>S. alvi</em> colonises the hindgut ileum
 Moran 2016). Every parameter governing in-vivo neonicotinoid clearance,
 12-week colony construct retention, overwintering queen diapause
 carryover, competitive fitness penalty, shared-flower horizontal
-spillover (Kraus et al. 2009), and intermediate metabolite toxicity is
-therefore explicitly tagged <code>:knowledge_gap</code> and analysed
+spillover (Graystock et al. 2015), and intermediate metabolite toxicity
+is therefore explicitly tagged <code>:knowledge_gap</code> and analysed
 through structured multi-expert elicitation (Cooke 1991), credal
 ambiguity, Ben-Haim info-gap robustness (Ben-Haim 2006), and
 value-of-information gating rather than assumed as established
@@ -289,6 +292,7 @@ assays)</td>
 <th style="text-align: right;">Baseline [Range]</th>
 <th>Units</th>
 <th>Evidence grade</th>
+<th>Axis</th>
 <th>Source system / notes</th>
 <th>Citations</th>
 </tr>
@@ -301,6 +305,7 @@ under imidacloprid</strong>
 <td style="text-align: right;">0.85 [0.7, 0.95]</td>
 <td>proportion</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Bombus terrestris (UK semi-field experiment) — 85% reduction in new
 queen production following field-realistic imidacloprid exposure prior
 to field placement.</td>
@@ -312,6 +317,7 @@ concentration</strong> (<code>imidacloprid_field_conc_ppb</code>)</td>
 <td style="text-align: right;">6.0 [0.7, 10.0]</td>
 <td>ppb (ug/kg)</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Bombus terrestris European agroecosystem exposures — 0.7-6 ppb
 nectar/pollen in Whitehorn2012 and 10 ppb chronic sucrose in Gill2012
 impairing foraging and raising colony failure.</td>
@@ -324,6 +330,7 @@ thiamethoxam</strong>
 <td style="text-align: right;">0.26 [0.15, 0.4]</td>
 <td>proportion</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Bombus terrestris spring queens (UK) — 2.4 ppb thiamethoxam reduced
 proportion of queens laying eggs to initiate colonies by 26%, elevating
 extinction risk.</td>
@@ -335,6 +342,7 @@ extinction risk.</td>
 <td style="text-align: right;">2.4 [1.0, 5.0]</td>
 <td>ppb (ug/kg)</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>UK, Swedish, German, and Hungarian oilseed-rape agroecosystems — 2.4
 ppb tested in Baron2017; nest neonicotinoid residues negatively
 correlated with queen production across three European countries.</td>
@@ -346,6 +354,7 @@ duration</strong> (<code>colony_active_duration_wk</code>)</td>
 <td style="text-align: right;">12.0 [10.0, 16.0]</td>
 <td>weeks</td>
 <td><code>:empirical</code></td>
+<td><code>:epistemic</code></td>
 <td>Temperate European Bombus terrestris — Annual eusocial colony cycle
 from spring founding through worker build-up to late-summer gyne/male
 production before diapause.</td>
@@ -358,6 +367,7 @@ caged bees</strong> (<code>proxy_salvi_dsrna_persistence_d</code>)</td>
 <td style="text-align: right;">15.0 [5.0, 15.0]</td>
 <td>days</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Apis mellifera caged laboratory assays (proxy for Bombus) —
 Engineered S. alvi maintained continuous dsRNA expression for &gt;=15 d
 in caged honeybees (5 d colonisation in Leonard2018); not a xenobiotic
@@ -371,6 +381,7 @@ proof of concept)</strong>
 <td style="text-align: right;">0.365 [0.2, 0.5]</td>
 <td>proportion</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Apis mellifera caged DWV challenge (proxy for paratransgenic
 efficacy) — Increased day-10 survival by 36.5% under viral challenge;
 not a neonicotinoid detoxification measurement.</td>
@@ -382,6 +393,7 @@ vivo</strong> (<code>proxy_highcopy_plasmid_ret_7d</code>)</td>
 <td style="text-align: right;">0.28 [0.0, 0.28]</td>
 <td>proportion</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Apis mellifera biosensor assay (proxy for Bombus) — High-copy pBBR1
 plasmids dropped to median 28% at 7 d and 0% by 14 d due to metabolic
 burden; low-copy or chromosomal integrations are far more stable.</td>
@@ -394,6 +406,7 @@ dysbiosis</strong>
 <td style="text-align: right;">0.5 [0.15, 0.8]</td>
 <td>proportion</td>
 <td><code>:proxy_taxon</code></td>
+<td><code>:epistemic</code></td>
 <td>Apis mellifera and Bombus spp. gut microbiota studies — Glyphosate
 depletes S. alvi via class I EPSPS; selenate and imidacloprid perturb
 Bombus gut communities while intact microbiota protects against
@@ -408,6 +421,7 @@ alvi before neurotoxicity</strong>
 <td style="text-align: right;">0.35 [0.0, 0.8]</td>
 <td>proportion</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured in living Bombus terrestris (soil/fungal enzyme pathways
 only) — S. alvi colonises the hindgut ileum downstream of midgut
 absorption into haemolymph; in-vivo clearance kinetics before nAChR
@@ -422,6 +436,7 @@ terrestris colony cycle</strong>
 <td style="text-align: right;">0.4 [0.05, 0.9]</td>
 <td>proportion</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured across a 12-week bumblebee colony cycle — Only 5-15 day
 caged A. mellifera trials exist; 12-week chromosomal stability and
 nestmate faecal transmission across worker cohorts remain untested.</td>
@@ -435,6 +450,7 @@ overwintering queen diapause</strong>
 <td style="text-align: right;">0.2 [0.0, 0.7]</td>
 <td>probability</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured in overwintering Bombus terrestris queens — Determines
 whether paratransgenesis persists across generations or requires costly
 annual re-inoculation, and sets environmental reversibility.</td>
@@ -447,6 +463,7 @@ expression in S. alvi</strong>
 <td style="text-align: right;">0.25 [0.05, 0.6]</td>
 <td>proportion</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured for heterologous neonicotinoid-degrading payloads —
 High-copy expression burden eliminated engineered S. alvi within 14 d in
 Chhun2024; cofactor demand in microaerophilic gut biofilms may allow
@@ -460,6 +477,7 @@ shared flowers</strong>
 <td style="text-align: right;">0.1 [0.001, 0.4]</td>
 <td>probability</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured in field pollinator networks — Despite Apis-vs-Bombus
 host specificity, landscape bumblebee foraging and faecal deposition on
 shared flowers could transfer strains to sympatric wild Bombus.</td>
@@ -472,6 +490,7 @@ parent neonicotinoid</strong>
 <td style="text-align: right;">0.3 [0.05, 1.2]</td>
 <td>dimensionless</td>
 <td><code>:knowledge_gap</code></td>
+<td><code>:epistemic</code></td>
 <td>Unmeasured in Bombus terrestris — Critical caveat: thiamethoxam
 metabolises via bee-toxic clothianidin, and partial nitroreduction
 intermediates can retain or amplify nAChR toxicity (&gt;1.0).</td>
@@ -722,19 +741,25 @@ biologically viable or socially licensable.</p>
 <thead>
 <tr>
 <th>Gap ID</th>
-<th>Parameter</th>
+<th>Target</th>
+<th>Class</th>
+<th>Axis</th>
 <th>Priority</th>
+<th style="text-align: right;">Est. cost</th>
 <th>What is unknown</th>
 <th>Decision impact</th>
 <th>Model treatment</th>
-<th>Empirical study to close gap</th>
+<th>Closure study</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>bee_in_vivo_detox_kinetics</code></td>
 <td><code>in_vivo_neonic_clearance_frac</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Whether heterologous neonicotinoid-degrading enzymes expressed in
 hindgut-resident S. alvi detoxify imidacloprid, clothianidin, or
 thiamethoxam rapidly enough before midgut absorption causes
@@ -752,7 +777,10 @@ workers colonised with engineered vs wild-type S. alvi.</td>
 <tr>
 <td><code>bee_colony_cycle_retention</code></td>
 <td><code>colony_construct_retention_12wk</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Chromosomal stability and social transmission fidelity of engineered
 S. alvi across a full 12-week B. terrestris colony lifecycle under
 competitive native gut microbiota.</td>
@@ -769,7 +797,10 @@ engineered S. alvi.</td>
 <tr>
 <td><code>bee_queen_diapause_carryover</code></td>
 <td><code>queen_diapause_transmission_prob</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Survival of engineered S. alvi through 4-6 month overwintering B.
 terrestris queen diapause and vertical inoculation of first-brood spring
 workers.</td>
@@ -785,7 +816,10 @@ post-founding B. terrestris queens.</td>
 <tr>
 <td><code>bee_symbiont_fitness_cost</code></td>
 <td><code>engineered_symbiont_fitness_cost</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Competitive fitness penalty in S. alvi and host metabolic/immune
 cost imposed by constitutive or inducible heterologous P450,
 nitroreductase, or nitrile hydratase expression.</td>
@@ -801,7 +835,10 @@ without C. bombi challenge.</td>
 <tr>
 <td><code>bee_floral_spillover_containment</code></td>
 <td><code>floral_horizontal_spillover_prob</code></td>
-<td><code>high</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Rate of horizontal transmission of engineered S. alvi or mobile
 genetic elements via shared flowers to sympatric wild Bombus species,
 Apis mellifera, and solitary bees.</td>
@@ -818,7 +855,10 @@ A. mellifera.</td>
 <tr>
 <td><code>bee_metabolite_toxicity</code></td>
 <td><code>metabolite_residual_toxicity_ratio</code></td>
-<td><code>medium</code></td>
+<td><code>:parametric</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:medium</code></td>
+<td style="text-align: right;">—</td>
 <td>Toxicity of intermediate microbial transformation products (such as
 clothianidin from thiamethoxam or desnitro/olefin imidacloprid
 derivatives) to Bombus nAChRs.</td>
@@ -834,7 +874,10 @@ intermediates identified by LC-HRMS.</td>
 <tr>
 <td><code>bee_regulatory_social_licence</code></td>
 <td><code>structural</code></td>
-<td><code>high</code></td>
+<td><code>:structural</code></td>
+<td><code>:epistemic</code></td>
+<td><code>:high</code></td>
+<td style="text-align: right;">—</td>
 <td>Regulatory pathway (GMO vs live microbial product), liability, and
 public, beekeeper, and farmer acceptability of releasing engineered gut
 bacteria into wild bumblebees versus neonicotinoid restriction.</td>
@@ -870,8 +913,8 @@ recurring annual inoculation costs and environmental reversibility.</li>
 <li><strong>Floral horizontal spillover
 (<code>bee_floral_spillover_containment</code>) and intermediate
 metabolite toxicity (<code>bee_metabolite_toxicity</code>):</strong>
-Shared-flower transmission to sympatric wild <em>Bombus</em> (Kraus et
-al. 2009) triggers severe biosafety penalties, while incomplete
+Shared-flower transmission to sympatric wild <em>Bombus</em> (Graystock
+et al. 2015) triggers severe biosafety penalties, while incomplete
 thiamethoxam transformation can yield persistent, bee-toxic clothianidin
 [residual toxicity ratio
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>1.0</mn></mrow><annotation encoding="application/x-tex">&gt; 1.0</annotation></semantics></math>;
@@ -1138,6 +1181,14 @@ Colony-Level Traits in Bees.” <em>Nature</em> 491: 105–8. <a href="https://d
 Rotheray. 2015. “Bee Declines Driven by Combined Stress from Parasites,
 Pesticides, and Lack of Flowers.” <em>Science</em> 347 (6229): 1255957.
 <a href="https://doi.org/10.1126/science.1255957">https://doi.org/10.1126/science.1255957</a>.</p>
+</div>
+
+<div id="ref-Graystock2015" class="csl-entry">
+
+<p>Graystock, Peter, Dave Goulson, and William O. H. Hughes. 2015.
+“Parasites in Bloom: Flowers Aid Dispersal and Transmission of
+Pollinator Parasites Within and Between Bee Species.” <em>Proceedings of
+the Royal Society B: Biological Sciences</em> 282 (1813): 20151371. <a href="https://doi.org/10.1098/rspb.2015.1371">https://doi.org/10.1098/rspb.2015.1371</a>.</p>
 </div>
 
 <div id="ref-Hotchkiss2022" class="csl-entry">

@@ -58,7 +58,7 @@ policy intuition:
     and cannot persist inside warm brackish inner-lagoon nurseries where
     juvenile *C. sapidus* recruit (Garside et al. 2015; Marchessaux et
     al. 2023). Predator contact is therefore bottlenecked at marine
-    coastal barriers and tidal inlets (Raymond et al. 2020).
+    coastal barriers and tidal inlets.
 2.  **Semelparity, shelter overcompensation, and prey switching:** *O.
     vulgaris* lives only 12–20 months before post-brooding senescence
     (Mangold 1983; Zaragoza et al. 2026), experiences strong
@@ -126,25 +126,25 @@ md_table(
 print(evidence_table(spec; pandoc_citations=true))
 ```
 
-| Parameter | Baseline \[Range\] | Units | Evidence grade | Source system / notes | Citations |
-|----|---:|----|----|----|----|
-| **Captive adult O. vulgaris blue-crab soft-tissue intake** (`octo_adult_soft_intake_g_d`) | 415.0 \[272.0, 415.0\] | g day^-1 | `:empirical` | Western Mediterranean captive trials (15 octopuses, 18 C, salinity 36.5) — 415 g/d in ~2 kg adults; 272 g/d mean in ~1 kg subadults (329/299/190 g/d across small/large/XL crabs). Upper capacity only, not field kill rate. | (Falco et al. 2025) |
-| **Edible soft-tissue fraction of whole C. sapidus wet mass** (`crab_soft_tissue_fraction`) | 0.539 \[0.443, 0.635\] | proportion | `:empirical` | Mediterranean Callinectes sapidus — 53.9 +/- 9.6% of whole-crab wet mass used to convert soft-tissue consumption into whole-crab equivalents. | (Falco et al. 2025) |
-| **Natural settled O. vulgaris coastal density** (`octo_settled_density_ha`) | 5.25 \[1.4, 10.9\] | ind ha^-1 | `:empirical` | Mallorca coastal reefs (PIT-tag SCR, 72 tagged) and Eastern Mediterranean SCUBA transects — Declined from 8.0 (5.8-10.9) to 2.5 (1.4-4.2) ind/ha over 6 months; loss confounds mortality and emigration. | (Arechavala-Lopez et al. 2019; Katsanevakis and Verriopoulos 2006) |
-| **Settled O. vulgaris median activity radius around dens** (`octo_activity_radius_m`) | 121.8 \[94.3, 152.7\] | m | `:empirical` | Mallorca PIT-tag open spatial capture-recapture — Median activity radius 121.8 m (95% CI 94.3-152.7 m, ~4.6 ha home range), defining coastal reef foraging scale. | (Arechavala-Lopez et al. 2019) |
-| **O. vulgaris semelparous lifespan** (`octo_semelparous_lifespan_mo`) | 16.0 \[12.0, 20.0\] | months | `:empirical` | Balearic Islands and Western Mediterranean — 12-20 month semelparous life cycle (74,985-291,759 oocytes per female); post-brooding senescence dissipates single-pulse stocking gains. | (Zaragoza et al. 2026; Mangold 1983) |
-| **O. vulgaris mantle length at ontogenetic diet shift** (`octo_diet_shift_ml_cm`) | 11.0 \[10.0, 12.0\] | cm ML | `:empirical` | Balearic Islands Western Mediterranean — Ontogenetic diet shift toward finfish and generalist prey near ~11 cm mantle length limits crustacean specialisation. | (Zaragoza et al. 2026) |
-| **Early juvenile C. sapidus winter lagoon density** (`crab_winter_juv_density_m2`) | 15.0 \[7.0, 23.0\] | ind m^-2 | `:empirical` | Mediterranean and Adriatic lagoonal surveys (Sicily, Lesina, Northern Adriatic) — 15 +/- 8 ind m^-2 winter juvenile recruitment pulses across Mediterranean lagoons with pronounced Adriatic spatial heterogeneity. | (Marchessaux et al. 2023; Shauer et al. 2026; Mancinelli et al. 2024) |
-| **Clutch fecundity of migrating ovigerous C. sapidus females** (`crab_ovigerous_fecundity_m`) | 1.575 \[0.99, 2.16\] | million eggs | `:empirical` | Mediterranean Sea coastal migration corridors — Sept-Oct seaward-migrating ovigerous females carry 0.99-2.16 million eggs; wild O. vulgaris predation confirmed on 4 migrating females. | (Marchessaux et al. 2023; Hines 2007; Fernández et al. 2025) |
-| **Experimental delta15N trophic fractionation shift for blue-crab diet** (`prado_d15n_fractionation_bias`) | -1.1 \[-1.5, -0.5\] | permil | `:empirical` | Ebro Delta open coastal waters — -1.1 permil fractionation shift (opposite to canonical +3.4 permil enrichment), degrading uncorrected stable-isotope diet monitoring EVSI. | (Prado et al. 2024) |
-| **Shepherd stock-recruitment overcompensation exponent for O. vulgaris** (`shepherd_overcomp_beta`) | 1.8 \[1.1, 2.2\] | dimensionless | `:proxy_taxon` | Asturias Bay of Biscay 19-season depletion models (Atlantic stock proxy) — Strong overcompensatory Shepherd recruitment indicating shelter/den limitation; transferred as Atlantic stock proxy to Adriatic O. vulgaris. | (Roa-Ureta et al. 2021) |
-| **Carapace-width prey size refuge from subadult octopus predation** (`crab_size_refuge_cw_mm`) | 70.0 \[60.0, 85.0\] | mm CW | `:proxy_taxon` | Octopus tehuelchus-Carcinus maenas experiments (proxy) + Falco2025 XL C. sapidus — ~70 mm CW refuge with larger crabs counter-attacking and using sandy burial refuge, corroborated by declining subadult O. vulgaris intake on XL crabs. | (Livore et al. 2025; Falco et al. 2025) |
-| **Realised field C. sapidus diet share and functional-response curvature** (`field_crab_diet_share`) | 0.45 \[0.15, 0.85\] | proportion | `:knowledge_gap` | Unmeasured in wild Adriatic O. vulgaris populations — Captive trials and 3 wild sightings do not identify field diet fraction, Type-II vs Type-III switching, or non-target clam grazing. | (Falco et al. 2025; Fernández et al. 2025; Zaragoza et al. 2026; Baba et al. 2024) |
-| **Spatio-temporal overlap between marine O. vulgaris and lagoonal C. sapidus** (`salinity_habitat_overlap`) | 0.45 \[0.15, 0.85\] | proportion | `:knowledge_gap` | Unmeasured in northern Adriatic lagoon-barrier complexes — Stenohaline marine O. vulgaris cannot persist inside warm brackish inner-lagoon crab nurseries, restricting contact largely to tidal inlets. | (Garside et al. 2015; Arechavala-Lopez et al. 2019; Marchessaux et al. 2023; Shauer et al. 2026) |
-| **Paralarval-to-benthic-settlement survival of stocked O. vulgaris** (`paralarval_to_settled_survival`) | 0.002 \[0.0001, 0.02\] | probability | `:knowledge_gap` | Unmeasured in Emilia-Romagna 2026 Octo-Blu pilot (~150,000 paralarvae) — No published release-to-settlement survival curve or BACI crab decline exists; paralarval culture carries severe welfare bottlenecks. | (Powell 2022; Zaragoza et al. 2026; Roa-Ureta et al. 2021) |
-| **Adult-on-juvenile cannibalism coefficient driving Hydra rebounds** (`crab_cannibalism_kappa`) | 0.02 \[0.004, 0.046\] | ha ind^-1 | `:knowledge_gap` | Unmeasured in Adriatic C. sapidus (structural warning from Seadrift Lagoon C. maenas) — Strong adult-on-juvenile cannibalism creates a Seadrift-style Hydra rebound under adult-biased baited trapping. | (Grosholz et al. 2021; Abrams 2009; Hines 2007) |
-| **Illegal or unreported fishing mortality on protected O. vulgaris** (`illegal_unreported_octo_mort`) | 0.004 \[0.001, 0.012\] | day^-1 | `:knowledge_gap` | Unmeasured around Adriatic artificial reefs and no-take reserves — PIT-tag loss confounds mortality and emigration; MPA predator control relies critically on enforcement compliance. | (Arechavala-Lopez et al. 2019; Noè et al. 2018; Katsanevakis and Verriopoulos 2006) |
-| **External open-Adriatic crab larval advection flux** (`adriatic_larval_immigration`) | 0.8 \[0.05, 2.5\] | ind ha^-1 day^-1 | `:knowledge_gap` | Unmeasured per lagoon across expanding Adriatic subpopulations — Open coastal megalopal advection can swamp local predator suppression even when local ovigerous females are intercepted. | (Shauer et al. 2026; Marchessaux et al. 2023; Mancinelli et al. 2024, 2021; Castriota et al. 2024; Clavero et al. 2022) |
+| Parameter | Baseline \[Range\] | Units | Evidence grade | Axis | Source system / notes | Citations |
+|----|---:|----|----|----|----|----|
+| **Captive adult O. vulgaris blue-crab soft-tissue intake** (`octo_adult_soft_intake_g_d`) | 415.0 \[272.0, 415.0\] | g day^-1 | `:empirical` | `:epistemic` | Western Mediterranean captive trials (15 octopuses, 18 C, salinity 36.5) — 415 g/d in ~2 kg adults; 272 g/d mean in ~1 kg subadults (329/299/190 g/d across small/large/XL crabs). Upper capacity only, not field kill rate. | (Falco et al. 2025) |
+| **Edible soft-tissue fraction of whole C. sapidus wet mass** (`crab_soft_tissue_fraction`) | 0.539 \[0.443, 0.635\] | proportion | `:empirical` | `:epistemic` | Mediterranean Callinectes sapidus — 53.9 +/- 9.6% of whole-crab wet mass used to convert soft-tissue consumption into whole-crab equivalents. | (Falco et al. 2025) |
+| **Natural settled O. vulgaris coastal density** (`octo_settled_density_ha`) | 5.25 \[1.4, 10.9\] | ind ha^-1 | `:empirical` | `:epistemic` | Mallorca coastal reefs (PIT-tag SCR, 72 tagged) and Eastern Mediterranean SCUBA transects — Declined from 8.0 (5.8-10.9) to 2.5 (1.4-4.2) ind/ha over 6 months; loss confounds mortality and emigration. | (Arechavala-Lopez et al. 2019; Katsanevakis and Verriopoulos 2006) |
+| **Settled O. vulgaris median activity radius around dens** (`octo_activity_radius_m`) | 121.8 \[94.3, 152.7\] | m | `:empirical` | `:epistemic` | Mallorca PIT-tag open spatial capture-recapture — Median activity radius 121.8 m (95% CI 94.3-152.7 m, ~4.6 ha home range), defining coastal reef foraging scale. | (Arechavala-Lopez et al. 2019) |
+| **O. vulgaris semelparous lifespan** (`octo_semelparous_lifespan_mo`) | 16.0 \[12.0, 20.0\] | months | `:empirical` | `:epistemic` | Balearic Islands and Western Mediterranean — 12-20 month semelparous life cycle (74,985-291,759 oocytes per female); post-brooding senescence dissipates single-pulse stocking gains. | (Zaragoza et al. 2026; Mangold 1983) |
+| **O. vulgaris mantle length at ontogenetic diet shift** (`octo_diet_shift_ml_cm`) | 11.0 \[10.0, 12.0\] | cm ML | `:empirical` | `:epistemic` | Balearic Islands Western Mediterranean — Ontogenetic diet shift toward finfish and generalist prey near ~11 cm mantle length limits crustacean specialisation. | (Zaragoza et al. 2026) |
+| **Early juvenile C. sapidus winter lagoon density** (`crab_winter_juv_density_m2`) | 15.0 \[7.0, 23.0\] | ind m^-2 | `:empirical` | `:epistemic` | Mediterranean and Adriatic lagoonal surveys (Sicily, Lesina, Northern Adriatic) — 15 +/- 8 ind m^-2 winter juvenile recruitment pulses across Mediterranean lagoons with pronounced Adriatic spatial heterogeneity. | (Marchessaux et al. 2023; Shauer et al. 2026; Mancinelli et al. 2024) |
+| **Clutch fecundity of migrating ovigerous C. sapidus females** (`crab_ovigerous_fecundity_m`) | 1.575 \[0.99, 2.16\] | million eggs | `:empirical` | `:epistemic` | Mediterranean Sea coastal migration corridors — Sept-Oct seaward-migrating ovigerous females carry 0.99-2.16 million eggs; wild O. vulgaris predation confirmed on 4 migrating females. | (Marchessaux et al. 2023; Hines 2007; Fernández et al. 2025) |
+| **Experimental delta15N trophic fractionation shift for blue-crab diet** (`prado_d15n_fractionation_bias`) | -1.1 \[-1.5, -0.5\] | permil | `:empirical` | `:epistemic` | Ebro Delta open coastal waters — -1.1 permil fractionation shift (opposite to canonical +3.4 permil enrichment), degrading uncorrected stable-isotope diet monitoring EVSI. | (Prado et al. 2024) |
+| **Shepherd stock-recruitment overcompensation exponent for O. vulgaris** (`shepherd_overcomp_beta`) | 1.8 \[1.1, 2.2\] | dimensionless | `:proxy_taxon` | `:epistemic` | Asturias Bay of Biscay 19-season depletion models (Atlantic stock proxy) — Strong overcompensatory Shepherd recruitment indicating shelter/den limitation; transferred as Atlantic stock proxy to Adriatic O. vulgaris. | (Roa-Ureta et al. 2021) |
+| **Carapace-width prey size refuge from subadult octopus predation** (`crab_size_refuge_cw_mm`) | 70.0 \[60.0, 85.0\] | mm CW | `:proxy_taxon` | `:epistemic` | Octopus tehuelchus-Carcinus maenas experiments (proxy) + Falco2025 XL C. sapidus — ~70 mm CW refuge with larger crabs counter-attacking and using sandy burial refuge, corroborated by declining subadult O. vulgaris intake on XL crabs. | (Livore et al. 2025; Falco et al. 2025) |
+| **Realised field C. sapidus diet share and functional-response curvature** (`field_crab_diet_share`) | 0.45 \[0.15, 0.85\] | proportion | `:knowledge_gap` | `:epistemic` | Unmeasured in wild Adriatic O. vulgaris populations — Captive trials and 3 wild sightings do not identify field diet fraction, Type-II vs Type-III switching, or non-target clam grazing. | (Falco et al. 2025; Fernández et al. 2025; Zaragoza et al. 2026; Baba et al. 2024) |
+| **Spatio-temporal overlap between marine O. vulgaris and lagoonal C. sapidus** (`salinity_habitat_overlap`) | 0.45 \[0.15, 0.85\] | proportion | `:knowledge_gap` | `:epistemic` | Unmeasured in northern Adriatic lagoon-barrier complexes — Stenohaline marine O. vulgaris cannot persist inside warm brackish inner-lagoon crab nurseries, restricting contact largely to tidal inlets. | (Garside et al. 2015; Arechavala-Lopez et al. 2019; Marchessaux et al. 2023; Shauer et al. 2026) |
+| **Paralarval-to-benthic-settlement survival of stocked O. vulgaris** (`paralarval_to_settled_survival`) | 0.002 \[0.0001, 0.02\] | probability | `:knowledge_gap` | `:epistemic` | Unmeasured in Emilia-Romagna 2026 Octo-Blu pilot (~150,000 paralarvae) — No published release-to-settlement survival curve or BACI crab decline exists; paralarval culture carries severe welfare bottlenecks. | (Powell 2022; Zaragoza et al. 2026; Roa-Ureta et al. 2021) |
+| **Adult-on-juvenile cannibalism coefficient driving Hydra rebounds** (`crab_cannibalism_kappa`) | 0.02 \[0.004, 0.046\] | ha ind^-1 | `:knowledge_gap` | `:epistemic` | Unmeasured in Adriatic C. sapidus (structural warning from Seadrift Lagoon C. maenas) — Strong adult-on-juvenile cannibalism creates a Seadrift-style Hydra rebound under adult-biased baited trapping. | (Grosholz et al. 2021; Abrams 2009; Hines 2007) |
+| **Illegal or unreported fishing mortality on protected O. vulgaris** (`illegal_unreported_octo_mort`) | 0.004 \[0.001, 0.012\] | day^-1 | `:knowledge_gap` | `:epistemic` | Unmeasured around Adriatic artificial reefs and no-take reserves — PIT-tag loss confounds mortality and emigration; MPA predator control relies critically on enforcement compliance. | (Arechavala-Lopez et al. 2019; Noè et al. 2018; Katsanevakis and Verriopoulos 2006) |
+| **External open-Adriatic crab larval advection flux** (`adriatic_larval_immigration`) | 0.8 \[0.05, 2.5\] | ind ha^-1 day^-1 | `:knowledge_gap` | `:epistemic` | Unmeasured per lagoon across expanding Adriatic subpopulations — Open coastal megalopal advection can swamp local predator suppression even when local ovigerous females are intercepted. | (Shauer et al. 2026; Marchessaux et al. 2023; Mancinelli et al. 2024, 2021; Castriota et al. 2024; Clavero et al. 2022) |
 
 ## Multi-Package Mechanistic Analysis
 
@@ -329,14 +329,14 @@ laboratory intake rates from reliable Adriatic biocontrol policy.
 print(knowledge_gap_table(spec))
 ```
 
-| Gap ID | Parameter | Priority | What is unknown | Decision impact | Model treatment | Empirical study to close gap |
-|----|----|----|----|----|----|----|
-| `octo_field_functional_response` | `field_crab_diet_share` | `high` | Wild functional response (Holling II vs Type III switching) and realised diet share of O. vulgaris on C. sapidus versus native bivalves and finfish in the Adriatic. | Prey switching onto native bivalves can reverse net clam-bed conservation outcomes from positive to negative even when octopus abundance rises. | 4-compartment trophic ODE with alternative bivalve grazing and FoodWebDynamics ATN community Jacobian analysis. | Paired den-midden visual and DNA-metabarcoding diet surveys across local blue-crab and bivalve density gradients (avoiding uncorrected delta15N proxies). |
-| `octo_salinity_spatial_overlap` | `salinity_habitat_overlap` | `high` | Realised spatial-temporal overlap between stenohaline marine O. vulgaris around coastal barriers and euryhaline C. sapidus inside brackish lagoons. | Low overlap leaves the majority of juvenile crabs inside brackish refuges, rendering dispersed offshore reefs weak relative to tidal-inlet siting or balanced lagoon trapping. | CellularAutomataCore 2D coastal-reef vs brackish-lagoon CA with GaussianKernel(1.22) matching 121.8 m activity radius, plus DecisionAnalysis overlap axis. | Acoustic telemetry of O. vulgaris and C. sapidus paired with continuous salinity and temperature loggers across barrier-spit tidal inlets during Sept-Oct migrations. |
-| `octo_paralarval_stocking_survival` | `paralarval_to_settled_survival` | `high` | Post-release paralarval-to-settled survival curve of hatchery-stocked O. vulgaris (Octo-Blu pilot) under coastal currents and Shepherd shelter crowding. | Paralarval stocking outperforms simple fishery closure only if survival exceeds break-even thresholds under low shelter crowding, while carrying welfare burdens. | Explicit Shepherd overcompensatory recruitment term in the 4-compartment ODE comparing stocking against fishery closure and inlet-targeted combined control. | Statolith or genetic parentage marking of released Octo-Blu paralarvae coupled with BACI artificial-den PIT-tag capture-recapture over 18 months. |
-| `crab_hydra_cannibalism` | `crab_cannibalism_kappa` | `high` | Strength of adult-on-juvenile cannibalism density dependence in Adriatic C. sapidus populations. | Strong cannibalism creates a Seadrift-style Hydra rebound under adult-biased baited trapping, surging juvenile crab density and degrading CVaR(10%); highest single EVSI target. | Explicit Ricker cannibalism term exp(-kappa_c \* A) in trophic ODE, CVaR(10%) tail risk, EVMI weak-vs-strong Hydra contrast, and JuvenileTrapRatio EVSI. | Multi-season size-structured juvenile quadrat surveys paired with controlled adult-removal vs size-balanced BACI trapping plots in Adriatic lagoons. |
-| `octo_illegal_fishing_mortality` | `illegal_unreported_octo_mort` | `medium` | Magnitude of illegal, unreported, or recreational fishing mortality on O. vulgaris occupying nearshore artificial dens and no-take reserves. | High poaching erodes settled predator standing stock needed to depress blue-crab abundance and undermines fishery closure relative to mechanical crab harvests. | Uncertain octopus loss rate in the trophic ODE and seasonal AdaptiveManagement MDP transition probabilities. | Coupled acoustic telemetry (separating emigration from harvest) and anonymised creel and patrol compliance surveys around Adriatic barriers and MPAs. |
-| `crab_adriatic_larval_openness` | `adriatic_larval_immigration` | `medium` | Relative share of local lagoon juvenile recruitment arriving from open-Adriatic megalopal advection versus locally spawned ovigerous females. | High larval openness lowers bivalve returns across all local interventions yet yields lower EVSI than Hydra trap-ratio surveys despite higher Shannon mutual information. | Explicit open-vs-closed uncertainty axis in EcologicalMonitoring ObservationChannel comparison demonstrating MI-vs-EVSI rank reversal. | Biophysical hydrodynamic particle-tracking validated against genetic parentage and microchemistry of settling megalopae across Adriatic inlets. |
+| Gap ID | Target | Class | Axis | Priority | Est. cost | What is unknown | Decision impact | Model treatment | Closure study |
+|----|----|----|----|----|---:|----|----|----|----|
+| `octo_field_functional_response` | `field_crab_diet_share` | `:parametric` | `:epistemic` | `:high` | — | Wild functional response (Holling II vs Type III switching) and realised diet share of O. vulgaris on C. sapidus versus native bivalves and finfish in the Adriatic. | Prey switching onto native bivalves can reverse net clam-bed conservation outcomes from positive to negative even when octopus abundance rises. | 4-compartment trophic ODE with alternative bivalve grazing and FoodWebDynamics ATN community Jacobian analysis. | Paired den-midden visual and DNA-metabarcoding diet surveys across local blue-crab and bivalve density gradients (avoiding uncorrected delta15N proxies). |
+| `octo_salinity_spatial_overlap` | `salinity_habitat_overlap` | `:parametric` | `:epistemic` | `:high` | — | Realised spatial-temporal overlap between stenohaline marine O. vulgaris around coastal barriers and euryhaline C. sapidus inside brackish lagoons. | Low overlap leaves the majority of juvenile crabs inside brackish refuges, rendering dispersed offshore reefs weak relative to tidal-inlet siting or balanced lagoon trapping. | CellularAutomataCore 2D coastal-reef vs brackish-lagoon CA with GaussianKernel(1.22) matching 121.8 m activity radius, plus DecisionAnalysis overlap axis. | Acoustic telemetry of O. vulgaris and C. sapidus paired with continuous salinity and temperature loggers across barrier-spit tidal inlets during Sept-Oct migrations. |
+| `octo_paralarval_stocking_survival` | `paralarval_to_settled_survival` | `:parametric` | `:epistemic` | `:high` | — | Post-release paralarval-to-settled survival curve of hatchery-stocked O. vulgaris (Octo-Blu pilot) under coastal currents and Shepherd shelter crowding. | Paralarval stocking outperforms simple fishery closure only if survival exceeds break-even thresholds under low shelter crowding, while carrying welfare burdens. | Explicit Shepherd overcompensatory recruitment term in the 4-compartment ODE comparing stocking against fishery closure and inlet-targeted combined control. | Statolith or genetic parentage marking of released Octo-Blu paralarvae coupled with BACI artificial-den PIT-tag capture-recapture over 18 months. |
+| `crab_hydra_cannibalism` | `crab_cannibalism_kappa` | `:parametric` | `:epistemic` | `:high` | — | Strength of adult-on-juvenile cannibalism density dependence in Adriatic C. sapidus populations. | Strong cannibalism creates a Seadrift-style Hydra rebound under adult-biased baited trapping, surging juvenile crab density and degrading CVaR(10%); highest single EVSI target. | Explicit Ricker cannibalism term exp(-kappa_c \* A) in trophic ODE, CVaR(10%) tail risk, EVMI weak-vs-strong Hydra contrast, and JuvenileTrapRatio EVSI. | Multi-season size-structured juvenile quadrat surveys paired with controlled adult-removal vs size-balanced BACI trapping plots in Adriatic lagoons. |
+| `octo_illegal_fishing_mortality` | `illegal_unreported_octo_mort` | `:parametric` | `:epistemic` | `:medium` | — | Magnitude of illegal, unreported, or recreational fishing mortality on O. vulgaris occupying nearshore artificial dens and no-take reserves. | High poaching erodes settled predator standing stock needed to depress blue-crab abundance and undermines fishery closure relative to mechanical crab harvests. | Uncertain octopus loss rate in the trophic ODE and seasonal AdaptiveManagement MDP transition probabilities. | Coupled acoustic telemetry (separating emigration from harvest) and anonymised creel and patrol compliance surveys around Adriatic barriers and MPAs. |
+| `crab_adriatic_larval_openness` | `adriatic_larval_immigration` | `:parametric` | `:epistemic` | `:medium` | — | Relative share of local lagoon juvenile recruitment arriving from open-Adriatic megalopal advection versus locally spawned ovigerous females. | High larval openness lowers bivalve returns across all local interventions yet yields lower EVSI than Hydra trap-ratio surveys despite higher Shannon mutual information. | Explicit open-vs-closed uncertainty axis in EcologicalMonitoring ObservationChannel comparison demonstrating MI-vs-EVSI rank reversal. | Biophysical hydrodynamic particle-tracking validated against genetic parentage and microchemistry of settling megalopae across Adriatic inlets. |
 
 Each gap governs a distinct failure mode:
 
@@ -467,284 +467,375 @@ png_figure(fig3)
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
+<div id="refs" class="references csl-bib-body hanging-indent">
 ```
 
 ```@raw html
-<div id="ref-Abrams2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Abrams2009" class="csl-entry">
 ```
 
-Abrams, Peter A. 2009. “When Does Greater Mortality Increase Population Size? The Long History and Diverse Mechanisms Underlying the Hydra Effect.” *Ecology Letters* 12 (5): 462–74. <https://doi.org/10.1111/j.1461-0248.2009.01282.x>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-ArechavalaLopez2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Arechavala-Lopez, Pablo, Mario Minguito-Frutos, Guillermo Follana-Berná, and Miquel Palmer. 2019. “Common Octopus Settled in Human-Altered Mediterranean Coastal Waters: From Individual Home Range to Population Dynamics.” *ICES Journal of Marine Science* 76 (2): 585–97. <https://doi.org/10.1093/icesjms/fsy014>.
+Abrams, Peter A. 2009. “When Does Greater Mortality Increase Population
+Size? The Long History and Diverse Mechanisms Underlying the Hydra
+Effect.” *Ecology Letters* 12 (5): 462–74.
+<https://doi.org/10.1111/j.1461-0248.2009.01282.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Baba2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-ArechavalaLopez2019" class="csl-entry">
 ```
 
-Baba, Nossaiba, Imane Agmour, Youssef El Foutayeni, and Naceur Achtaich. 2024. “Real-Case Study of the Moroccan Tri-Trophic Model with Alternative Food.” *International Journal of Computational Biology and Drug Design* 16 (2): 125–46. <https://doi.org/10.1504/IJCBDD.2024.142284>.
+Arechavala-Lopez, Pablo, Mario Minguito-Frutos, Guillermo Follana-Berná,
+and Miquel Palmer. 2019. “Common Octopus Settled in Human-Altered
+Mediterranean Coastal Waters: From Individual Home Range to Population
+Dynamics.” *ICES Journal of Marine Science* 76 (2): 585–97.
+<https://doi.org/10.1093/icesjms/fsy014>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Canessa2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Baba2024" class="csl-entry">
 ```
 
-Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et al. 2015. “When Do We Need More Data? A Primer on Calculating the Value of Information for Applied Ecologists.” *Methods in Ecology and Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
+Baba, Nossaiba, Imane Agmour, Youssef El Foutayeni, and Naceur Achtaich.
+2024. “Real-Case Study of the Moroccan Tri-Trophic Model with
+Alternative Food.” *International Journal of Computational Biology and
+Drug Design* 16 (2): 125–46.
+<https://doi.org/10.1504/IJCBDD.2024.142284>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Cannarozzi2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Canessa2015" class="csl-entry">
 ```
 
-Cannarozzi, Laura, Chiara Paoli, Paolo Vassallo, et al. 2023. “Donor-Side and User-Side Evaluation of the Atlantic Blue Crab Invasion on a Mediterranean Lagoon.” *Marine Pollution Bulletin* 189: 114758. <https://doi.org/10.1016/j.marpolbul.2023.114758>.
+Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et
+al. 2015. “When Do We Need More Data? A Primer on Calculating the Value
+of Information for Applied Ecologists.” *Methods in Ecology and
+Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Castriota2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Cannarozzi2023" class="csl-entry">
 ```
 
-Castriota, Luca, Manuela Falautano, Teresa Maggio, and Patrizia Perzia. 2022. “The Blue Swimming Crab Portunus segnis in the Mediterranean Sea: Invasion Paths, Impacts and Management Measures.” *Biology* 11 (10): 1473. <https://doi.org/10.3390/biology11101473>.
+Cannarozzi, Laura, Chiara Paoli, Paolo Vassallo, et al. 2023.
+“Donor-Side and User-Side Evaluation of the Atlantic Blue Crab Invasion
+on a Mediterranean Lagoon.” *Marine Pollution Bulletin* 189: 114758.
+<https://doi.org/10.1016/j.marpolbul.2023.114758>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Castriota2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Castriota2022" class="csl-entry">
 ```
 
-Castriota, Luca, Manuela Falautano, and Patrizia Perzia. 2024. “When Nature Requires a Resource to Be Used—the Case of Callinectes sapidus: Distribution, Aggregation Patterns, and Spatial Structure in Northwest Europe, the Mediterranean Sea, and Adjacent Waters.” *Biology* 13 (4): 279. <https://doi.org/10.3390/biology13040279>.
+Castriota, Luca, Manuela Falautano, Teresa Maggio, and Patrizia Perzia.
+2022. “The Blue Swimming Crab Portunus
+segnis in the Mediterranean Sea: Invasion Paths, Impacts and
+Management Measures.” *Biology* 11 (10): 1473.
+<https://doi.org/10.3390/biology11101473>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Cilenti2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Castriota2024" class="csl-entry">
 ```
 
-Cilenti, Lucrezia, Nicola Lago, Antonio Oscar Lillo, Daniel Li Veli, Tommaso Scirocco, and Giorgio Mancinelli. 2024. “Soft-Shell Production of the Invasive Atlantic Blue Crab Callinectes sapidus in the Lesina Lagoon (SE Italy): A First Assessment.” *Journal of Marine Science and Engineering* 12 (2): 310. <https://doi.org/10.3390/jmse12020310>.
+Castriota, Luca, Manuela Falautano, and Patrizia Perzia. 2024. “When
+Nature Requires a Resource to Be Used—the Case of
+Callinectes sapidus: Distribution,
+Aggregation Patterns, and Spatial Structure in Northwest Europe, the
+Mediterranean Sea, and Adjacent Waters.” *Biology* 13 (4): 279.
+<https://doi.org/10.3390/biology13040279>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Clavero2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Cilenti2024" class="csl-entry">
 ```
 
-Clavero, Miguel, Nati Franch, Rubén Bernardo-Madrid, et al. 2022. “Severe, Rapid and Widespread Impacts of an Atlantic Blue Crab Invasion.” *Marine Pollution Bulletin* 176: 113479. <https://doi.org/10.1016/j.marpolbul.2022.113479>.
+Cilenti, Lucrezia, Nicola Lago, Antonio Oscar Lillo, Daniel Li Veli,
+Tommaso Scirocco, and Giorgio Mancinelli. 2024. “Soft-Shell Production
+of the Invasive Atlantic Blue Crab Callinectes
+sapidus in the Lesina Lagoon (SE Italy): A First Assessment.”
+*Journal of Marine Science and Engineering* 12 (2): 310.
+<https://doi.org/10.3390/jmse12020310>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Falco2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Clavero2022" class="csl-entry">
 ```
 
-Falco, Silvia, Miguel Rodilla, José Luis Crespo-Picazo, Daniel Garcı́a-Párraga, Ignasi Gairin, and Patricia Prado. 2025. “Predation by Native Mediterranean Species on the Invasive Blue Crab: Experimental Evidence from the Common Octopus and the Loggerhead Sea Turtle.” *Animals* 15 (24): 3566. <https://doi.org/10.3390/ani15243566>.
+Clavero, Miguel, Nati Franch, Rubén Bernardo-Madrid, et al. 2022.
+“Severe, Rapid and Widespread Impacts of an Atlantic Blue Crab
+Invasion.” *Marine Pollution Bulletin* 176: 113479.
+<https://doi.org/10.1016/j.marpolbul.2022.113479>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Fernandez2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Falco2025" class="csl-entry">
 ```
 
-Fernández, Julio, Ignacio Gestoso, Hidde Juijn, Miguel Cabanellas-Reboredo, and Jorge Hernández-Urcera. 2025. “First Records of Wild Octopus (Octopus vulgaris) Preying on Adult Invasive Blue Crabs (Callinectes sapidus).” *Ecology and Evolution* 15 (2): e70989. <https://doi.org/10.1002/ece3.70989>.
+Falco, Silvia, Miguel Rodilla, José Luis Crespo-Picazo, Daniel
+Garcı́a-Párraga, Ignasi Gairin, and Patricia Prado. 2025. “Predation by
+Native Mediterranean Species on the Invasive Blue Crab: Experimental
+Evidence from the Common Octopus and the Loggerhead Sea Turtle.”
+*Animals* 15 (24): 3566. <https://doi.org/10.3390/ani15243566>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Garside2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Fernandez2025" class="csl-entry">
 ```
 
-Garside, Clifford J., Melinda A. Coleman, Brendan P. Kelaher, and Melanie J. Bishop. 2015. “Putative Predators of Carcinus maenas in Eastern Australia.” *Estuaries and Coasts* 38 (5): 1557–68. <https://doi.org/10.1007/s12237-014-9895-1>.
+Fernández, Julio, Ignacio Gestoso, Hidde Juijn, Miguel
+Cabanellas-Reboredo, and Jorge Hernández-Urcera. 2025. “First Records of
+Wild Octopus (Octopus vulgaris) Preying on
+Adult Invasive Blue Crabs (Callinectes
+sapidus).” *Ecology and Evolution* 15 (2): e70989.
+<https://doi.org/10.1002/ece3.70989>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Grosholz2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Garside2015" class="csl-entry">
 ```
 
-Grosholz, Edwin, Gail Ashton, Marko Bradley, et al. 2021. “Stage-Specific Overcompensation, the Hydra Effect, and the Failure to Eradicate an Invasive Predator.” *Proceedings of the National Academy of Sciences* 118 (12): e2003955118. <https://doi.org/10.1073/pnas.2003955118>.
+Garside, Clifford J., Melinda A. Coleman, Brendan P. Kelaher, and
+Melanie J. Bishop. 2015. “Putative Predators of
+Carcinus maenas in Eastern Australia.”
+*Estuaries and Coasts* 38 (5): 1557–68.
+<https://doi.org/10.1007/s12237-014-9895-1>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Hines2007" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Grosholz2021" class="csl-entry">
 ```
 
-Hines, Anson H. 2007. “Ecology of Juvenile and Adult Blue Crabs.” In *The Blue Crab: Callinectes sapidus*, edited by Victor S. Kennedy and L. Eugene Cronin. Maryland Sea Grant College Program.
+Grosholz, Edwin, Gail Ashton, Marko Bradley, et al. 2021.
+“Stage-Specific Overcompensation, the Hydra Effect, and the Failure to
+Eradicate an Invasive Predator.” *Proceedings of the National Academy of
+Sciences* 118 (12): e2003955118.
+<https://doi.org/10.1073/pnas.2003955118>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Katsanevakis2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Hines2007" class="csl-entry">
 ```
 
-Katsanevakis, Stelios, and George Verriopoulos. 2006. “Seasonal Population Dynamics of Octopus vulgaris in the Eastern Mediterranean.” *ICES Journal of Marine Science* 63 (1): 151–60. <https://doi.org/10.1016/j.icesjms.2005.07.004>.
+Hines, Anson H. 2007. “Ecology of Juvenile and Adult Blue Crabs.” In
+*The Blue Crab: Callinectes sapidus*, edited
+by Victor S. Kennedy and L. Eugene Cronin. Maryland Sea Grant College
+Program.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Livore2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Katsanevakis2006" class="csl-entry">
 ```
 
-Livore, Juan Pablo, Marı́a Martha Mendez, Silvina Van der Molen, Marı́a Lara Segade, and Nicolás Ortiz. 2025. “Predator-Prey Interaction Between a Native Octopus and an Invasive Crab: Habitat and Size Dependent Effects on Consumption and Behaviour.” *Estuarine, Coastal and Shelf Science* 319: 109253. <https://doi.org/10.1016/j.ecss.2025.109253>.
+Katsanevakis, Stelios, and George Verriopoulos. 2006. “Seasonal
+Population Dynamics of Octopus vulgaris in
+the Eastern Mediterranean.” *ICES Journal of Marine Science* 63 (1):
+151–60. <https://doi.org/10.1016/j.icesjms.2005.07.004>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mancinelli2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Livore2025" class="csl-entry">
 ```
 
-Mancinelli, Giorgio, Roberta Bardelli, and Argyro Zenetos. 2021. “A Global Occurrence Database of the Atlantic Blue Crab Callinectes sapidus.” *Scientific Data* 8: 111. <https://doi.org/10.1038/s41597-021-00888-w>.
+Livore, Juan Pablo, Marı́a Martha Mendez, Silvina Van der Molen, Marı́a
+Lara Segade, and Nicolás Ortiz. 2025. “Predator-Prey Interaction Between
+a Native Octopus and an Invasive Crab: Habitat and Size Dependent
+Effects on Consumption and Behaviour.” *Estuarine, Coastal and Shelf
+Science* 319: 109253. <https://doi.org/10.1016/j.ecss.2025.109253>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mancinelli2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Mancinelli2021" class="csl-entry">
 ```
 
-Mancinelli, Giorgio, Paula Chainho, Lucrezia Cilenti, et al. 2017. “On the Atlantic Blue Crab (Callinectes sapidus Rathbun 1896) in Southern European Coastal Waters: Time to Turn a Threat into a Resource?” *Fisheries Research* 194: 1–8. <https://doi.org/10.1016/j.fishres.2017.05.002>.
+Mancinelli, Giorgio, Roberta Bardelli, and Argyro Zenetos. 2021. “A
+Global Occurrence Database of the Atlantic Blue Crab
+Callinectes sapidus.” *Scientific Data* 8:
+111. <https://doi.org/10.1038/s41597-021-00888-w>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mancinelli2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Mancinelli2017" class="csl-entry">
 ```
 
-Mancinelli, Giorgio, Nicola Lago, Tommaso Scirocco, et al. 2024. “Abundance, Size Structure, and Growth of the Invasive Blue Crab Callinectes sapidus in the Lesina Lagoon, Southern Adriatic Sea.” *Biology* 13 (12): 1051. <https://doi.org/10.3390/biology13121051>.
+Mancinelli, Giorgio, Paula Chainho, Lucrezia Cilenti, et al. 2017. “On
+the Atlantic Blue Crab (Callinectes sapidus
+Rathbun 1896) in Southern European Coastal Waters: Time to Turn a Threat
+into a Resource?” *Fisheries Research* 194: 1–8.
+<https://doi.org/10.1016/j.fishres.2017.05.002>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mangold1983" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Mancinelli2024" class="csl-entry">
 ```
 
-Mangold, Katharina. 1983. “Octopus vulgaris.” In *Cephalopod Life Cycles, Volume 1: Species Accounts*, edited by P. R. Boyle. Academic Press.
+Mancinelli, Giorgio, Nicola Lago, Tommaso Scirocco, et al. 2024.
+“Abundance, Size Structure, and Growth of the Invasive Blue Crab
+Callinectes sapidus in the Lesina Lagoon,
+Southern Adriatic Sea.” *Biology* 13 (12): 1051.
+<https://doi.org/10.3390/biology13121051>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Marchessaux2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Mangold1983" class="csl-entry">
 ```
 
-Marchessaux, Guillaume, Vojsava Gjoni, and Gianluca Sarà. 2023. “Environmental Drivers of Size-Based Population Structure, Sexual Maturity and Fecundity of Invasive Blue Crab in the Mediterranean Sea.” *PLoS ONE* 18 (8): e0289611. <https://doi.org/10.1371/journal.pone.0289611>.
+Mangold, Katharina. 1983. “Octopus
+vulgaris.” In *Cephalopod Life Cycles, Volume 1: Species
+Accounts*, edited by P. R. Boyle. Academic Press.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Noe2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Marchessaux2023" class="csl-entry">
 ```
 
-Noè, Simona, Paolo Gianguzza, Fabio Di Trapani, et al. 2018. “Native Predators Control the Population of an Invasive Crab in No-Take Marine Protected Areas.” *Aquatic Conservation: Marine and Freshwater Ecosystems* 28: 1229–37. <https://doi.org/10.1002/aqc.2921>.
+Marchessaux, Guillaume, Vojsava Gjoni, and Gianluca Sarà. 2023.
+“Environmental Drivers of Size-Based Population Structure, Sexual
+Maturity and Fecundity of Invasive Blue Crab in the Mediterranean Sea.”
+*PLoS ONE* 18 (8): e0289611.
+<https://doi.org/10.1371/journal.pone.0289611>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Powell2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Noe2018" class="csl-entry">
 ```
 
-Powell, Ashley L. 2022. “Octopus Aquaculture: Welfare Practices and Challenges.” *The Canadian Veterinary Journal* 63 (10): 1072–74. <https://pmc.ncbi.nlm.nih.gov/articles/PMC9484201/>.
+Noè, Simona, Paolo Gianguzza, Fabio Di Trapani, et al. 2018. “Native
+Predators Control the Population of an Invasive Crab in No-Take Marine
+Protected Areas.” *Aquatic Conservation: Marine and Freshwater
+Ecosystems* 28: 1229–37. <https://doi.org/10.1002/aqc.2921>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Prado2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Powell2022" class="csl-entry">
 ```
 
-Prado, Patricia, Marc Baeta, Estel Mestre, et al. 2024. “Trophic Role and Predatory Interactions Between the Blue Crab, Callinectes sapidus, and Native Species in Open Waters of the Ebro Delta.” *Estuarine, Coastal and Shelf Science* 298: 108638. <https://doi.org/10.1016/j.ecss.2024.108638>.
+Powell, Ashley L. 2022. “Octopus Aquaculture: Welfare Practices and
+Challenges.” *The Canadian Veterinary Journal* 63 (10): 1072–74.
+<https://pmc.ncbi.nlm.nih.gov/articles/PMC9484201/>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Raymond2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Prado2024" class="csl-entry">
 ```
 
-Raymond, Carolyn V., Li Wen, Neil Mitchell, Luciana Möller, Luciano B. Beheregaray, and Ayesha I. T. Tulloch. 2020. “Combining Species Distribution Models and Value of Information Analysis for Spatial Allocation of Conservation Resources.” *Journal of Applied Ecology* 57 (4): 819–30. <https://doi.org/10.1111/1365-2664.13580>.
+Prado, Patricia, Marc Baeta, Estel Mestre, et al. 2024. “Trophic Role
+and Predatory Interactions Between the Blue Crab,
+Callinectes sapidus, and Native Species in
+Open Waters of the Ebro Delta.” *Estuarine, Coastal and Shelf Science*
+298: 108638. <https://doi.org/10.1016/j.ecss.2024.108638>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RoaUreta2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-RoaUreta2021" class="csl-entry">
 ```
 
-Roa-Ureta, Rubén H., M. del Pino Fernández-Rueda, José Luis Acuña, Antonella Rivera, Ricardo González-Gil, and Lucı́a Garcı́a-Flórez. 2021. “Estimation of the Spawning Stock and Recruitment Relationship of Octopus vulgaris in Asturias (Bay of Biscay) with Generalized Depletion Models: Implications for the Applicability of MSY.” *ICES Journal of Marine Science* 78 (6): 2256–70. <https://doi.org/10.1093/icesjms/fsab113>.
+Roa-Ureta, Rubén H., M. del Pino Fernández-Rueda, José Luis Acuña,
+Antonella Rivera, Ricardo González-Gil, and Lucı́a Garcı́a-Flórez. 2021.
+“Estimation of the Spawning Stock and Recruitment Relationship of
+Octopus vulgaris in Asturias (Bay of Biscay)
+with Generalized Depletion Models: Implications for the Applicability of
+MSY.” *ICES Journal of Marine Science* 78 (6): 2256–70.
+<https://doi.org/10.1093/icesjms/fsab113>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Shauer2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Shauer2026" class="csl-entry">
 ```
 
-Shauer, Mahallelah, Marco Rainò, Pietro Antolini, et al. 2026. “Heterogeneity of Atlantic Blue Crab (Callinectes sapidus) Invasion Stages and Population Structure in the Adriatic Sea.” *Frontiers in Marine Science* 13: 1852490. <https://doi.org/10.3389/fmars.2026.1852490>.
+Shauer, Mahallelah, Marco Rainò, Pietro Antolini,
+et al. 2026. “Heterogeneity of Atlantic Blue Crab
+(Callinectes sapidus) Invasion Stages and
+Population Structure in the Adriatic Sea.” *Frontiers in Marine Science*
+13: 1852490. <https://doi.org/10.3389/fmars.2026.1852490>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Zaragoza2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Zaragoza2026" class="csl-entry">
 ```
 
-Zaragoza, Núria, Maria Valls, Beatriz Guijarro, Alba Serrat, Francesc Ordines, and Antoni Quetglas. 2026. “Life-History Traits of the Common Octopus (Octopus vulgaris) from the Balearic Islands (Western Mediterranean Sea).” *Fishes* 11 (8): 463. <https://doi.org/10.3390/fishes11080463>.
+Zaragoza, Núria, Maria Valls, Beatriz Guijarro, Alba Serrat, Francesc
+Ordines, and Antoni Quetglas. 2026. “Life-History Traits of the Common
+Octopus (Octopus vulgaris) from the Balearic
+Islands (Western Mediterranean Sea).” *Fishes* 11 (8): 463.
+<https://doi.org/10.3390/fishes11080463>.
 
 ```@raw html
 </div>

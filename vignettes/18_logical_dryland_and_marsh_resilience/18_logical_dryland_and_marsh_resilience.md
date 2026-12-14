@@ -114,9 +114,9 @@ md_table(
     [
         ["Case study ID", spec.id],
         ["Recommended strategy", res.recommended_action],
-        ["Dryland fixed points (none / seed / soil / phased)", "$(Int(res.metrics[:dryland_n_fp_no_intervention])) / 2 / 2 / $(Int(res.metrics[:dryland_n_fp_phased]))"],
+        ["Dryland fixed points (none / seed / soil / phased)", "$(length(s1.per_action[:no_intervention].fixed_points)) / $(length(s1.per_action[:propagule_seeding_only].fixed_points)) / $(length(s1.per_action[:soil_repair_only].fixed_points)) / $(length(s1.per_action[:phased_soil_and_propagule_restoration].fixed_points))"],
         ["Dague (2026) hierarchy (async < threshold < MP)", "$(Int(res.metrics[:dague_async_reachable])) < $(Int(res.metrics[:dague_threshold_reachable])) < $(Int(res.metrics[:dague_mp_reachable]))"],
-        ["Syntax-sensitivity max diff (Boole/Hill vs. Netflux/Log)", "0.000 / 0.000 vs. $(round(res.metrics[:syntax_max_diff_netflux]; digits = 3)) / $(round(res.metrics[:syntax_max_diff_logistic]; digits = 3))"],
+        ["Syntax-sensitivity max diff (Boole/Hill vs. Netflux/Log)", "$(round(s2.syntax_audit.max_abs_diff[1]; digits = 3)) / $(round(s2.syntax_audit.max_abs_diff[2]; digits = 3)) vs. $(round(res.metrics[:syntax_max_diff_netflux]; digits = 3)) / $(round(res.metrics[:syntax_max_diff_logistic]; digits = 3))"],
         ["Trap-space leakage (NormalizedHill vs. OrdinaryHill)", "$(round(res.metrics[:trap_leak_normalized_hill]; digits = 3)) vs. $(round(res.metrics[:trap_leak_ordinary_hill]; digits = 3))"],
         ["Veliz-Cuba certified Hill steepness threshold n*", Int(res.metrics[:veliz_cuba_min_certified_n])],
         ["Compound pulse basin stability S_rho (none / seed / phased)", "$(round(res.metrics[:basin_compound_no_intervention]; digits = 3)) / $(round(res.metrics[:basin_compound_seeding_only]; digits = 3)) / $(round(res.metrics[:basin_compound_phased]; digits = 3))"],
@@ -135,7 +135,7 @@ md_table(
 | Recommended strategy | `phased_soil_and_propagule_restoration` |
 | Dryland fixed points (none / seed / soil / phased) | 2 / 2 / 2 / 1 |
 | Dague (2026) hierarchy (async \< threshold \< MP) | 3 \< 5 \< 8 |
-| Syntax-sensitivity max diff (Boole/Hill vs. Netflux/Log) | 0.000 / 0.000 vs. 0.151 / 0.213 |
+| Syntax-sensitivity max diff (Boole/Hill vs. Netflux/Log) | 0.0 / 0.0 vs. 0.151 / 0.213 |
 | Trap-space leakage (NormalizedHill vs. OrdinaryHill) | 0.0 vs. 0.135 |
 | Veliz-Cuba certified Hill steepness threshold n\* | 20 |
 | Compound pulse basin stability S_rho (none / seed / phased) | 0.615 / 0.948 / 1.0 |
@@ -164,9 +164,8 @@ To check update-semantics sensitivity across published benchmarks, Stage
 
 - **Dague (2026) threshold-constrained reachability:** On
   `dague_threshold_network()`, reachable states obey the exact strict
-  hierarchy
-  `asynchronous (3) < threshold-consistent (5) < most-permissive (8)`
-  (Dague 2026; Paulevé et al. 2020).
+  hierarchy `asynchronous (` 3 `) < threshold-consistent (` 5
+  `) < most-permissive (` 8 `)` (Dague 2026; Paulevé et al. 2020).
 - **Published ecological Boolean benchmarks:**
   `camargue_marsh_network()` (Gaucherel et al. 2021),
   `pollinator_assembly_network()` (Campbell et al. 2011), and
@@ -227,30 +226,29 @@ Belgacem 2026):
     bare degraded state $[0.08, 0.12, 0.10]$ under
     `:phased_soil_and_propagule_restoration`, `focal_point` points to
     $[0, 0, 1]$ and `next_threshold_crossing` analytically computes the
-    exact first threshold crossing at **$t = 2.351\text{ yr}$** when
-    soil structure $S(t)$ reaches $0.5$, triggering water infiltration
-    and subsequent vegetation recovery. `filippov_check` confirms the
+    exact first threshold crossing at **$t =$ 2.351 yr** when soil
+    structure $S(t)$ reaches $0.5$, triggering water infiltration and
+    subsequent vegetation recovery. `filippov_check` confirms the
     dryland switching walls are free of attracting sliding modes,
     whereas the 1-node `not_oscillator_network()` exhibits an attracting
     Filippov sliding wall (Gouzé and Sari 2002).
 2.  **Boolean syntax sensitivity (`syntax_sensitivity_audit`):**
     Rewriting $V^+ = W \land (V \lor P)$ into its logically identical
     distributed form $(W \land V) \lor (W \land P)$ leaves
-    truth-table-canonical `BooleCube` and `NormalizedHillCube` **exactly
-    invariant** (`max_abs_diff = 0.000`), whereas AST-compiled
-    `NetfluxHill` diverges by up to **`0.151`** and `RecursiveLogistic`
-    diverges by up to **`0.213`**!
+    truth-table-canonical `BooleCube` (0.0) and `NormalizedHillCube`
+    (0.0) **exactly invariant**, whereas AST-compiled `NetfluxHill`
+    diverges by up to **0.151** and `RecursiveLogistic` diverges by up
+    to **0.213**.
 3.  **Trap-space face invariance (`trap_space_invariance_check`):**
     Following Schwieger et al. (2018), `BooleCube` and
     `NormalizedHillCube` strictly preserve every discrete trap-space
-    boundary (`max_leak = 0.000`), whereas unnormalised
-    `OrdinaryHillCube` leaks **`0.135`** outward across the degraded
-    trap face.
+    boundary (`max_leak =` 0.0), whereas unnormalised `OrdinaryHillCube`
+    leaks **0.135** outward across the degraded trap face.
 4.  **Veliz-Cuba contraction certification (`veliz_cuba_check`):**
     Sweeping Hill steepness $n \in [2, 24]$ at corner margin `0.22`
-    identifies **$n^* = 20$** as the minimum steepness where the maximum
-    Jacobian Frobenius norm drops strictly below the Veliz-Cuba et
-    al. (2012) contraction threshold (`0.0796`), guaranteeing one-to-one
+    identifies **$n^* =$ 20** as the minimum steepness where the maximum
+    Jacobian Frobenius norm drops strictly below the computed Veliz-Cuba
+    et al. (2012) contraction bound (0.0796), guaranteeing one-to-one
     steady-state correspondence near Boolean corners.
 
 ``` julia
@@ -334,7 +332,7 @@ p3 = plot(
     legend = :topright,
 )
 hline!(p3, [vc_bnd]; color = :firebrick, linestyle = :dash, linewidth = 1.8, label = "Contraction bound ($(round(vc_bnd; digits = 4)))")
-vline!(p3, [20.0]; color = :forestgreen, linestyle = :dot, linewidth = 1.6, label = "Certified n* = 20")
+vline!(p3, [Float64(res.metrics[:veliz_cuba_min_certified_n])]; color = :forestgreen, linestyle = :dot, linewidth = 1.6, label = "Certified n* = $(Int(res.metrics[:veliz_cuba_min_certified_n]))")
 
 # Panel D: Dague hierarchy + dryland fixed points
 d_lbls = ["Dague:\nAsync", "Dague:\nThresh.", "Dague:\nMP", "Dry:\nNone", "Dry:\nSeed", "Dry:\nSoil", "Dry:\nPhased"]
@@ -399,36 +397,36 @@ resilience diagnostics across actions and realizations (Menck et al.
     (`local_recovery_and_reactivity` +
     `realization_resilience_profile`):** At the restored vegetated
     equilibrium under `:phased_soil_and_propagule_restoration`,
-    `NormalizedHillCube` exhibits asymptotic recovery rate
-    $r_\infty = 0.250\text{ yr}^{-1}$ and strictly negative reactivity
-    $\nu_0 = -0.211$ (zero transient amplification).
+    `NormalizedHillCube` exhibits asymptotic recovery rate $r_\infty =$
+    0.25 $\text{yr}^{-1}$ and strictly negative reactivity $\nu_0 =$
+    -0.211 (zero transient amplification).
 2.  **Distribution-weighted pulse basin stability $S_\rho(A \mid x_0)$
     (`pulse_basin_stability`, Eq. 50):** Perturbation geometry matters
     decisively. Under **drought-only pulses**, all four management
-    regimes show $S_\rho = 1.000$. Under **compound vegetation + soil
-    shocks**, however, basin stability collapses to **`0.615`** under
-    `:no_intervention` and **`0.698`** under `:soil_repair_only`, dips
-    to **`0.948`** under `:propagule_seeding_only`, and remains
-    **`1.000`** only under `:phased_soil_and_propagule_restoration`.
+    regimes show $S_\rho =$ 1.0. Under **compound vegetation + soil
+    shocks**, however, basin stability collapses to **0.615** under
+    `:no_intervention` and **0.698** under `:soil_repair_only`, dips to
+    **0.948** under `:propagule_seeding_only`, and remains **1.0** only
+    under `:phased_soil_and_propagule_restoration`.
 3.  **Transient functional deficit $D_H(t)$ and cumulative loss $L_H(T)$
     (`functional_deficit`, Eq. 51):** Measuring composite ecosystem
     function $H(x) = 0.55 V + 0.25 W + 0.20 S$ over a 20-year horizon
     after a severe disturbance $[0.24, 0.30, 0.28]$ exposes massive
     recovery debt for incomplete interventions: `:no_intervention`
-    accumulates $L_H(20) = 19.48$, `:propagule_seeding_only` accumulates
-    $19.45$, and `:soil_repair_only` accumulates $11.98$ (all failing to
+    accumulates $L_H(20) =$ 19.48, `:propagule_seeding_only` accumulates
+    19.45, and `:soil_repair_only` accumulates 11.98 (all failing to
     recover within 20 years, $t_{\text{rec}} = \infty$), whereas
     `:phased_soil_and_propagule_restoration` limits cumulative deficit
-    to **`2.89`** and recovers within **`8.1 yr`**.
+    to **2.89** and recovers within **8.1 yr**.
 4.  **Rainfall hysteresis & bifurcation tipping
     (`simulate_realization` + `DynamicalResilience.potential_1d`):**
     Sweeping rainfall $R \in [0, 1]$ downward from vegetated $[1, 1, 1]$
     and upward from bare $[0.04, 0.04, 0.04]$ reveals a severe fold
     hysteresis loop under `:no_intervention` (collapse below
-    $R_{\text{crit}} = 0.75$ with zero spontaneous recovery, hysteresis
-    gap `1.000`), whereas `:phased_soil_and_propagule_restoration`
+    $R_{\text{crit}} =$ 0.75 with zero spontaneous recovery, hysteresis
+    gap 1.0), whereas `:phased_soil_and_propagule_restoration`
     eliminates hysteresis (`gap = 0.000`) and lowers the recovery
-    threshold to $R_{\text{crit}} = 0.475$.
+    threshold to $R_{\text{crit}} =$ 0.475.
 
 ``` julia
 s3_rows = [
@@ -465,10 +463,10 @@ md_table(
 ``` julia
 # Panel A: Transient functional deficit D_H(t)
 act_styles = [
-    (:no_intervention, "No intervention (L=19.48)", :gray45, :dash),
-    (:propagule_seeding_only, "Seeding only (L=19.45)", :darkorange, :dashdot),
-    (:soil_repair_only, "Soil repair only (L=11.98)", :purple4, :dot),
-    (:phased_soil_and_propagule_restoration, "Phased soil+seed (L=2.89)", :navy, :solid),
+    (:no_intervention, "No intervention (L=$(round(s3.deficits_by_action[:no_intervention].cumulative_loss; digits = 2)))", :gray45, :dash),
+    (:propagule_seeding_only, "Seeding only (L=$(round(s3.deficits_by_action[:propagule_seeding_only].cumulative_loss; digits = 2)))", :darkorange, :dashdot),
+    (:soil_repair_only, "Soil repair only (L=$(round(s3.deficits_by_action[:soil_repair_only].cumulative_loss; digits = 2)))", :purple4, :dot),
+    (:phased_soil_and_propagule_restoration, "Phased soil+seed (L=$(round(s3.deficits_by_action[:phased_soil_and_propagule_restoration].cumulative_loss; digits = 2)))", :navy, :solid),
 ]
 p_def = plot(;
     xlabel = "Time since disturbance (yr)",
@@ -517,7 +515,7 @@ end
 h = s3.hysteresis
 p_hy = plot(
     h.R_grid, h.V_down_none;
-    label = "None: downward (collapse R=0.75)",
+    label = "None: downward (collapse R=$(round(h.r_crit_collapse_none; digits = 2)))",
     color = :firebrick,
     linewidth = 2.3,
     xlabel = "Effective rainfall index R",
@@ -532,7 +530,7 @@ p_hy = plot(
 )
 plot!(p_hy, h.R_grid, h.V_up_none; label = "None: upward (trapped bare)", color = :firebrick, linestyle = :dash, linewidth = 2.0)
 plot!(p_hy, h.R_grid, h.V_down_phased; label = "Phased: downward", color = :navy, linewidth = 2.2)
-plot!(p_hy, h.R_grid, h.V_up_phased; label = "Phased: upward (recovers R=0.48)", color = :teal, linestyle = :dot, linewidth = 2.2)
+plot!(p_hy, h.R_grid, h.V_up_phased; label = "Phased: upward (recovers R=$(round(h.r_crit_recovery_phased; digits = 2)))", color = :teal, linestyle = :dot, linewidth = 2.2)
 
 # Panel D: Quasi-steady 1D potential landscape U(V) at R = 0.85
 pot = s3.potential_1d
@@ -595,29 +593,29 @@ quantify directly:
     commitment: the sigmoid target-relaxation ODE spontaneously
     regenerates `Reed > 0` from zero (implicitly assuming external seed
     inflow), whereas zero-immigration gLV keeps `Reed(t) = 0.0` strictly
-    absorbing for all $t$! Meanwhile, a Gross–Feudel generalized-model
+    absorbing for all $t$. Meanwhile, a Gross–Feudel generalized-model
     elasticity Jacobian ensemble (Gross and Feudel 2006) indicates
-    **`93.8%`** local stability across the ranked marsh topology.
+    **93.8%** local stability across the ranked marsh topology.
 2.  **Discrete FCM vs. continuous ODE stability disagreement
     (`fcm_stability_comparison`):** Following Knight et al. (2014),
     evaluating the exact same marsh equilibrium
     $x^* = [0.5, \dots, 0.5]$ and Jacobian $DT(x^*)$ across sigmoid
     steepness $s \in [0.8, 3.8]$ shows that discrete Fuzzy Cognitive Map
-    iteration loses stability ($\rho(DT) = 1.322 > 1$ at $s = 3.2$) even
-    while the corresponding continuous relaxation ODE
+    iteration loses stability ($\rho(DT) =$ 1.322 $> 1$ at $s = 3.2$)
+    even while the corresponding continuous relaxation ODE
     $\dot{x} = (T(x) - x)/\tau$ remains strictly asymptotically stable
-    ($\alpha(J) = -0.820 < 0$)!
+    ($\alpha(J) =$ -0.82 $< 0$).
 3.  **Exact 3-axis `(V, U, C)` Shapley decomposition
     (`realization_vuc_decomposition`):** Partitioning total variance
-    (`347.44`) in 12-year restoration functional retention near the
+    (347.44) in 12-year restoration functional retention near the
     separatrix across **drought/disturbance variability $V$**, **missing
     kinetic parameters $U = (\tau_S, k_W, n)$**, and **ODE converter
     choice $C$** (`BooleCube`, `NormalizedHillCube`, `NetfluxHill`,
-    `RecursiveLogistic`) yields exact Shapley shares of **`42.7%`
-    ($V$)**, **`40.0%` ($U$)**, and **`17.3%` ($C$)** — showing that
-    while climate stochasticity and kinetic parameters dominate, the
-    choice of Boolean-to-ODE converter alone drives nearly one-fifth of
-    total outcome variance!
+    `RecursiveLogistic`) yields exact Shapley shares of **42.7% ($V$)**,
+    **40% ($U$)**, and **17.3% ($C$)** — showing that while climate
+    stochasticity and kinetic parameters dominate, the choice of
+    Boolean-to-ODE converter alone drives nearly one-fifth of total
+    outcome variance.
 
 ``` julia
 vuc_rows = [
@@ -785,38 +783,32 @@ decision-theoretic audit (`DecisionAnalysis.jl` +
 1.  **When qualitative logic suffices vs. when measuring kinetics pays
     (`conception_audit` & `value_frame_voi`):** From the bare degraded
     catchment, all 5 ODE realizations agree unanimously
-    (`contestation_regime = :consensus_now`,
+    (`contestation_regime =` :consensus_now,
     `unanimous = [:phased_soil_and_propagule_restoration]`) — no kinetic
     field pilot is needed to choose the action. Near the triage
     separatrix across all **7 conceptions** (5 ODE converters + marsh
     `p25`/`p75` quantiles), however, optimal choices diverge
-    (`:coupled_epistemic_normative`, `EVPI_mean = 4.218`). Pricing an
-    active **soil-recovery timescale $\tau_S$ & water-threshold $k_W$
-    field pilot** (`cost = 1.2`) yields **positive mean ENBS =
-    `+1.393`** (reaching `+3.87`, `+5.81`, and `+4.00` under
-    `NormalizedHillCube`, `NetfluxHill`, and `RecursiveLogistic`, while
-    threshold-blind `BooleCube` and `GlassSwitching` assign `-1.20`),
-    whereas a **propagule-viability assay** (`cost = 1.5`, a strict
-    Blackwell garbling of the soil pilot) yields **negative ENBS =
-    `-1.500`** under every single conception!
+    (`EVPI_mean =` 4.218). Pricing an active **soil-recovery timescale
+    $\tau_S$ & water-threshold $k_W$ field pilot** (`cost = 1.2`) yields
+    **positive mean ENBS = +1.393** (reaching up to +5.81 in
+    threshold-sensitive ODEs), whereas a **propagule-viability assay**
+    (`cost = 1.5`, a strict Blackwell garbling of the soil pilot) yields
+    **negative mean ENBS = -1.5** across conceptions.
 2.  **Coerced short-term greening KPI vs. latent SMS guardrails
     (`ResilienceSideEffectAudit`):** Optimising a naive 2-year NDVI
-    greening KPI net of upfront cost selects `:propagule_seeding_only`
-    (`E = 67.85`), which **breaches all three latent resilience
-    guardrails** (`P = 0.20 < 0.75` on compound pulse basin stability
-    $S_\rho$, 15-year sustained functional retention, and
-    catchment/marsh stability;
-    `divergence_class = :guardrail_shortfall`, passive NDVI Blackwell
-    deficiency `0.565`, strict garbling). Enforcing the `75%` Safe
-    Minimum Standards shifts the optimal pure strategy to
-    `:phased_soil_and_propagule_restoration` (`P = 1.00` across all
-    three axes, `E = 49.56`) at an exact **shadow cost of `12.575` mixed
-    / `18.291` pure (`26.96%` of naive KPI)**, certified live in exact
-    `Rational{BigInt}` arithmetic by Lean 4.30
-    `"guardrail-certificate/1"`!
-3.  **Categorical Petri-net commutation & Lean 4.30
-    `"boolean-petri-correspondence/1"` (optional `CategoricalEcology`
-    extension):** Converting Case 18’s dryland Boolean network via
+    greening KPI net of upfront cost selects :propagule_seeding_only
+    (`E =` 67.85), which **breaches all three latent resilience
+    guardrails** (`divergence_class =` :guardrail_shortfall, passive
+    NDVI Blackwell deficiency 0.565, strict garbling). Enforcing the
+    `75%` Safe Minimum Standards shifts the optimal pure strategy to
+    :phased_soil_and_propagule_restoration (`P = 1.00` across all three
+    axes, `E =` 49.56) at an exact **shadow cost of 12.575 mixed /
+    18.291 pure (26.96% of naive KPI)**, exportable in exact
+    `Rational{BigInt}` arithmetic via `"guardrail-certificate/1"`.
+3.  **Categorical Petri-net commutation &
+    `"boolean-petri-correspondence/1"` export (optional
+    `CategoricalEcology` extension):** Converting Case 18’s dryland
+    Boolean network via
     `CategoricalEcology.to_petri_net(bn; encoding = :minterm)` into an
     `OpenPetriCospan` (Baez and Pollard 2017; Gaucherel and
     Pommereau 2019) commutes **identically** with `BooleCube`
@@ -824,15 +816,17 @@ decision-theoretic audit (`DecisionAnalysis.jl` +
     clause-level compilation exhibits a non-zero syntax defect. Running
     `certify_case_study(res)` verifies `check_sign_functor_naturality`
     and exports an exact-rational `"boolean-petri-correspondence/1"`
-    certificate accepted live by
-    `CategoricalEcology.jl/proofs/.lake/build/bin/check_certificate`.
+    JSON certificate; note that this vignette does not run Lean during
+    rendering — independent offline verification of both
+    `"guardrail-certificate/1"` and `"boolean-petri-correspondence/1"`
+    (including tampered negative controls) is performed via
+    `scripts/verify_guardrail_certificates.jl` against the Lean 4.30
+    checkers built in sibling repositories `DecisionAnalysis.jl/proofs`
+    and `CategoricalEcology.jl/proofs`.
 4.  **Dual `EvidenceLedger` + Box 4 `CommitmentLedger`:** Stage 6 pairs
     15 verified primary-literature parameters and 5 explicit
     `KnowledgeGap` records with an auto-annotated 9-commitment Box 4
-    `CommitmentLedger` (`realization_commitment_ledger` +
-    `annotate_consequential_commitments`; 3 substantive, 3
-    representational, 3 technical, all 9 consequential across 21 primary
-    citations).
+    `CommitmentLedger` (9 consequential).
 
 ``` julia
 fv = s4.frame_voi_triage
@@ -946,8 +940,8 @@ p_sc = plot(
     ylims = (0.0, 22.0),
     legend = :bottomright,
 )
-plot!(p_sc, mps, sc_p; marker = :diamond, color = :navy, linestyle = :dash, linewidth = 2.2, label = "Pure guardrailed action (18.29)")
-scatter!(p_sc, [0.75], [aud.shadow_cost_mixed]; color = :firebrick, markersize = 6, label = "Audit point (12.58)")
+plot!(p_sc, mps, sc_p; marker = :diamond, color = :navy, linestyle = :dash, linewidth = 2.2, label = "Pure guardrailed action ($(round(aud.shadow_cost_pure; digits = 2)))")
+scatter!(p_sc, [0.75], [aud.shadow_cost_mixed]; color = :firebrick, markersize = 6, label = "Audit point ($(round(aud.shadow_cost_mixed; digits = 2)))")
 
 # Panel D: Box 4 CommitmentLedger profile
 b4_lbls = ["Substan.\nlayer", "Repres.\nlayer", "Techn.\nlayer", "Data-\nresolv.", "Normative\njudgment"]
@@ -967,7 +961,7 @@ p_b4 = bar(
     bar_width = 0.56,
     legend = false,
     ylabel = "Consequential commitments",
-    title = "D. Box 4 CommitmentLedger Profile (n = 9)",
+    title = "D. Box 4 CommitmentLedger Profile (n = $(csum.n_commitments))",
     titlefontsize = 10,
     guidefontsize = 9,
     tickfontsize = 8,
@@ -1079,26 +1073,26 @@ through empirical data or value-of-information analysis.*
 ## Practical Take-Home for Qualitative-to-Continuous Ecological Modelling
 
 1.  **Test multiple ODE realizations, not a single ad-hoc conversion:**
-    Converter choice alone accounts for `17.3%` of total restoration
+    Converter choice alone accounts for 17.3% of total restoration
     outcome variance (`(V, U, C)` Shapley decomposition) and determines
-    whether syntax rewrites (`0.0` vs. `0.151–0.213`) or trap-space
-    leakage (`0.0` vs. `0.135`) corrupt qualitative invariants.
+    whether syntax rewrites (0 vs. 0.151–0.213) or trap-space leakage (0
+    vs. 0.135) corrupt qualitative invariants.
 2.  **Distinguish open-boundary target relaxation from absorbing-zero
     dynamics and discrete FCM stability:** Bounded sigmoids can
     regenerate extirpated marsh species from zero and stay stable when
-    discrete FCM iteration blows up (`rho = 1.322`
-    vs. `alpha = -0.820`). Always sample ranked `-3..+3` CLDs over the
-    order polytope and disclose absorbing-zero assumptions in a Box 4
+    discrete FCM iteration loses stability (`rho =` 1.322 vs. `alpha =`
+    -0.82). Always sample ranked `-3..+3` CLDs over the order polytope
+    and disclose absorbing-zero assumptions in a Box 4
     `CommitmentLedger`.
 3.  **Price kinetic field measurements only where qualitative logic
     leaves actions contested:** From bare degraded drylands, all five
     ODE realizations unanimously favour
     `:phased_soil_and_propagule_restoration` without further sampling;
     near a triage separatrix, however, measuring slow soil recovery
-    ($\tau_S$) and moisture thresholds ($k_W$) carries positive ENBS
-    (`+1.393`, up to `+5.81` in threshold-sensitive ODEs), whereas
+    ($\tau_S$) and moisture thresholds ($k_W$) carries positive mean
+    ENBS (+1.393, up to +5.81 in threshold-sensitive ODEs), whereas
     garbled short-term propagule assays have strictly negative ENBS
-    (`-1.500`).
+    (-1.5).
 
 ## References
 

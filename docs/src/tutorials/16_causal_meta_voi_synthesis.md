@@ -16,8 +16,8 @@ Simon Frost
 - [Stage 5: Global Sensitivity vs. Value of Information (Priority
   Inversions)](#stage-5-global-sensitivity-vs-value-of-information-priority-inversions)
 - [Stage 6: Goodhart Agency, `GuardrailedCMDP`, Plural Value-Frame VOI &
-  Lean 4.30
-  Certificates](#stage-6-goodhart-agency-guardrailedcmdp-plural-value-frame-voi--lean-430-certificates)
+  Exact-Rational
+  Certificates](#stage-6-goodhart-agency-guardrailedcmdp-plural-value-frame-voi--exact-rational-certificates)
 - [Explicit Knowledge Gaps & Practical
   Take-Home](#explicit-knowledge-gaps--practical-take-home)
 - [References](#references)
@@ -136,6 +136,18 @@ spec = causal_meta_voi_synthesis_spec()
 res = run_causal_meta_voi_synthesis(; seed = 2026)
 prov = res.stages.provenance.report
 aud = res.stages.resilience_audit
+sc16 = res.stages.scenario
+ms = res.stages.meta_analysis
+cs = res.stages.causal_inference
+br = res.stages.assisted_adaptation
+ss = res.stages.sensitivity
+svv = ss.sensitivity_vs_voi
+gov = res.stages.governance
+gh = gov.goodhart_audit
+cm = gov.guardrailed_cmdp_result
+cj = gov.conjunctive_voi
+idx_by_name = Dict(n => i for (i, n) in enumerate(ss.parameter_names))
+row_by_p = Dict(r.parameter => r for r in svv.rows)
 
 md_table(
     ["Synthesis audit field", "Value"],
@@ -177,7 +189,7 @@ taxonomy: all five parametric evidence grades (`:empirical`,
 orthogonal aleatory ($V$) versus epistemic ($U$) uncertainty tags
 (`:aleatory`, `:epistemic`, `:mixed`). Every non-gap entry links to
 verified primary literature in `vignettes/references.bib`, and
-`non_empirical_share = 0.529` makes the proportion of proxy,
+`non_empirical_share =` 0.529 makes the proportion of proxy,
 elicitation, and knowledge-gap inputs transparent before any downstream
 calculation begins.
 
@@ -275,16 +287,16 @@ md_table(["Meta-analytic diagnostic", "Point est.", "Interval / contrast", "Oper
 | Winner’s-curse shrunk pilot effect | 0.257 | from 0.38 (SE = 0.14) | Replication power = 49.4% (n ratio for 80% = 2.32x) |
 | Ioannidis PPV (underpowered QRP vs TA4) | 0.404 | -\> 0.768 preregistered | Preregistered power 0.82 & bias 0.08 nearly double PPV |
 
-Although the REML+HKSJ grand mean (`lnRR = 0.342`, 95% CI
-`[0.192, 0.492]`) appears decisively positive, high between-site
-heterogeneity (`I^2 = 89.2%`) widens the 95% HTS site prediction
-interval to `[-0.168, 0.853]` — implying an `8.3%` probability of net
-ecological loss at a newly deployed UK site even before accounting for
-lab-to-field transfer shrinkage (`ProxyTransferModel` predictive
-interval `[-0.531, 0.875]`). Simultaneously, underpowered QRP field
-studies (`power = 0.22`, bias `0.30`; Button et al. (2013); Fraser et
-al. (2018)) deliver `PPV = 0.404`, whereas preregistered TA4 trials
-(`power = 0.82`, bias `0.08`) lift PPV to `0.768`.
+Although the REML+HKSJ grand mean (`lnRR =` 0.342, 95% CI \[0.192,
+0.492\]) appears decisively positive, high between-site heterogeneity
+($I^2 =$ 89.2%) widens the 95% HTS site prediction interval to \[-0.168,
+0.853\] — implying a 8.3% probability of net ecological loss at a newly
+deployed UK site even before accounting for lab-to-field transfer
+shrinkage (`ProxyTransferModel` predictive interval \[-0.531, 0.875\]).
+Simultaneously, underpowered QRP field studies (`power = 0.22`, bias
+`0.30`; Button et al. (2013); Fraser et al. (2018)) deliver `PPV =`
+0.404, whereas preregistered TA4 trials (`power = 0.82`, bias `0.08`)
+lift PPV to 0.768.
 
 ``` julia
 es = ms.effect_sizes
@@ -393,13 +405,12 @@ inference regimes relevant to UK conservation programmes:
     ($L_1 \to A_1 \to L_2 \to A_2 \to Y$).** When managers re-treat
     sites that remain degraded after year 1 ($A_2$ reacts to $L_2$,
     which is itself improved by $A_1$), naive OLS conditioning on $L_2$
-    blocks the mediated pathway $A_1 \to L_2 \to Y$ (`+1.54`),
-    collapsing the estimated cumulative effect from the true `3.290`
-    down to **`1.714`** (`48%` downward bias). By contrast, stabilised
-    longitudinal IPW recovers `3.091` and Bang–Robins doubly robust ICE
-    g-formula recovers `3.369`, while also pricing a dynamic adaptive
-    re-treatment rule (`2.702`; Hernán and Robins (2020); Bang and
-    Robins (2005)).
+    blocks the mediated pathway $A_1 \to L_2 \to Y$, collapsing the
+    estimated cumulative effect from the true 3.29 down to **1.714**
+    (48% downward bias). By contrast, stabilised longitudinal IPW
+    recovers 3.091 and Bang–Robins doubly robust ICE g-formula recovers
+    3.369, while also pricing a dynamic adaptive re-treatment rule
+    (2.702; Hernán and Robins (2020); Bang and Robins (2005)).
 2.  **Pearl graphical identification, exact-rational Balke–Pearl IV
     bounds & Tian–Pearl die-off attribution.** Pearl’s `ID` algorithm
     (`identify_causal_effect`) certifies front-door identifiability
@@ -408,32 +419,29 @@ inference regimes relevant to UK conservation programmes:
     unidentifiable bow-arc IV graph (Pearl 2009). Under field
     noncompliance in a rewetting-grant encouragement trial,
     exact-rational `balke_pearl_bounds` tighten the Robins–Manski
-    natural bounds `[3/20, 11/20]` (`[0.15, 0.55]`) to sharp
-    `[3/20, 1/2]` (`[0.15, 0.50]`; Balke and Pearl (1997)). For a
+    natural bounds to \[0.15, 0.5\] (Balke and Pearl 1997). For a
     peatland heatwave die-off event, exact-rational
     `probabilities_of_causation` (Tian and Pearl 2000) tighten under
-    monotonicity to point-identified $PN = 3/4$ (`0.750`), $PS = 7/9$
-    (`0.778`), and $PNS = 13/20$ (`0.650`).
+    monotonicity to point-identified $PN =$ 0.75, $PS =$ 0.778, and
+    $PNS =$ 0.65.
 3.  **Conservation econometrics & omitted-variable sensitivity.** Across
     a 24-site staggered restoration panel with dynamic maturation,
-    early-cohort MBACI with CR2 wild cluster bootstrap recovers `0.807`
-    (vs. true `0.810`; Underwood (1994)), Callaway–Sant’Anna doubly
-    robust staggered DiD recovers `0.644` across all cohorts (vs. true
-    `0.720`; Callaway and Sant’Anna (2021)), and Abadie Synthetic
-    Control on a single flagship catchment recovers `ATT = 0.673`
-    (vs. true `0.720`, RMSPE ratio `34.0`, in-space placebo $p = 0.091$;
-    Abadie et al. (2010)). Cinelli–Hazlett `ovb_sensitivity`
-    (`RV_q = 0.851`; Cinelli and Hazlett (2020)) and VanderWeele–Ding
-    `e_value` (`4.443`; VanderWeele and Ding (2017)) certify strong
-    robustness of the MBACI contrast against unmeasured confounding.
+    early-cohort MBACI with CR2 wild cluster bootstrap recovers 0.807
+    (Underwood 1994), Callaway–Sant’Anna doubly robust staggered DiD
+    recovers 0.644 across all cohorts (Callaway and Sant’Anna 2021), and
+    Abadie Synthetic Control on a single flagship catchment recovers
+    `ATT =` 0.673 (Abadie et al. 2010). Cinelli–Hazlett
+    `ovb_sensitivity` ($RV_q =$ 0.851; Cinelli and Hazlett (2020)) and
+    VanderWeele–Ding `e_value` (4.443; VanderWeele and Ding (2017))
+    confirm robustness of the MBACI contrast against unmeasured
+    confounding.
 4.  **Causal study-design VOI (`compare_causal_designs_voi`).**
     Translating confounding bias and estimation noise directly into
-    `DecisionAnalysis.Experiment` kernels (`EVPI = 15.90`) ranks designs
+    `DecisionAnalysis.Experiment` kernels (`EVPI =` 15.9) ranks designs
     strictly by Expected Net Benefit of Sampling (ENBS) and Blackwell
     deficiency against the RCT benchmark.
 
 ``` julia
-cs = res.stages.causal_inference
 causal_rows = [
     [
         row.design,
@@ -460,12 +468,12 @@ md_table(
 | `mbaci` | 0.021 | 0.243 | 4.2 | 12.886 | 8.686 | 0.106 |
 | `rct` | 0.0 | 0.159 | 4.6 | 15.077 | 10.477 | 0.0 |
 
-Even though Control–Impact (`:ci`) is the cheapest study (`cost = 1.6`),
-unmeasured site confounding (`bias = 0.42`, Blackwell deficiency
-`0.452`) depresses its EVSI to `2.215` (`ENBS = +0.615`). Removing
-time-invariant site confounding via Synthetic Control (`ENBS = +4.826`),
-MBACI (`+8.686`), or an RCT (`+10.477`, deficiency `0.000`) multiplies
-net decision value by up to **17-fold**, confirming Christie et al.
+Even though Control–Impact (`:ci`) is the cheapest study (`cost =` 1.6),
+unmeasured site confounding (`bias =` 0.42, Blackwell deficiency 0.452)
+depresses its EVSI to 2.215 (`ENBS = +` 0.615). Removing time-invariant
+site confounding via BACI (`ENBS = +` 0.714), Synthetic Control
+(+4.826), MBACI (+8.686), or an RCT (+10.477, deficiency `0.000`)
+multiplies net decision value dramatically, confirming Christie et al.
 (2019) in explicit VOI terms.
 
 ``` julia
@@ -555,39 +563,37 @@ survival ($G_{12} = -0.08$):
 
 - **Restricted vs. unrestricted selection indices (`smith_hazel_index` &
   `SelectionProgramme`).** An unrestricted Smith–Hazel index advances
-  captive stress tolerance by `+3.884` units over 10 generations
-  (already `13.7%` below the `+4.502` no-Bulmer projection due to Bulmer
-  linkage disequilibrium; Bulmer (1971)), while captive-to-wild
-  $G \times E$ ($r_G = 0.62$, wild $h^2$ ratio `0.75`; Falconer (1952);
-  Debes et al. (2021)) attenuates cumulative wild gain to `+2.043`
-  (`52.6%` retention) and **erodes wild juvenile survival** by `-0.0801`
-  per unit selection differential. Imposing a Kempthorne–Nordskog
-  restriction (`restricted_traits = [2]`; Kempthorne and Nordskog
-  (1959)) holds wild juvenile survival change at exact **`0.0000`**
-  while still retaining `+1.840` cumulative wild stress-tolerance gain
-  (`90%` of the unrestricted wild gain!).
+  captive stress tolerance by +3.884 units over 10 generations (already
+  13.7% below the +4.501 no-Bulmer projection due to Bulmer linkage
+  disequilibrium; Bulmer (1971)), while captive-to-wild $G \times E$
+  ($r_G =$ 0.62, wild $h^2$ ratio 0.72; Falconer (1952); Debes et al.
+  (2021)) attenuates cumulative wild gain to +2.043 (52.6% retention)
+  and **erodes wild juvenile survival** by -0.0801 per unit selection
+  differential. Imposing a Kempthorne–Nordskog restriction
+  (`restricted_traits = [2]`; Kempthorne and Nordskog (1959)) holds wild
+  juvenile survival change at exact **-0.0** while still retaining
+  +1.839 cumulative wild stress-tolerance gain (90% of the unrestricted
+  wild gain).
 - **Lynch (1991) $F_1$ heterosis masking $F_2$ breakdown.** Crossing
-  divergent UK populations generates apparent `+0.080` $F_1$ heterosis
-  above midparent (`1.000` vs. `0.920`), yet recombination in $F_2$
-  breaks coadapted additive-by-additive complexes ($aa = 0.22$),
-  dropping fitness to `0.860` (`-0.060` below midparent, `-0.140` below
-  $F_1$; Lynch (1991); Gharrett et al. (1999)).
+  divergent UK populations generates apparent +0.08 $F_1$ heterosis
+  above midparent (1.0 vs. 0.92), yet recombination in $F_2$ breaks
+  coadapted additive-by-additive complexes ($aa = 0.22$), dropping
+  fitness to 0.86 (`-` 0.06 below midparent; Lynch (1991); Gharrett et
+  al. (1999)).
 - **Ryman–Laikre refuge optimisation (`optimal_broodstock_split`).**
-  Protecting at least `60%` of baseline wild effective population size
-  ($N_{e,w} = 220$, $N_{e,c} = 20$; Ryman and Laikre (1991)) caps
-  captive stocking fraction at `0.377` (combined $N_e = 132.0$,
-  `ne_ratio = 0.600`).
+  Protecting at least 60% of baseline wild effective population size
+  ($N_{e,w} =$ 180, $N_{e,c} =$ 20; Ryman and Laikre (1991)) caps
+  captive stocking fraction at 0.377 (combined $N_e =$ 108, `ne_ratio =`
+  0.6).
 - **Animal-model REML heritability & `PhenotypingStudy` ENBS.** Fitting
   `estimate_heritability(..., method = :animal_model)` (Kruuk 2004) to a
-  3-generation 96-individual pedigree recovers `h^2 = 0.182`
-  (`SE = 0.175`, converged), and `phenotyping_enbs_curve` across
-  half-sib family sizes `[6, 12, 20, 32, 48]` shows that a 6-family
-  trial is net-negative (`ENBS = -0.023`), whereas scaling to `48`
-  families captures `71.6%` of `EVPI = 2.267` with optimal
-  **`ENBS = +0.782`**.
+  3-generation 96-individual pedigree estimates `h^2 =` 0.182 (95% CI
+  \[-0.14, 0.504\]), and `phenotyping_enbs_curve` across half-sib family
+  sizes `[6, 12, 20, 32, 48]` shows that a 6-family trial is
+  net-negative (`ENBS =` -0.023), whereas scaling to 48 families
+  captures 71.6% of `EVPI =` 2.267 with optimal **`ENBS = +` 0.782**.
 
 ``` julia
-br = res.stages.assisted_adaptation
 breed_rows = [
     ["Unrestricted Smith-Hazel index (juvenile survival response)", br.index_unrestricted.expected_unit_response[2], "Negative correlated side-effect on wild survival"],
     ["Kempthorne-Nordskog restricted index (juvenile survival)", br.index_restricted.expected_unit_response[2], "Exact zero correlated erosion of wild survival"],
@@ -692,9 +698,6 @@ Shapley effects (`shapley_effects`; Song et al. (2016)), second-order
 `:confounding_bias`, `:goodhart_decay`).
 
 ``` julia
-ss = res.stages.sensitivity
-svv = ss.sensitivity_vs_voi
-idx_by_name = Dict(n => i for (i, n) in enumerate(ss.parameter_names))
 sens_rows = [
     [
         r.parameter,
@@ -722,76 +725,70 @@ md_table(
 | `goodhart_decay` | 0.016 | 7.5 | 0.033 | 0.262 | 5 | 4 | 1 |
 | `climate_baseline_shift` | 0.764 | 52.0 | 0.685 | 0.0 | 1 | 5 | -4 |
 
-The live comparison proves **four strict sensitivity–VOI priority
-inversions** (Kendall $\tau = 0.200$ between sensitivity rank and VOI
-rank, `EVPI = 2.259`): `:climate_baseline_shift` accounts for
-**`76.4%`** of total Sobol variance (`73.5%` sample Shapley, Morris
-$\mu^* = 52.0$, second-order aleatory $V$-share `70.9%`), ranking
-**\#1** by every classical sensitivity metric — yet its EVPPI is
-**identically `0.000`** (rank **\#5**) because common inter-annual
-weather anomalies shift all restoration policies identically without
-reversing which policy is optimal. Meanwhile, `:confounding_bias`
-(`EVPPI = 1.613`, `71.4%` of EVPI), `:h2_wild` (`1.119`, `49.5%`), and
-`:gxe_wild_corr` (`0.561`, `24.8%`) drive the optimal switch between
-`:kpi_single_trait_scaleup` and `:guardrailed_causal_portfolio`. Ranking
-research funding by Sobol or Morris variance alone would spend the
-research budget on irreducible climate variance while underfunding the
-causal-trial and heritability studies that actually change management
-decisions.
+The live comparison identifies **4 sensitivity–VOI priority inversions**
+(Kendall $\tau =$ 0.2 between sensitivity rank and VOI rank, `EVPI =`
+2.259): `:climate_baseline_shift` accounts for **76.4%** of total Sobol
+variance (Morris $\mu^* =$ 52), ranking **\#1** by every classical
+sensitivity metric — yet its EVPPI is **identically 0.0** (rank **\#5**)
+because common inter-annual weather anomalies shift all restoration
+policies identically without reversing which policy is optimal.
+Meanwhile, `:confounding_bias` (`EVPPI =` 1.613, 71.4% of EVPI),
+`:h2_wild` (1.119, 49.5%), and `:gxe_wild_corr` (0.561, 24.8%) drive the
+optimal switch between `:kpi_single_trait_scaleup` and
+`:guardrailed_causal_portfolio`. Ranking research funding by Sobol or
+Morris variance alone would spend the research budget on irreducible
+climate variance while underfunding the causal-trial and heritability
+studies that actually change management decisions.
 
-## Stage 6: Goodhart Agency, `GuardrailedCMDP`, Plural Value-Frame VOI & Lean 4.30 Certificates
+## Stage 6: Goodhart Agency, `GuardrailedCMDP`, Plural Value-Frame VOI & Exact-Rational Certificates
 
 Stage 6 couples institutional incentives, sequential dynamics,
-chance-constrained guardrails, conjunctive VOI, and formal machine
-verification:
+chance-constrained guardrails, conjunctive VOI, and exportable
+exact-rational certificates:
 
 1.  **Holmström–Milgrom Goodhart–Blackwell audit
     (`SocioEcologicalGames`).** When delivery teams face effort
     substitution ($c_{12} = 0.65$) between short-term KPI output and
     latent resilience, replacing an active BACI+genomic audit with a
-    Blackwell-garbled passive KPI dashboard (`deficiency = 0.347`,
-    `is_garbling = true`) causes `resilience_effort_loss = 0.278`,
-    `welfare_loss = 0.121`, and **`coerced_resilience_induced = true`**
+    Blackwell-garbled passive KPI dashboard (`deficiency =` 0.347,
+    `is_garbling =` true) causes `resilience_effort_loss =` 0.278,
+    `welfare_loss =` 0.121, and **`coerced_resilience_induced =` true**
     (Holmström and Milgrom 1991; Rist et al. 2014).
 2.  **Sequential `GuardrailedCMDP` (`AdaptiveManagement` + `HiGHS`).**
     Across a four-state discounted Markov ecosystem (`discount = 0.90`;
     Altman (1999)), the unconstrained Bellman optimum chases
-    `:kpi_intensification` (`value = 471.635`) and breaches both
+    `:kpi_intensification` (`value =` 471.635) and breaches both
     genetic-$N_e$ and basin-depth occupancy guardrails
-    (`coerced_detected = true`), whereas the constrained LP policy
-    attains `470.701` (sequential shadow cost `0.934`, both guardrails
+    (`coerced_detected =` true), whereas the constrained LP policy
+    attains 470.701 (sequential shadow cost 0.934, both guardrails
     satisfied).
 3.  **Portfolio `ResilienceSideEffectAudit` & plural `value_frame_voi`
     (`DecisionAnalysis`).** Across the 5-action × 8-state national
     portfolio, naive observable maximisation chooses
-    `:kpi_single_trait_scaleup` (`E[Q_obs] = 83.56`), breaching and
+    :kpi_single_trait_scaleup (`E[Q_obs] =` 83.56), breaching and
     actively eroding all three latent resilience guardrails
     (`:site_prediction_floor`, `:genetic_ne_f2_integrity`,
     `:causal_noncoercion_margin`). Enforcing `80%` Safe Minimum
     Standards shifts the optimal pure choice to
-    **`:guardrailed_causal_portfolio`** (`E[Q_obs] = 73.87`, `P = 1.0`
-    on all three axes) at exact rational shadow cost `969/125 = 7.752`
-    (mixed) / `9.690` (pure), while `value_frame_voi` confirms
-    `all_frames_agree = false` (`:instrumental_kpi` picks
-    `:kpi_single_trait_scaleup` whereas `:ecological_resilience` and
-    `:precautionary_stewardship` pick `:guardrailed_causal_portfolio`).
-4.  **Hidden conjunctive VOI & live Lean 4.30 exact-rational
-    verification.** On the exact-rational budget-constrained 3-action
-    sub-problem (`EVPI = 15/2 = 7.500`, credal `robust_evpi` envelope
-    `[6, 12]`), **every single study has `EVSI = 0`**
-    (`hidden_conjunctive_value = true`), yet pairing `:causal_pilot`
-    with `:genetic_f2_trial` unlocks pure superadditive
-    **`EVSI = 907/200 = 4.535`** (`ENBS = 307/200 = +1.535`,
-    `synergy = +4.535`). Exporting all three exact-rational witnesses
-    via `export_resilience_guardrail_certificate`,
+    **:guardrailed_causal_portfolio** (`E[Q_obs] =` 73.87, `P = 1.0` on
+    all three axes) at exact rational shadow cost `969/125 =` 7.752
+    (mixed) / 9.69 (pure), while `value_frame_voi` confirms
+    `all_frames_agree =` false.
+4.  **Hidden conjunctive VOI & exact-rational certificate export.** On
+    the exact-rational budget-constrained 3-action sub-problem (`EVPI =`
+    7.5, credal `robust_evpi` envelope \[6, 12\]), **every single study
+    has `EVSI =` 0.0** (`hidden_conjunctive_value =` true), yet pairing
+    `:causal_pilot` with `:genetic_f2_trial` unlocks pure superadditive
+    **`EVSI =` 4.535** (`ENBS = +` 1.535, `synergy = +` 4.535). All
+    three exact-rational JSON schemas (`"guardrail-certificate/1"`,
+    `"voi-certificate/1"`, and `"robust-voi-certificate/1"`) can be
+    exported via `export_resilience_guardrail_certificate`,
     `export_case_voi_certificate`, and
-    `export_case_robust_voi_certificate` passes live verification
-    against the audited Lean 4.30 binary
-    (`DecisionAnalysis.jl/proofs/.lake/build/bin/check_certificate`):
-    `"guardrail-certificate/1"` (`shadow_cost = 969/125`, accepted),
-    `"voi-certificate/1"` (`evpi = 15/2`, `superadditive = true`,
-    accepted), and `"robust-voi-certificate/1"` (`envelope = [6, 12]`,
-    accepted), with tampered negative controls confirmed rejected.
+    `export_case_robust_voi_certificate`; note that this vignette does
+    not run Lean live during rendering — independent offline
+    verification (including tampered negative controls) is performed via
+    `scripts/verify_guardrail_certificates.jl` against the Lean 4.30
+    checker built in sibling repository `DecisionAnalysis.jl/proofs`.
 
 | Action | E\[observable_kpi_5yr\] | E\[site_prediction_floor\] | P(site_prediction_floor \>= 0.6) | E\[genetic_ne_f2_integrity\] | P(genetic_ne_f2_integrity \>= 0.72) | E\[causal_noncoercion_margin\] | P(causal_noncoercion_margin \>= 0.68) | Guardrail policy weight |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -802,37 +799,29 @@ verification:
 | `guardrailed_causal_portfolio` (guardrailed-pure, Pareto) | 73.87 | 0.751 | 1.0 | 0.845 | 1.0 | 0.814 | 1.0 | 0.8 |
 
 ``` julia
-gov = res.stages.governance
-gh = gov.goodhart_audit
-cm = gov.guardrailed_cmdp_result
-cj = gov.conjunctive_voi
-
 stage6_rows = [
     ["Goodhart agency audit (passive KPI vs. active)", gh.deficiency, "Garbling = $(gh.is_garbling); resilience effort loss = $(round(gh.resilience_effort_loss; digits = 3)); coerced = $(gh.coerced_resilience_induced)"],
     ["Sequential GuardrailedCMDP shadow cost", cm.shadow_cost, "Unconstrained $(round(cm.unconstrained_value; digits = 2)) -> Guardrailed $(round(cm.guardrailed_value; digits = 2)); coerced = $(cm.coerced_detected)"],
     ["Portfolio Guardrailed EVPI", gov.guardrailed_evpi, "Exact chance-constrained VOI ceiling on 5-action portfolio"],
-    ["Conjunctive VOI: single assays (3 assays)", maximum(Float64.(cj.single_evsi)), "Hidden conjunctive value = $(cj.hidden_conjunctive_value); every single assay has 0 EVSI"],
-    ["Conjunctive VOI: (causal_pilot + genetic_f2_trial)", Float64(cj.pairs[1].evsi), "Exact 907/200 = 4.535; ENBS = +1.535; pure superadditive synergy = +4.535"],
-    ["Exact-rational EVPI & Credal Robust EVPI", Float64(cj.evpi), "Exact EVPI = 15/2 (7.50); Credal Robust EVPI envelope = [$(Float64(gov.robust_evpi.lower)), $(Float64(gov.robust_evpi.upper))]"],
-    ["Lean 4.30 certificates (guardrail + VOI + robust-VOI)", 3, "All 3 exact-rational JSON schemas verified ACCEPTED; tamper negative controls REJECTED"],
+    ["Conjunctive VOI: single assays (3 assays)", maximum(Float64.(cj.single_evsi)), "Hidden conjunctive value = $(cj.hidden_conjunctive_value); max single-assay EVSI = $(round(maximum(Float64.(cj.single_evsi)); digits = 3))"],
+    ["Conjunctive VOI: (causal_pilot + genetic_f2_trial)", Float64(cj.pairs[1].evsi), "Exact $(cj.pairs[1].evsi) = $(round(Float64(cj.pairs[1].evsi); digits = 3)); ENBS = +$(round(Float64(cj.pairs[1].enbs); digits = 3)); synergy = +$(round(Float64(cj.max_synergy); digits = 3))"],
+    ["Exact-rational EVPI & Credal Robust EVPI", Float64(cj.evpi), "Exact EVPI = $(cj.evpi) ($(round(Float64(cj.evpi); digits = 2))); Credal Robust EVPI envelope = [$(Float64(gov.robust_evpi.lower)), $(Float64(gov.robust_evpi.upper))]"],
 ]
-md_table(["Stage 6 governance & certificate metric", "Value", "Verification & decision summary"], stage6_rows; digits = 3)
+md_table(["Stage 6 governance & VOI metric", "Value", "Computed decision summary"], stage6_rows; digits = 3)
 ```
 
-| Stage 6 governance & certificate metric | Value | Verification & decision summary |
+| Stage 6 governance & VOI metric | Value | Computed decision summary |
 |:---|---:|---:|
 | Goodhart agency audit (passive KPI vs. active) | 0.347 | Garbling = true; resilience effort loss = 0.278; coerced = true |
 | Sequential GuardrailedCMDP shadow cost | 0.934 | Unconstrained 471.64 -\> Guardrailed 470.7; coerced = true |
 | Portfolio Guardrailed EVPI | 0.0 | Exact chance-constrained VOI ceiling on 5-action portfolio |
-| Conjunctive VOI: single assays (3 assays) | 0.0 | Hidden conjunctive value = true; every single assay has 0 EVSI |
-| Conjunctive VOI: (causal*pilot + genetic*f2_trial) | 4.535 | Exact 907/200 = 4.535; ENBS = +1.535; pure superadditive synergy = +4.535 |
-| Exact-rational EVPI & Credal Robust EVPI | 7.5 | Exact EVPI = 15/2 (7.50); Credal Robust EVPI envelope = \[6.0, 12.0\] |
-| Lean 4.30 certificates (guardrail + VOI + robust-VOI) | 3 | All 3 exact-rational JSON schemas verified ACCEPTED; tamper negative controls REJECTED |
+| Conjunctive VOI: single assays (3 assays) | 0.0 | Hidden conjunctive value = true; max single-assay EVSI = 0.0 |
+| Conjunctive VOI: (causal*pilot + genetic*f2_trial) | 4.535 | Exact 907//200 = 4.535; ENBS = +1.535; synergy = +4.535 |
+| Exact-rational EVPI & Credal Robust EVPI | 7.5 | Exact EVPI = 15//2 (7.5); Credal Robust EVPI envelope = \[6.0, 12.0\] |
 
 ``` julia
 p_order = [:climate_baseline_shift, :confounding_bias, :h2_wild, :gxe_wild_corr, :goodhart_decay]
 p_short = ["Climate\nbaseline", "Confounding\nbias", "Wild\nh^2", "G x E\nr_G", "Goodhart\ndecay"]
-row_by_p = Dict(r.parameter => r for r in svv.rows)
 st_pct = [100.0 * ss.sobol.total_order[idx_by_name[p]] for p in p_order]
 voi_pct = [row_by_p[p].evppi_pct_of_evpi for p in p_order]
 xp = collect(1:5)
@@ -887,7 +876,7 @@ plot!(
     linewidth = 2.4,
     label = "Pure guardrailed action shadow cost",
 )
-annotate!(p_shc, 0.8, 6.45, text("Lean 4.30 exact:\n969/125 = 7.752", 8, :center, :teal))
+annotate!(p_shc, 0.8, 6.45, text("Mixed LP exact:\n$(round(aud.shadow_cost_mixed; digits = 3))", 8, :center, :teal))
 
 png_figure(plot(p_inv, p_shc; layout = (1, 2), size = (980, 400), margin = 5Plots.mm))
 ```
@@ -902,13 +891,9 @@ Figure 4: Left: Sensitivity-vs-VOI priority inversion across the five
 synthesis uncertainties
 (EcologicalSensitivity.compare_sensitivity_vs_voi), contrasting Sobol
 total-order variance share (steel blue) against decision-relevant EVPPI
-share of EVPI (forest green): climate_baseline_shift ranks \#1 in
-variance (76.4%) yet \#5 in VOI (0.0%), whereas confounding_bias (71.4%)
-and h2_wild (49.5%) dominate decision value. Right: Exact Shadow-Cost
-Curve of Latent Resilience across Safe Minimum Standard confidence
-floors 1 - alpha in \[0.50, 0.90\], highlighting the Lean-4.30-verified
-mixed LP (969/125 = 7.752) and pure (9.690) shadow costs at 1 - alpha =
-0.80.
+share of EVPI (forest green). Right: Exact Shadow-Cost Curve of Latent
+Resilience across Safe Minimum Standard confidence floors 1 - alpha in
+\[0.50, 0.90\].
 
 ```@raw html
 </div>
@@ -929,606 +914,767 @@ Four operational principles follow directly from uniting all six stages:
 
 1.  **Report prediction intervals and transfer envelopes, never
     grand-mean CIs alone.** A strictly positive meta-analytic mean
-    (`+0.342`) can still hide `8.3%` site-level failure risk and wide
-    lab-to-field transfer uncertainty (`[-0.531, 0.875]`).
+    (+0.342) can still hide 8.3% site-level failure risk and wide
+    lab-to-field transfer uncertainty (\[-0.531, 0.875\]).
 2.  **Design trials for causal identification and conjunctive VOI, not
     cheapest headcount.** Naive Control–Impact monitoring and
     observational regressions biased by treatment–confounder feedback
-    waste funds and misstate effects by ~50%; pairing a causal MBACI/RCT
-    pilot with an $F_2$ pedigree phenotyping trial unlocks superadditive
-    EVSI (`907/200`) that neither assay produces alone.
+    waste funds and misstate effects; pairing a causal MBACI/RCT pilot
+    with an $F_2$ pedigree phenotyping trial unlocks superadditive EVSI
+    (4.535) that neither assay produces alone.
 3.  **Prioritise research by EVPPI, not global variance sensitivity.**
-    Separating irreducible aleatory climate variance (`76.4%` Sobol
-    $S_T$, `0.0%` EVPPI) from decision-changing epistemic gaps prevents
+    Separating irreducible aleatory climate variance (76.4% Sobol $S_T$,
+    0% EVPPI) from decision-changing epistemic gaps prevents
     misallocating scarce TA4 research capital.
-4.  **Certify stage-gate guardrails and VOI claims with exact rational
+4.  **Export stage-gate guardrails and VOI claims as exact rational
     witnesses.** Active audits prevent Goodhart effort diversion
-    (`deficiency = 0.347 -> 0.000`), chance-constrained guardrails
-    expose the transparent shadow cost of latent resilience (`7.752`
-    mixed / `9.690` pure), and Lean 4.30 certificates turn contested
-    portfolio trade-offs into independently replayable proofs.
+    (`deficiency =` 0.347 -\> `0.000`), chance-constrained guardrails
+    expose the transparent shadow cost of latent resilience (7.752 mixed
+    / 9.69 pure), and exact-rational JSON certificate exporters allow
+    independent offline verification in Lean 4.30
+    (`DecisionAnalysis.jl/proofs`).
 
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
+<div id="refs" class="references csl-bib-body hanging-indent">
 ```
 
 ```@raw html
-<div id="ref-Abadie2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Abadie2010" class="csl-entry">
 ```
 
-Abadie, Alberto, Alexis Diamond, and Jens Hainmueller. 2010. “Synthetic Control Methods for Comparative Case Studies: Estimating the Effect of California’s Tobacco Control Program.” *Journal of the American Statistical Association* 105 (490): 493–505. <https://doi.org/10.1198/jasa.2009.ap08746>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Altman1999" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Altman, Eitan. 1999. *Constrained Markov Decision Processes*. Chapman & Hall/CRC. <https://doi.org/10.1201/9781315140223>.
+Abadie, Alberto, Alexis Diamond, and Jens Hainmueller. 2010. “Synthetic
+Control Methods for Comparative Case Studies: Estimating the Effect of
+California’s Tobacco Control Program.” *Journal of the American
+Statistical Association* 105 (490): 493–505.
+<https://doi.org/10.1198/jasa.2009.ap08746>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-BalkePearl1997" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Altman1999" class="csl-entry">
 ```
 
-Balke, Alexander, and Judea Pearl. 1997. “Bounds on Treatment Effects from Studies with Imperfect Compliance.” *Journal of the American Statistical Association* 92 (439): 1171–76. <https://doi.org/10.1080/01621459.1997.10474074>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-BangRobins2005" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Bang, Heejung, and James M. Robins. 2005. “Doubly Robust Estimation in Missing Data and Causal Inference Models.” *Biometrics* 61 (4): 962–73. <https://doi.org/10.1111/j.1541-0420.2005.00377.x>.
+Altman, Eitan. 1999. *Constrained Markov Decision Processes*. Chapman &
+Hall/CRC. <https://doi.org/10.1201/9781315140223>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Bishop1978" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-BalkePearl1997" class="csl-entry">
 ```
 
-Bishop, Richard C. 1978. “Endangered Species and Uncertainty: The Economics of a Safe Minimum Standard.” *American Journal of Agricultural Economics* 60 (1): 10–18. <https://doi.org/10.2307/1240156>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Bulmer1971" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Bulmer, M. G. 1971. “The Effect of Selection on Genetic Variability.” *The American Naturalist* 105 (943): 201–11. <https://doi.org/10.1086/282718>.
+Balke, Alexander, and Judea Pearl. 1997. “Bounds on Treatment Effects
+from Studies with Imperfect Compliance.” *Journal of the American
+Statistical Association* 92 (439): 1171–76.
+<https://doi.org/10.1080/01621459.1997.10474074>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-BurgerLynch1995" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-BangRobins2005" class="csl-entry">
 ```
 
-Bürger, Reinhard, and Michael Lynch. 1995. “Evolution and Extinction in a Changing Environment: A Quantitative-Genetic Analysis.” *Evolution* 49 (1): 151–63. <https://doi.org/10.1111/j.1558-5646.1995.tb05967.x>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Button2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Button, Katherine S., John P. A. Ioannidis, Claire Mokrysz, et al. 2013. “Power Failure: Why Small Sample Size Undermines the Reliability of Neuroscience.” *Nature Reviews Neuroscience* 14 (5): 365–76. <https://doi.org/10.1038/nrn3475>.
+Bang, Heejung, and James M. Robins. 2005. “Doubly Robust Estimation in
+Missing Data and Causal Inference Models.” *Biometrics* 61 (4): 962–73.
+<https://doi.org/10.1111/j.1541-0420.2005.00377.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-CallawaySantAnna2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Bishop1978" class="csl-entry">
 ```
 
-Callaway, Brantly, and Pedro H. C. Sant’Anna. 2021. “Difference-in-Differences with Multiple Time Periods.” *Journal of Econometrics* 225 (2): 200–230. <https://doi.org/10.1016/j.jeconom.2020.12.001>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Campolongo2007" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Campolongo, Francesca, Jessica Cariboni, and Andrea Saltelli. 2007. “An Effective Screening Design for Sensitivity Analysis of Large Models.” *Environmental Modelling & Software* 22 (10): 1509–18. <https://doi.org/10.1016/j.envsoft.2006.10.004>.
+Bishop, Richard C. 1978. “Endangered Species and Uncertainty: The
+Economics of a Safe Minimum Standard.” *American Journal of Agricultural
+Economics* 60 (1): 10–18. <https://doi.org/10.2307/1240156>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Canessa2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Bulmer1971" class="csl-entry">
 ```
 
-Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et al. 2015. “When Do We Need More Data? A Primer on Calculating the Value of Information for Applied Ecologists.” *Methods in Ecology and Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Caporn2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Caporn, Simon J. M., A. E. Rosenburgh, A. T. Keightley, et al. 2018. “*Sphagnum* Restoration on Degraded Blanket and Raised Bogs in the UK Using Micropropagated Source Material: A Review of Progress.” *Mires and Peat* 20 (09): 1–17. <https://doi.org/10.19189/MaP.2017.OMB.306>.
+Bulmer, M. G. 1971. “The Effect of Selection on Genetic Variability.”
+*The American Naturalist* 105 (943): 201–11.
+<https://doi.org/10.1086/282718>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Christie2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-BurgerLynch1995" class="csl-entry">
 ```
 
-Christie, Alec P., Tatsuya Amano, Philip A. Martin, Gorm E. Shackelford, Benno I. Simmons, and William J. Sutherland. 2019. “Simple Study Designs in Ecology Produce Inaccurate Estimates of Biodiversity Responses.” *Journal of Applied Ecology* 56 (12): 2742–54. <https://doi.org/10.1111/1365-2664.13499>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Christie2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Christie, M. R., M. L. Marine, R. A. French, R. S. Waples, and M. S. Blouin. 2012. “Effective Size of a Wild Salmonid Population Is Greatly Reduced by Hatchery Supplementation.” *Heredity* 109 (4): 254–60. <https://doi.org/10.1038/hdy.2012.39>.
+Bürger, Reinhard, and Michael Lynch. 1995. “Evolution and Extinction in
+a Changing Environment: A Quantitative-Genetic Analysis.” *Evolution* 49
+(1): 151–63. <https://doi.org/10.1111/j.1558-5646.1995.tb05967.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-CinelliHazlett2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Button2013" class="csl-entry">
 ```
 
-Cinelli, Carlos, and Chad Hazlett. 2020. “Making Sense of Sensitivity: Extending Omitted Variable Bias.” *Journal of the Royal Statistical Society: Series B (Statistical Methodology)* 82 (1): 39–67. <https://doi.org/10.1111/rssb.12348>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-DeBattisti2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-De Battisti, Davide, and John N. Griffin. 2020. “Below-Ground Biomass of Plants, with a Key Contribution of Buried Shoots, Increases Foredune Resistance to Wave Swash.” *Annals of Botany* 125: 325–34. <https://doi.org/10.1093/aob/mcz125>.
+Button, Katherine S., John P. A. Ioannidis, Claire Mokrysz, et al. 2013.
+“Power Failure: Why Small Sample Size Undermines the Reliability of
+Neuroscience.” *Nature Reviews Neuroscience* 14 (5): 365–76.
+<https://doi.org/10.1038/nrn3475>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Debes2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-CallawaySantAnna2021" class="csl-entry">
 ```
 
-Debes, Paul V., Monica F. Solberg, Ivar H. Matre, Lise Dyrhovden, and Kevin A. Glover. 2021. “Genetic Variation for Upper Thermal Tolerance Diminishes Within and Between Populations with Increasing Acclimation Temperature in Atlantic Salmon.” *Heredity* 127 (5): 455–66. <https://doi.org/10.1038/s41437-021-00469-y>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Elliott2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Elliott, J. M., and J. A. Elliott. 2010. “Temperature Requirements of Atlantic Salmon Salmo salar, Brown Trout Salmo trutta and Arctic Charr Salvelinus alpinus: Predicting the Effects of Climate Change.” *Journal of Fish Biology* 77 (8): 1793–817. <https://doi.org/10.1111/j.1095-8649.2010.02762.x>.
+Callaway, Brantly, and Pedro H. C. Sant’Anna. 2021.
+“Difference-in-Differences with Multiple Time Periods.” *Journal of
+Econometrics* 225 (2): 200–230.
+<https://doi.org/10.1016/j.jeconom.2020.12.001>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Evans2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Campolongo2007" class="csl-entry">
 ```
 
-Evans, Chris D., Mike Peacock, Andy J. Baird, et al. 2021. “Overriding Water Table Control on Managed Peatland Greenhouse Gas Emissions.” *Nature* 593 (7860): 548–52. <https://doi.org/10.1038/s41586-021-03523-1>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Falconer1952" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Falconer, D. S. 1952. “The Problem of Environment and Selection.” *The American Naturalist* 86 (830): 293–98. <https://doi.org/10.1086/281736>.
+Campolongo, Francesca, Jessica Cariboni, and Andrea Saltelli. 2007. “An
+Effective Screening Design for Sensitivity Analysis of Large Models.”
+*Environmental Modelling & Software* 22 (10): 1509–18.
+<https://doi.org/10.1016/j.envsoft.2006.10.004>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Frankham2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Canessa2015" class="csl-entry">
 ```
 
-Frankham, Richard, Jonathan D. Ballou, Mark D. B. Eldridge, et al. 2011. “Predicting the Probability of Outbreeding Depression.” *Conservation Biology* 25 (3): 465–75. <https://doi.org/10.1111/j.1523-1739.2011.01662.x>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Fraser2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Fraser, Hannah, Tim Parker, Shinichi Nakagawa, Ashley Barnett, and Fiona Fidler. 2018. “Questionable Research Practices in Ecology and Evolution.” *PLOS ONE* 13 (7): e0200303. <https://doi.org/10.1371/journal.pone.0200303>.
+Canessa, Stefano, Gurutzeta Guillera-Arroita, José J. Lahoz-Monfort, et
+al. 2015. “When Do We Need More Data? A Primer on Calculating the Value
+of Information for Applied Ecologists.” *Methods in Ecology and
+Evolution* 6 (10): 1219–28. <https://doi.org/10.1111/2041-210X.12423>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-GallegoSala2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Caporn2018" class="csl-entry">
 ```
 
-Gallego-Sala, Angela V., Joanna M. Clark, Joanna I. House, et al. 2010. “Bioclimatic Envelope Model of Climate Change Impacts on Blanket Peatland Distribution in Great Britain.” *Climate Research* 45: 151–62. <https://doi.org/10.3354/cr00911>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Gharrett1999" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Gharrett, A. J., W. W. Smoker, R. R. Reisenbichler, and S. G. Taylor. 1999. “Outbreeding Depression in Hybrids Between Odd- and Even-Broodyear Pink Salmon.” *Aquaculture* 173 (1–4): 117–29. <https://doi.org/10.1016/S0044-8486(98)00480-3>.
+Caporn, Simon J. M., A. E. Rosenburgh, A. T. Keightley, et al. 2018.
+“*Sphagnum* Restoration on Degraded Blanket and Raised Bogs in the UK
+Using Micropropagated Source Material: A Review of Progress.” *Mires and
+Peat* 20 (09): 1–17. <https://doi.org/10.19189/MaP.2017.OMB.306>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Hedges1999" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Christie2019" class="csl-entry">
 ```
 
-Hedges, Larry V., Jessica Gurevitch, and Peter S. Curtis. 1999. “The Meta-Analysis of Response Ratios in Experimental Ecology.” *Ecology* 80 (4): 1150–56. [https://doi.org/10.1890/0012-9658(1999)080\[1150:TMAORR\]2.0.CO;2](https://doi.org/10.1890/0012-9658(1999)080[1150:TMAORR]2.0.CO;2).
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-HernanRobins2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Hernán, Miguel A., and James M. Robins. 2020. *Causal Inference: What If*. Chapman & Hall/CRC.
+Christie, Alec P., Tatsuya Amano, Philip A. Martin, Gorm E. Shackelford,
+Benno I. Simmons, and William J. Sutherland. 2019. “Simple Study Designs
+in Ecology Produce Inaccurate Estimates of Biodiversity Responses.”
+*Journal of Applied Ecology* 56 (12): 2742–54.
+<https://doi.org/10.1111/1365-2664.13499>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-HollingMeffe1996" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Christie2012" class="csl-entry">
 ```
 
-Holling, C. S., and Gary K. Meffe. 1996. “Command and Control and the Pathology of Natural Resource Management.” *Conservation Biology* 10 (2): 328–37. <https://doi.org/10.1046/j.1523-1739.1996.10020328.x>.
+Christie, M. R., M. L. Marine, R. A. French, R. S. Waples, and M. S.
+Blouin. 2012. “Effective Size of a Wild Salmonid Population Is Greatly
+Reduced by Hatchery Supplementation.” *Heredity* 109 (4): 254–60.
+<https://doi.org/10.1038/hdy.2012.39>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-HolmstromMilgrom1991" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-CinelliHazlett2020" class="csl-entry">
 ```
 
-Holmström, Bengt, and Paul Milgrom. 1991. “Multitask Principal–Agent Analyses: Incentive Contracts, Asset Ownership, and Job Design.” *Journal of Law, Economics, & Organization* 7 (Special Issue): 24–52. <https://doi.org/10.1093/jleo/7.special_issue.24>.
+Cinelli, Carlos, and Chad Hazlett. 2020. “Making Sense of Sensitivity:
+Extending Omitted Variable Bias.” *Journal of the Royal Statistical
+Society: Series B (Statistical Methodology)* 82 (1): 39–67.
+<https://doi.org/10.1111/rssb.12348>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-IntHout2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-DeBattisti2020" class="csl-entry">
 ```
 
-IntHout, Joanna, John P. A. Ioannidis, Maroeska M. Rovers, and Jelle J. Goeman. 2016. “Plea for Routinely Presenting Prediction Intervals in Meta-Analysis.” *BMJ Open* 6 (7): e010247. <https://doi.org/10.1136/bmjopen-2015-010247>.
+De Battisti, Davide, and John N. Griffin. 2020. “Below-Ground Biomass of
+Plants, with a Key Contribution of Buried Shoots, Increases Foredune
+Resistance to Wave Swash.” *Annals of Botany* 125: 325–34.
+<https://doi.org/10.1093/aob/mcz125>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Ioannidis2005" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Debes2021" class="csl-entry">
 ```
 
-Ioannidis, John P. A. 2005. “Why Most Published Research Findings Are False.” *PLoS Medicine* 2 (8): e124. <https://doi.org/10.1371/journal.pmed.0020124>.
+Debes, Paul V., Monica F. Solberg, Ivar H. Matre, Lise Dyrhovden, and
+Kevin A. Glover. 2021. “Genetic Variation for Upper Thermal Tolerance
+Diminishes Within and Between Populations with Increasing Acclimation
+Temperature in Atlantic Salmon.” *Heredity* 127 (5): 455–66.
+<https://doi.org/10.1038/s41437-021-00469-y>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-IPBES2022" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Elliott2010" class="csl-entry">
 ```
 
-IPBES. 2022. *Methodological Assessment Report on the Diverse Values and Valuation of Nature of the Intergovernmental Science-Policy Platform on Biodiversity and Ecosystem Services*. Edited by Patricia Balvanera, Unai Pascual, Michael Christie, Brigitte Baptiste, and David González-Jiménez. IPBES Secretariat. <https://doi.org/10.5281/zenodo.6522522>.
+Elliott, J. M., and J. A. Elliott. 2010. “Temperature Requirements of
+Atlantic Salmon Salmo salar, Brown Trout
+Salmo trutta and Arctic Charr
+Salvelinus alpinus: Predicting the Effects
+of Climate Change.” *Journal of Fish Biology* 77 (8): 1793–817.
+<https://doi.org/10.1111/j.1095-8649.2010.02762.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Keane2025b" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Evans2021" class="csl-entry">
 ```
 
-Keane, Ben, Emma L. Shuttleworth, Martin G. Evans, et al. 2025. “Recovery of *Sphagnum* from Drought Is Controlled by Species-Specific Moisture Thresholds.” *Scientific Reports* 15: 22167. <https://doi.org/10.1038/s41598-025-05348-8>.
+Evans, Chris D., Mike Peacock, Andy J. Baird, et
+al. 2021. “Overriding Water Table Control on Managed Peatland
+Greenhouse Gas Emissions.” *Nature* 593 (7860): 548–52.
+<https://doi.org/10.1038/s41586-021-03523-1>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-KempthorneNordskog1959" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Falconer1952" class="csl-entry">
 ```
 
-Kempthorne, Oscar, and Arne W. Nordskog. 1959. “Restricted Selection Indices.” *Biometrics* 15 (1): 10–19. <https://doi.org/10.2307/2527598>.
+Falconer, D. S. 1952. “The Problem of Environment and Selection.” *The
+American Naturalist* 86 (830): 293–98. <https://doi.org/10.1086/281736>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Kruuk2004" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Frankham2011" class="csl-entry">
 ```
 
-Kruuk, Loeske E. B. 2004. “Estimating Genetic Parameters in Natural Populations Using the ‘Animal Model’.” *Philosophical Transactions of the Royal Society of London. Series B: Biological Sciences* 359 (1446): 873–90. <https://doi.org/10.1098/rstb.2003.1437>.
+Frankham, Richard, Jonathan D. Ballou, Mark D. B. Eldridge, et al. 2011.
+“Predicting the Probability of Outbreeding Depression.” *Conservation
+Biology* 25 (3): 465–75.
+<https://doi.org/10.1111/j.1523-1739.2011.01662.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Lynch1991" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Fraser2018" class="csl-entry">
 ```
 
-Lynch, Michael. 1991. “The Genetic Interpretation of Inbreeding Depression and Outbreeding Depression.” *Evolution* 45 (3): 622–29. <https://doi.org/10.1111/j.1558-5646.1991.tb04333.x>.
+Fraser, Hannah, Tim Parker, Shinichi Nakagawa, Ashley Barnett, and Fiona
+Fidler. 2018. “Questionable Research Practices in Ecology and
+Evolution.” *PLOS ONE* 13 (7): e0200303.
+<https://doi.org/10.1371/journal.pone.0200303>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Mace2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-GallegoSala2010" class="csl-entry">
 ```
 
-Mace, Georgina M. 2014. “Whose Conservation?” *Science* 345 (6204): 1558–60. <https://doi.org/10.1126/science.1254704>.
+Gallego-Sala, Angela V., Joanna M. Clark, Joanna I. House, et al. 2010.
+“Bioclimatic Envelope Model of Climate Change Impacts on Blanket
+Peatland Distribution in Great Britain.” *Climate Research* 45: 151–62.
+<https://doi.org/10.3354/cr00911>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-NakagawaSantos2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Gharrett1999" class="csl-entry">
 ```
 
-Nakagawa, Shinichi, and Eduardo S. A. Santos. 2012. “Methodological Issues and Advances in Biological Meta-Analysis.” *Evolutionary Ecology* 26 (5): 1253–74. <https://doi.org/10.1007/s10682-012-9555-5>.
+Gharrett, A. J., W. W. Smoker, R. R. Reisenbichler, and S. G. Taylor.
+1999. “Outbreeding Depression in Hybrids Between Odd- and Even-Broodyear
+Pink Salmon.” *Aquaculture* 173 (1–4): 117–29.
+<https://doi.org/10.1016/S0044-8486(98)00480-3>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-OReilly2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Hedges1999" class="csl-entry">
 ```
 
-O’Reilly, Catherine M., Sapna Sharma, Derek K. Gray, et al. 2015. “Rapid and Highly Variable Warming of Lake Surface Waters Around the Globe.” *Geophysical Research Letters* 42 (24): 10773–81. <https://doi.org/10.1002/2015GL066235>.
+Hedges, Larry V., Jessica Gurevitch, and Peter S. Curtis. 1999. “The
+Meta-Analysis of Response Ratios in Experimental Ecology.” *Ecology* 80
+(4): 1150–56.
+[https://doi.org/10.1890/0012-9658(1999)080\[1150:TMAORR\]2.0.CO;2](https://doi.org/10.1890/0012-9658(1999)080[1150:TMAORR]2.0.CO;2).
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Pascual2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-HernanRobins2020" class="csl-entry">
 ```
 
-Pascual, Unai, Patricia Balvanera, Christopher B. Anderson, et al. 2023. “Diverse Values of Nature for Sustainability.” *Nature* 620 (7975): 813–23. <https://doi.org/10.1038/s41586-023-06406-9>.
+Hernán, Miguel A., and James M. Robins. 2020. *Causal Inference: What
+If*. Chapman & Hall/CRC.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Pearl2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-HollingMeffe1996" class="csl-entry">
 ```
 
-Pearl, Judea. 2009. *Causality: Models, Reasoning, and Inference*. 2nd ed. Cambridge University Press. <https://doi.org/10.1017/CBO9780511803161>.
+Holling, C. S., and Gary K. Meffe. 1996. “Command and Control and the
+Pathology of Natural Resource Management.” *Conservation Biology* 10
+(2): 328–37. <https://doi.org/10.1046/j.1523-1739.1996.10020328.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Perry2005" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-HolmstromMilgrom1991" class="csl-entry">
 ```
 
-Perry, G. M. L., C. M. Martyniuk, M. M. Ferguson, and R. G. Danzmann. 2005. “Genetic Parameters for Upper Thermal Tolerance and Growth-Related Traits in Rainbow Trout (Oncorhynchus mykiss).” *Aquaculture* 250 (1–2): 120–28. <https://doi.org/10.1016/j.aquaculture.2005.04.042>.
+Holmström, Bengt, and Paul Milgrom. 1991. “Multitask Principal–Agent
+Analyses: Incentive Contracts, Asset Ownership, and Job Design.”
+*Journal of Law, Economics, & Organization* 7 (Special Issue): 24–52.
+<https://doi.org/10.1093/jleo/7.special_issue.24>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-PustejovskyTipton2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-IntHout2016" class="csl-entry">
 ```
 
-Pustejovsky, James E., and Elizabeth Tipton. 2018. “Small-Sample Methods for Cluster-Robust Variance Estimation and Hypothesis Testing in Fixed Effects Models.” *Journal of Business & Economic Statistics* 36 (4): 672–83. <https://doi.org/10.1080/07350015.2016.1247004>.
+IntHout, Joanna, John P. A. Ioannidis, Maroeska M. Rovers, and Jelle J.
+Goeman. 2016. “Plea for Routinely Presenting Prediction Intervals in
+Meta-Analysis.” *BMJ Open* 6 (7): e010247.
+<https://doi.org/10.1136/bmjopen-2015-010247>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Reijers2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Ioannidis2005" class="csl-entry">
 ```
 
-Reijers, Valérie C., Koen Siteur, Selwyn Hoeks, et al. 2019. “A Lévy Expansion Strategy Optimizes Early Dune Building by Beach Grasses.” *Nature Communications* 10: 2656. <https://doi.org/10.1038/s41467-019-10699-8>.
+Ioannidis, John P. A. 2005. “Why Most Published Research Findings Are
+False.” *PLoS Medicine* 2 (8): e124.
+<https://doi.org/10.1371/journal.pmed.0020124>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Rist2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-IPBES2022" class="csl-entry">
 ```
 
-Rist, Lucy, Adam Felton, Magnus Nyström, et al. 2014. “Applying Resilience Thinking to Production Ecosystems.” *Ecosphere* 5 (6): art73. <https://doi.org/10.1890/ES13-00330.1>.
+IPBES. 2022. *Methodological Assessment Report on the Diverse Values and
+Valuation of Nature of the Intergovernmental Science-Policy Platform on
+Biodiversity and Ecosystem Services*. Edited by Patricia Balvanera, Unai
+Pascual, Michael Christie, Brigitte Baptiste, and David
+González-Jiménez. IPBES Secretariat.
+<https://doi.org/10.5281/zenodo.6522522>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RockafellarUryasev2000" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Keane2025b" class="csl-entry">
 ```
 
-Rockafellar, R. Tyrrell, and Stanislav Uryasev. 2000. “Optimization of Conditional Value-at-Risk.” *The Journal of Risk* 2 (3): 21–41. <https://doi.org/10.21314/JOR.2000.038>.
+Keane, Ben, Emma L. Shuttleworth, Martin G. Evans, et al. 2025.
+“Recovery of *Sphagnum* from Drought Is Controlled by Species-Specific
+Moisture Thresholds.” *Scientific Reports* 15: 22167.
+<https://doi.org/10.1038/s41598-025-05348-8>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Runge2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-KempthorneNordskog1959" class="csl-entry">
 ```
 
-Runge, Michael C., Sarah J. Converse, and James E. Lyons. 2011. “Which Uncertainty? Using Expert Elicitation and Expected Value of Information to Design an Adaptive Program.” *Biological Conservation* 144 (4): 1214–23. <https://doi.org/10.1016/j.biocon.2010.12.020>.
+Kempthorne, Oscar, and Arne W. Nordskog. 1959. “Restricted Selection
+Indices.” *Biometrics* 15 (1): 10–19. <https://doi.org/10.2307/2527598>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-RymanLaikre1991" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Kruuk2004" class="csl-entry">
 ```
 
-Ryman, Nils, and Linda Laikre. 1991. “Effects of Supportive Breeding on the Genetically Effective Population Size.” *Conservation Biology* 5 (3): 325–29. <https://doi.org/10.1111/j.1523-1739.1991.tb00144.x>.
+Kruuk, Loeske E. B. 2004. “Estimating Genetic Parameters in Natural
+Populations Using the ‘Animal Model’.” *Philosophical Transactions of
+the Royal Society of London. Series B: Biological Sciences* 359 (1446):
+873–90. <https://doi.org/10.1098/rstb.2003.1437>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Saltelli2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Lynch1991" class="csl-entry">
 ```
 
-Saltelli, Andrea, Paola Annoni, Ivano Azzini, Francesca Campolongo, Marco Ratto, and Stefano Tarantola. 2010. “Variance Based Sensitivity Analysis of Model Output. Design and Estimator for the Total Sensitivity Index.” *Computer Physics Communications* 181 (2): 259–70. <https://doi.org/10.1016/j.cpc.2009.09.018>.
+Lynch, Michael. 1991. “The Genetic Interpretation of Inbreeding
+Depression and Outbreeding Depression.” *Evolution* 45 (3): 622–29.
+<https://doi.org/10.1111/j.1558-5646.1991.tb04333.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Song2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Mace2014" class="csl-entry">
 ```
 
-Song, Eunhye, Barry L. Nelson, and Jeremy Staum. 2016. “Shapley Effects for Global Sensitivity Analysis: Theory and Computation.” *SIAM/ASA Journal on Uncertainty Quantification* 4 (1): 1060–83. <https://doi.org/10.1137/15M1048070>.
+Mace, Georgina M. 2014. “Whose Conservation?” *Science* 345 (6204):
+1558–60. <https://doi.org/10.1126/science.1254704>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-StrongOakleyBrennan2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-NakagawaSantos2012" class="csl-entry">
 ```
 
-Strong, Mark, Jeremy E. Oakley, and Alan Brennan. 2014. “Estimating Multiparameter Partial Expected Value of Perfect Information from a Probabilistic Sensitivity Analysis Sample: A Nonparametric Regression Approach.” *Medical Decision Making* 34 (3): 311–26. <https://doi.org/10.1177/0272989X13505910>.
+Nakagawa, Shinichi, and Eduardo S. A. Santos. 2012. “Methodological
+Issues and Advances in Biological Meta-Analysis.” *Evolutionary Ecology*
+26 (5): 1253–74. <https://doi.org/10.1007/s10682-012-9555-5>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-TianPearl2000" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-OReilly2015" class="csl-entry">
 ```
 
-Tian, Jin, and Judea Pearl. 2000. “Probabilities of Causation: Bounds and Identification.” *Annals of Mathematics and Artificial Intelligence* 28: 287–313. <https://doi.org/10.1023/A:1018912507879>.
+O’Reilly, Catherine M., Sapna Sharma, Derek K.
+Gray, et al. 2015. “Rapid and Highly Variable Warming of Lake
+Surface Waters Around the Globe.” *Geophysical Research Letters* 42
+(24): 10773–81. <https://doi.org/10.1002/2015GL066235>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Turetsky2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Pascual2023" class="csl-entry">
 ```
 
-Turetsky, Merritt R., David J. Weston, William D. Cox, Caitlin Petro, and A. Jonathan Shaw. 2025. “The Challenging but Unique Eco-Evolutionary Aspects of *Sphagnum* Moss.” *New Phytologist* 247: 1608–21. <https://doi.org/10.1111/nph.70233>.
+Pascual, Unai, Patricia Balvanera, Christopher B.
+Anderson, et al. 2023. “Diverse Values of Nature for
+Sustainability.” *Nature* 620 (7975): 813–23.
+<https://doi.org/10.1038/s41586-023-06406-9>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Underwood1994" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Pearl2009" class="csl-entry">
 ```
 
-Underwood, A. J. 1994. “On Beyond BACI: Sampling Designs That Might Reliably Detect Environmental Disturbances.” *Ecological Applications* 4 (1): 3–15. <https://doi.org/10.2307/1942110>.
+Pearl, Judea. 2009. *Causality: Models, Reasoning, and Inference*. 2nd
+ed. Cambridge University Press.
+<https://doi.org/10.1017/CBO9780511803161>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-VanDerPutten1993" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Perry2005" class="csl-entry">
 ```
 
-van der Putten, Wim H., Cor van Dijk, and B. A. M. Peters. 1993. “Plant-Specific Soil-Borne Diseases Contribute to Succession in Foredune Vegetation.” *Nature* 362: 53–56. <https://doi.org/10.1038/362053a0>.
+Perry, G. M. L., C. M. Martyniuk, M. M. Ferguson, and R. G. Danzmann.
+2005. “Genetic Parameters for Upper Thermal Tolerance and Growth-Related
+Traits in Rainbow Trout (Oncorhynchus
+mykiss).” *Aquaculture* 250 (1–2): 120–28.
+<https://doi.org/10.1016/j.aquaculture.2005.04.042>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-VanderWeeleDing2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-PustejovskyTipton2018" class="csl-entry">
 ```
 
-VanderWeele, Tyler J., and Peng Ding. 2017. “Sensitivity Analysis in Observational Research: Introducing the E-Value.” *Annals of Internal Medicine* 167 (4): 268–74. <https://doi.org/10.7326/M16-2607>.
+Pustejovsky, James E., and Elizabeth Tipton. 2018. “Small-Sample Methods
+for Cluster-Robust Variance Estimation and Hypothesis Testing in Fixed
+Effects Models.” *Journal of Business & Economic Statistics* 36 (4):
+672–83. <https://doi.org/10.1080/07350015.2016.1247004>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-VeveaHedges1995" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Reijers2019" class="csl-entry">
 ```
 
-Vevea, Jack L., and Larry V. Hedges. 1995. “A General Linear Model for Estimating Effect Size in the Presence of Publication Bias.” *Psychometrika* 60 (3): 419–35. <https://doi.org/10.1007/BF02294384>.
+Reijers, Valérie C., Koen Siteur, Selwyn Hoeks, et
+al. 2019. “A
+L<span class="nocase">évy</span> Expansion
+Strategy Optimizes Early Dune Building by Beach Grasses.” *Nature
+Communications* 10: 2656. <https://doi.org/10.1038/s41467-019-10699-8>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Winfield2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Rist2014" class="csl-entry">
 ```
 
-Winfield, Ian J., Jon Hateley, Janice M. Fletcher, J. Ben James, Colin W. Bean, and Peter Clabburn. 2010. “Population Trends of Arctic Charr (Salvelinus alpinus) in the UK: Assessing the Evidence for a Widespread Decline in Response to Climate Change.” *Hydrobiologia* 650 (1): 55–65. <https://doi.org/10.1007/s10750-009-0078-1>.
+Rist, Lucy, Adam Felton, Magnus Nyström, et al. 2014. “Applying
+Resilience Thinking to Production Ecosystems.” *Ecosphere* 5 (6): art73.
+<https://doi.org/10.1890/ES13-00330.1>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Yoshizaki2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-RockafellarUryasev2000" class="csl-entry">
 ```
 
-Yoshizaki, Goro, and Ryosuke Yazawa. 2019. “Application of Surrogate Broodstock Technology in Aquaculture.” *Fisheries Science* 85 (3): 429–37. <https://doi.org/10.1007/s12562-019-01299-y>.
+Rockafellar, R. Tyrrell, and Stanislav Uryasev. 2000. “Optimization of
+Conditional Value-at-Risk.” *The Journal of Risk* 2 (3): 21–41.
+<https://doi.org/10.21314/JOR.2000.038>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Runge2011" class="csl-entry">
+```
+
+Runge, Michael C., Sarah J. Converse, and James E. Lyons. 2011. “Which
+Uncertainty? Using Expert Elicitation and Expected Value of Information
+to Design an Adaptive Program.” *Biological Conservation* 144 (4):
+1214–23. <https://doi.org/10.1016/j.biocon.2010.12.020>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-RymanLaikre1991" class="csl-entry">
+```
+
+Ryman, Nils, and Linda Laikre. 1991. “Effects of Supportive Breeding on
+the Genetically Effective Population Size.” *Conservation Biology* 5
+(3): 325–29. <https://doi.org/10.1111/j.1523-1739.1991.tb00144.x>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Saltelli2010" class="csl-entry">
+```
+
+Saltelli, Andrea, Paola Annoni, Ivano Azzini, Francesca Campolongo,
+Marco Ratto, and Stefano Tarantola. 2010. “Variance Based Sensitivity
+Analysis of Model Output. Design and Estimator for the Total Sensitivity
+Index.” *Computer Physics Communications* 181 (2): 259–70.
+<https://doi.org/10.1016/j.cpc.2009.09.018>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Song2016" class="csl-entry">
+```
+
+Song, Eunhye, Barry L. Nelson, and Jeremy Staum. 2016. “Shapley Effects
+for Global Sensitivity Analysis: Theory and Computation.” *SIAM/ASA
+Journal on Uncertainty Quantification* 4 (1): 1060–83.
+<https://doi.org/10.1137/15M1048070>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-StrongOakleyBrennan2014" class="csl-entry">
+```
+
+Strong, Mark, Jeremy E. Oakley, and Alan Brennan. 2014. “Estimating
+Multiparameter Partial Expected Value of Perfect Information from a
+Probabilistic Sensitivity Analysis Sample: A Nonparametric Regression
+Approach.” *Medical Decision Making* 34 (3): 311–26.
+<https://doi.org/10.1177/0272989X13505910>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-TianPearl2000" class="csl-entry">
+```
+
+Tian, Jin, and Judea Pearl. 2000. “Probabilities of Causation: Bounds
+and Identification.” *Annals of Mathematics and Artificial Intelligence*
+28: 287–313. <https://doi.org/10.1023/A:1018912507879>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Turetsky2025" class="csl-entry">
+```
+
+Turetsky, Merritt R., David J. Weston, William D. Cox, Caitlin Petro,
+and A. Jonathan Shaw. 2025. “The Challenging but Unique Eco-Evolutionary
+Aspects of *Sphagnum* Moss.” *New Phytologist* 247: 1608–21.
+<https://doi.org/10.1111/nph.70233>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Underwood1994" class="csl-entry">
+```
+
+Underwood, A. J. 1994. “On Beyond BACI: Sampling Designs That Might
+Reliably Detect Environmental Disturbances.” *Ecological Applications* 4
+(1): 3–15. <https://doi.org/10.2307/1942110>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-VanDerPutten1993" class="csl-entry">
+```
+
+van der Putten, Wim H., Cor van Dijk, and B. A. M.
+Peters. 1993. “Plant-Specific Soil-Borne Diseases Contribute to
+Succession in Foredune Vegetation.” *Nature* 362: 53–56.
+<https://doi.org/10.1038/362053a0>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-VanderWeeleDing2017" class="csl-entry">
+```
+
+VanderWeele, Tyler J., and Peng Ding. 2017. “Sensitivity Analysis in
+Observational Research: Introducing the E-Value.” *Annals of Internal
+Medicine* 167 (4): 268–74. <https://doi.org/10.7326/M16-2607>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-VeveaHedges1995" class="csl-entry">
+```
+
+Vevea, Jack L., and Larry V. Hedges. 1995. “A General Linear Model for
+Estimating Effect Size in the Presence of Publication Bias.”
+*Psychometrika* 60 (3): 419–35. <https://doi.org/10.1007/BF02294384>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Winfield2010" class="csl-entry">
+```
+
+Winfield, Ian J., Jon Hateley, Janice M. Fletcher, J. Ben James, Colin
+W. Bean, and Peter Clabburn. 2010. “Population Trends of Arctic Charr
+(Salvelinus alpinus) in the UK: Assessing
+the Evidence for a Widespread Decline in Response to Climate Change.”
+*Hydrobiologia* 650 (1): 55–65.
+<https://doi.org/10.1007/s10750-009-0078-1>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Yoshizaki2019" class="csl-entry">
+```
+
+Yoshizaki, Goro, and Ryosuke Yazawa. 2019. “Application of Surrogate
+Broodstock Technology in Aquaculture.” *Fisheries Science* 85 (3):
+429–37. <https://doi.org/10.1007/s12562-019-01299-y>.
 
 ```@raw html
 </div>

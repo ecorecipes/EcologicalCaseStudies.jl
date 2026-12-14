@@ -52,6 +52,10 @@ We execute the deterministic seeded benchmark `run_transboundary_fisheries(seed=
 res = run_transboundary_fisheries(seed=2026)
 m = res.metrics
 st = res.stages
+dec = st.decision
+voi = res.voi_summary
+gm = st.games
+ms = st.mse
 println("Recommended strategy (MEU): ", res.recommended_action)
 ```
 
@@ -106,7 +110,7 @@ u_p = 1e3 .* (pot_p.U .- pot_p.U[idx_ref])
 u_h = 1e3 .* (pot_h.U .- pot_h.U[idx_ref])
 
 p1b = plot(pot_p.x, u_p; color=:steelblue, linewidth=2.4,
-           label="Precautionary F = 0.04 (barrier = 1.81e-3)",
+           label="Precautionary F = 0.04 (barrier = $(round(m[:potential_barrier_precautionary]; sigdigits=3)))",
            xlabel="Normalised forage biomass (B / K)",
            ylabel="Shifted potential 1000 * [U(x) - U(0.60)]",
            title="Fold-bifurcation potential landscape", xlims=(0.05, 0.95),
@@ -160,13 +164,13 @@ md_table(["Harvest Control Rule (25-yr closed-loop MSE)", "Mean annual yield", "
 
 ```{julia}
 p2a = plot(gm.gfw_sim_coop.times, gm.gfw_sim_coop.biomass;
-           color=:forestgreen, linewidth=2.5, label="Cooperative sole owner (eq. = 0.377)",
+           color=:forestgreen, linewidth=2.5, label="Cooperative sole owner (eq. = $(fmt(m[:fishwar_coop_biomass]; digits=3)))",
            xlabel="Year", ylabel="Normalised stock biomass",
            title="3-nation Great Fish War (Levhari-Mirman 1980)", ylims=(0.0, 0.56),
            legend=:topright)
 plot!(p2a, gm.gfw_sim_nash.times, gm.gfw_sim_nash.biomass;
       color=:crimson, linestyle=:dash, linewidth=2.5,
-      label="Markov-Perfect Nash (eq. = 0.107)")
+      label="Markov-Perfect Nash (eq. = $(fmt(m[:fishwar_nash_biomass]; digits=3)))")
 hline!(p2a, [m[:fishwar_coop_biomass]]; color=:forestgreen, linestyle=:dot, alpha=0.6, label="")
 hline!(p2a, [m[:fishwar_nash_biomass]]; color=:crimson, linestyle=:dot, alpha=0.6, label="")
 
@@ -202,12 +206,11 @@ Three parametric uncertainties and one structural early-warning diagnostic gap g
 println(knowledge_gap_table(spec))
 ```
 
-In our stochastic warming-and-harvest ramp approaching the fold bifurcation (`DynamicalResilience.jl`), Gaussian-detrended early-warning indicators [@Dakos2012] exhibit a clear signature of critical slowing down: Kendall rank correlations reach $\tau_{\mathrm{AC1}} = +0.442$ for rolling lag-1 autocorrelation and $\tau_{\mathrm{Var}} = +0.442$ for rolling variance. However, as recorded in `:gap_ews_false_alarm_structure`, single-realisation EWS trends remain vulnerable to observation noise and recruitment autocorrelation, reinforcing the value of precautionary biomass-escapement rules over reactive EWS-only closures.
+In our stochastic warming-and-harvest ramp approaching the fold bifurcation (`DynamicalResilience.jl`), Gaussian-detrended early-warning indicators [@Dakos2012] exhibit a clear signature of critical slowing down: Kendall rank correlations reach $\tau_{\mathrm{AC1}} =$ `{julia} fmt(m[:ews_tau_ac1]; digits=3)` for rolling lag-1 autocorrelation and $\tau_{\mathrm{Var}} =$ `{julia} fmt(m[:ews_tau_variance]; digits=3)` for rolling variance. However, as recorded in `:gap_ews_false_alarm_structure`, single-realisation EWS trends remain vulnerable to observation noise and recruitment autocorrelation, reinforcing the value of precautionary biomass-escapement rules over reactive EWS-only closures.
 
 Across the $2 \times 2 \times 2 = 8$-state decision grid crossing compound warming regime-shift threshold ($0.16$ vs $0.42\,B/K$), transboundary IUU leakage ($5\%$ vs $35\%$), and predator functional-response saturation exponent ($1.0$ vs $2.8$), `DecisionAnalysis.jl` evaluates four strategies via genuine closed-loop MSE payoffs across a three-prior credal set (baseline, precautionary, optimistic).
 
 ```{julia}
-dec = st.decision
 act_labels = ["No intervention (Fish War)", "Unilateral fixed F_MSY",
               "Cooperative Cury floor HCR", "Cooperative adaptive + VMS enforcement"]
 md_table(["Strategy", "MEU (baseline prior)", "Gamma-maximin (worst prior)", "Minimax regret"],
@@ -218,14 +221,13 @@ md_table(["Strategy", "MEU (baseline prior)", "Gamma-maximin (worst prior)", "Mi
 
 The decision and VOI diagnostics reveal a notably crisp robustness pattern:
 
-1. **Unanimous cross-rule optimality of cooperative enforcement.** `:cooperative_adaptive_enforcement` wins decisively under `MaxExpectedUtility` ($E[U] = 44.82$, gaining $+121.52$ over the Fish War baseline), `GammaMaximin` ($36.04$ vs $22.70$ for unenforced Cury floor), and `MinimaxRegret` ($7.85$ vs $24.55$). Unilateral $F_{\mathrm{MSY}}$ yields negative expected utility ($-38.27$) because unmitigated IUU and warming still drive collapses.
-2. **Low total EVPI dominated by a single ecological threshold.** Across the eight states, `:cooperative_adaptive_enforcement` wins in $6$ of $8$ states; only when *both* the warming tipping threshold is low ($0.16\,B/K$) *and* IUU leakage is benign ($5\%$) does the cheaper `:cooperative_cury_floor_hcr` outperform it ($75.79\text{--}78.30$). Total $\mathrm{EVPI} = 1.894$ utility units (credal Gamma-maximin robust EVPI $= 0.968$, credal interval $[0.968, 2.866]$).
-   - **Compound warming regime threshold (`:gap_compound_regime_threshold`)**: $\mathrm{EVPPI} = 1.421$ ($75.1\%$ of total EVPI) — the sole parameter whose standalone resolution can alter whether strict enforcement overhead is justified.
-   - **IUU compliance leakage (`:gap_iuu_compliance_leakage`)** and **predator functional-response curvature (`:gap_predator_functional_response`)**: both yield $\mathrm{EVPPI} = 0.000$ in isolation! Even if IUU leakage is confirmed low ($5\%$), the unresolved $50\%$ chance of a high warming tipping threshold ($0.42\,B/K$) still favours strict adaptive enforcement; likewise, predator saturation curvature changes welfare magnitudes without reversing action order. Nevertheless, resolving tipping threshold and IUU leakage *jointly* unlocks the remaining $0.472$ units between $\mathrm{EVPPI}_{\mathrm{threshold}}$ and full $\mathrm{EVPI}$.
-3. **Positive net value of joint monitoring.** A coupled acoustic-trawl survey and AIS/VMS satellite compliance audit ($4$ signals, $79\%$ accuracy, study cost $0.45$) delivers $\mathrm{EVSI} = 0.775$ and a positive $\mathrm{ENBS} = 0.325$.
+1. **Unanimous cross-rule optimality of cooperative enforcement.** `:cooperative_adaptive_enforcement` wins decisively under `MaxExpectedUtility` ($E[U] =$ `{julia} fmt(dec.meu_res.scores[4]; digits=2)`, gaining +`{julia} fmt(dec.meu_res.scores[4] - dec.meu_res.scores[1]; digits=2)` over the Fish War baseline), `GammaMaximin` (`{julia} fmt(dec.gamma_res.scores[4]; digits=2)` vs `{julia} fmt(dec.gamma_res.scores[3]; digits=2)` for unenforced Cury floor), and `MinimaxRegret` (`{julia} fmt(dec.regret_res.scores[4]; digits=2)` vs `{julia} fmt(dec.regret_res.scores[3]; digits=2)`). Unilateral $F_{\mathrm{MSY}}$ yields negative expected utility (`{julia} fmt(dec.meu_res.scores[2]; digits=2)`) because unmitigated IUU and warming still drive collapses.
+2. **Low total EVPI dominated by a single ecological threshold.** Across the eight states, `:cooperative_adaptive_enforcement` wins in `{julia} count(s -> argmax(dec.payoff_table.Q[:, s]) == 4, 1:size(dec.payoff_table.Q, 2))` of $8$ states; only when *both* the warming tipping threshold is low ($0.16\,B/K$) *and* IUU leakage is benign ($5\%$) does the cheaper `:cooperative_cury_floor_hcr` outperform it. Total $\mathrm{EVPI} =$ `{julia} fmt(voi[:evpi]; digits=3)` utility units (credal Gamma-maximin robust EVPI $=$ `{julia} fmt(voi[:robust_evpi_gamma_maximin]; digits=3)`, credal interval [`{julia} fmt(voi[:robust_evpi_lower]; digits=3)`, `{julia} fmt(voi[:robust_evpi_upper]; digits=3)`]).
+   - **Compound warming regime threshold (`:gap_compound_regime_threshold`)**: $\mathrm{EVPPI} =$ `{julia} fmt(voi[:evppi_warming_regime_threshold]; digits=3)` (`{julia} fmt(100.0 * voi[:evppi_warming_regime_threshold] / voi[:evpi]; digits=1)`% of total EVPI) — the sole parameter whose standalone resolution can alter whether strict enforcement overhead is justified.
+   - **IUU compliance leakage (`:gap_iuu_compliance_leakage`)** and **predator functional-response curvature (`:gap_predator_functional_response`)**: both yield $\mathrm{EVPPI} =$ `{julia} fmt(max(0.0, voi[:evppi_iuu_compliance_leakage]); digits=3)` and `{julia} fmt(max(0.0, voi[:evppi_predator_saturation_exponent]); digits=3)` in isolation. Even if IUU leakage is confirmed low ($5\%$), the unresolved $50\%$ chance of a high warming tipping threshold ($0.42\,B/K$) still favours strict adaptive enforcement; likewise, predator saturation curvature changes welfare magnitudes without reversing action order. Nevertheless, resolving tipping threshold and IUU leakage *jointly* unlocks the remaining `{julia} fmt(voi[:evpi] - voi[:evppi_warming_regime_threshold]; digits=3)` units between $\mathrm{EVPPI}_{\mathrm{threshold}}$ and full $\mathrm{EVPI}$.
+3. **Positive net value of joint monitoring.** A coupled acoustic-trawl survey and AIS/VMS satellite compliance audit ($4$ signals, $79\%$ accuracy, study cost $0.45$) delivers $\mathrm{EVSI} =$ `{julia} fmt(voi[:evsi_acoustic_vms_audit]; digits=3)` and a positive $\mathrm{ENBS} =$ `{julia} fmt(voi[:enbs_acoustic_vms_audit]; digits=3)`.
 
 ```{julia}
-voi = res.voi_summary
 md_table(["Value-of-information metric", "Utility units", "Share of EVPI (%)"],
          [["EVPI (all 3 parametric gaps)", voi[:evpi], 100.0],
           ["EVPPI: Compound warming regime threshold", voi[:evppi_warming_regime_threshold],
@@ -238,7 +240,7 @@ md_table(["Value-of-information metric", "Utility units", "Share of EVPI (%)"],
            100.0 * voi[:evsi_acoustic_vms_audit] / voi[:evpi]],
           ["ENBS: Acoustic + VMS audit (cost = 0.45)", voi[:enbs_acoustic_vms_audit],
            100.0 * voi[:enbs_acoustic_vms_audit] / voi[:evpi]],
-          ["Robust EVPI (Gamma-maximin; credal [0.97, 2.87])", voi[:robust_evpi_gamma_maximin],
+          ["Robust EVPI (Gamma-maximin; credal [$(fmt(voi[:robust_evpi_lower]; digits=2)), $(fmt(voi[:robust_evpi_upper]; digits=2))])", voi[:robust_evpi_gamma_maximin],
            100.0 * voi[:robust_evpi_gamma_maximin] / voi[:evpi]]];
          digits=3)
 ```
@@ -249,12 +251,12 @@ var_finite = filter(isfinite, ews.variance)
 var_norm = ews.variance ./ max(maximum(var_finite), 1e-9)
 
 p3a = plot(ews.t, ews.ac1; color=:steelblue, linewidth=2.2,
-           label="Rolling AC(1) (tau = +$(round(m[:ews_tau_ac1]; digits=2)))",
+           label="Rolling AC(1) (tau = $(m[:ews_tau_ac1] >= 0 ? "+" : "")$(round(m[:ews_tau_ac1]; digits=2)))",
            xlabel="Warming-ramp time (years)", ylabel="Indicator value / normalised variance",
            title="Critical slowing down approaching fold (Dakos 2012)",
            ylims=(0.0, 1.32), legend=:topright)
 plot!(p3a, ews.t, var_norm; color=:crimson, linestyle=:dash, linewidth=2.2,
-      label="Normalised variance (tau = +$(round(m[:ews_tau_variance]; digits=2)))")
+      label="Normalised variance (tau = $(m[:ews_tau_variance] >= 0 ? "+" : "")$(round(m[:ews_tau_variance]; digits=2)))")
 
 voi_names = ["EVPI", "EVPPI:\nTipping", "EVPPI:\nIUU", "EVPPI:\nPredator", "EVSI:\nAudit", "ENBS:\nAudit"]
 voi_vals = [voi[:evpi], voi[:evppi_warming_regime_threshold],

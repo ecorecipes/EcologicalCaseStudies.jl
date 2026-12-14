@@ -53,5 +53,5 @@ Resilience is latent, plural (*"of what, to what?"*), and vulnerable to **coerce
 julia +1.13 scripts/render_vignettes.jl          # execute all 18 Quarto tutorials (.md, .html, .pdf)
 julia +1.13 scripts/sync_vignettes.jl            # sync Markdown & figures into docs/src/tutorials/
 julia +1.13 --project=. scripts/check_citations.jl  # fail-closed BibTeX & provenance audit
-julia +1.13 --project=. scripts/verify_guardrail_certificates.jl  # live Lean 4.30 guardrail + VOI + conception + Petri checks
+julia +1.13 --project=. scripts/verify_guardrail_certificates.jl  # offline Lean 4.30 guardrail + VOI + conception + Petri checks (requires local DecisionAnalysis.jl/proofs & CategoricalEcology.jl/proofs builds)
 ```

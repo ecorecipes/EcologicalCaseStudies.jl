@@ -106,37 +106,45 @@ using EcologicalCaseStudies, Plots, Statistics
 spec = uk_beavers_spec()
 prov = verify_provenance(spec)
 res = run_uk_beavers(seed=2026)
+hydro = res.stages.hydrology
+conn = res.stages.connectivity
+gen9 = res.stages.genetics
+bio9 = res.stages.biodiversity
+pl9 = res.stages.planning
+gov9 = res.stages.governance
+dec = res.stages.decision
+voi = res.voi_summary
 ```
 
 ## Evidence Base and Parameter Provenance
 
 All 18 parameters entering `uk_beavers_spec()` pass fail-closed
 provenance verification (`verify_provenance(spec)`): 13 are grounded
-directly in primary UK empirical field studies (`:empirical`), one
-encodes Natural England’s statutory A69 licensing floor
-(`:expert_elicitation`), and four are explicitly declared as unmeasured
-`:knowledge_gap` parameters paired with `KnowledgeGap` records below.
+directly in primary UK empirical field studies (`:empirical`), 1 encodes
+Natural England’s statutory A69 licensing floor (`:expert_elicitation`),
+and 4 are explicitly declared as unmeasured `:knowledge_gap` parameters
+paired with `KnowledgeGap` records below.
 
-| Parameter | Baseline \[Range\] | Units | Evidence grade | Source system / notes | Citations |
-|----|---:|----|----|----|----|
-| **Peak storm discharge reduction (small-medium storms)** (`peak_flow_attenuation_small_med`) | 0.3 \[0.11, 0.49\] | fraction | `:empirical` | Devon enclosed site (13 dams) and Budleigh Brook, River Otter — Mean peak discharge reduced by 30 +/- 19% at Devon 13-dam site (Puttock2017); Budleigh Brook BACI showed 47% overall and 57% for \>Q5 events, up to ~60% across 4 UK sites (Puttock2021). | (Puttock et al. 2017, 2021; Brazier et al. 2020) |
-| **Total storm discharge reduction across dam cascade** (`total_stormflow_reduction`) | 0.34 \[0.25, 0.43\] | fraction | `:empirical` | Devon 13-dam enclosed headwater site — Mean 34 +/- 9% reduction in total stormflow volume across monitored storm events. | (Puttock et al. 2017) |
-| **Peak rainfall-to-peak discharge lag time increase** (`hydrograph_lag_increase`) | 0.29 \[0.08, 0.5\] | fraction | `:empirical` | Devon 13-dam site and 4 English monitored catchments — Mean 29 +/- 21% increase in rainfall-to-peak lag time (Puttock2017); consistent lengthening across \>1,000 storm events (Puttock2021). | (Puttock et al. 2017, 2021) |
-| **Areal sediment trapped in beaver pond cascade** (`pond_sediment_storage_areal`) | 71.4 \[31.75, 111.0\] | kg m^-2 | `:empirical` | Devon 13-pond wetland (agricultural grassland catchment) — Total 101.53 +/- 16.24 t sediment stored across 13 ponds (normalised mean 71.40 +/- 39.65 kg m^-2); \>70% originated from upstream intensively managed grassland. | (Puttock et al. 2018, 2017) |
-| **Cumulative organic carbon stored in 13-pond cascade** (`pond_carbon_storage_total`) | 15.9 \[13.4, 18.4\] | t C | `:empirical` | Devon 13-pond beaver wetland — 15.90 +/- 2.50 t C (mean 14.74% total C concentration in pond sediments). | (Puttock et al. 2018) |
-| **Cumulative nitrogen stored in 13-pond cascade** (`pond_nitrogen_storage_total`) | 0.91 \[0.76, 1.06\] | t N | `:empirical` | Devon 13-pond beaver wetland — 0.91 +/- 0.15 t N (~910 kg N; mean 0.87% total N in pond sediments). | (Puttock et al. 2018) |
-| **Plot-level wetland plant species richness increase (12 yr)** (`wetland_plant_richness_gain`) | 0.46 \[0.2, 1.48\] | fraction | `:empirical` | Bamff Estate, Perthshire, Scotland (12 yr beaver engineering) — Mean plot plant species richness increased by 46% after 12 years; upper bound reflects cumulative site-scale species richness gain of 148% (Law2017); macroinvertebrate gamma diversity also increased (Law2016). | (Law et al. 2017, 2016; Stringer and Gaywood 2016) |
-| **Local fish abundance increase in beaver dam pools** (`fish_abundance_pool_gain`) | 0.37 \[0.0, 0.5\] | fraction | `:empirical` | River Otter Beaver Trial, Devon (brown trout / stream fish) — Beaver pools held 37% more fish than comparable un-dammed control reaches (Brazier2020); range spans neutral or negative local effects in meta-synthesis (Kemp2012). | (Brazier et al. 2020; Kemp et al. 2012) |
-| **Fraction of catchment watercourse length impounded by dams** (`robt_dam_network_fraction`) | 0.003 \[0.001, 0.01\] | fraction | `:empirical` | River Otter catchment, Devon (594 km total watercourses) — 28 dams impounded 1.9 km (0.3%) of the 594 km network in Oct 2019, confined to headwaters and minor tributaries rather than the main stem. | (Brazier et al. 2020, 2021) |
-| **Mean linear watercourse length per active beaver territory** (`territory_length_mean`) | 3.0 \[1.1, 6.8\] | km | `:empirical` | Tayside and Forth catchments, Scotland — Mean ~3 km of water’s edge (published range 1.1-6.8 km depending on density and riparian habitat quality; CampbellPalmer2021). | (Campbell-Palmer et al. 2021, 2016) |
-| **Mean individuals per active territory** (`mean_family_group_size`) | 3.8 \[3.0, 6.6\] | individuals territory^-1 | `:empirical` | Tayside, Scotland (2020-2021 survey) — Standard survey multiplier 3.8 (251 territories x 3.8 = 954 beavers); observational Tayside studies recorded 5.0 +/- 1.6 (up to 6.6). | (Campbell-Palmer et al. 2021, 2016) |
-| **Initial Knapdale Scottish Beaver Trial founder release size** (`knapdale_founder_count`) | 16.0 \[12.0, 20.0\] | individuals | `:empirical` | Knapdale Forest, Argyll (2009-2010 releases from Telemark, Norway) — 16 Norwegian beavers (4 family groups) released in 2009-2010; narrow founder base later genetically reinforced with Tayside stock (CampbellPalmer2020); willow and aspen showed vigorous coppice regrowth (Jones2009). | (Gaywood 2018; Senn et al. 2014; Jones et al. 2009) |
-| **Fraction of Tayside sample related at \>= first-cousin level** (`tayside_relatedness_fraction`) | 0.82 \[0.65, 0.95\] | fraction | `:empirical` | Tayside population (n = 34 genotyped) — 82% of sampled Tayside beavers were at least as closely related as first cousins, evidencing narrow Bavarian founder stock. | (Campbell-Palmer et al. 2020; Senn et al. 2014) |
-| **Statutory minimum unrelated founder families for English A69 licence** (`ne_wild_release_min_families`) | 3.0 \[3.0, 6.0\] | families | `:expert_elicitation` | England A69 wild-release licensing framework (Feb 2025) — Regulatory floor of \>= 3 unrelated GB-born families and \>= 10-year management plan (NaturalEngland2025). | (Natural England and Department for Environment, Food and Rural Affairs 2025) |
-| **Catchment-scale peak flow attenuation during extreme 1-in-100-year floods** (`extreme_flood_attenuation_100yr`) | 0.05 \[0.0, 0.25\] | fraction | `:knowledge_gap` | UK river catchments (unmeasured at extreme return period and main-stem scale) — Empirical UK monitoring covers headwater/tributary cascades over 1-5 yr windows (Puttock2021), not full-catchment 1-in-100-year events where storage saturates and dams may overtop or breach. Scoping prior interval only. | (Puttock et al. 2021; Brazier et al. 2021) |
-| **Net upstream/downstream passage probability of migratory salmonids across dense multi-dam cascades** (`migratory_salmonid_cascade_passage`) | 0.75 \[0.3, 0.98\] | probability | `:knowledge_gap` | UK salmonid rivers (Salmo salar, Salmo trutta) — Individual sea trout were filmed leaping single ROBT dams at high flow (Brazier2020), but cumulative passage across multi-dam cascades under low autumn flows remains unquantified in UK rivers (Kemp2012). Scoping prior interval only. | (Kemp et al. 2012; Brazier et al. 2020, 2021) |
-| **Annual agricultural drainage/flooding conflict and mitigation cost per lowland territory vs PES rate** (`ag_drainage_conflict_cost_per_terr`) | 1200.0 \[200.0, 5000.0\] | GBP territory^-1 yr^-1 | `:knowledge_gap` | Lowland UK arable and improved grassland catchments (Tay, Otter, prospective English releases) — Qualitative conflict drivers and mitigation tools (flow devices, buffer strips, licensed removal) are documented (Auster2021; CampbellPalmer2016), but standardised per-territory damage costs and break-even PES tariffs are absent. Scoping prior interval only. | (Auster et al. 2021; Brazier et al. 2020; Natural England and Department for Environment, Food and Rural Affairs 2025) |
-| **Effective-to-census size ratio (Ne/Nc) under multi-catchment Norwegian x Bavarian admixture** (`uk_admixed_ne_trajectory_ratio`) | 0.25 \[0.08, 0.5\] | dimensionless | `:knowledge_gap` | Admixed GB beaver metapopulation — SNP surveys document historic European bottlenecks (Senn2014) and high Tayside relatedness (CampbellPalmer2020), but multi-generation Ne trajectories and outbreeding vs heterosis effects across GB catchments remain unmeasured. Scoping prior interval only. | (Senn et al. 2014; Campbell-Palmer et al. 2020; Natural England and Department for Environment, Food and Rural Affairs 2025) |
+| Parameter | Baseline \[Range\] | Units | Evidence grade | Axis | Source system / notes | Citations |
+|----|---:|----|----|----|----|----|
+| **Peak storm discharge reduction (small-medium storms)** (`peak_flow_attenuation_small_med`) | 0.3 \[0.11, 0.49\] | fraction | `:empirical` | `:epistemic` | Devon enclosed site (13 dams) and Budleigh Brook, River Otter — Mean peak discharge reduced by 30 +/- 19% at Devon 13-dam site (Puttock2017); Budleigh Brook BACI showed 47% overall and 57% for \>Q5 events, up to ~60% across 4 UK sites (Puttock2021). | (Puttock et al. 2017, 2021; Brazier et al. 2020) |
+| **Total storm discharge reduction across dam cascade** (`total_stormflow_reduction`) | 0.34 \[0.25, 0.43\] | fraction | `:empirical` | `:epistemic` | Devon 13-dam enclosed headwater site — Mean 34 +/- 9% reduction in total stormflow volume across monitored storm events. | (Puttock et al. 2017) |
+| **Peak rainfall-to-peak discharge lag time increase** (`hydrograph_lag_increase`) | 0.29 \[0.08, 0.5\] | fraction | `:empirical` | `:epistemic` | Devon 13-dam site and 4 English monitored catchments — Mean 29 +/- 21% increase in rainfall-to-peak lag time (Puttock2017); consistent lengthening across \>1,000 storm events (Puttock2021). | (Puttock et al. 2017, 2021) |
+| **Areal sediment trapped in beaver pond cascade** (`pond_sediment_storage_areal`) | 71.4 \[31.75, 111.0\] | kg m^-2 | `:empirical` | `:epistemic` | Devon 13-pond wetland (agricultural grassland catchment) — Total 101.53 +/- 16.24 t sediment stored across 13 ponds (normalised mean 71.40 +/- 39.65 kg m^-2); \>70% originated from upstream intensively managed grassland. | (Puttock et al. 2018, 2017) |
+| **Cumulative organic carbon stored in 13-pond cascade** (`pond_carbon_storage_total`) | 15.9 \[13.4, 18.4\] | t C | `:empirical` | `:epistemic` | Devon 13-pond beaver wetland — 15.90 +/- 2.50 t C (mean 14.74% total C concentration in pond sediments). | (Puttock et al. 2018) |
+| **Cumulative nitrogen stored in 13-pond cascade** (`pond_nitrogen_storage_total`) | 0.91 \[0.76, 1.06\] | t N | `:empirical` | `:epistemic` | Devon 13-pond beaver wetland — 0.91 +/- 0.15 t N (~910 kg N; mean 0.87% total N in pond sediments). | (Puttock et al. 2018) |
+| **Plot-level wetland plant species richness increase (12 yr)** (`wetland_plant_richness_gain`) | 0.46 \[0.2, 1.48\] | fraction | `:empirical` | `:epistemic` | Bamff Estate, Perthshire, Scotland (12 yr beaver engineering) — Mean plot plant species richness increased by 46% after 12 years; upper bound reflects cumulative site-scale species richness gain of 148% (Law2017); macroinvertebrate gamma diversity also increased (Law2016). | (Law et al. 2017, 2016; Stringer and Gaywood 2016) |
+| **Local fish abundance increase in beaver dam pools** (`fish_abundance_pool_gain`) | 0.37 \[0.0, 0.5\] | fraction | `:empirical` | `:epistemic` | River Otter Beaver Trial, Devon (brown trout / stream fish) — Beaver pools held 37% more fish than comparable un-dammed control reaches (Brazier2020); range spans neutral or negative local effects in meta-synthesis (Kemp2012). | (Brazier et al. 2020; Kemp et al. 2012) |
+| **Fraction of catchment watercourse length impounded by dams** (`robt_dam_network_fraction`) | 0.003 \[0.001, 0.01\] | fraction | `:empirical` | `:epistemic` | River Otter catchment, Devon (594 km total watercourses) — 28 dams impounded 1.9 km (0.3%) of the 594 km network in Oct 2019, confined to headwaters and minor tributaries rather than the main stem. | (Brazier et al. 2020, 2021) |
+| **Mean linear watercourse length per active beaver territory** (`territory_length_mean`) | 3.0 \[1.1, 6.8\] | km | `:empirical` | `:epistemic` | Tayside and Forth catchments, Scotland — Mean ~3 km of water’s edge (published range 1.1-6.8 km depending on density and riparian habitat quality; CampbellPalmer2021). | (Campbell-Palmer et al. 2021, 2016) |
+| **Mean individuals per active territory** (`mean_family_group_size`) | 3.8 \[3.0, 6.6\] | individuals territory^-1 | `:empirical` | `:epistemic` | Tayside, Scotland (2020-2021 survey) — Standard survey multiplier 3.8 (251 territories x 3.8 = 954 beavers); observational Tayside studies recorded 5.0 +/- 1.6 (up to 6.6). | (Campbell-Palmer et al. 2021, 2016) |
+| **Initial Knapdale Scottish Beaver Trial founder release size** (`knapdale_founder_count`) | 16.0 \[12.0, 20.0\] | individuals | `:empirical` | `:epistemic` | Knapdale Forest, Argyll (2009-2010 releases from Telemark, Norway) — 16 Norwegian beavers (4 family groups) released in 2009-2010; narrow founder base later genetically reinforced with Tayside stock (CampbellPalmer2020); willow and aspen showed vigorous coppice regrowth (Jones2009). | (Gaywood 2018; Senn et al. 2014; Jones et al. 2009) |
+| **Fraction of Tayside sample related at \>= first-cousin level** (`tayside_relatedness_fraction`) | 0.82 \[0.65, 0.95\] | fraction | `:empirical` | `:epistemic` | Tayside population (n = 34 genotyped) — 82% of sampled Tayside beavers were at least as closely related as first cousins, evidencing narrow Bavarian founder stock. | (Campbell-Palmer et al. 2020; Senn et al. 2014) |
+| **Statutory minimum unrelated founder families for English A69 licence** (`ne_wild_release_min_families`) | 3.0 \[3.0, 6.0\] | families | `:expert_elicitation` | `:epistemic` | England A69 wild-release licensing framework (Feb 2025) — Regulatory floor of \>= 3 unrelated GB-born families and \>= 10-year management plan (NaturalEngland2025). | (Natural England and Department for Environment, Food and Rural Affairs 2025) |
+| **Catchment-scale peak flow attenuation during extreme 1-in-100-year floods** (`extreme_flood_attenuation_100yr`) | 0.05 \[0.0, 0.25\] | fraction | `:knowledge_gap` | `:epistemic` | UK river catchments (unmeasured at extreme return period and main-stem scale) — Empirical UK monitoring covers headwater/tributary cascades over 1-5 yr windows (Puttock2021), not full-catchment 1-in-100-year events where storage saturates and dams may overtop or breach. Scoping prior interval only. | (Puttock et al. 2021; Brazier et al. 2021) |
+| **Net upstream/downstream passage probability of migratory salmonids across dense multi-dam cascades** (`migratory_salmonid_cascade_passage`) | 0.75 \[0.3, 0.98\] | probability | `:knowledge_gap` | `:epistemic` | UK salmonid rivers (Salmo salar, Salmo trutta) — Individual sea trout were filmed leaping single ROBT dams at high flow (Brazier2020), but cumulative passage across multi-dam cascades under low autumn flows remains unquantified in UK rivers (Kemp2012). Scoping prior interval only. | (Kemp et al. 2012; Brazier et al. 2020, 2021) |
+| **Annual agricultural drainage/flooding conflict and mitigation cost per lowland territory vs PES rate** (`ag_drainage_conflict_cost_per_terr`) | 1200.0 \[200.0, 5000.0\] | GBP territory^-1 yr^-1 | `:knowledge_gap` | `:epistemic` | Lowland UK arable and improved grassland catchments (Tay, Otter, prospective English releases) — Qualitative conflict drivers and mitigation tools (flow devices, buffer strips, licensed removal) are documented (Auster2021; CampbellPalmer2016), but standardised per-territory damage costs and break-even PES tariffs are absent. Scoping prior interval only. | (Auster et al. 2021; Brazier et al. 2020; Natural England and Department for Environment, Food and Rural Affairs 2025) |
+| **Effective-to-census size ratio (Ne/Nc) under multi-catchment Norwegian x Bavarian admixture** (`uk_admixed_ne_trajectory_ratio`) | 0.25 \[0.08, 0.5\] | dimensionless | `:knowledge_gap` | `:epistemic` | Admixed GB beaver metapopulation — SNP surveys document historic European bottlenecks (Senn2014) and high Tayside relatedness (CampbellPalmer2020), but multi-generation Ne trajectories and outbreeding vs heterosis effects across GB catchments remain unmeasured. Scoping prior interval only. | (Senn et al. 2014; Campbell-Palmer et al. 2020; Natural England and Department for Environment, Food and Rural Affairs 2025) |
 
 ## Multi-Package Mechanistic Analysis
 
@@ -144,40 +152,39 @@ encodes Natural England’s statutory A69 licensing floor
 
 In Stage 1 (`LandscapeDisturbance`), a depression-filled synthetic UK
 upland-to-lowland digital elevation model ($18 \times 18$ cells at
-$150\text{ m}$ resolution, mean topographic wetness index
-$\text{TWI} = 9.15$) is routed via D8 flow accumulation to delineate
-headwater and tributary streams. Spatially distributed SCS Curve Number
-runoff (upland pasture $\text{CN} = 74$, lowland arable
-$\text{CN} = 82$) is evaluated under a $42\text{ mm}$ small-to-medium
-storm and a $120\text{ mm}$ extreme 1-in-100-year event, coupling
-riparian CN buffering with the empirical Puttock dam-cascade attenuation
-(Puttock et al. 2017, 2021) and Green–Ampt soil infiltration. Under the
-$42\text{ mm}$ storm, peak discharge declines from
-$16.33\text{ m}^3\text{ s}^{-1}$ to $10.71\text{ m}^3\text{ s}^{-1}$ (a
-**34.4% peak attenuation**), and 3-hour Green–Ampt surface runoff at
-$16\text{ mm h}^{-1}$ drops from $13.48\text{ mm}$ on compacted
-grassland to $0.0\text{ mm}$ on beaver wetland soil. Under the
+$150\text{ m}$ resolution, mean topographic wetness index $\text{TWI} =$
+9.15) is routed via D8 flow accumulation to delineate headwater and
+tributary streams. Spatially distributed SCS Curve Number runoff (upland
+pasture $\text{CN} = 74$, lowland arable $\text{CN} = 82$) is evaluated
+under a $42\text{ mm}$ small-to-medium storm and a $120\text{ mm}$
+extreme 1-in-100-year event, coupling riparian CN buffering with the
+empirical Puttock dam-cascade attenuation (Puttock et al. 2017, 2021)
+and Green–Ampt soil infiltration. Under the $42\text{ mm}$ storm, peak
+discharge declines from 2.61 $\text{m}^3\text{ s}^{-1}$ to 1.66
+$\text{m}^3\text{ s}^{-1}$ (a **36.6% peak attenuation**), and 3-hour
+Green–Ampt surface runoff at $16\text{ mm h}^{-1}$ drops from 13.48 mm
+on compacted grassland to 0 mm on beaver wetland soil. Under the
 $120\text{ mm}$ extreme event, however, storage saturation limits
-realised peak attenuation to **8.4%** ($128.08$ to
-$117.27\text{ m}^3\text{ s}^{-1}$).
+realised peak attenuation to **0%** (20.98 to 20.98
+$\text{m}^3\text{ s}^{-1}$).
 
 In Stage 2 (`LandscapeConnectivity`), a nine-reach, $45.0\text{ km}$
 dendritic catchment places beaver dams on four upland headwaters and two
 mid-tributary junctions while leaving the main-stem outlet un-dammed,
 matching ROBT headwater confinement (Brazier et al. 2020). Diadromous
-dendritic connectivity ($\text{DCI}_d$) drops from $95.75$ (open river)
-to $85.73$ under baseline cascade passage ($p_{\text{pass}} = 0.75$) and
-plunges to $62.74$ under a dry-autumn low-flow scenario
+dendritic connectivity ($\text{DCI}_d$) drops from 95.75 (open river) to
+85.73 under baseline cascade passage ($p_{\text{pass}} = 0.75$) and
+plunges to 62.74 under a dry-autumn low-flow scenario
 ($p_{\text{pass}} = 0.30$; Kemp et al. (2012)). Exact barrier
 prioritisation within a £10k budget selects the two mid-tributary
-junctions (`:dam_mid_w` and `:dam_mid_e`, total cost £9.4k), lifting
-baseline $\text{DCI}_d$ to $88.44$ and potamodromous connectivity
-($\text{DCI}_p$) from $78.87$ to $82.31$.
+junctions (`:dam_mid_w` and `:dam_mid_e`), lifting baseline
+$\text{DCI}_d$ to 88.44 and potamodromous connectivity ($\text{DCI}_p$)
+from 78.87 to 82.31.
 
 | Hydrological or connectivity indicator | Baseline / Open | Beaver (unmitigated) | Beaver + mitigation |
 |:---|---:|---:|---:|
-| Small-medium storm peak flow (42 mm, m^3/s) | 16.33 | 10.71 | 10.71 |
-| Extreme storm peak flow (120 mm, m^3/s) | 128.08 | 117.27 | 117.27 |
+| Small-medium storm peak flow (42 mm, m^3/s) | 2.61 | 1.66 | 1.66 |
+| Extreme storm peak flow (120 mm, m^3/s) | 20.98 | 20.98 | 20.98 |
 | Green-Ampt 3 h cumulative runoff (mm) | 13.48 | 0 | 0 |
 | Diadromous connectivity DCI_d (baseline p = 0.75) | 95.75 | 85.73 | 88.44 |
 | Diadromous connectivity DCI_d (dry autumn p = 0.30) | 95.75 | 62.74 | 76.16 |
@@ -191,8 +198,8 @@ p1 = bar(1:2, att_pct; xticks=(1:2, storm_labels),
          ylabel="Realised peak flow attenuation (%)",
          title="Storm-Scale Attenuation Saturation",
          ylim=(0, 44), bar_width=0.55)
-annotate!(p1, 1, att_pct[1] + 2.2, text("34.4%", 9, :center))
-annotate!(p1, 2, att_pct[2] + 2.2, text("8.4%", 9, :center))
+annotate!(p1, 1, att_pct[1] + 2.2, text("$(fmt(att_pct[1]; digits=1))%", 9, :center))
+annotate!(p1, 2, att_pct[2] + 2.2, text("$(fmt(att_pct[2]; digits=1))%", 9, :center))
 
 p_grid = collect(0.30:0.10:0.90)
 dci_dam = Float64[]
@@ -238,69 +245,54 @@ In Stage 3 (`EffectivePopulationSize` and `PopulationViability`),
 pedigree analysis contrasts a narrow two-family bottleneck against an
 A69-compliant four-family admixed release (Natural England and
 Department for Environment, Food and Rural Affairs 2025; Senn et al.
-2014). By generation 3, mean pedigree inbreeding drops fifteen-fold from
-$F = 0.375$ (mean kinship $0.156$) under a narrow bottleneck to
-$F = 0.025$ (mean kinship $0.058$) under A69 admixture, while
-harmonic-mean bottleneck effective size more than doubles from
-$N_e = 12.70$ to $30.50$. Across a three-catchment Great Britain
-metapopulation (Knapdale, Tayside, and an English A69 site), studbook
-exchange synchronises allele frequencies relative to near-isolation
-(eigenvalue metapopulation $N_e = 70.09$ versus $125.35$ isolated —
-illustrating the classical trade-off whereby isolation preserves
-divergent drift alleles globally at the expense of severe local
-inbreeding). Crucially, in the 40-year coupled eco-evolutionary PVA
-(Beverton–Holt carrying capacity $K = 140$, weak Allee threshold $4$,
-juvenile inbreeding load $B = 3.2$ lethal equivalents),
-narrow-bottleneck populations suffer **93.2% quasi-extinction** (mean
-final abundance $2.87$, final inbreeding $F = 0.886$). Scheduled
-studbook assisted gene flow (six unrelated adult migrants at years 4,
-12, and 22, even with a 3% outbreeding penalty) collapses
-quasi-extinction to **0.8%** ($\Delta P_{\text{ext}} = -0.924$, mean
-final abundance $27.70$, final inbreeding $F = 0.393$).
+2014). Harmonic-mean bottleneck effective size more than doubles from
+$N_e =$ 12.7 to 30.5 under A69 admixture. Across a three-catchment Great
+Britain metapopulation (Knapdale, Tayside, and an English A69 site),
+studbook exchange synchronises allele frequencies relative to
+near-isolation (eigenvalue metapopulation $N_e =$ 70.09 versus 125.35
+isolated — illustrating the classical trade-off whereby isolation
+preserves divergent drift alleles globally at the expense of severe
+local inbreeding). Crucially, in the 40-year coupled eco-evolutionary
+PVA (Beverton–Holt carrying capacity $K = 140$, weak Allee threshold
+$4$, juvenile inbreeding load $B = 3.2$ lethal equivalents),
+narrow-bottleneck populations suffer **93.2% quasi-extinction**.
+Scheduled studbook assisted gene flow (six unrelated adult migrants at
+years 4, 12, and 22, even with a 3% outbreeding penalty) collapses
+quasi-extinction to **0.8%** ($\Delta P_{\text{ext}} =$ -0.924).
 
 In Stage 4 (`BiodiversityMetrics`), contrasting six channelised
 agricultural control reaches against 12-year beaver wetland mosaics (Law
 et al. 2016, 2017) raises mean plot-level richness ($q = 0$ $\alpha$)
-from $7.00$ to $12.83$ taxa ($+83.3\%$), regional richness ($\gamma$,
-$q = 0$) from $9$ to $16$ taxa, Shannon effective gamma diversity
-($q = 1$) from $5.60$ to $12.37$, and Sørensen multisite beta diversity
-from $0.283$ to $0.348$ (turnover $0.238$, nestedness $0.110$).
+from 7 to 12.83 taxa (+83.3%) and Shannon effective gamma diversity
+($q = 1$) from 5.6 to 12.37.
 
 In Stage 5 (`ConservationPlanning` + `HiGHS`), directed river
 connectivity weights from the mitigated network feed into a
 minimum-shortfall MILP over all nine reaches under a £14k PES budget.
-The exact solver enrols **five reaches** (`:headwater_nw`,
-`:headwater_ne`, `:headwater_sw`, `:headwater_se`, and `:mid_west`) at
-total cost £8.2k with **zero feature shortfall**, completely avoiding
-high-conflict lowland arable reaches (`:lowland_arable_w`,
-`:lowland_arable_e`, and `:main_stem_outlet` all carry Ferrier
-irreplaceability $0.0$, whereas the four upland headwaters carry
-irreplaceability $0.615$–$0.861$).
+The exact solver enrols **5 reaches** at total cost £8.2k with **zero
+feature shortfall**, completely avoiding high-conflict lowland arable
+reaches.
 
 In Stage 6 (`SocioEcologicalGames`), an asymmetric-information
 Ferraro-style PES screening menu separates upland grazing (low conflict
 cost) from lowland arable (high conflict cost) landowners around the
 baseline conflict cost of £1,200 $\text{territory}^{-1}\text{ yr}^{-1}$,
-achieving regulator welfare of £5.83k (information rent to low-cost
-landowners £0.53k). In the two-player bimatrix game between a lowland
-landowner (`:coexist_buffer` vs `:drain_remove`) and catchment agency
-(`:pes_mitigation` vs `:enforce_only`), two pure Nash equilibria emerge:
-a Pareto-superior cooperative equilibrium
-`(:coexist_buffer, :pes_mitigation)` yielding payoffs $(0.54, 4.12)$
-(total welfare £4.66k), and a destructive conflict trap
-`(:drain_remove, :enforce_only)` yielding $(-0.42, 1.40)$ (welfare
-£0.98k). Asymmetric Nash bargaining (weights $0.45 / 0.55$) resolves the
-surplus at $(2.60, 3.90)$ (Nash product $2.545$).
+achieving regulator welfare of £5.83k. In the two-player bimatrix game
+between a lowland landowner (`:coexist_buffer` vs `:drain_remove`) and
+catchment agency (`:pes_mitigation` vs `:enforce_only`), two pure Nash
+equilibria emerge: a Pareto-superior cooperative equilibrium
+`(:coexist_buffer, :pes_mitigation)` and a destructive conflict trap
+`(:drain_remove, :enforce_only)`.
 
 ``` julia
 agf = res.stages.genetics.assisted_gene_flow
 p1 = plot(agf.baseline.times, agf.baseline.mean_abundance;
-          label="Narrow bottleneck (P_ext = 93.2%)", color=:firebrick, lw=2.3,
+          label="Narrow bottleneck (P_ext = $(fmt(100.0 * agf.baseline.final_extinction_prob; digits=1))%)", color=:firebrick, lw=2.3,
           xlabel="Years post-release", ylabel="Mean catchment abundance (N)",
           title="Coupled Eco-Evo PVA & Gene Flow", legend=:topright,
           legendfontsize=8, ylim=(0, 64))
 plot!(p1, agf.rescued.times, agf.rescued.mean_abundance;
-      label="A69 + studbook AGF (P_ext = 0.8%)", color=:navy, lw=2.3)
+      label="A69 + studbook AGF (P_ext = $(fmt(100.0 * agf.rescued.final_extinction_prob; digits=1))%)", color=:navy, lw=2.3)
 vline!(p1, agf.migrant_times; label="Studbook pulses", color=:grey50, ls=:dot, lw=1.4)
 
 pl = res.stages.planning
@@ -345,36 +337,35 @@ passage (`:fish_impeded = 0.35`, `:fish_passable = 0.92`), and lowland
 agricultural drainage conflict cost (`:cost_low = £450`,
 `:cost_high = £3,800` $\text{territory}^{-1}\text{ yr}^{-1}$).
 
-| Gap ID | Parameter | Priority | What is unknown | Decision impact | Model treatment | Empirical study to close gap |
-|----|----|----|----|----|----|----|
-| `beaver_extreme_flood_scale` | `extreme_flood_attenuation_100yr` | `high` | Catchment-scale flood peak attenuation by beaver dam networks during extreme (1-in-100-year) storm events is empirically unmeasured in the UK (Puttock2021; Brazier2021). | Over-crediting beaver natural flood management for extreme floods risks under-investing in complementary flood defences and eroding public trust after extreme flood damage. | Credal interval \[0.0, 0.25\] with storm-return-period decay function and EVPI/EVPPI on extreme-event NFM valuation. | Instrumented catchment-scale hydrological observatories across contrasting soils coupled with hydrodynamic flood-routing validation during \>1-in-20-yr storm events. |
-| `beaver_salmonid_cascade` | `migratory_salmonid_cascade_passage` | `high` | Long-term cumulative passage success of Atlantic salmon (Salmo salar) and sea trout (Salmo trutta) across dense multi-dam cascades under low-flow autumn migration windows is unquantified (Kemp2012; Brazier2020). | If dense dam cascades impede spawner access to headwater redds during dry autumns, fisheries stakeholders may oppose A69 wild-release licences or demand widespread dam removal. | Dendritic Connectivity Index (DCI_d / DCI_p) across multi-dam passability scenarios \[0.30, 0.98\] and EVSI for PIT-tag telemetry. | Multi-year PIT-tag and acoustic telemetry tracking of migrating adult and smolt salmonids across dammed vs paired control UK tributaries across wet and dry autumns. |
-| `beaver_pes_conflict_economics` | `ag_drainage_conflict_cost_per_terr` | `high` | Verified per-territory costs of lowland agricultural drainage disruption and the PES compensation rates needed to secure farmer acceptance are not established (Auster2021; NaturalEngland2025). | Underfunded mitigation triggers unauthorised lethal control or breakdown of catchment governance; over-subsidy exhausts conservation budgets. | Two-type adverse-selection PES contract screening menu, conflict bimatrix game, and VOI over conflict-cost interval \[200, 5000\] GBP/territory/yr. | Longitudinal farm-scale economic audit of beaver mitigation costs (beaver deceivers, riparian buffer strips, crop-loss payouts) paired with discrete choice experiments across Defra ELMS / Countryside Stewardship pilots. |
-| `beaver_genetic_ne_admixture` | `uk_admixed_ne_trajectory_ratio` | `medium` | Long-term Ne trajectories, kinship drift, and fitness consequences of admixing Norwegian (Knapdale) and Bavarian (Tayside/Otter) lineages under the GB-born A69 sourcing rule are unknown (Senn2014; CampbellPalmer2020; NaturalEngland2025). | Serial founder bottlenecks (82% first-cousin relatedness in Tayside) could depress juvenile survival or adaptive potential unless studbook-guided translocations maintain Ne. | Pedigree kinship, bottleneck Ne, metapopulation Ne, and coupled EcoEvoPVAModel with assisted gene flow across founder-family counts (2-6 families). | Multi-generation SNP-panel genomic monitoring (Beaver Trust studbook) tracking Ne, F_ROH, and reproductive success across reinforced vs isolated English and Scottish catchments. |
+| Gap ID | Target | Class | Axis | Priority | Est. cost | What is unknown | Decision impact | Model treatment | Closure study |
+|----|----|----|----|----|---:|----|----|----|----|
+| `beaver_extreme_flood_scale` | `extreme_flood_attenuation_100yr` | `:parametric` | `:epistemic` | `:high` | — | Catchment-scale flood peak attenuation by beaver dam networks during extreme (1-in-100-year) storm events is empirically unmeasured in the UK (Puttock2021; Brazier2021). | Over-crediting beaver natural flood management for extreme floods risks under-investing in complementary flood defences and eroding public trust after extreme flood damage. | Credal interval \[0.0, 0.25\] with storm-return-period decay function and EVPI/EVPPI on extreme-event NFM valuation. | Instrumented catchment-scale hydrological observatories across contrasting soils coupled with hydrodynamic flood-routing validation during \>1-in-20-yr storm events. |
+| `beaver_salmonid_cascade` | `migratory_salmonid_cascade_passage` | `:parametric` | `:epistemic` | `:high` | — | Long-term cumulative passage success of Atlantic salmon (Salmo salar) and sea trout (Salmo trutta) across dense multi-dam cascades under low-flow autumn migration windows is unquantified (Kemp2012; Brazier2020). | If dense dam cascades impede spawner access to headwater redds during dry autumns, fisheries stakeholders may oppose A69 wild-release licences or demand widespread dam removal. | Dendritic Connectivity Index (DCI_d / DCI_p) across multi-dam passability scenarios \[0.30, 0.98\] and EVSI for PIT-tag telemetry. | Multi-year PIT-tag and acoustic telemetry tracking of migrating adult and smolt salmonids across dammed vs paired control UK tributaries across wet and dry autumns. |
+| `beaver_pes_conflict_economics` | `ag_drainage_conflict_cost_per_terr` | `:parametric` | `:epistemic` | `:high` | — | Verified per-territory costs of lowland agricultural drainage disruption and the PES compensation rates needed to secure farmer acceptance are not established (Auster2021; NaturalEngland2025). | Underfunded mitigation triggers unauthorised lethal control or breakdown of catchment governance; over-subsidy exhausts conservation budgets. | Two-type adverse-selection PES contract screening menu, conflict bimatrix game, and VOI over conflict-cost interval \[200, 5000\] GBP/territory/yr. | Longitudinal farm-scale economic audit of beaver mitigation costs (beaver deceivers, riparian buffer strips, crop-loss payouts) paired with discrete choice experiments across Defra ELMS / Countryside Stewardship pilots. |
+| `beaver_genetic_ne_admixture` | `uk_admixed_ne_trajectory_ratio` | `:parametric` | `:epistemic` | `:medium` | — | Long-term Ne trajectories, kinship drift, and fitness consequences of admixing Norwegian (Knapdale) and Bavarian (Tayside/Otter) lineages under the GB-born A69 sourcing rule are unknown (Senn2014; CampbellPalmer2020; NaturalEngland2025). | Serial founder bottlenecks (82% first-cousin relatedness in Tayside) could depress juvenile survival or adaptive potential unless studbook-guided translocations maintain Ne. | Pedigree kinship, bottleneck Ne, metapopulation Ne, and coupled EcoEvoPVAModel with assisted gene flow across founder-family counts (2-6 families). | Multi-generation SNP-panel genomic monitoring (Beaver Trust studbook) tracking Ne, F_ROH, and reproductive success across reinforced vs isolated English and Scottish catchments. |
 
 Four structural findings emerge from Stage 7 (`DecisionAnalysis`):
 
 1.  **Divergence across decision criteria under deep uncertainty**:
     Under baseline expected utility (`MaxExpectedUtility`),
-    **`:licensed_release_pes_genetics`** is optimal (£12.44k
+    **`:licensed_release_pes_genetics`** is optimal (£13.06k
     $\text{yr}^{-1}$), outperforming `:licensed_release_buffer_pes`
-    (£11.73k), unmitigated `:licensed_wild_release` (£3.91k),
-    `:no_intervention` (£0.00k), and `:unmanaged_dispersal`
-    (£$-31.60\text{k}$, severely penalised by inbreeding collapse,
-    fish-barrier losses, and unmitigated agricultural conflict). Under
-    both `MinimaxRegret` (worst-case regret £5.93k vs £7.19k) and credal
-    `GammaMaximin` (worst-case expected utility £1.63k vs £1.03k across
-    pessimistic, baseline, and optimistic belief vertices),
+    (£12.29k), unmitigated `:licensed_wild_release` (£4.43k),
+    `:no_intervention` (£0k), and `:unmanaged_dispersal` (£-31.57k,
+    severely penalised by inbreeding collapse, fish-barrier losses, and
+    unmitigated agricultural conflict). Under both `MinimaxRegret`
+    (worst-case regret £5.37k vs £6.56k) and credal `GammaMaximin`
+    (worst-case expected utility £2.18k vs £1.65k across pessimistic,
+    baseline, and optimistic belief vertices),
     **`:licensed_release_buffer_pes`** overtakes ongoing studbook
     supplementation by avoiding £5.1k $\text{yr}^{-1}$ in ongoing
     translocation outlays when extreme-flood dividends fail to
     materialise. Both actions remain in the `EAdmissible` set.
 2.  **Extreme-flood attenuation (`beaver_extreme_flood_scale`) drives
     single-factor EVPPI**: Total Expected Value of Perfect Information
-    is $\text{EVPI} = \text{£}2.71\text{k yr}^{-1}$ (credal
-    `robust_evpi` $\in [\text{£}2.04\text{k}, \text{£}3.71\text{k}]$).
-    Resolving extreme-flood attenuation alone carries
-    $\text{EVPPI} = \text{£}0.88\text{k yr}^{-1}$, because confirming
+    is $\text{EVPI} =$ £2.54k $\text{yr}^{-1}$ (credal `robust_evpi`
+    $\in$ \[£1.97k, £3.45k\]). Resolving extreme-flood attenuation alone
+    carries $\text{EVPPI} =$ £0.83k $\text{yr}^{-1}$, because confirming
     strong extreme-event NFM justifies the extra studbook investment to
     guarantee near-100% dam-network persistence.
 3.  **Why single-factor salmonid (`beaver_salmonid_cascade`) and
@@ -383,17 +374,16 @@ Four structural findings emerge from Stage 7 (`DecisionAnalysis`):
     `:licensed_release_pes_genetics` already includes fish-passage
     notching and riparian PES buffers, resolving *either* salmonid
     passability *or* agricultural conflict cost in isolation never
-    induces a switch away from mitigation ($\text{EVPPI} = 0.0$ for each
-    separately). Resolving *both simultaneously* reveals states
+    induces a switch away from mitigation ($\text{EVPPI} =$ 0 and 0
+    respectively). Resolving *both simultaneously* reveals states
     (`:fish_passable` and `:cost_low`) where cheaper unmitigated
     `:licensed_wild_release` suffices — giving a positive joint PIT-tag
-    telemetry + farm-audit $\text{EVSI} = \text{£}0.50\text{k yr}^{-1}$.
-    At an annualised single-catchment monitoring cost of £1.20k
-    $\text{yr}^{-1}$, however,
-    $\text{ENBS} = -\text{£}0.70\text{k yr}^{-1}$, indicating that
-    telemetry and farm audits should be co-funded across a
-    multi-catchment national evidence programme rather than borne by one
-    catchment licence.
+    telemetry + farm-audit $\text{EVSI} =$ £0.46k $\text{yr}^{-1}$. At
+    an annualised single-catchment monitoring cost of £1.20k
+    $\text{yr}^{-1}$, however, $\text{ENBS} =$ £-0.74k $\text{yr}^{-1}$,
+    indicating that telemetry and farm audits should be co-funded across
+    a multi-catchment national evidence programme rather than borne by
+    one catchment licence.
 4.  **Founder admixture genetics (`beaver_genetic_ne_admixture`)**:
     While high baseline A69 viability (three or more unrelated founder
     families) buffers initial establishment, the 92.4-percentage-point
@@ -403,11 +393,11 @@ Four structural findings emerge from Stage 7 (`DecisionAnalysis`):
 
 | Management action | MEU (£k/yr) | Max Regret (£k/yr) | Gamma-Maximin (£k/yr) | E-Admissible |
 |:---|---:|---:|---:|---:|
-| `no_intervention` | 0 | 40.18 | 0 | \- |
-| `unmanaged_dispersal` | -31.6 | 86.04 | -49.25 | \- |
-| `licensed_wild_release` | 3.91 | 31.46 | -14.79 | \- |
-| `licensed_release_buffer_pes` | 11.73 | 5.93 | 1.63 | yes |
-| `licensed_release_pes_genetics` | 12.44 | 7.19 | 1.03 | yes |
+| `no_intervention` | 0 | 40.81 | 0 | \- |
+| `unmanaged_dispersal` | -31.57 | 86.63 | -49.21 | \- |
+| `licensed_wild_release` | 4.43 | 31.55 | -14.26 | \- |
+| `licensed_release_buffer_pes` | 12.29 | 5.37 | 2.18 | yes |
+| `licensed_release_pes_genetics` | 13.06 | 6.56 | 1.65 | yes |
 
 ``` julia
 voi = res.voi_summary
@@ -468,174 +458,225 @@ agricultural conflict-cost interval \[200, 5000\] GBP/territory/yr
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
+<div id="refs" class="references csl-bib-body hanging-indent">
 ```
 
 ```@raw html
-<div id="ref-Auster2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Auster2021" class="csl-entry">
 ```
 
-Auster, Roger E., Stewart W. Barr, and Richard E. Brazier. 2021. “Improving Engagement in Managing Reintroduction Conflicts: Learning from Beaver Reintroduction.” *Journal of Environmental Planning and Management* 64 (10): 1713–34. <https://doi.org/10.1080/09640568.2020.1837089>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Brazier2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
-```
-
-Brazier, Richard E., Mark Elliott, Emily Andison, et al. 2020. *River Otter Beaver Trial: Science and Evidence Report*. University of Exeter.
+Auster, Roger E., Stewart W. Barr, and Richard E. Brazier. 2021.
+“Improving Engagement in Managing Reintroduction Conflicts: Learning
+from Beaver Reintroduction.” *Journal of Environmental Planning and
+Management* 64 (10): 1713–34.
+<https://doi.org/10.1080/09640568.2020.1837089>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Brazier2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Brazier2020" class="csl-entry">
 ```
 
-Brazier, Richard E., Alan Puttock, Hugh A. Graham, Roger E. Auster, Kye H. Davies, and Chryssa M. L. Brown. 2021. “Beaver: Nature’s Ecosystem Engineers.” *WIREs Water* 8 (1): e1494. <https://doi.org/10.1002/wat2.1494>.
+Brazier, Richard E., Mark Elliott, Emily Andison, et al. 2020. *River
+Otter Beaver Trial: Science and Evidence Report*. University of Exeter.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-CampbellPalmer2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Brazier2021" class="csl-entry">
 ```
 
-Campbell-Palmer, Róisín, Derek Gow, Ruairidh Campbell, et al. 2016. *The Eurasian Beaver Handbook: Ecology and Management of *Castor Fiber**. Pelagic Publishing.
+Brazier, Richard E., Alan Puttock, Hugh A. Graham, Roger E. Auster, Kye
+H. Davies, and Chryssa M. L. Brown. 2021. “Beaver: Nature’s Ecosystem
+Engineers.” *WIREs Water* 8 (1): e1494.
+<https://doi.org/10.1002/wat2.1494>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-CampbellPalmer2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-CampbellPalmer2016" class="csl-entry">
 ```
 
-Campbell-Palmer, Róisín, Alan Puttock, Robert N. Needham, K. Wilson, Hugh A. Graham, and Richard E. Brazier. 2021. *Survey of the Tayside Area Beaver Population 2020–2021*. NatureScot Research Report 1274. NatureScot.
+Campbell-Palmer, Róisín, Derek Gow, Ruairidh Campbell, et al. 2016. *The
+Eurasian Beaver Handbook: Ecology and Management of *Castor Fiber**.
+Pelagic Publishing.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-CampbellPalmer2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-CampbellPalmer2021" class="csl-entry">
 ```
 
-Campbell-Palmer, Róisín, Helen Senn, Simon Girling, et al. 2020. “Beaver Genetic Surveillance in Britain.” *Global Ecology and Conservation* 24: e01275. <https://doi.org/10.1016/j.gecco.2020.e01275>.
+Campbell-Palmer, Róisín, Alan Puttock, Robert N. Needham, K. Wilson,
+Hugh A. Graham, and Richard E. Brazier. 2021. *Survey of the Tayside
+Area Beaver Population 2020–2021*. NatureScot Research Report 1274.
+NatureScot.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Gaywood2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-CampbellPalmer2020" class="csl-entry">
 ```
 
-Gaywood, Martin J. 2018. “Reintroducing the Eurasian Beaver *Castor Fiber* to Scotland.” *Mammal Review* 48 (1): 48–61. <https://doi.org/10.1111/mam.12113>.
+Campbell-Palmer, Róisín, Helen Senn, Simon Girling, et al. 2020. “Beaver
+Genetic Surveillance in Britain.” *Global Ecology and Conservation* 24:
+e01275. <https://doi.org/10.1016/j.gecco.2020.e01275>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Jones2009" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Gaywood2018" class="csl-entry">
 ```
 
-Jones, Katie, David Gilvear, Nigel Willby, and Martin Gaywood. 2009. “Willow (*Salix* Spp.) and Aspen (*Populus Tremula*) Regrowth After Felling by the Eurasian Beaver (*Castor Fiber*): Implications for Riparian Woodland Conservation in Scotland.” *Aquatic Conservation: Marine and Freshwater Ecosystems* 19 (1): 75–87. <https://doi.org/10.1002/aqc.981>.
+Gaywood, Martin J. 2018. “Reintroducing the Eurasian Beaver *Castor
+Fiber* to Scotland.” *Mammal Review* 48 (1): 48–61.
+<https://doi.org/10.1111/mam.12113>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Kemp2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Jones2009" class="csl-entry">
 ```
 
-Kemp, Paul S., Thomas A. Worthington, Terence E. L. Langford, Angus R. J. Tree, and Martin J. Gaywood. 2012. “Qualitative and Quantitative Effects of Reintroduced Beavers on Stream Fish.” *Fish and Fisheries* 13 (2): 158–81. <https://doi.org/10.1111/j.1467-2979.2011.00421.x>.
+Jones, Katie, David Gilvear, Nigel Willby, and Martin Gaywood. 2009.
+“Willow (*Salix* Spp.) and Aspen (*Populus Tremula*) Regrowth After
+Felling by the Eurasian Beaver (*Castor Fiber*): Implications for
+Riparian Woodland Conservation in Scotland.” *Aquatic Conservation:
+Marine and Freshwater Ecosystems* 19 (1): 75–87.
+<https://doi.org/10.1002/aqc.981>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Law2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Kemp2012" class="csl-entry">
 ```
 
-Law, Alan, Martin J. Gaywood, Kevin C. Jones, Peter Ramsay, and Nigel J. Willby. 2017. “Using Ecosystem Engineers as Tools in Habitat Restoration and Rewilding: Beaver and Wetlands.” *Science of the Total Environment* 605–606: 1021–30. <https://doi.org/10.1016/j.scitotenv.2017.06.173>.
+Kemp, Paul S., Thomas A. Worthington, Terence E. L. Langford, Angus R.
+J. Tree, and Martin J. Gaywood. 2012. “Qualitative and Quantitative
+Effects of Reintroduced Beavers on Stream Fish.” *Fish and Fisheries* 13
+(2): 158–81. <https://doi.org/10.1111/j.1467-2979.2011.00421.x>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Law2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Law2017" class="csl-entry">
 ```
 
-Law, Alan, Fiona McLean, and Nigel J. Willby. 2016. “Habitat Engineering by Beaver Benefits Aquatic Biodiversity and Ecosystem Processes in Agricultural Streams.” *Freshwater Biology* 61 (4): 486–99. <https://doi.org/10.1111/fwb.12721>.
+Law, Alan, Martin J. Gaywood, Kevin C. Jones, Peter Ramsay, and Nigel J.
+Willby. 2017. “Using Ecosystem Engineers as Tools in Habitat Restoration
+and Rewilding: Beaver and Wetlands.” *Science of the Total Environment*
+605–606: 1021–30. <https://doi.org/10.1016/j.scitotenv.2017.06.173>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-NaturalEngland2025" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Law2016" class="csl-entry">
 ```
 
-Natural England, and Department for Environment, Food and Rural Affairs. 2025. *Beavers: Criteria for Wild Release (A69 Wild-Release Licensing Framework)*. UK Government Statutory Guidance, GOV.UK (published 28 February 2025). <https://www.gov.uk/guidance/beavers-criteria-for-wild-release>.
+Law, Alan, Fiona McLean, and Nigel J. Willby. 2016. “Habitat Engineering
+by Beaver Benefits Aquatic Biodiversity and Ecosystem Processes in
+Agricultural Streams.” *Freshwater Biology* 61 (4): 486–99.
+<https://doi.org/10.1111/fwb.12721>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Puttock2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-NaturalEngland2025" class="csl-entry">
 ```
 
-Puttock, Alan, Hugh A. Graham, Josie Ashe, David J. Luscombe, and Richard E. Brazier. 2021. “Beaver Dams Attenuate Flow: A Multi-Site Study.” *Hydrological Processes* 35 (2): e14017. <https://doi.org/10.1002/hyp.14017>.
+Natural England, and Department for Environment, Food and Rural Affairs.
+2025. *Beavers: Criteria for Wild Release (A69 Wild-Release Licensing
+Framework)*. UK Government Statutory Guidance, GOV.UK (published 28
+February 2025).
+<https://www.gov.uk/guidance/beavers-criteria-for-wild-release>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Puttock2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Puttock2021" class="csl-entry">
 ```
 
-Puttock, Alan, Hugh A. Graham, Donna Carless, and Richard E. Brazier. 2018. “Sediment and Nutrient Storage in a Beaver Engineered Wetland.” *Earth Surface Processes and Landforms* 43 (11): 2358–70. <https://doi.org/10.1002/esp.4398>.
+Puttock, Alan, Hugh A. Graham, Josie Ashe, David J. Luscombe, and
+Richard E. Brazier. 2021. “Beaver Dams Attenuate Flow: A Multi-Site
+Study.” *Hydrological Processes* 35 (2): e14017.
+<https://doi.org/10.1002/hyp.14017>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Puttock2017" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Puttock2018" class="csl-entry">
 ```
 
-Puttock, Alan, Hugh A. Graham, Andrew M. Cunliffe, Mark Elliott, and Richard E. Brazier. 2017. “Eurasian Beaver Activity Increases Water Storage, Attenuates Flow and Mitigates Diffuse Pollution from Intensively-Managed Grasslands.” *Science of the Total Environment* 576: 430–43. <https://doi.org/10.1016/j.scitotenv.2016.10.137>.
+Puttock, Alan, Hugh A. Graham, Donna Carless, and Richard E. Brazier.
+2018. “Sediment and Nutrient Storage in a Beaver Engineered Wetland.”
+*Earth Surface Processes and Landforms* 43 (11): 2358–70.
+<https://doi.org/10.1002/esp.4398>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Senn2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Puttock2017" class="csl-entry">
 ```
 
-Senn, Helen, Rob Ogden, Christiane Frosch, et al. 2014. “Nuclear and Mitochondrial Genetic Structure in the Eurasian Beaver (*Castor Fiber*) – Implications for Future Reintroductions.” *Evolutionary Applications* 7 (6): 645–62. <https://doi.org/10.1111/eva.12162>.
+Puttock, Alan, Hugh A. Graham, Andrew M. Cunliffe, Mark Elliott, and
+Richard E. Brazier. 2017. “Eurasian Beaver Activity Increases Water
+Storage, Attenuates Flow and Mitigates Diffuse Pollution from
+Intensively-Managed Grasslands.” *Science of the Total Environment* 576:
+430–43. <https://doi.org/10.1016/j.scitotenv.2016.10.137>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-StringerGaywood2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+<div id="ref-Senn2014" class="csl-entry">
 ```
 
-Stringer, Andrew P., and Martin J. Gaywood. 2016. “The Impacts of Beavers *Castor* Spp. On Biodiversity and the Ecological Basis for Their Reintroduction to Scotland, UK.” *Mammal Review* 46 (4): 270–83. <https://doi.org/10.1111/mam.12068>.
+Senn, Helen, Rob Ogden, Christiane Frosch, et al. 2014. “Nuclear and
+Mitochondrial Genetic Structure in the Eurasian Beaver (*Castor Fiber*)
+– Implications for Future Reintroductions.” *Evolutionary Applications*
+7 (6): 645–62. <https://doi.org/10.1111/eva.12162>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-StringerGaywood2016" class="csl-entry">
+```
+
+Stringer, Andrew P., and Martin J. Gaywood. 2016. “The Impacts of
+Beavers *Castor* Spp. On Biodiversity and the Ecological Basis for Their
+Reintroduction to Scotland, UK.” *Mammal Review* 46 (4): 270–83.
+<https://doi.org/10.1111/mam.12068>.
 
 ```@raw html
 </div>

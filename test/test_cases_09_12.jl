@@ -283,7 +283,12 @@ end
         @test en.npv_futuremoss_weitzman_gbp_ha > en.npv_futuremoss_const_gbp_ha
 
         # Bistable drying tipping point & resilience barrier (Keane2025b; HajekBeckett2008)
+        # EcologicalCaseStudies-004: high carpet attractors recovered from ODE steady states (J < 0)
         tip = res.stages.tipping
+        @test isapprox(tip.high_attractor_native, 0.736; atol = 0.01)
+        @test isapprox(tip.high_attractor_tolerant, 0.759; atol = 0.01)
+        @test tip.high_attractor_tolerant > tip.high_attractor_native
+        @test tip.jacobian_slope_native < 0.0
         @test tip.n_attractors_native == 2
         @test tip.n_saddles_native == 1
         @test tip.potential_barrier_native > 0.0
@@ -379,7 +384,10 @@ end
         @info "Case 12 (marram_dunes) runtime" seconds = round(dt12; digits = 3) action = res.recommended_action
 
         # Burial-stimulation vs lethal smothering (>1.0 m/yr) vs zero-burial pathogen degeneration
+        # EcologicalCaseStudies-004: high marram attractor at b=0.31 recovered (~0.829, J < 0)
         dyn = res.stages.dynamics
+        @test isapprox(dyn.high_attractor_optimal, 0.829; atol = 0.01)
+        @test dyn.jacobian_slope_optimal < 0.0
         @test dyn.vigour_optimal_burial > 0.65
         @test dyn.vigour_smothering < 0.15
         @test dyn.vigour_zero_burial < 0.25

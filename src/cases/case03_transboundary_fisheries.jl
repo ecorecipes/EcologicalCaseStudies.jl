@@ -493,21 +493,22 @@ function run_transboundary_fisheries(; seed::Integer = 2026, kwargs...)
         minimum(b.kramers_time for b in pot_prec.barriers)
 
     # Stochastic Euler-Maruyama warming+harvest ramp approaching the fold bifurcation -> EWS
+    # Uses the same bistable Holling-III drift as `p_prec` (c_pred=0.365, h_pit=h_pit_scale),
+    # ramping F from 0.015 to 0.064 and r_eff down with warming so |λ| decreases monotonically
+    # from ~0.38 to ~0.076 along the upper branch, stopping just before the saddle-node fold (~0.067).
     ews_rng = Xoshiro(UInt64(seed) + 21)
     n_ews = 240
     dt_ews = 0.08
-    sigma_ews = 0.018
+    sigma_ews = 0.012
     x_ews = Vector{Float64}(undef, n_ews)
     t_ews = collect(0.0:dt_ews:((n_ews - 1) * dt_ews))
-    x_cur = 0.72
+    x_cur = 0.604
     for k in 1:n_ews
         x_ews[k] = x_cur
         frac = (k - 1) / (n_ews - 1)
-        # Slow warming + rising effort approaching fold tipping point (stopping just before jump)
-        F_t = 0.1 + 0.19 * frac
-        r_t = 1.12 - 0.18 * frac
-        dx = r_t * x_cur * (1.0 - x_cur) -
-            0.28 * (x_cur^2 / (x_cur^2 + regime_thr_base^2)) - F_t * x_cur
+        F_t = 0.015 + 0.049 * frac
+        r_t = 1.55 * (1.0 - (1.0 + 0.35 * frac) * warming_msy)
+        dx = _forage_drift([x_cur], (r_t, 0.365, h_pit_scale, F_t), t_ews[k])[1]
         x_cur = clamp(
             x_cur + dt_ews * dx + sigma_ews * sqrt(dt_ews) * randn(ews_rng), 0.05,
             1.1
