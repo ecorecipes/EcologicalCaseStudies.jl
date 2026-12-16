@@ -1,0 +1,299 @@
+---
+title: "Midcontinent Mallard Adaptive Harvest Management: 20-Year Model Learning, Identifiability Asymmetry, and Predictive Adequacy"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+The U.S. Fish and Wildlife Service Adaptive Harvest Management (AHM) programme for midcontinent mallards (*Anas platyrhynchos*) is the flagship real-world application of formal passive adaptive management in wildlife ecology [@Johnson2015]. Initiated in 1995 across the Prairie Pothole Region and the Mississippi and Central Flyways, the programme regulates annual hunting packages (`closed/restrictive`, `moderate`, `liberal`) using an explicit four-model demographic ensemble crossing **weak versus strong reproductive density dependence** (`Rw`, `Rs`) with **additive versus compensatory harvest mortality** (`Sa`, `Sc`). Each spring, aerial Waterfowl Breeding Population and Habitat Survey (BPOP) counts and Canadian May pond counts update Bayesian model weights from their initial uniform 0.25 prior.
+
+Two decades of operational learning (1995–2013) exposed a striking **identifiability asymmetry** and a deeper **structural-adequacy trap** [@Johnson2015]. First, posterior weights converged decisively on reproductive density dependence—shifting from a 0.50/0.50 combined prior to **0.96 support for weak density dependence (`Rw`)** versus **0.04 for strong density dependence (`Rs`)** by 2013—yet **additive versus compensatory harvest mortality remained weakly resolved**, largely because wet Prairie Pothole conditions kept liberal hunting regulations enacted almost continuously after 1996, limiting experimental harvest-rate contrast [@Johnson2015; @Runge2011]. Second, all four competing models **systematically underpredicted** observed midcontinent mallard breeding populations throughout 1996–2013. Because relative Bayesian model weights must always sum to 1 across the candidate set, rapid convergence of weights creates false confidence in a misspecified ensemble unless paired with absolute **double-loop predictive-adequacy auditing** [@Johnson2015; @Punt2016; @HollingMeffe1996].
+
+Case Study 28 (`:mallard_adaptive_harvest_learning`, category `:published`) integrates five pure-MIT packages—`MatrixProjectionModels`, `EcologicalMonitoring`, `AdaptiveManagement`, `EcologicalSensitivity`, and `DecisionAnalysis`—plus `audit_resilience_side_effects` to separate published 20-year AHM empirical dynamics from double-loop decision-analytic and monitoring extensions.
+
+## Evidence Base and Parameter Provenance
+
+We load the shared vignette helpers and audit Case Study 28's literature parameter ledger and structured knowledge gaps.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = mallard_adaptive_harvest_learning_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Provenance category", "Count"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Empirical AHM parameters", get(prov.grade_counts, :empirical, 0)],
+        ["Explicit :knowledge_gap parameters", get(prov.grade_counts, :knowledge_gap, 0)],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We run `run_mallard_adaptive_harvest_learning(seed=2026)` across all six analytical stages and summarize the live diagnostic benchmarks.
+
+```{julia}
+res = run_mallard_adaptive_harvest_learning(seed=2026)
+mpm = res.stages.demography_mpm
+mon = res.stages.monitoring
+ad = res.stages.adaptive_learning
+sv = res.stages.sensitivity_voi
+dec = res.stages.decision
+ra = res.stages.resilience_audit
+voi = res.voi_summary
+
+md_table(
+    ["Mechanistic diagnostic", "Live estimate", "Empirical / decision benchmark"],
+    [
+        ["MPM growth rate lambda (SaRw lib / res)", res.metrics[:mpm_lambda_SaRw_liberal], "Restrictive lambda = $(fmt(res.metrics[:mpm_lambda_SaRw_restrictive]; digits=3)); gen. time = $(fmt(res.metrics[:mpm_gen_time_SaRw]; digits=2)) yr"],
+        ["MPM growth rate lambda (ScRw / SaRs lib)", res.metrics[:mpm_lambda_ScRw_liberal], "Strong DD SaRs liberal lambda = $(fmt(res.metrics[:mpm_lambda_SaRs_liberal]; digits=3)) (ScRs = $(fmt(res.metrics[:mpm_lambda_ScRs_liberal]; digits=3)))"],
+        ["Final weak-DD posterior weight (2013)", res.metrics[:ahm_weak_dd_weight_final], "Strong DD = $(fmt(res.metrics[:ahm_strong_dd_weight_final]; digits=3)) (Johnson2015 target: 0.96 vs. 0.04)"],
+        ["Final additive-mortality weight (2013)", res.metrics[:ahm_additive_weight_final], "Compensatory = $(fmt(res.metrics[:ahm_compensatory_weight_final]; digits=3)) (weakly resolved under liberal regime)"],
+        ["Mean predictive residual (obs - pred)", res.metrics[:ahm_mean_prediction_residual], "M birds; $(fmt(100.0 * res.metrics[:ahm_underprediction_fraction]; digits=1))% seasons underpredicted (z = $(fmt(res.metrics[:ahm_adequacy_z_stat]; digits=2)))"],
+        ["Wald SPRT adequacy alarm (final LLR)", res.metrics[:sprt_adequacy_final_llr], "Decision: $(mon.sprt_adequacy.decision); BPOP+Pond MI = $(fmt(res.metrics[:monitoring_mi_joint]; digits=3)) bits"],
+        ["AdaptiveModelPOMDP structural EVPI", res.metrics[:pomdp_structural_evpi], "Initial passive adaptive action: $(ad.passive_action_init)"],
+        ["Sensitivity-vs-VOI priority inversion", sv.comparison.has_priority_inversion, "Kendall tau = $(fmt(res.metrics[:sens_voi_kendall_tau]; digits=3)); May ponds #1 sensitivity yet 0 EVPPI"],
+        ["Recommended strategy (MEU)", res.recommended_action, "EVPI = $(fmt(voi[:evpi]; digits=2)); Banding+Adequacy EVSI = $(fmt(voi[:evsi_banding_adequacy_audit]; digits=2)) (ENBS = $(fmt(voi[:enbs_banding_adequacy_audit]; digits=2)))"],
+        ["Harvest KPI resilience audit class", ra.divergence_class, "Guardrailed pure: $(ra.guardrailed_pure_action); mixed shadow cost = $(fmt(ra.shadow_cost_mixed; digits=2))"],
+    ];
+    digits=3,
+)
+```
+
+### Demographic Ensemble, 18-Season Bayesian Learning, and Predictive-Adequacy Alarm
+
+In Stage 1 (`MatrixProjectionModels`), the four-model post-breeding age/sex demographic ensemble (`SaRw`, `ScRw`, `SaRs`, `ScRs`) quantifies how reproductive density dependence and harvest mortality structure population growth under liberal versus restrictive regulations. Under liberal harvest at moderate breeding density (`9.0M` birds, `3.8M` ponds), weak-density-dependence models sustain positive or near-replacement growth (`SaRw` $\lambda =$ `{julia} fmt(mpm.liberal[:SaRw].lambda; digits=3)`, `ScRw` $\lambda =$ `{julia} fmt(mpm.liberal[:ScRw].lambda; digits=3)`), whereas strong-density-dependence models predict sharp demographic contraction (`SaRs` $\lambda =$ `{julia} fmt(mpm.liberal[:SaRs].lambda; digits=3)`, `ScRs` $\lambda =$ `{julia} fmt(mpm.liberal[:ScRs].lambda; digits=3)`). Shifting to restrictive regulations lifts `SaRw` growth to $\lambda =$ `{julia} fmt(mpm.restrictive[:SaRw].lambda; digits=3)` (`damping_ratio =` `{julia} fmt(mpm.liberal[:SaRw].damping_ratio; digits=3)`, generation time `{julia} fmt(mpm.liberal[:SaRw].gen_time; digits=2)` yr).
+
+In Stage 2 (`AdaptiveManagement`) and Stage 3 (`EcologicalMonitoring`; @MacKenzie2002), sequential Bayesian updating across 18 annual seasons (1996–2013) under predominantly liberal harvest regulations reproduces both core empirical lessons of @Johnson2015:
+
+- **Identifiability asymmetry:** Combined posterior weight on weak density dependence (`SaRw + ScRw`) climbs from `0.500` in 1995 to **`{julia} fmt(ad.weak_dd_weight_final; digits=3)`** by 2013 (`strong DD =` `{julia} fmt(ad.strong_dd_weight_final; digits=3)`), while additive (`{julia} fmt(ad.additive_weight_final; digits=3)`) versus compensatory (`{julia} fmt(ad.compensatory_weight_final; digits=3)`) harvest mortality remains nearly unseparated because sustained liberal harvest provides minimal rate contrast.
+- **Systemic underprediction and SPRT alarm:** Observed breeding abundance exceeds the model-averaged one-step prediction by an average of `+` `{julia} fmt(ad.mean_residual; digits=2)` million birds (`{julia} fmt(100.0 * ad.underprediction_fraction; digits=1)`% of seasons underpredicted, $z =$ `{julia} fmt(ad.adequacy_z_stat; digits=2)`), and even the highest-predicting model in the candidate set underpredicts by `+` `{julia} fmt(ad.max_model_mean_resid; digits=2)` million birds. A sequential Wald SPRT test (`sprt_test`) decisively triggers **`{julia} ":" * String(mon.sprt_adequacy.decision)`** (`final LLR =` `{julia} fmt(mon.sprt_adequacy.final_llr; digits=2)`). Jointly observing aerial BPOP and Canadian May ponds raises Shannon mutual information from `{julia} fmt(mon.mi_bpop; digits=3)` to `{julia} fmt(mon.mi_joint; digits=3)` bits, while 10-year `-3% yr^-1` trend detection power under BPOP survey CV (`0.085`) reaches `{julia} fmt(mon.trend_power.power; digits=3)`. Meanwhile, the 4-model `AdaptiveModelPOMDP` yields structural uncertainty EVPI of `{julia} fmt(ad.evpi_structural.evpi; digits=2)`.
+
+```{julia}
+#| label: fig-mallard-learning-adequacy
+#| fig-cap: "Left: 18-season (1995-2013) Bayesian posterior model-weight trajectories across the four-model midcontinent mallard AHM ensemble, showing decisive convergence toward weak reproductive density dependence (teal) while additive harvest mortality (blue dashed) remains weakly resolved. Right: Observed spring breeding population (BPOP, blue) versus model-averaged one-step-ahead predictions (amber dashed), illustrating systematic population underprediction across the candidate model set."
+#| fig-alt: "Two-panel figure. Left panel shows Bayesian posterior weights from 1995 to 2013: combined weak density dependence in teal rises steadily from 0.50 toward nearly 1.0, strong density dependence in vermilion drops toward zero, and additive harvest mortality in dashed blue stays flat near 0.50. Right panel plots spring breeding population from 1996 to 2013, with observed abundance in blue consistently tracking above model-averaged one-step predictions in dashed amber, demonstrating systematic underprediction."
+
+n_t = length(ad.model_avg_pred)
+yrs_w = collect(1995:(1995 + n_t))
+yrs_p = collect(1996:(1995 + n_t))
+
+w_weak = ad.weights_hist[:, 1] .+ ad.weights_hist[:, 2]
+w_strong = ad.weights_hist[:, 3] .+ ad.weights_hist[:, 4]
+w_add = ad.weights_hist[:, 1] .+ ad.weights_hist[:, 3]
+
+p1 = plot(
+    yrs_w, w_weak;
+    label="Weak DD (SaRw + ScRw)",
+    color="#009E73",
+    lw=2.6,
+    marker=:circle,
+    ms=3.2,
+    xlabel="AHM season year",
+    ylabel="Bayesian posterior weight",
+    title="A. 18-Season AHM Learning Asymmetry",
+    ylims=(-0.03, 1.06),
+    legend=:right,
+)
+plot!(
+    p1, yrs_w, w_strong;
+    label="Strong DD (SaRs + ScRs)",
+    color="#D55E00",
+    lw=2.4,
+    ls=:dash,
+    marker=:square,
+    ms=3.0,
+)
+plot!(
+    p1, yrs_w, w_add;
+    label="Additive mort. (SaRw + SaRs)",
+    color="#0072B2",
+    lw=2.2,
+    ls=:dot,
+    marker=:diamond,
+    ms=3.2,
+)
+hline!(p1, [0.5]; color="#4D4D4D", ls=:dashdot, lw=1.0, label="Uniform marginal prior (0.5)")
+
+obs_post = ad.obs_bpop[2:end]
+p2 = plot(
+    yrs_p, obs_post;
+    label="Observed BPOP",
+    color="#0072B2",
+    lw=2.5,
+    marker=:circle,
+    ms=3.5,
+    xlabel="AHM season year",
+    ylabel="Midcontinent BPOP (millions)",
+    title="B. Systemic Ensemble Underprediction",
+    ylims=(5.0, 12.5),
+    legend=:topleft,
+)
+plot!(
+    p2, yrs_p, ad.model_avg_pred;
+    label="Model-averaged 1-step pred.",
+    color="#E69F00",
+    lw=2.4,
+    ls=:dash,
+    marker=:square,
+    ms=3.2,
+)
+for i in eachindex(yrs_p)
+    plot!(p2, [yrs_p[i], yrs_p[i]], [ad.model_avg_pred[i], obs_post[i]]; color="#CC79A7", lw=1.2, alpha=0.65, label=false)
+end
+annotate!(
+    p2, 2005.0, 5.7,
+    text("Mean residual: +$(fmt(ad.mean_residual; digits=2))M (z = $(fmt(ad.adequacy_z_stat; digits=2)))\nSPRT alarm: $(mon.sprt_adequacy.decision)", 8, :center, "#333333"),
+)
+
+fig1 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 410),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=7Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig1)
+```
+
+### Sensitivity–VOI Priority Inversion, Double-Loop Portfolio Choice, and Resilience Audit
+
+In Stage 4 (`EcologicalSensitivity`; @Saltelli2010; @StrongOakleyBrennan2014), `compare_sensitivity_vs_voi` contrasts Spearman ecological outcome sensitivity against decision-analytic EVPPI across epistemic model uncertainties and aleatory Prairie Pothole May-pond variation [@AndoMallory2012]. Because inter-annual wetland hydrology (`:may_pond_variability`) dominates raw annual BPOP fluctuations yet shifts all harvest packages in parallel, it ranks **#1 in sensitivity** while carrying **0% epistemic EVPPI**, producing a clear **sensitivity–VOI priority inversion** (`has_priority_inversion =` `{julia} sv.comparison.has_priority_inversion`, Kendall $\tau =$ `{julia} fmt(sv.comparison.kendall_tau; digits=3)`). By contrast, `:mortality_additivity` and `:structural_underprediction` govern the switch between fixed liberal harvest and double-loop adaptive management.
+
+```{julia}
+svv_rows = [
+    [
+        r.parameter,
+        r.dimension,
+        r.abs_spearman,
+        r.shapley,
+        r.evppi,
+        r.evppi_pct_of_evpi,
+        r.sensitivity_rank,
+        r.voi_rank,
+    ] for r in sv.comparison.rows
+]
+md_table(
+    ["Uncertainty parameter", "Axis", "Abs. Spearman r", "Shapley", "EVPPI", "EVPPI (% EVPI)", "Sens. rank", "VOI rank"],
+    svv_rows;
+    digits=3,
+)
+```
+
+In Stage 5 (`DecisionAnalysis`; @Canessa2015; @Runge2011; @Maxwell2015; @McDonaldMadden2010), maximizing composite AHM expected utility across the 8 structural states (`weak/strong DD` $\times$ `compensatory/additive mortality` $\times$ `stationary/underpredicted nonstationary`) selects **`{julia} ":" * String(res.recommended_action)`** (`MEU =` `{julia} fmt(res.metrics[:expected_utility_recommended]; digits=2)`). Across the three-prior `CredalSet`, `GammaMaximin` and `MinimaxRegret` corroborate robust double-loop protection (`robust_evpi` under `GammaMaximin` = `{julia} fmt(voi[:robust_evpi_gamma_maximin]; digits=2)`, range [`{julia} fmt(voi[:robust_evpi_lower]; digits=2)`, `{julia} fmt(voi[:robust_evpi_upper]; digits=2)`]). Resolving all structural uncertainty yields `EVPI =` `{julia} fmt(voi[:evpi]; digits=2)`, driven by `:evppi_mortality_mechanism` (`{julia} fmt(voi[:evppi_mortality_mechanism]; digits=2)`) and `:evppi_structural_adequacy` (`{julia} fmt(voi[:evppi_structural_adequacy]; digits=2)`), while `:evppi_density_dependence` (`{julia} fmt(voi[:evppi_density_dependence]; digits=2)`) is smaller because density dependence is already well-learned. An integrated banding-survival plus predictive-adequacy audit achieves `EVSI =` `{julia} fmt(voi[:evsi_banding_adequacy_audit]; digits=2)` and positive net value `ENBS =` `{julia} fmt(voi[:enbs_banding_adequacy_audit]; digits=2)`.
+
+In Stage 6 (`audit_resilience_side_effects`; @Bishop1978; @RockafellarUryasev2000; @Rist2014), optimizing short-term observable hunter harvest utility (`:short_term_hunter_harvest_utility`) naively selects `{julia} ":" * String(ra.naive_action)`, triggering **`{julia} ":" * String(ra.divergence_class)`** (`coerced_resilience_detected =` `{julia} ra.coerced_resilience_detected`) by breaching both the NAWMP breeding-population safety floor and double-loop structural-adequacy guardrails. Enforcing `75%` Safe Minimum Standards restores **`{julia} ":" * String(ra.guardrailed_pure_action)`** at mixed shadow cost `{julia} fmt(ra.shadow_cost_mixed; digits=2)` (`{julia} fmt(ra.shadow_cost_pure; digits=2)` pure). Crucially, monitoring relative Bayesian model weights alone is a strict Blackwell garbling (`is_garbling =` `{julia} ra.proxy_channels[1].is_garbling_of_reference`, Blackwell deficiency `{julia} fmt(ra.proxy_channels[1].blackwell_deficiency; digits=3)`) of integrated banding and predictive-adequacy auditing.
+
+```{julia}
+#| output: asis
+print(resilience_audit_table(ra; digits=3))
+```
+
+```{julia}
+#| label: fig-mallard-sensitivity-voi
+#| fig-cap: "Left: Sensitivity-vs-VOI priority inversion across midcontinent mallard uncertainties, contrasting absolute Spearman rank sensitivity on next-year BPOP (blue) against EVPPI share of EVPI (teal); aleatory May-pond variability dominates sensitivity yet carries zero epistemic VOI. Right: Finite-state regulatory VOI decomposition across EVPI, EVPPI by structural uncertainty axis, and EVSI/ENBS of an integrated banding and predictive-adequacy audit."
+#| fig-alt: "Two-panel bar chart. Left panel compares absolute Spearman sensitivity percentage in blue against EVPPI percentage of EVPI in teal for May-pond variability, mortality additivity, structural underprediction, and density dependence, showing May ponds rank highest in sensitivity with zero EVPPI while mortality additivity and structural underprediction dominate VOI. Right panel shows vertical bars for EVPI, EVPPI for density dependence, mortality mechanism, and structural adequacy, plus EVSI and ENBS of an integrated banding and adequacy audit."
+
+row_p = Dict(r.parameter => r for r in sv.comparison.rows)
+p_ord = [
+    :may_pond_variability,
+    :mortality_additivity,
+    :structural_underprediction,
+    :density_dependence,
+]
+p_lbl = ["May ponds\n(aleatory)", "Mortality\nadditivity", "Structural\nbias", "Density\ndependence"]
+sp_v = [100.0 * row_p[p].abs_spearman for p in p_ord]
+ev_v = [row_p[p].evppi_pct_of_evpi for p in p_ord]
+xp = collect(1:4)
+
+p1 = bar(
+    xp .- 0.18, sp_v;
+    bar_width=0.34,
+    color="#0072B2",
+    label="Abs. Spearman sensitivity (%)",
+    xticks=(xp, p_lbl),
+    xtickfontsize=8,
+    ylabel="Share / magnitude (%)",
+    title="A. Sensitivity vs. VOI Priority Inversion",
+    ylims=(0.0, max(maximum(sp_v), maximum(ev_v)) * 1.25),
+    legend=:topright,
+)
+bar!(
+    p1, xp .+ 0.18, ev_v;
+    bar_width=0.34,
+    color="#009E73",
+    label="EVPPI share of EVPI (%)",
+)
+
+voi_lbls = ["EVPI", "EVPPI\nDD", "EVPPI\nmortality", "EVPPI\nadequacy", "EVSI\naudit", "ENBS\naudit"]
+voi_vals = [
+    voi[:evpi],
+    voi[:evppi_density_dependence],
+    voi[:evppi_mortality_mechanism],
+    voi[:evppi_structural_adequacy],
+    voi[:evsi_banding_adequacy_audit],
+    voi[:enbs_banding_adequacy_audit],
+]
+voi_cols = ["#333333", "#56B4E9", "#0072B2", "#CC79A7", "#009E73", "#E69F00"]
+
+p2 = bar(
+    1:6, voi_vals;
+    xticks=(1:6, voi_lbls),
+    xtickfontsize=8,
+    color=voi_cols,
+    bar_width=0.58,
+    legend=false,
+    ylabel="Value of information (payoff units)",
+    title="B. Double-Loop Research VOI Decomposition",
+    ylims=(0.0, max(maximum(voi_vals) * 1.28, 1.0)),
+)
+for (i, v) in enumerate(voi_vals)
+    annotate!(p2, i, v + 0.04 * max(maximum(voi_vals), 1.0), text(fmt(v; digits=2), 8, :center))
+end
+
+fig2 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 400),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=8Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps
+
+Five structured knowledge gaps govern harvest-mortality identifiability, structural model revision, and nonstationary Prairie Pothole habitat shifts [@Johnson2015; @Gregory2012].
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+## Reproducibility Boundary
+
+To preserve transparent evidence provenance, Case Study 28 explicitly separates published U.S. midcontinent mallard AHM empirical endpoints from new mechanistic and decision-analytic extensions:
+
+- **Published Empirical Endpoints [@Johnson2015; @AndoMallory2012]:** The four-model AHM demographic structure (`SaRw`, `ScRw`, `SaRs`, `ScRs`), uniform 0.25 initial weights (1995), 18-season Bayesian updating record (1996–2013) converging to 0.96 combined posterior weight on weak density dependence (`Rw`) versus 0.04 on strong density dependence (`Rs`), weak resolution of additive versus compensatory harvest mortality under predominantly liberal regulations, and systematic population underprediction across all four candidate models are anchored directly to @Johnson2015.
+- **New Mechanistic & Decision-Analytic Extensions:** The compact 4-stage `MatrixProjectionModels` age/sex parameterization, synthetic 18-season BPOP and Canadian May pond simulation with explicit structural drift, `AdaptiveModelPOMDP` structural EVPI, Wald SPRT predictive-adequacy alarm (`EcologicalMonitoring`), continuous `compare_sensitivity_vs_voi` priority-inversion test (`EcologicalSensitivity`), 8-state `CredalSet` / `EVPI` / `EVPPI` / `EVSI` regulatory evaluation (`DecisionAnalysis`), and `audit_resilience_side_effects` Blackwell garbling audit of relative-weight-only monitoring are new quantitative extensions built atop those empirical findings. Parameters tagged `:knowledge_gap` (`:mallard_additive_mortality_weight_gap`, `:mallard_structural_underprediction_bias`, `:mallard_prairie_pond_nonstationarity`) represent unresolved epistemic uncertainties whose management value is priced explicitly rather than treated as settled field facts.
+
+## References
+
+::: {#refs}
+:::

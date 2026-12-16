@@ -1,0 +1,238 @@
+---
+title: "BEF-China Multidimensional Tree Diversity and Cavity-Nesting Host–Parasitoid Networks"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+Large-scale afforestation and reforestation programmes routinely establish single-species timber monocultures—or low-diversity mixtures selected solely for rapid canopy closure—under the assumption that standing wood volume or green canopy cover adequately proxies ecosystem functioning. Yet five consecutive years of standardized trap-nest monitoring in the BEF-China subtropical broadleaved forest biodiversity–ecosystem-functioning experiment (Xingangshan, Jiangxi Province; 1-species monocultures through 16-species planted mixtures) overturned that assumption [@Wang2025]. Across 56 cavity-nesting hymenopteran host species (solitary bees and wasps) and 50 third-trophic parasitoid species, @Wang2025 demonstrated that **multidimensional tree diversity**—combining taxonomic richness, functional dispersion [@LaliberteLegendre2010], and phylogenetic diversity [@Faith1992]—jointly shapes higher-trophic diversity, quantitative host–parasitoid interaction network topology, and nonrandom phylogenetic host–parasitoid associations.
+
+Mechanistically, @Wang2025 identified two distinct ecological pathways linking planted stand composition to higher-trophic stability. First, canopy cover acts as a primary microclimatic and structural mediator translating planted tree diversity into cavity-nester and parasitoid abundance [@Pearl2009; @HernanRobins2020]. Second, phylogenetically and functionally diverse 16-species mixtures directly broaden the host resource pool, lowering realized network specialization ($H_2'$), strengthening quantitative nestedness ($\mathrm{WNODF}$), and buffering specialist parasitoids against single-host fluctuations [@Bastolla2009; @Rohr2014].
+
+Translating these experimental findings into operational subtropical reforestation policy exposes four linked decision-analytic challenges:
+
+1. **Sampling-effort distortion of bipartite network metrics:** Multi-year trap-nest surveys achieve high asymptotic coverage [@ChaoJost2012], whereas 1-year operational biodiversity audits miss rare parasitoid–host links, systematically inflating apparent specialization $H_2'$ and understating nested redundancy [@Memmott2004; @Wang2025].
+2. **Direct diversity versus canopy-closure mediation:** Because canopy cover mediates a substantial share of early stand-level diversity effects, multi-decadal canopy closure in maturing stands could alter whether dense mixtures retain open-canopy solitary bees alongside forest-interior wasps.
+3. **Variance sensitivity versus decision-relevant Value of Information:** Inter-annual subtropical rainfall and temperature fluctuations drive huge year-to-year variance in trap-nest counts, yet shift all reforestation prescriptions symmetrically—creating classic sensitivity–VOI priority inversions [@Saltelli2010; @StrongOakleyBrennan2014; @Canessa2015].
+4. **Coerced resilience under timber-establishment KPIs:** Optimizing upfront nursery cost and early canopy cover selects cheap monocultures or narrow 4-species plantings while silently eroding latent trophic-network redundancy and phylogenetic integrity [@Rist2014; @Bishop1978].
+
+## Evidence Base and Parameter Provenance
+
+We load the shared vignette helpers and audit Case Study 25's 13 literature parameters (9 empirically anchored BEF-China parameters, 1 silvicultural cost proxy, and 3 explicit `:knowledge_gap` parameters) alongside 4 structured `KnowledgeGap` records.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = bef_china_host_parasitoid_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Provenance category", "Count"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Empirical BEF-China parameters", prov.grade_counts[:empirical]],
+        ["Proxy-taxon silvicultural parameters", prov.grade_counts[:proxy_taxon]],
+        ["Explicit :knowledge_gap parameters", prov.grade_counts[:knowledge_gap]],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations = true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We execute `run_bef_china_host_parasitoid(; seed = 2026)`, integrating `BiodiversityMetrics`, `BipartiteEcologicalNetworks`, `EcologicalCausalInference`, `EcologicalSensitivity`, `DecisionAnalysis`, and `audit_resilience_side_effects`.
+
+```{julia}
+res = run_bef_china_host_parasitoid(; seed = 2026)
+bio = res.stages.biodiversity
+net = res.stages.networks
+cm = res.stages.causal_mediation
+sens = res.stages.sensitivity
+dec = res.stages.decision
+aud = res.stages.resilience_audit
+voi = res.voi_summary
+
+md_table(
+    ["Mechanistic diagnostic", "Live estimate", "Empirical / policy benchmark"],
+    [
+        ["Host Hill richness q=0 (mono -> 4-spp -> 16-spp)", res.metrics[:host_hill_q0_16spp], "$(fmt(res.metrics[:host_hill_q0_mono]; digits=0)) -> $(fmt(res.metrics[:host_hill_q0_4spp]; digits=0)) -> $(fmt(res.metrics[:host_hill_q0_16spp]; digits=0)) spp. (Wang 2025: 56 hosts)"],
+        ["Parasitoid Hill richness q=0 (mono -> 16-spp)", res.metrics[:para_hill_q0_16spp], "$(fmt(res.metrics[:para_hill_q0_mono]; digits=0)) -> $(fmt(res.metrics[:para_hill_q0_16spp]; digits=0)) spp. (Wang 2025: 50 parasitoids)"],
+        ["Host Shannon Hill q=1 (mono -> 16-spp)", res.metrics[:host_hill_q1_16spp], "$(fmt(res.metrics[:host_hill_q1_mono]; digits=2)) -> $(fmt(res.metrics[:host_hill_q1_16spp]; digits=2)) effective species"],
+        ["Chao-Jost 5-yr host / parasitoid coverage", res.metrics[:sample_coverage_host_16spp], "Hosts $(fmt(100 * res.metrics[:sample_coverage_host_16spp]; digits=1))%, parasitoids $(fmt(100 * res.metrics[:sample_coverage_para_16spp]; digits=1))%"],
+        ["Faith phylogenetic diversity PD (mono -> 16-spp)", res.metrics[:faith_pd_16spp], "$(fmt(res.metrics[:faith_pd_mono]; digits=2)) -> $(fmt(res.metrics[:faith_pd_4spp]; digits=2)) -> $(fmt(res.metrics[:faith_pd_16spp]; digits=2))"],
+        ["Bipartite specialization H2' (mono -> 16-spp)", res.metrics[:network_h2_16spp], "Drops from $(fmt(res.metrics[:network_h2_mono]; digits=3)) to $(fmt(res.metrics[:network_h2_16spp]; digits=3))"],
+        ["Weighted nestedness WNODF (mono -> 16-spp)", res.metrics[:network_wnodf_16spp], "Rises from $(fmt(res.metrics[:network_wnodf_mono]; digits=2)) to $(fmt(res.metrics[:network_wnodf_16spp]; digits=2))"],
+        ["1-yr effort subsampling bias (dH2' / WNODF loss)", res.metrics[:effort_wnodf_loss], "H2' shift $(fmt(res.metrics[:effort_h2_inflation]; digits=3)), WNODF drops $(fmt(res.metrics[:effort_wnodf_loss]; digits=2))"],
+        ["Doubly robust AIPW diversity ATE", res.metrics[:causal_aipw_diversity_ate], "SE = $(fmt(cm.aipw_div.se; digits=3)), OVB RV_q = $(fmt(res.metrics[:causal_ovb_rv_q]; digits=3))"],
+        ["Canopy-cover mediated share (NIE / total)", res.metrics[:causal_mediation_prop_canopy], "$(fmt(100 * res.metrics[:causal_mediation_prop_canopy]; digits=1))% mediated via canopy cover"],
+    ];
+    digits = 3,
+)
+```
+
+### Multidimensional Hill/Phylogenetic Diversity and Bipartite Network Topology
+
+Across the planted tree-diversity gradient (`BiodiversityMetrics`), moving from monoculture to 16-species broadleaved mixtures expands host Hill profiles $(q = 0, 1, 2)$ from (`{julia} fmt(res.metrics[:host_hill_q0_mono]; digits=1)`, `{julia} fmt(res.metrics[:host_hill_q1_mono]; digits=2)`, `{julia} fmt(res.metrics[:host_hill_q2_mono]; digits=2)`) to (`{julia} fmt(res.metrics[:host_hill_q0_16spp]; digits=1)`, `{julia} fmt(res.metrics[:host_hill_q1_16spp]; digits=2)`, `{julia} fmt(res.metrics[:host_hill_q2_16spp]; digits=2)`) effective species [@Hill1973; @Jost2007], while third-trophic parasitoid richness ($q = 0$) expands from `{julia} fmt(res.metrics[:para_hill_q0_mono]; digits=0)` to `{julia} fmt(res.metrics[:para_hill_q0_16spp]; digits=0)` species (`q = 1`: `{julia} fmt(res.metrics[:para_hill_q1_mono]; digits=2)` to `{julia} fmt(res.metrics[:para_hill_q1_16spp]; digits=2)`). Five-year sampling achieves high Chao–Jost coverage (`{julia} fmt(100.0 * res.metrics[:sample_coverage_host_16spp]; digits=1)`% for hosts, Chao1 = `{julia} fmt(res.metrics[:chao1_host_16spp]; digits=1)`; `{julia} fmt(100.0 * res.metrics[:sample_coverage_para_16spp]; digits=1)`% for parasitoids; @ChaoJost2012), while Faith's phylogenetic diversity [@Faith1992] climbs from `{julia} fmt(res.metrics[:faith_pd_mono]; digits=2)` in monocultures to `{julia} fmt(res.metrics[:faith_pd_4spp]; digits=2)` in 4-species stands and `{julia} fmt(res.metrics[:faith_pd_16spp]; digits=2)` in 16-species mixtures (phylogenetic Hill $q = 1$: `{julia} fmt(res.metrics[:phylo_hill_mono]; digits=2)` to `{julia} fmt(res.metrics[:phylo_hill_16spp]; digits=2)`).
+
+In `BipartiteEcologicalNetworks`, weighted host–parasitoid webs undergo a sharp structural reorganization across the tree-diversity gradient. Monoculture stands form sparse, tightly compartmentalized webs (specialization $H_2' =$ `{julia} fmt(res.metrics[:network_h2_mono]; digits=3)`, modularity $Q_B =$ `{julia} fmt(res.metrics[:network_modularity_mono]; digits=3)`, connectance `{julia} fmt(res.metrics[:network_connectance_mono]; digits=3)`, $\mathrm{WNODF} =$ `{julia} fmt(res.metrics[:network_wnodf_mono]; digits=2)`). By contrast, 16-species multidimensional mixtures assemble dense, strongly nested generalist–specialist cores ($H_2' =$ `{julia} fmt(res.metrics[:network_h2_16spp]; digits=3)`, modularity $Q_B =$ `{julia} fmt(res.metrics[:network_modularity_16spp]; digits=3)`, connectance `{julia} fmt(res.metrics[:network_connectance_16spp]; digits=3)`, $\mathrm{WNODF} =$ `{julia} fmt(res.metrics[:network_wnodf_16spp]; digits=2)`), buffering higher-trophic stability [@Bastolla2009; @Rohr2014]. Thinning the 5-year 16-species interaction matrix to 25% sampling effort (representing a 1-year operational survey) demonstrates the observational trap: weighted nestedness drops by **`{julia} fmt(res.metrics[:effort_wnodf_loss]; digits=2)` points** (from `{julia} fmt(res.metrics[:network_wnodf_16spp]; digits=2)` to `{julia} fmt(res.metrics[:network_wnodf_16spp_subsampled]; digits=2)`) while observed $H_2'$ shifts by `{julia} fmt(res.metrics[:effort_h2_inflation]; digits=3)` (to `{julia} fmt(res.metrics[:network_h2_16spp_subsampled]; digits=3)`), obscuring true trophic redundancy [@Memmott2004].
+
+```{julia}
+#| label: fig-bef-hill-networks
+#| fig-cap: "Left: Host (solid) and parasitoid (dashed) Hill diversity profiles across q = 0, 1, 2 for BEF-China monoculture, 4-species, and 16-species planted stands (BiodiversityMetrics). Right: Weighted bipartite host-parasitoid network metrics (H2' specialization, WNODF/100 nestedness, modularity Q_B, and connectance) across stand diversity levels and 1-year (25% effort) subsampling of the 16-species web (BipartiteEcologicalNetworks)."
+#| fig-alt: "Two-panel figure. Left panel shows Hill diversity curves across q equals 0, 1, and 2 rising from monoculture to 4-species to 16-species stands for both cavity-nesting hosts and parasitoids. Right panel shows grouped bars of bipartite network specialization H2 prime, scaled WNODF nestedness, modularity, and connectance across monoculture, 4-species, 16-species 5-year full, and 16-species 1-year subsampled webs, showing higher nestedness and connectance in 16-species mixtures and substantial WNODF loss under 1-year subsampling."
+
+qs = [0, 1, 2]
+p1 = plot(qs, collect(bio.host_hill_16spp);
+          label = "Hosts: 16-spp", color = "#0072B2", lw = 2.5, marker = :circle,
+          xlabel = "Hill diversity order q", ylabel = "Effective number of species",
+          title = "Host & parasitoid Hill profiles", xticks = (qs, ["q=0\n(Richness)", "q=1\n(Shannon)", "q=2\n(Simpson)"]),
+          ylims = (0, 64), legend = :topright)
+plot!(p1, qs, collect(bio.host_hill_4spp);
+      label = "Hosts: 4-spp", color = "#009E73", lw = 2.3, marker = :square)
+plot!(p1, qs, collect(bio.host_hill_mono);
+      label = "Hosts: Monoculture", color = "#D55E00", lw = 2.3, marker = :diamond)
+plot!(p1, qs, collect(bio.para_hill_16spp);
+      label = "Parasitoids: 16-spp", color = "#56B4E9", lw = 2.2, ls = :dash, marker = :circle)
+plot!(p1, qs, collect(bio.para_hill_mono);
+      label = "Parasitoids: Mono.", color = "#E69F00", lw = 2.2, ls = :dash, marker = :diamond)
+
+net_labs = ["Mono.\n(5 yr)", "4-spp\n(5 yr)", "16-spp\n(5 yr)", "16-spp\n(1 yr sub.)"]
+x_n = collect(1:4)
+w_n = 0.24
+h2_vals = [res.metrics[:network_h2_mono], res.metrics[:network_h2_4spp],
+           res.metrics[:network_h2_16spp], res.metrics[:network_h2_16spp_subsampled]]
+wnodf_vals = [res.metrics[:network_wnodf_mono], res.metrics[:network_wnodf_4spp],
+              res.metrics[:network_wnodf_16spp], res.metrics[:network_wnodf_16spp_subsampled]] ./ 100.0
+qb_vals = [net.qb_mono, net.qb_4spp, net.qb_16spp, net.qb_16spp_sub]
+
+p2 = bar(x_n .- w_n, h2_vals; bar_width = w_n, label = "Specialization H2'",
+         color = "#D55E00", xticks = (x_n, net_labs), ylabel = "Metric scale (0-1; WNODF/100)",
+         title = "Network topology & effort bias", ylims = (0, 0.92), legend = :topright)
+bar!(p2, x_n, wnodf_vals; bar_width = w_n, label = "Nestedness WNODF/100", color = "#009E73")
+bar!(p2, x_n .+ w_n, qb_vals; bar_width = w_n, label = "Modularity Q_B", color = "#0072B2")
+
+fig1 = plot(p1, p2; layout = (1, 2), size = (960, 400),
+            left_margin = 6Plots.mm, right_margin = 4Plots.mm, bottom_margin = 8Plots.mm, top_margin = 3Plots.mm)
+png_figure(fig1)
+```
+
+### Causal Mediation, Sensitivity–VOI Priority Inversion, and Reforestation Decisions
+
+Using `EcologicalCausalInference`, the doubly robust AIPW contrast between diverse mixtures and monocultures recovers a large positive trophic-network treatment effect (`ATE =` `{julia} fmt(res.metrics[:causal_aipw_diversity_ate]; digits=3)`, `SE =` `{julia} fmt(cm.aipw_div.se; digits=3)`, Cinelli–Hazlett robustness value $RV_q =$ `{julia} fmt(res.metrics[:causal_ovb_rv_q]; digits=3)`; @CinelliHazlett2020; @HernanRobins2020). Linear causal mediation decomposition (`fit_causal_mediation`) separates total diversity effect (`{julia} fmt(res.metrics[:causal_mediation_total]; digits=3)`) into a direct multidimensional tree-diversity pathway (`NDE =` `{julia} fmt(res.metrics[:causal_mediation_direct]; digits=3)`) and a canopy-cover mediated pathway (`NIE =` `{julia} fmt(res.metrics[:causal_mediation_indirect_canopy]; digits=3)`), confirming that **`{julia} fmt(100.0 * res.metrics[:causal_mediation_prop_canopy]; digits=1)`%** of the higher-trophic gain operates via canopy cover while the remaining **`{julia} fmt(100.0 * (1.0 - res.metrics[:causal_mediation_prop_canopy]); digits=1)`%** reflects direct phylogenetic and functional host-niche heterogeneity [@Wang2025; @Pearl2009].
+
+In `EcologicalSensitivity`, comparing quasi-Monte Carlo Sobol indices [@Saltelli2010] against Spline-regression EVPPI [@StrongOakleyBrennan2014] exposes a textbook **sensitivity–VOI priority inversion** (`has_priority_inversion =` `{julia} sens.sens_vs_voi.has_priority_inversion`, Kendall $\tau =$ `{julia} fmt(sens.sens_vs_voi.kendall_tau; digits=3)`). Aleatory inter-annual climate shocks (`:climate_year_shock`) dominate output variance ($S_1 =$ `{julia} fmt(res.metrics[:sensitivity_sobol_s1_climate]; digits=3)`) yet carry near-zero decision-switching VOI because climate anomalies move every planting strategy in parallel, whereas epistemic uncertainty over tree phylogenetic diversity transfer (`:tree_pd_effect`, $S_T =$ `{julia} fmt(res.metrics[:sensitivity_sobol_st_tree_pd]; digits=3)`), decadal canopy closure, and rare-link sampling bias drive the optimal choice among reforestation prescriptions.
+
+Across the 4-strategy × 8-state `DecisionAnalysis` table crossing phylogenetic transferability, decadal canopy closure, and rare-link undersampling bias, expected trophic utility and robust decision rules rank the options as follows:
+
+```{julia}
+pt_tr = dec.payoff_trophic
+act_labels = [
+    "Monoculture reforestation",
+    "Taxonomic 4-species planting",
+    "Multidimensional 16-species planting",
+    "16-spp planting + 5-yr trap-nest mon.",
+]
+rows_dec = [
+    [
+        act_labels[i],
+        dec.meu_res.scores[i],
+        dec.gamma_res.scores[i],
+        dec.regret_res.scores[i],
+        aud.expected_observable_by_action[pt_tr.actions[i]],
+    ] for i in eachindex(pt_tr.actions)
+]
+md_table(
+    ["Reforestation strategy", "MEU (trophic)", "Gamma-Maximin", "Minimax Regret", "Timber KPI E[Q]"],
+    rows_dec;
+    digits = 2,
+)
+```
+
+Under the baseline prior, **`{julia} ":" * String(res.recommended_action)`** maximizes expected multi-trophic utility (`MEU =` `{julia} fmt(res.metrics[:expected_utility_recommended]; digits=2)`, gain over monoculture baseline = `+{julia} fmt(res.metrics[:expected_gain_over_baseline]; digits=2)`). Total $\mathrm{EVPI} =$ `{julia} fmt(voi[:evpi]; digits=2)` (credal Gamma-Maximin robust EVPI = `{julia} fmt(voi[:robust_evpi_gamma_maximin]; digits=2)`, envelope [`{julia} fmt(voi[:robust_evpi_lower]; digits=2)`, `{julia} fmt(voi[:robust_evpi_upper]; digits=2)`]), decomposing across epistemic axes into $\mathrm{EVPPI}_{\text{phylo transfer}} =$ `{julia} fmt(voi[:evppi_phylo_transfer]; digits=2)`, $\mathrm{EVPPI}_{\text{canopy closure}} =$ `{julia} fmt(voi[:evppi_canopy_closure]; digits=2)`, and $\mathrm{EVPPI}_{\text{rare-link bias}} =$ `{julia} fmt(voi[:evppi_rare_link_bias]; digits=2)`. Crucially, funding a 5-year standardized trap-nest + phylogenetic barcoding calibration study yields $\mathrm{EVSI} =$ `{julia} fmt(voi[:evsi_trapnest_barcoding]; digits=2)` and positive net benefit $\mathrm{ENBS} =$ `{julia} fmt(voi[:enbs_trapnest_barcoding]; digits=2)` [@Runge2011; @Canessa2015].
+
+```{julia}
+#| label: fig-bef-mediation-voi
+#| fig-cap: "Left: Sensitivity-versus-VOI priority inversion across four BEF-China uncertainty drivers (EcologicalSensitivity), contrasting Sobol total-order variance shares (S_T) against normalized decision EVPPI shares (EVPPI / EVPI). Right: Value-of-information decomposition over the 8-state reforestation decision problem (DecisionAnalysis), comparing EVPI, per-axis EVPPI, active 5-year trap-nest + barcoding EVSI and ENBS, and credal Gamma-Maximin robust EVPI."
+#| fig-alt: "Two-panel figure. Left panel compares Sobol total-order variance indices and normalized EVPPI shares across four parameters, showing climate year shock dominates variance while carrying negligible EVPPI whereas tree phylogenetic effect, canopy closure shift, and rare-link effort bias drive decision value. Right panel shows bars for EVPI, EVPPI by epistemic gap, EVSI and ENBS of 5-year trap-nest barcoding, and robust EVPI."
+
+svv = sens.sens_vs_voi
+p_order = [:climate_year_shock, :tree_pd_effect, :canopy_closure_shift, :rare_link_effort_bias]
+p_short = ["Climate\nshock", "Tree PD\neffect", "Canopy\nclosure", "Rare-link\nbias"]
+row_map = Dict(r.parameter => r for r in svv.rows)
+st_vals = [sens.sobol_res.total_order[i] for i in 1:4]
+evppi_share = [row_map[p].evppi / max(svv.evpi, 1e-9) for p in p_order]
+
+x_s = collect(1:4)
+w_s = 0.35
+p1 = bar(x_s .- w_s / 2, st_vals; bar_width = w_s, label = "Sobol S_T (variance)",
+         color = "#D55E00", xticks = (x_s, p_short), ylabel = "Normalized share (0-1)",
+         title = "Sensitivity vs VOI priority inversion", ylims = (0, 1.05), legend = :topright)
+bar!(p1, x_s .+ w_s / 2, evppi_share; bar_width = w_s, label = "EVPPI / EVPI (decision)",
+     color = "#0072B2")
+
+voi_labs = ["EVPI", "EVPPI\nphylo", "EVPPI\ncanopy", "EVPPI\nrare link", "EVSI\n5-yr mon.", "ENBS\n5-yr mon.", "Robust\nEVPI"]
+voi_v = [
+    voi[:evpi],
+    voi[:evppi_phylo_transfer],
+    voi[:evppi_canopy_closure],
+    voi[:evppi_rare_link_bias],
+    voi[:evsi_trapnest_barcoding],
+    voi[:enbs_trapnest_barcoding],
+    voi[:robust_evpi_gamma_maximin],
+]
+voi_c = ["#0072B2", "#56B4E9", "#E69F00", "#CC79A7", "#009E73", "#009E73", "#D55E00"]
+y_hi = maximum(voi_v) * 1.18 + 0.6
+y_lo = min(0.0, minimum(voi_v) - 0.5)
+
+p2 = bar(1:length(voi_v), voi_v;
+         xticks = (1:length(voi_v), voi_labs), color = voi_c, legend = false,
+         ylabel = "Decision value (utility units)",
+         title = "Reforestation VOI & 5-yr monitoring ENBS",
+         ylims = (y_lo, y_hi), bar_width = 0.6, xtickfontsize = 8)
+hline!(p2, [0.0]; color = "#333333", lw = 0.9)
+for (i, v) in enumerate(voi_v)
+    annotate!(p2, i, v + (v >= 0 ? 0.04 * y_hi : -0.05 * y_hi), text(fmt(v; digits = 2), 8, :center))
+end
+
+fig2 = plot(p1, p2; layout = (1, 2), size = (960, 400),
+            left_margin = 6Plots.mm, right_margin = 4Plots.mm, bottom_margin = 8Plots.mm, top_margin = 3Plots.mm)
+png_figure(fig2)
+```
+
+## Resilience Side-Effect Audit: Timber KPIs vs Latent Trophic Guardrails
+
+When reforestation programmes optimize the short-term observable timber-establishment KPI (`:timber_establishment_kpi`), naive `MaxExpectedUtility` selects **`{julia} ":" * String(aud.naive_action)`** (`E[Q_timber] =` `{julia} fmt(aud.naive_expected_observable; digits=2)`), triggering **`{julia} ":" * String(aud.divergence_class)`** (`coerced_resilience_detected =` `{julia} aud.coerced_resilience_detected`) by breaching Safe Minimum Standard guardrails [@Bishop1978; @Rist2014] on latent `:trophic_network_redundancy` (threshold `0.72`, confidence `0.75`) and `:phylogenetic_trophic_integrity` (threshold `0.80`, confidence `0.75`). Enforcing both probabilistic guardrails shifts the optimal pure strategy to **`{julia} ":" * String(aud.guardrailed_pure_action)`** at an explicit observable timber-KPI shadow cost of **`{julia} fmt(aud.shadow_cost_mixed; digits=2)`** (mixed policy) / **`{julia} fmt(aud.shadow_cost_pure; digits=2)`** (pure policy). Moreover, auditing monitoring channels confirms that passive satellite canopy-cover monitoring (`:satellite_canopy_cover_proxy`) is a **strict Blackwell garbling** (`is_garbling_of_reference =` `{julia} aud.proxy_channels[1].is_garbling_of_reference`, Blackwell deficiency $\delta =$ `{julia} fmt(aud.proxy_channels[1].blackwell_deficiency; digits=3)`) of active 5-year trap-nest and phylogenetic barcoding surveillance.
+
+```{julia}
+#| output: asis
+println(resilience_audit_table(aud; digits = 3))
+```
+
+## Explicit Knowledge Gaps
+
+Four high- and medium-priority uncertainties govern whether BEF-China experimental gains scale reliably to operational subtropical afforestation landscapes.
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+## Reproducibility Boundary
+
+To separate directly published empirical evidence from new decision-analytic extensions:
+
+- **Directly grounded in @Wang2025 (BEF-China empirical endpoints):** Five-year standardized trap-nest monitoring duration (`5 yr`), regional cavity-nesting host richness (`56` species), parasitoid richness (`50` species), planted tree-richness gradient (`1` to `16` species), positive multidimensional (taxonomic, functional, phylogenetic) tree-diversity effects on higher-trophic communities, canopy-cover mediation pathway, and shifts in bipartite network specialization ($H_2'$), nestedness ($\mathrm{WNODF}$), and modularity.
+- **Stylized community matrices and mechanistic extensions introduced here:** Stand-level host/parasitoid abundance vectors, the 12-tip representative phylogenetic tree, the weighted $12 \times 10$ bipartite matrices and 25% binomial subsampling experiment, the simulated 180-plot AIPW/mediation dataset, the Sobol-vs-VOI sensitivity comparison, the 4-action × 8-state reforestation payoff/guardrail matrices, and the Blackwell garbling proxy audit are reproducible decision-analytic models calibrated to the published endpoints rather than raw plot-level BEF-China tables.
+
+## References
+
+::: {#refs}
+:::

@@ -63,6 +63,18 @@ include("cases/case15_resilience_side_effects.jl")
 include("cases/case16_causal_meta_voi_synthesis.jl")
 include("cases/case17_contested_biodiversity_trolley.jl")
 include("cases/case18_logical_dryland_and_marsh_resilience.jl")
+include("cases/case19_srs_corridor_colonization_credits.jl")
+include("cases/case20_palau_coral_heat_tolerance.jl")
+include("cases/case21_mexico_pes_targeting.jl")
+include("cases/case22_elwha_riparian_dam_removal.jl")
+include("cases/case23_pygmy_possum_genetic_rescue.jl")
+include("cases/case24_palmyra_eradication_plant_release.jl")
+include("cases/case25_bef_china_host_parasitoid.jl")
+include("cases/case26_virginia_eelgrass_service_recovery.jl")
+include("cases/case27_wns_probiotic_field_trial.jl")
+include("cases/case28_mallard_adaptive_harvest_learning.jl")
+include("cases/case29_restoration_mean_variability.jl")
+include("cases/case30_puget_sound_qualitative_watershed.jl")
 include("wave7_audits.jl")
 
 # Optional extension hook stubs (implemented in ext/ when optional packages are loaded)
@@ -120,10 +132,11 @@ minimum-kinship captive pairing into conservation-genetics case studies.
 function couple_qtlsim_genetics end
 
 export VALID_EVIDENCE_GRADES, VALID_GAP_CLASSES, VALID_UNCERTAINTY_AXES,
-    VALID_COMMITMENT_LAYERS, VALID_CONTESTATION_DIMENSIONS,
+    VALID_COMMITMENT_LAYERS, VALID_CONTESTATION_DIMENSIONS, VALID_CASE_CATEGORIES,
     LiteratureParameter, KnowledgeGap, EvidenceLedger, ConceptualCommitment,
     CommitmentLedger, CaseStudySpec,
-    CaseStudyResult, list_case_studies, case_study_spec, parameter_value,
+    CaseStudyResult, list_case_studies, published_case_studies, exploratory_case_studies,
+    case_study_category, case_study_spec, parameter_value,
     parameter_interval, knowledge_gaps_for, evidence_table, knowledge_gap_table,
     verify_provenance, verify_commitments, commitments_table, render_commitments_markdown,
     annotate_consequential_commitments,
@@ -178,6 +191,42 @@ export VALID_EVIDENCE_GRADES, VALID_GAP_CLASSES, VALID_UNCERTAINTY_AXES,
     run_contested_biodiversity_trolley,
     # Case 18
     logical_dryland_and_marsh_resilience_spec, logical_dryland_and_marsh_resilience_scenario,
-    run_logical_dryland_and_marsh_resilience
+    run_logical_dryland_and_marsh_resilience,
+    # Case 19 (Published)
+    srs_corridor_colonization_credits_spec, srs_corridor_colonization_credits_scenario,
+    run_srs_corridor_colonization_credits,
+    # Case 20 (Published)
+    palau_coral_heat_tolerance_spec, palau_coral_heat_tolerance_scenario,
+    run_palau_coral_heat_tolerance,
+    # Case 21 (Published)
+    mexico_pes_targeting_spec, mexico_pes_targeting_scenario,
+    run_mexico_pes_targeting,
+    # Case 22 (Published)
+    elwha_riparian_dam_removal_spec, elwha_riparian_dam_removal_scenario,
+    run_elwha_riparian_dam_removal,
+    # Case 23 (Published)
+    pygmy_possum_genetic_rescue_spec, pygmy_possum_genetic_rescue_scenario,
+    run_pygmy_possum_genetic_rescue,
+    # Case 24 (Published)
+    palmyra_eradication_plant_release_spec, palmyra_eradication_plant_release_scenario,
+    run_palmyra_eradication_plant_release,
+    # Case 25 (Published)
+    bef_china_host_parasitoid_spec, bef_china_host_parasitoid_scenario,
+    run_bef_china_host_parasitoid,
+    # Case 26 (Published)
+    virginia_eelgrass_service_recovery_spec, virginia_eelgrass_service_recovery_scenario,
+    run_virginia_eelgrass_service_recovery,
+    # Case 27 (Published)
+    wns_probiotic_field_trial_spec, wns_probiotic_field_trial_scenario,
+    run_wns_probiotic_field_trial,
+    # Case 28 (Published)
+    mallard_adaptive_harvest_learning_spec, mallard_adaptive_harvest_learning_scenario,
+    run_mallard_adaptive_harvest_learning,
+    # Case 29 (Published)
+    restoration_mean_variability_spec, restoration_mean_variability_scenario,
+    run_restoration_mean_variability,
+    # Case 30 (Published)
+    puget_sound_qualitative_watershed_spec, puget_sound_qualitative_watershed_scenario,
+    run_puget_sound_qualitative_watershed
 
 end # module EcologicalCaseStudies

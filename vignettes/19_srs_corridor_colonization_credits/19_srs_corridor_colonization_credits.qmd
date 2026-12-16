@@ -1,0 +1,290 @@
+---
+title: "Savannah River Site 18-Year Corridor Colonization Credits: Connectivity, Detection, and Horizon Myopia"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+The Savannah River Site (SRS) corridor experiment in South Carolina, USA, is the longest-running, best-replicated landscape-scale test of habitat connectivity in ecology [@Damschen2006; @Damschen2019]. Across **10 replicated experimental landscapes** (5-patch blocks carved from mature pine plantation matrix, each pairing a 1.0 ha central patch with connected peripheral patches via $150\text{ m} \times 25\text{ m}$ open-savanna corridors alongside area- and edge-controlled isolated winged and rectangular patches), annual floristic censuses overturned two persistent doubts about ecological corridors. First, connectivity steadily increased native plant diversity: across 18 years, connected patches experienced a **+5% higher annual native plant colonization rate** and a **2% lower annual extinction rate**, compounding to **~14% higher native plant species richness** by year 18 with no evidence of asymptoting [@Damschen2019]. Second, corridors did **not** trigger an exotic or invasive plant surge relative to isolated controls [@Damschen2006; @Damschen2019].
+
+For conservation managers, the SRS result exposes a pervasive institutional trap: **short-horizon evaluation myopia**. Because colonization credits accumulate slowly through compounding demographic turnover rather than appearing immediately after corridor construction, standard 3-to-5-year conservation grant evaluations miss the majority of long-run biodiversity returns while bearing the full upfront land-clearing and stewardship cost. Simultaneously, rare understory herbs are subject to imperfect single-visit detection [@MacKenzie2002], block-to-block edaphic and fire heterogeneity creates cross-landscape variance [@NakagawaSantos2012; @IntHout2016; @Atkinson2022], and transferring SRS findings from managed pine plantations into hostile agricultural or peri-urban matrices remains an empirical open question [@SauraPascualHortal2007].
+
+Case Study 19 (`:srs_corridor_colonization_credits`, category `:published`) integrates six pure-MIT packages—`LandscapeConnectivity`, `EcologicalMonitoring`, `EcologicalMetaAnalysis`, `EcologicalCausalInference`, `EcologicalSensitivity`, and `DecisionAnalysis`—plus `audit_resilience_side_effects` to separate published SRS empirical dynamics from multi-decadal decision-analytic extensions.
+
+## Evidence Base and Parameter Provenance
+
+We load the vignette helpers and audit Case Study 19's literature parameter ledger and structured knowledge gaps.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = srs_corridor_colonization_credits_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Provenance category", "Count"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Empirical SRS parameters", get(prov.grade_counts, :empirical, 0)],
+        ["Meta-analytic parameters", get(prov.grade_counts, :meta_analysis, 0)],
+        ["Proxy-taxon parameters", get(prov.grade_counts, :proxy_taxon, 0)],
+        ["Explicit :knowledge_gap parameters", get(prov.grade_counts, :knowledge_gap, 0)],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We run `run_srs_corridor_colonization_credits(seed=2026)` across all six analytical stages and summarize the live diagnostic benchmarks.
+
+```{julia}
+res = run_srs_corridor_colonization_credits(seed=2026)
+scen = res.stages.scenario
+conn = res.stages.connectivity
+mon = res.stages.monitoring
+meta = res.stages.meta_analysis
+caus = res.stages.causal_inference
+sens = res.stages.sensitivity
+dec = res.stages.decision
+ra = res.stages.resilience_audit
+voi = res.voi_summary
+
+md_table(
+    ["Mechanistic diagnostic", "Live estimate", "Empirical / decision benchmark"],
+    [
+        ["Landscape PC (isolated -> connected)", res.metrics[:pc_connected], "Lift +$(fmt(res.metrics[:pc_corridor_lift]; digits=4)) over isolated $(fmt(res.metrics[:pc_isolated]; digits=4)) (IIC $(fmt(res.metrics[:iic_isolated]; digits=4)) -> $(fmt(res.metrics[:iic_connected]; digits=4)))"],
+        ["Dynamic occupancy colonization (iso / conn)", res.metrics[:dyn_occ_gamma_connected], "Connected vs. isolated $(fmt(res.metrics[:dyn_occ_gamma_isolated]; digits=3)) (+5% Damschen2019 target)"],
+        ["Dynamic occupancy extinction (iso / conn)", res.metrics[:dyn_occ_eps_connected], "Connected vs. isolated $(fmt(res.metrics[:dyn_occ_eps_isolated]; digits=3)) (-2% Damschen2019 target)"],
+        ["Richness accrual (year 3 vs. year 18)", res.metrics[:richness_gain_horizon], "$(fmt(100 * res.metrics[:richness_gain_horizon]; digits=1))% at yr $(scen.horizon_years) vs. only $(fmt(100 * res.metrics[:richness_gain_3yr]; digits=1))% at yr 3"],
+        ["Survey mutual info (1-visit vs. 3-visit)", res.metrics[:mi_3visit_bits], "bits (vs. $(fmt(res.metrics[:mi_1visit_bits]; digits=3)) bits single-visit)"],
+        ["10-block REML+HKSJ richness gain (%)", 100.0 * res.metrics[:meta_pct_richness_gain], "95% CI [$(fmt(100 * meta.pct_richness_gain_ci[1]; digits=1))%, $(fmt(100 * meta.pct_richness_gain_ci[2]; digits=1))%]; lnRR = $(fmt(res.metrics[:meta_lnrr_estimate]; digits=3))"],
+        ["Replicated 10-block MBACI richness lift", res.metrics[:causal_mbaci_estimate], "SE = $(fmt(res.metrics[:causal_mbaci_se]; digits=2)); OVB RV_q = $(fmt(res.metrics[:causal_ovb_rv]; digits=3)); E-value = $(fmt(res.metrics[:causal_e_value]; digits=2))"],
+        ["Sensitivity-vs-VOI priority inversion", sens.sensitivity_vs_voi.has_priority_inversion, "Fire/climate noise #1 Sobol yet ~0 EVPPI"],
+        ["Recommended strategy (MEU)", res.recommended_action, "EVPI = $(fmt(voi[:evpi]; digits=2)); long-horizon EVSI = $(fmt(voi[:evsi_long_turnover]; digits=2))"],
+        ["3-yr KPI audit divergence class", ra.divergence_class, "Guardrailed pure: $(ra.guardrailed_pure_action); mixed shadow cost = $(fmt(ra.shadow_cost_mixed; digits=2))"],
+    ];
+    digits=3,
+)
+```
+
+### Connectivity Graphs, Multi-Season Turnover, and 10-Block Meta-Analysis
+
+In Stage 1 (`LandscapeConnectivity`; @SauraPascualHortal2007), cutting $150\text{ m} \times 25\text{ m}$ open corridors between the central patch and peripheral patches raises the Probability of Connectivity (`PC`) from `{julia} fmt(conn.pc_isolated; digits=4)` to `{julia} fmt(conn.pc_connected; digits=4)` (`+` `{julia} fmt(conn.pc_corridor_lift; digits=4)` lift) and increases the Integral Index of Connectivity (`IIC`) from `{julia} fmt(conn.iic_isolated; digits=4)` to `{julia} fmt(conn.iic_connected; digits=4)`. Under hostile agricultural or suburban matrix transfer (`matrix_permeability_decay =` `{julia} fmt(scen.matrix_permeability_decay; digits=2)`), effective `PC` attenuates to `{julia} fmt(conn.pc_connected_hostile; digits=4)`. Patch-importance decomposition (`patch_importance_dpc`) identifies the central hub patch as carrying the highest connector share (`dPC =` `{julia} fmt(conn.dpc_connected.dpc[1]; digits=1)`%, `dPC_connector =` `{julia} fmt(conn.dpc_connected.dpc_connector[1]; digits=1)`%).
+
+In Stage 2 (`EcologicalMonitoring`; @MacKenzie2002), multi-season dynamic occupancy (`fit_dynamic_occupancy`) recovers the empirical turnover signature under imperfect detection ($p =$ `{julia} fmt(scen.detection_prob_baseline; digits=2)`): higher annual colonization in connected patches (`{julia} fmt(res.metrics[:dyn_occ_gamma_connected]; digits=3)` vs. `{julia} fmt(res.metrics[:dyn_occ_gamma_isolated]; digits=3)`) paired with lower annual extinction (`{julia} fmt(res.metrics[:dyn_occ_eps_connected]; digits=3)` vs. `{julia} fmt(res.metrics[:dyn_occ_eps_isolated]; digits=3)`). Compounding these subtle annual rates generates only a `{julia} fmt(100.0 * mon.rel_richness_gain_3yr; digits=1)`% native richness advantage by year 3, yet expands to `{julia} fmt(100.0 * mon.rel_richness_gain_horizon; digits=1)`% by year `{julia} scen.horizon_years`. Upgrading from a single-visit floristic walkover to a 3-visit survey raises Shannon mutual information from `{julia} fmt(mon.mi_1visit_bits; digits=3)` to `{julia} fmt(mon.mi_3visit_bits; digits=3)` bits.
+
+In Stage 3 (`EcologicalMetaAnalysis`; @Hedges1999; @NakagawaSantos2012; @IntHout2016), random-effects REML with Hartung–Knapp–Sidik–Jonkman adjustment across all 10 replicated SRS blocks estimates a grand log response ratio of `{julia} fmt(meta.meta_reml_hksj.mu; digits=3)` (`+` `{julia} fmt(100.0 * meta.pct_richness_gain_est; digits=1)`% native species richness, 95% CI [`{julia} fmt(100.0 * meta.pct_richness_gain_ci[1]; digits=1)`%, `{julia} fmt(100.0 * meta.pct_richness_gain_ci[2]; digits=1)`%]), with a strictly positive 95% HTS block-level prediction interval of [`{julia} fmt(meta.prediction_interval.lower; digits=3)`, `{julia} fmt(meta.prediction_interval.upper; digits=3)`] on the $\ln\text{RR}$ scale.
+
+```{julia}
+#| label: fig-srs-connectivity-trajectory
+#| fig-cap: "Left: Compounding 18-year native plant occupancy trajectories for connected versus isolated SRS patches driven by +5% colonization and -2% extinction turnover, highlighting how 3-year grant evaluations capture only a small fraction of 18-year colonization credits. Right: Forest plot of 10 replicated SRS landscape blocks (escalc(:lnRR)) with the REML+HKSJ grand-mean 95% CI and 95% HTS site prediction interval."
+#| fig-alt: "Two-panel figure. Left panel shows line trajectories from year 0 to year 18 for connected patches in teal rising above isolated patches in vermilion, with a vertical dotted marker at year 3 illustrating early-horizon evaluation myopia. Right panel displays a forest plot of log response ratios across 10 Savannah River Site blocks, all positive, along with the blue REML+HKSJ grand mean interval and amber 95 percent prediction interval."
+
+yrs = collect(0:scen.horizon_years)
+p1 = plot(
+    yrs, 100.0 .* mon.psi_connected_trajectory;
+    label="Connected corridor patches",
+    color="#009E73",
+    lw=2.5,
+    marker=:circle,
+    ms=3.5,
+    xlabel="Years since corridor creation",
+    ylabel="Mean native species occupancy (%)",
+    title="A. Compounding Colonization Credits (18 yr)",
+    ylims=(40.0, 74.0),
+    legend=:topleft,
+)
+plot!(
+    p1, yrs, 100.0 .* mon.psi_isolated_trajectory;
+    label="Isolated control patches",
+    color="#D55E00",
+    lw=2.5,
+    ls=:dash,
+    marker=:square,
+    ms=3.5,
+)
+vline!(p1, [3.0]; color="#4D4D4D", ls=:dot, lw=1.6, label="3-yr grant check (+$(fmt(100 * mon.rel_richness_gain_3yr; digits=1))%)")
+annotate!(
+    p1, 14.2, 66.5,
+    text("Yr $(scen.horizon_years): +$(fmt(100 * mon.rel_richness_gain_horizon; digits=1))%\nrel. richness", 8, :center, "#009E73"),
+)
+
+es = meta.effect_sizes
+k = length(es.yi)
+ses = sqrt.(es.vi)
+ci_lo = es.yi .- 1.96 .* ses
+ci_hi = es.yi .+ 1.96 .* ses
+y_blk = collect(k:-1:1) .+ 2.4
+blk_lbls = ["Block $(i)" for i in 1:k]
+
+p2 = plot(;
+    yticks=(vcat(y_blk, [1.5, 0.6]), vcat(blk_lbls, ["REML+HKSJ CI", "95% HTS PI"])),
+    ytickfontsize=8,
+    xlabel="Log response ratio (lnRR, connected vs. isolated)",
+    title="B. 10-Block SRS Meta-Analysis (+$(fmt(100 * meta.pct_richness_gain_est; digits=1))%)",
+    xlims=(-0.03, 0.30),
+    ylims=(0.0, k + 3.2),
+    legend=false,
+)
+vline!(p2, [0.0]; color="#4D4D4D", ls=:dash, lw=1.2)
+hline!(p2, [2.1]; color="#999999", ls=:dot, lw=1.0)
+for i in 1:k
+    plot!(p2, [ci_lo[i], ci_hi[i]], [y_blk[i], y_blk[i]]; color="#56B4E9", lw=1.8)
+    scatter!(p2, [es.yi[i]], [y_blk[i]]; color="#0072B2", ms=4.0)
+end
+m_re = meta.meta_reml_hksj
+pi_re = meta.prediction_interval
+plot!(p2, [m_re.ci_lower, m_re.ci_upper], [1.5, 1.5]; color="#0072B2", lw=4.2)
+scatter!(p2, [m_re.mu], [1.5]; color="#0072B2", marker=:diamond, ms=5.5)
+plot!(p2, [pi_re.lower, pi_re.upper], [0.6, 0.6]; color="#E69F00", lw=3.2)
+scatter!(p2, [pi_re.estimate], [0.6]; color="#E69F00", marker=:square, ms=4.5)
+
+fig1 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 410),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=7Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig1)
+```
+
+### Replicated MBACI Robustness, Sensitivity-vs-VOI Inversion, and Horizon Myopia Audit
+
+In Stage 4 (`EcologicalCausalInference`), the replicated 10-block MBACI panel with CR2 cluster-robust standard errors and wild cluster bootstrap recovers a highly robust native richness treatment effect of `+` `{julia} fmt(caus.mbaci.estimate; digits=2)` species (`SE =` `{julia} fmt(caus.mbaci.se; digits=2)`). Both Cinelli–Hazlett omitted-variable sensitivity [$RV_q =$ `{julia} fmt(caus.ovb_sensitivity.rv_q; digits=3)`; @CinelliHazlett2020] and the VanderWeele–Ding E-value [`{julia} fmt(caus.e_value.point; digits=2)`; @VanderWeeleDing2017] confirm that an unmeasured confounder would have to be implausibly strong to overturn the experimental corridor effect. Across observational and experimental study designs (`compare_causal_designs_voi`; @Christie2019), unconfounded MBACI and RCT designs dominate observational Control–Impact monitoring on Expected Net Benefit of Sampling (ENBS):
+
+```{julia}
+causal_rows = [
+    [
+        row.design,
+        row.bias,
+        row.estimator_sd,
+        row.cost,
+        row.evsi,
+        row.enbs,
+        row.blackwell_deficiency,
+    ] for row in caus.causal_design_voi.rows
+]
+md_table(
+    ["Causal design", "Abs. bias", "Estimator SD", "Cost", "EVSI", "Net ENBS", "Blackwell def. vs RCT"],
+    causal_rows;
+    digits=3,
+)
+```
+
+In Stage 5 (`EcologicalSensitivity`; @Saltelli2010; @StrongOakleyBrennan2014), comparing quasi-Monte Carlo Sobol total-order sensitivity against decision-analytic EVPPI exposes a classic **sensitivity–VOI priority inversion** (`has_priority_inversion =` `{julia} sens.sensitivity_vs_voi.has_priority_inversion`, Kendall $\tau =$ `{julia} fmt(sens.sensitivity_vs_voi.kendall_tau; digits=3)`): inter-annual prescribed-fire and climate noise (`:prescribed_fire_climate_noise`) ranks **#1** in Sobol total variance because it fluctuates strongly across years, yet shifts connected and isolated patches equally and therefore carries near-zero EVPPI. Conversely, `:evaluation_horizon_yr`, `:credit_hazard_persistence`, and `:matrix_permeability` drive the optimal switch between maintaining isolated patches and investing in corridors.
+
+In Stage 6 (`DecisionAnalysis` + `audit_resilience_side_effects`; @Canessa2015; @Runge2011; @Bishop1978), maximizing the 18-year expected utility selects **`{julia} ":" * String(res.recommended_action)`** (`EVPI =` `{julia} fmt(voi[:evpi]; digits=2)`). Crucially, auditing a short-horizon 3-year KPI (`:short_horizon_3yr_kpi`) against 18-year colonization-credit and connectivity persistence guardrails (`resilience_audit`) detects **`{julia} ":" * String(ra.divergence_class)`** (`coerced_resilience_detected =` `{julia} ra.coerced_resilience_detected`): optimizing the myopic 3-year KPI selects `{julia} ":" * String(ra.naive_action)` to avoid upfront corridor costs, breaching both long-run biodiversity guardrails. Enforcing `75%` Safe Minimum Standards restores **`{julia} ":" * String(ra.guardrailed_pure_action)`** at mixed shadow cost `{julia} fmt(ra.shadow_cost_mixed; digits=2)` (`{julia} fmt(ra.shadow_cost_pure; digits=2)` pure). Moreover, a 3-year richness survey is a strict Blackwell garbling (`is_garbling =` `{julia} ra.proxy_channels[1].is_garbling_of_reference`, deficiency `{julia} fmt(ra.proxy_channels[1].blackwell_deficiency; digits=3)`) of multi-decade turnover monitoring (`EVSI =` `{julia} fmt(voi[:evsi_short_3yr]; digits=2)` vs. `{julia} fmt(voi[:evsi_long_turnover]; digits=2)`).
+
+```{julia}
+#| output: asis
+print(resilience_audit_table(ra; digits=3))
+```
+
+```{julia}
+#| label: fig-srs-sensitivity-voi
+#| fig-cap: "Left: Sensitivity-vs-VOI priority inversion across SRS uncertainties (EcologicalSensitivity.compare_sensitivity_vs_voi), contrasting Sobol total-order variance share (blue) against EVPPI share of EVPI (teal). Right: Finite-state decision VOI decomposition across EVPI, EVPPI by uncertainty axis, and EVSI for a 3-year short survey versus multi-decade turnover monitoring."
+#| fig-alt: "Two-panel bar chart. Left panel compares Sobol total-order variance share in blue with EVPPI percentage of EVPI in teal across fire/climate noise, evaluation horizon, credit persistence, and matrix permeability, showing fire/climate noise dominates variance yet has minimal VOI. Right panel displays EVPI, EVPPI components for credit persistence, matrix hostility, and exotic risk, and EVSI for 3-year versus multi-decade monitoring."
+
+svv = sens.sensitivity_vs_voi
+idx_p = Dict(n => i for (i, n) in enumerate(sens.parameter_names))
+row_p = Dict(r.parameter => r for r in svv.rows)
+p_ord = [
+    :prescribed_fire_climate_noise,
+    :evaluation_horizon_yr,
+    :credit_hazard_persistence,
+    :matrix_permeability,
+]
+p_lbl = ["Fire/climate\nnoise", "Evaluation\nhorizon", "Credit\npersistence", "Matrix\npermeability"]
+st_v = [100.0 * sens.sobol.total_order[idx_p[p]] for p in p_ord]
+ev_v = [row_p[p].evppi_pct_of_evpi for p in p_ord]
+xp = collect(1:4)
+
+p1 = bar(
+    xp .- 0.18, st_v;
+    bar_width=0.34,
+    color="#0072B2",
+    label="Sobol S_T variance (%)",
+    xticks=(xp, p_lbl),
+    xtickfontsize=8,
+    ylabel="Share (%)",
+    title="A. Sensitivity vs. VOI Priority Inversion",
+    ylims=(0.0, max(maximum(st_v), maximum(ev_v)) * 1.25),
+    legend=:topright,
+)
+bar!(
+    p1, xp .+ 0.18, ev_v;
+    bar_width=0.34,
+    color="#009E73",
+    label="EVPPI share of EVPI (%)",
+)
+
+voi_lbls = ["EVPI", "EVPPI\ncredit", "EVPPI\nmatrix", "EVPPI\nexotic", "EVSI\n3-yr", "EVSI\nlong-term"]
+voi_vals = [
+    voi[:evpi],
+    voi[:evppi_credit_persistence],
+    voi[:evppi_matrix_hostility],
+    voi[:evppi_exotic_risk],
+    voi[:evsi_short_3yr],
+    voi[:evsi_long_turnover],
+]
+voi_cols = ["#333333", "#0072B2", "#56B4E9", "#CC79A7", "#D55E00", "#009E73"]
+
+p2 = bar(
+    1:6, voi_vals;
+    xticks=(1:6, voi_lbls),
+    xtickfontsize=8,
+    color=voi_cols,
+    bar_width=0.58,
+    legend=false,
+    ylabel="Value of information (payoff units)",
+    title="B. Corridor Research VOI Decomposition",
+    ylims=(0.0, max(maximum(voi_vals) * 1.28, 1.0)),
+)
+for (i, v) in enumerate(voi_vals)
+    annotate!(p2, i, v + 0.04 * max(maximum(voi_vals), 1.0), text(fmt(v; digits=2), 8, :center))
+end
+
+fig2 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 400),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=8Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps
+
+Five structured knowledge gaps govern the multi-decadal extrapolation and cross-landscape transfer of the Savannah River Site experiment.
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+## Reproducibility Boundary
+
+To preserve transparent evidence provenance, Case Study 19 explicitly separates published Savannah River Site empirical endpoints from new decision-analytic and monitoring extensions:
+
+- **Published Empirical Endpoints [@Damschen2006; @Damschen2019]:** The 10-landscape, 5-patch experimental block geometry ($150\text{ m} \times 25\text{ m}$ open-savanna corridors vs. area- and edge-controlled winged and rectangular controls), 18-year annual longitudinal duration, +5% annual native colonization gain, -2% annual native extinction reduction, ~+14% cumulative native species richness advantage with no observed asymptote through year 18, and zero exotic plant invasion surge are anchored directly to the published SRS empirical record.
+- **New Mechanistic & Decision-Analytic Extensions:** The graph-theoretic `PC`/`IIC`/`dPC` hostile-matrix resistance transfer (`LandscapeConnectivity`), synthetic 3-visit dynamic occupancy simulation (`EcologicalMonitoring`), simulated 10-block MBACI and causal design VOI comparison (`EcologicalCausalInference`), Sobol-vs-EVPPI horizon-myopia sensitivity analysis (`EcologicalSensitivity`), and 8-state expected-utility / chance-constrained `audit_resilience_side_effects` evaluation (`DecisionAnalysis`) are stylized quantitative extensions built on top of those empirical rates to test funding-horizon myopia and external-validity uncertainty. Parameters tagged `:knowledge_gap` (`:srs_asymptote_horizon_yr`, `:srs_matrix_permeability_decay`, `:srs_short_horizon_evaluation_bias`) represent unmeasured quantities whose decision impact is explicitly priced via EVPPI and EVSI rather than treated as settled field facts.
+
+## References
+
+::: {#refs}
+:::

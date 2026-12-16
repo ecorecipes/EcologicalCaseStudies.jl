@@ -1,0 +1,258 @@
+---
+title: "Virginia Coast Reserve Eelgrass Restoration: Clarity-Feedback Bistability and Ecosystem Service Recovery"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+The two-decade restoration of eelgrass (*Zostera marina*) in the Virginia Coast Reserve (VCR)—spanning South, Cobb, Hog Island, and Spider Crab Bays after the 1930s wasting-disease collapse—is among the largest and best-documented marine habitat restorations worldwide [@Orth2020]. Beginning in 1999, cumulative broadcast seeding of roughly 74.5 million seeds across only **213 ha** catalyzed positive sediment-stabilization and water-clarity feedbacks [@Scheffer2001; @Scheffer2015] that spontaneously expanded restored meadows more than 16-fold to **3,612 ha** by 2018. Established canopies damp wave energy and reduce suspended-sediment turbidity by roughly 46%, driving accelerating sediment organic carbon (`0.36 t C ha^-1 yr^-1`) and nitrogen (`0.032 t N ha^-1 yr^-1`) accumulation and supporting multi-fold increases (`~4.2x`) in benthic invertebrate and finfish biomass relative to bare flats [@Orth2020].
+
+Crucially, however, @Orth2020 reveals four management and inferential subtleties that simple hectare-counting dashboards miss:
+
+1. **Positive clarity-feedback bistability and marine heatwave tipping risk:** Because *Z. marina* in Virginia sits near its southern thermal margin, severe summer marine heatwaves (>28–30 °C) can erode shoot density back toward the turbid-state fold bifurcation, where resuspension locks bare lagoons into a persistent degraded basin [@Scheffer2001; @Ashwin2012Tipping; @Temmerman2013].
+2. **Non-randomized longitudinal confounding:** VCR broadcast seeding was an operational management programme without randomized control bays, meaning concurrent regional water-quality or climatic improvements could inflate naive before/after attributions unless audited with multi-bay BACI contrasts and omitted-variable sensitivity bounds [@Underwood1994; @Christie2019; @CinelliHazlett2020; @VanderWeeleDing2017].
+3. **Decoupling of mapped meadow area from mature ecosystem services:** Sediment carbon and nitrogen stocks exhibited a **~9-year maturation lag** after initial colonization [@Orth2020], and cross-bay hydrodynamic exposure generated wide bay-to-bay variance [@IntHout2016; @NakagawaSantos2012]. Evaluating restoration purely on annual aerial meadow hectares creates a Blackwell-deficient proxy that hides thin, young, or heat-stressed meadows near the clarity tipping threshold.
+4. **Sequential adaptive seeding under partial observability:** Managers must decide annually whether to halt seeding, target sub-threshold patches, broadcast broadly, or gate seeding on water-clarity and benthic monitoring signals despite imperfect aerial observability [@Runge2011; @Canessa2015].
+
+## Evidence Base and Parameter Provenance
+
+We load the vignette helpers and audit Case Study 26's 13 literature parameters (9 empirically measured VCR parameters, 2 meta-analytic parameters, and 2 explicit `:knowledge_gap` parameters) paired with 4 structured `KnowledgeGap` records.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = virginia_eelgrass_service_recovery_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Provenance category", "Count"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Empirical Virginia Coast Reserve parameters", prov.grade_counts[:empirical]],
+        ["Meta-analytic parameters", prov.grade_counts[:meta_analysis]],
+        ["Explicit :knowledge_gap parameters", prov.grade_counts[:knowledge_gap]],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations = true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We execute `run_virginia_eelgrass_service_recovery(; seed = 2026)`, coupling `DynamicalResilience`, `EcologicalCausalInference`, `EcologicalMetaAnalysis`, `AdaptiveManagement`, `EcologicalSensitivity`, `DecisionAnalysis`, and `audit_resilience_side_effects`.
+
+```{julia}
+res = run_virginia_eelgrass_service_recovery(; seed = 2026)
+dyn = res.stages.dynamical_resilience
+cau = res.stages.causal_longitudinal
+met = res.stages.meta_synthesis
+adp = res.stages.adaptive_seeding
+sens = res.stages.sensitivity
+dec = res.stages.decision
+aud = res.stages.resilience_audit
+voi = res.voi_summary
+
+md_table(
+    ["Mechanistic diagnostic", "Live estimate", "Empirical / policy benchmark"],
+    [
+        ["Restored VCR meadow area (seeded -> total)", res.metrics[:restored_meadow_area_ha], "$(fmt(res.metrics[:seeded_to_restored_expansion_ratio]; digits=1))x expansion from 213 ha seeded (Orth 2020)"],
+        ["Bistable clarity attractors (baseline)", res.metrics[:potential_n_attractors_baseline], "Alternative bare-turbid vs clear-meadow basins"],
+        ["Clear-meadow barrier (baseline -> heatwave)", res.metrics[:potential_barrier_heatwave], "Shrinks from $(fmt(res.metrics[:potential_barrier_baseline]; digits=4)) to $(fmt(res.metrics[:potential_barrier_heatwave]; digits=4))"],
+        ["Heatwave fold-bifurcation stress threshold", res.metrics[:fold_heatwave_stress_threshold], "Collapse of clear-water meadow branch"],
+        ["Naive pre/post vs MBACI causal ATT", res.metrics[:causal_mbaci_att], "MBACI $(fmt(res.metrics[:causal_mbaci_att]; digits=3)) (SE $(fmt(res.metrics[:causal_mbaci_se]; digits=3))) vs naive $(fmt(res.metrics[:causal_naive_prepost_diff]; digits=3))"],
+        ["Confounding robustness (OVB RV_q / E-value)", res.metrics[:causal_ovb_rv_q], "RV_q = $(fmt(res.metrics[:causal_ovb_rv_q]; digits=3)), E-value = $(fmt(res.metrics[:causal_e_value_point]; digits=2))"],
+        ["Cross-bay REML+HKSJ grand mean (lnRR)", res.metrics[:meta_grand_mean_lnrr], "95% HTS PI [$(fmt(res.metrics[:meta_pi_lower]; digits=3)), $(fmt(res.metrics[:meta_pi_upper]; digits=3))], tau^2 = $(fmt(res.metrics[:meta_tau2]; digits=3))"],
+        ["Adaptive seeding POMDP (QMDP / PBVI value)", res.metrics[:pomdp_pbvi_value], "QMDP = $(fmt(res.metrics[:pomdp_qmdp_value]; digits=1)), PBVI = $(fmt(res.metrics[:pomdp_pbvi_value]; digits=1)), action `$(adp.pbvi_action)`"],
+        ["Sensitivity-VOI priority inversion", res.metrics[:sensitivity_has_priority_inversion], "Storm noise S1 = $(fmt(res.metrics[:sensitivity_sobol_s1_storm]; digits=3)) vs heatwave S_T = $(fmt(res.metrics[:sensitivity_sobol_st_heatwave]; digits=3))"],
+        ["Recommended restoration strategy (MEU)", res.metrics[:expected_utility_recommended], "`$(res.recommended_action)` (+$(fmt(res.metrics[:expected_gain_over_baseline]; digits=2)) vs stop seeding)"],
+    ];
+    digits = 3,
+)
+```
+
+### Clarity-Feedback Bistability and Marine Heatwave Fold Bifurcation
+
+In `DynamicalResilience`, the 1D seagrass–turbidity model captures the positive sediment-stabilization feedback $S^2 / (S^2 + h^2)$ documented across the VCR bays [@Orth2020; @Scheffer2001]. Under baseline thermal mortality ($m_{\text{heat}} = 0.14$), the exact potential landscape $U(S)$ (`potential_1d`) exhibits **`{julia} round(Int, res.metrics[:potential_n_attractors_baseline])` stable attractors**—an unvegetated turbid bare state and a dense clear-water meadow—protected by a Freidlin–Wentzell escape barrier of `{julia} fmt(res.metrics[:potential_barrier_baseline]; digits=4)` (Kramers escape time `{julia} fmt(res.metrics[:kramers_escape_time_baseline]; digits=1)` yr). Elevating summer marine heatwave mortality to $m_{\text{heat}} = 0.34$ collapses the clear-meadow potential barrier to **`{julia} fmt(res.metrics[:potential_barrier_heatwave]; digits=4)`** (Kramers escape time `{julia} fmt(res.metrics[:kramers_escape_time_heatwave]; digits=1)` yr), eroding basin stability well before standing cover visually vanishes [@Scheffer2015; @Menck2013BasinStability]. Natural-parameter continuation (`resilience_along`) along heatwave mortality identifies a sharp **fold bifurcation at $m_{\text{heat}} =$ `{julia} fmt(res.metrics[:fold_heatwave_stress_threshold]; digits=3)`**, beyond which the clear-water meadow attractor disappears and lagoons tip hysteretically back to turbid bare flats.
+
+```{julia}
+#| label: fig-vcr-bistability-fold
+#| fig-cap: "Left: Exact 1D seagrass-turbidity potential landscapes U(S) under baseline mortality (m_heat = 0.14, deep clear-meadow well) versus marine heatwave stress (m_heat = 0.34, eroded escape barrier) from DynamicalResilience.potential_1d. Right: Natural-parameter continuation of the clear-water meadow equilibrium along heatwave mortality stress (DynamicalResilience.resilience_along), showing the fold bifurcation tipping point where the clear-water state collapses into the turbid bare lagoon basin."
+#| fig-alt: "Two-panel figure. Left panel shows two potential curves over relative eelgrass cover S from 0 to 1, where baseline has a deep clear-water meadow well and marine heatwave stress flattens the barrier dramatically. Right panel shows equilibrium eelgrass cover along heatwave stress decreasing smoothly until a vertical dashed fold bifurcation threshold where the upper clear-meadow branch terminates."
+
+pot_b = dyn.pot_base
+pot_h = dyn.pot_heat
+cont = dyn.cont_heat
+
+p1 = plot(pot_b.x, pot_b.U;
+          label = "Baseline (m_heat=0.14, dV=$(fmt(dyn.barrier_base; digits=3)))",
+          color = "#0072B2", lw = 2.5,
+          xlabel = "Relative eelgrass cover S", ylabel = "Potential U(S)",
+          title = "Clarity-feedback potential landscape", legend = :topright)
+plot!(p1, pot_h.x, pot_h.U;
+      label = "Heatwave (m_heat=0.34, dV=$(fmt(dyn.barrier_heat; digits=3)))",
+      color = "#D55E00", lw = 2.5)
+scatter!(p1, [a.x for a in pot_b.attractors], [a.U for a in pot_b.attractors];
+         color = "#0072B2", ms = 5.5, label = "Baseline attractors")
+if !isempty(pot_b.saddles)
+    scatter!(p1, [s.x for s in pot_b.saddles], [s.U for s in pot_b.saddles];
+             color = "#E69F00", marker = :xcross, ms = 7, lw = 2.2,
+             label = "Baseline saddle ($(fmt(pot_b.saddles[1].x; digits=2)))")
+end
+
+eq_s = [e[1] for e in cont.equilibrium]
+stab_mask = cont.stable
+p2 = plot(cont.parameter[stab_mask], eq_s[stab_mask];
+          label = "Clear-water meadow branch", color = "#009E73", lw = 2.8,
+          xlabel = "Marine heatwave mortality stress (m_heat)",
+          ylabel = "Equilibrium eelgrass cover S*",
+          title = "Fold bifurcation at m_heat = $(fmt(dyn.fold_heat_est; digits=3))",
+          xlims = (0.04, 0.66), ylims = (0.0, 1.0), legend = :bottomleft)
+vline!(p2, [dyn.fold_heat_est]; color = "#D55E00", ls = :dash, lw = 2.0,
+       label = "Fold tipping point ($(fmt(dyn.fold_heat_est; digits=3)))")
+hline!(p2, [parameter_value(spec, :bistable_density_threshold)];
+       color = "#CC79A7", ls = :dot, lw = 1.8, label = "Clarity threshold (0.28)")
+
+fig1 = plot(p1, p2; layout = (1, 2), size = (960, 400),
+            left_margin = 6Plots.mm, right_margin = 4Plots.mm, bottom_margin = 7Plots.mm, top_margin = 3Plots.mm)
+png_figure(fig1)
+```
+
+### Longitudinal Causal Attribution, Cross-Bay Meta-Synthesis, and Adaptive POMDP
+
+Because VCR seeding proceeded without randomized control bays, `EcologicalCausalInference` explicitly separates seeding effects from concurrent regional water-quality improvement. Across the 12-subbasin × 10-period longitudinal panel, naive before/after comparison on seeded bays alone inflates the apparent service gain to `{julia} fmt(res.metrics[:causal_naive_prepost_diff]; digits=3)`, whereas two-way fixed-effects `fit_mbaci` with CR2 wild cluster bootstrap isolates the true seeding ATT at **`{julia} fmt(res.metrics[:causal_mbaci_att]; digits=3)`** (`SE =` `{julia} fmt(res.metrics[:causal_mbaci_se]; digits=3)`; @Underwood1994; @Christie2019). Omitted-variable sensitivity confirms substantial robustness to residual confounding: Cinelli–Hazlett $RV_q =$ `{julia} fmt(res.metrics[:causal_ovb_rv_q]; digits=3)` [@CinelliHazlett2020] and VanderWeele–Ding E-value = `{julia} fmt(res.metrics[:causal_e_value_point]; digits=2)` [@VanderWeeleDing2017].
+
+Synthesizing habitat/clarity and lagged carbon/faunal trajectories across South, Cobb, Hog Island, and Spider Crab Bays (`EcologicalMetaAnalysis`; @Hedges1999) yields a strongly positive REML+HKSJ grand mean of $\ln\mathrm{RR} =$ **`{julia} fmt(res.metrics[:meta_grand_mean_lnrr]; digits=3)`** (95% CI [`{julia} fmt(met.meta_vcr.ci_lower; digits=3)`, `{julia} fmt(met.meta_vcr.ci_upper; digits=3)`]). Yet cross-bay hydrodynamic and lag heterogeneity ($\tau^2 =$ `{julia} fmt(res.metrics[:meta_tau2]; digits=3)`) widens the 95% Higgins–Thompson–Spiegelhalter **site prediction interval** to **[`{julia} fmt(res.metrics[:meta_pi_lower]; digits=3)`, `{julia} fmt(res.metrics[:meta_pi_upper]; digits=3)`]** [@IntHout2016; @NakagawaSantos2012], warning managers that new coastal bays cannot be guaranteed South-Bay-scale carbon recovery from fixed low-density prescriptions.
+
+Under partial aerial observability (`AdaptiveManagement`), the four-state sequential seeding POMDP (`:bare_turbid`, `:patchy_subthreshold`, `:expanding_meadow`, `:mature_clear_meadow`) quantifies the cost of confusing young aerial meadow area with mature sediment-stabilized carbon meadows: QMDP optimistic value (`{julia} fmt(res.metrics[:pomdp_qmdp_value]; digits=1)`) exceeds the finite-belief PBVI optimum (`{julia} fmt(res.metrics[:pomdp_pbvi_value]; digits=1)`, 12-year simulated discounted return `{julia} fmt(res.metrics[:pomdp_sim_mean_return]; digits=1)`), with PBVI prescribing **`{julia} ":" * String(adp.pbvi_action)`** from the initial mixed belief state.
+
+### Sensitivity–VOI Priority Inversion and Restoration Decision Analysis
+
+In `EcologicalSensitivity`, storm-driven inter-annual turbidity noise dominates outcome variance ($S_1 =$ `{julia} fmt(res.metrics[:sensitivity_sobol_s1_storm]; digits=3)`) yet triggers a strict **sensitivity–VOI priority inversion** (`has_priority_inversion =` `{julia} sens.sens_vs_voi.has_priority_inversion`, Kendall $\tau =$ `{julia} fmt(sens.sens_vs_voi.kendall_tau; digits=3)`): epistemic uncertainty over marine heatwave tipping stress ($S_T =$ `{julia} fmt(res.metrics[:sensitivity_sobol_st_heatwave]; digits=3)`), the bistable density threshold, and longitudinal water-quality confounding govern which restoration policy wins [@Saltelli2010; @StrongOakleyBrennan2014].
+
+Across the 4-strategy × 8-state `DecisionAnalysis` table, strategies separate cleanly by coastal service value versus short-term mapped-area KPIs:
+
+```{julia}
+pt_srv = dec.payoff_service
+act_labels = [
+    "Stop seeding (passive expansion)",
+    "Targeted threshold seeding",
+    "Broad annual seed broadcasting",
+    "Adaptive clarity-gated seeding",
+]
+rows_dec = [
+    [
+        act_labels[i],
+        dec.meu_res.scores[i],
+        dec.gamma_res.scores[i],
+        dec.regret_res.scores[i],
+        aud.expected_observable_by_action[pt_srv.actions[i]],
+    ] for i in eachindex(pt_srv.actions)
+]
+md_table(
+    ["Restoration strategy", "MEU (services)", "Gamma-Maximin", "Minimax Regret", "Mapped-area KPI E[Q]"],
+    rows_dec;
+    digits = 2,
+)
+```
+
+Under the baseline prior, **`{julia} ":" * String(res.recommended_action)`** achieves the highest expected ecosystem-service utility (`MEU =` `{julia} fmt(res.metrics[:expected_utility_recommended]; digits=2)`, gain over stopping seeding = `+{julia} fmt(res.metrics[:expected_gain_over_baseline]; digits=2)`). Total $\mathrm{EVPI} =$ `{julia} fmt(voi[:evpi]; digits=2)` (credal Gamma-Maximin robust EVPI = `{julia} fmt(voi[:robust_evpi_gamma_maximin]; digits=2)`, envelope [`{julia} fmt(voi[:robust_evpi_lower]; digits=2)`, `{julia} fmt(voi[:robust_evpi_upper]; digits=2)`]), driven by $\mathrm{EVPPI}_{\text{heatwave stress}} =$ `{julia} fmt(voi[:evppi_heatwave_stress]; digits=2)`, $\mathrm{EVPPI}_{\text{bistable threshold}} =$ `{julia} fmt(voi[:evppi_bistable_threshold]; digits=2)`, and $\mathrm{EVPPI}_{\text{WQ confounding}} =$ `{julia} fmt(voi[:evppi_water_quality_confounding]; digits=2)`. Deploying integrated water-clarity, bottom-thermal, and sediment-core monitoring delivers $\mathrm{EVSI} =$ `{julia} fmt(voi[:evsi_clarity_thermal_sediment]; digits=2)` and positive net benefit $\mathrm{ENBS} =$ `{julia} fmt(voi[:enbs_clarity_thermal_sediment]; digits=2)` [@Runge2011; @Canessa2015].
+
+```{julia}
+#| label: fig-vcr-meta-voi
+#| fig-cap: "Left: Cross-bay and multi-service forest plot (escalc(:lnRR)) across South, Cobb, Hog Island, and Spider Crab Bays separating Habitat/Clarity from lagged Carbon/Fauna responses, contrasting the narrow REML+HKSJ grand-mean 95% CI against the wide 95% HTS site prediction interval. Right: Value-of-information decomposition over the 8-state restoration problem comparing EVPI, per-axis EVPPI, active clarity/thermal/sediment-core EVSI and ENBS, and credal robust EVPI."
+#| fig-alt: "Two-panel figure. Left panel is a forest plot of eight bay-service log response ratios with 95 percent confidence intervals plus bottom summary bars for REML plus HKSJ grand mean and a much wider 95 percent site prediction interval. Right panel is a bar chart showing EVPI, three EVPPI bars for heatwave stress, bistable threshold, and water-quality confounding, active monitoring EVSI and ENBS, and robust EVPI."
+
+es = met.es_vcr
+k = length(es.yi)
+ses = sqrt.(es.vi)
+ci_lo = es.yi .- 1.96 .* ses
+ci_hi = es.yi .+ 1.96 .* ses
+bay_short = [
+    "South: Clarity", "Cobb: Clarity", "Hog Isl.: Clarity", "Spider C.: Clarity",
+    "South: C/Fauna", "Cobb: C/Fauna", "Hog Isl.: C/Fauna", "Spider C.: C/Fauna",
+]
+y_pos = collect(k:-1:1) .+ 2.2
+
+p1 = plot(;
+    yticks = (vcat(y_pos, [1.4, 0.5]), vcat(bay_short, ["REML+HKSJ CI", "95% HTS PI"])),
+    ytickfontsize = 8, xlabel = "Log response ratio (lnRR)",
+    title = "Cross-bay & service heterogeneity",
+    xlims = (-0.45, 1.45), ylims = (-0.1, k + 3.0), legend = false,
+)
+vline!(p1, [0.0]; color = "#333333", ls = :dash, lw = 1.1)
+hline!(p1, [2.05]; color = "#999999", ls = :dot, lw = 1.0)
+for i in 1:k
+    col = i <= 4 ? "#0072B2" : "#009E73"
+    plot!(p1, [ci_lo[i], ci_hi[i]], [y_pos[i], y_pos[i]]; color = col, lw = 2.0)
+    scatter!(p1, [es.yi[i]], [y_pos[i]]; color = col, ms = 4.5)
+end
+plot!(p1, [met.meta_vcr.ci_lower, met.meta_vcr.ci_upper], [1.4, 1.4]; color = "#CC79A7", lw = 4.2)
+scatter!(p1, [met.meta_vcr.mu], [1.4]; color = "#CC79A7", marker = :diamond, ms = 5.5)
+plot!(p1, [met.pi_vcr.lower, met.pi_vcr.upper], [0.5, 0.5]; color = "#D55E00", lw = 3.0)
+scatter!(p1, [met.pi_vcr.estimate], [0.5]; color = "#D55E00", marker = :square, ms = 4.8)
+
+voi_labs = ["EVPI", "EVPPI\nheatwave", "EVPPI\nthreshold", "EVPPI\nWQ conf.", "EVSI\nclarity", "ENBS\nclarity", "Robust\nEVPI"]
+voi_v = [
+    voi[:evpi],
+    voi[:evppi_heatwave_stress],
+    voi[:evppi_bistable_threshold],
+    voi[:evppi_water_quality_confounding],
+    voi[:evsi_clarity_thermal_sediment],
+    voi[:enbs_clarity_thermal_sediment],
+    voi[:robust_evpi_gamma_maximin],
+]
+voi_c = ["#0072B2", "#D55E00", "#E69F00", "#CC79A7", "#009E73", "#56B4E9", "#0072B2"]
+y_hi = maximum(voi_v) * 1.18 + 0.6
+y_lo = min(0.0, minimum(voi_v) - 0.5)
+
+p2 = bar(1:length(voi_v), voi_v;
+         xticks = (1:length(voi_v), voi_labs), color = voi_c, legend = false,
+         ylabel = "Decision value (utility units)",
+         title = "Eelgrass VOI & clarity-array ENBS",
+         ylims = (y_lo, y_hi), bar_width = 0.6, xtickfontsize = 8)
+hline!(p2, [0.0]; color = "#333333", lw = 0.9)
+for (i, v) in enumerate(voi_v)
+    annotate!(p2, i, v + (v >= 0 ? 0.04 * y_hi : -0.05 * y_hi), text(fmt(v; digits = 2), 8, :center))
+end
+
+fig2 = plot(p1, p2; layout = (1, 2), size = (960, 410),
+            left_margin = 6Plots.mm, right_margin = 4Plots.mm, bottom_margin = 8Plots.mm, top_margin = 3Plots.mm)
+png_figure(fig2)
+```
+
+## Resilience Side-Effect Audit: Mapped Area vs Clarity Basin and Carbon Services
+
+Optimizing the short-term observable aerial-mapping KPI (`:mapped_area_kpi`) selects **`{julia} ":" * String(aud.naive_action)`** (`E[Q_area] =` `{julia} fmt(aud.naive_expected_observable; digits=2)`), triggering **`{julia} ":" * String(aud.divergence_class)`** (`coerced_resilience_detected =` `{julia} aud.coerced_resilience_detected`) because maximizing mapped hectares fails Safe Minimum Standard guardrails [@Bishop1978; @Rist2014] on latent `:clarity_basin_margin` (threshold `0.78`, confidence `0.75`) and `:carbon_faunal_service_floor` (threshold `0.76`, confidence `0.75`). Enforcing both guardrails shifts the optimal pure strategy to **`{julia} ":" * String(aud.guardrailed_pure_action)`** at an explicit observable area-KPI shadow cost of **`{julia} fmt(aud.shadow_cost_mixed; digits=2)`** (mixed) / **`{julia} fmt(aud.shadow_cost_pure; digits=2)`** (pure). Simultaneously, the proxy audit proves that passive annual aerial area mapping (`:aerial_area_mapping_only`) is a **strict Blackwell garbling** (`is_garbling_of_reference =` `{julia} aud.proxy_channels[1].is_garbling_of_reference`, Blackwell deficiency $\delta =$ `{julia} fmt(aud.proxy_channels[1].blackwell_deficiency; digits=3)`) of integrated water-clarity, bottom-thermal, and benthic sediment-core monitoring.
+
+```{julia}
+#| output: asis
+println(resilience_audit_table(aud; digits = 3))
+```
+
+## Explicit Knowledge Gaps
+
+Four high- and medium-priority uncertainties govern long-term persistence of restored VCR meadows and transferability of broadcast seeding to new temperate coastal lagoons.
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+## Reproducibility Boundary
+
+To distinguish published empirical endpoints from new mechanistic and decision-analytic extensions:
+
+- **Directly grounded in @Orth2020 (Virginia Coast Reserve empirical endpoints):** Restoration initiation year (`1999`), cumulative broadcast-seeded footprint (`~213 ha`, 74.5 million seeds), expanded restored meadow extent (`3,612 ha`, >16-fold expansion), turbidity reduction inside meadows (`~46%`), mature sediment organic carbon (`0.36 t C ha^-1 yr^-1`) and nitrogen (`0.032 t N ha^-1 yr^-1`) accumulation rates, ~9-year carbon/nitrogen service maturation lag, multi-fold invertebrate and finfish biomass recovery (`~4.2x`), and the non-randomized longitudinal structure of the four-bay restoration programme.
+- **Mechanistic and decision-analytic extensions introduced here:** The 1D seagrass–turbidity ODE and fold continuation (`DynamicalResilience`), the simulated 12-subbasin × 10-year MBACI confounding benchmark, the 8-record cross-bay meta-analytic synthesis, the 4-state adaptive seeding POMDP, the Sobol-vs-VOI sensitivity comparison, the 4-strategy × 8-state payoff/guardrail tables, and the Blackwell garbling audit of aerial area mapping are stylized, reproducible extensions calibrated to @Orth2020 rather than raw VCR monitoring data.
+
+## References
+
+::: {#refs}
+:::

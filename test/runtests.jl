@@ -22,11 +22,25 @@ using ModelProvenance: ModelProvenance
         @test EcologicalCaseStudies.verify_commitments === ModelProvenance.verify_commitments
 
         ids = list_case_studies()
-        @test length(ids) == 18
-        @test length(unique(ids)) == 18
+        @test length(ids) == 30
+        @test length(unique(ids)) == 30
         slugs = [case_study_spec(id).slug for id in ids]
         @test issorted(slugs)
-        @test length(unique(slugs)) == 18
+        @test length(unique(slugs)) == 30
+
+        # Published vs Exploratory (ARIA) category split
+        @test VALID_CASE_CATEGORIES == (:published, :exploratory)
+        pub_ids = published_case_studies()
+        exp_ids = exploratory_case_studies()
+        @test pub_ids == list_case_studies(; category = :published)
+        @test exp_ids == list_case_studies(; category = :exploratory)
+        @test length(pub_ids) == 19
+        @test length(exp_ids) == 11
+        @test isempty(intersect(pub_ids, exp_ids))
+        @test Set(vcat(pub_ids, exp_ids)) == Set(ids)
+        @test all(id -> case_study_category(id) === :published, pub_ids)
+        @test all(id -> case_study_category(id) === :exploratory, exp_ids)
+        @test_throws ArgumentError list_case_studies(; category = :unknown_category)
 
         for id in ids
             spec = case_study_spec(id)
@@ -72,5 +86,9 @@ using ModelProvenance: ModelProvenance
     include("test_case16.jl")
     include("test_case17.jl")
     include("test_case18.jl")
+    include("test_cases_19_21.jl")
+    include("test_cases_22_24.jl")
+    include("test_cases_25_27.jl")
+    include("test_cases_28_30.jl")
     include("test_wave7_extensions.jl")
 end

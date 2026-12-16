@@ -1,0 +1,256 @@
+---
+title: "Puget Sound Qualitative Watershed Network: Multi-Subsystem Press Responses, Realization Dependence, and Coordinated Management"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+Ecosystem-based management of coupled land–sea watersheds requires coordinating interventions across jurisdictional boundaries despite incomplete quantitative parameterization. In Puget Sound, Washington, U.S.A., @MagelFrancis2022 constructed a literature- and expert-informed **qualitative social-ecological watershed network** comprising **33 state nodes and 143 directed signed links** spanning four interacting subsystems—**rural land use**, **urban development/stormwater**, **freshwater riparian/stream habitats**, and **estuarine ecosystems**—to evaluate five Vital Sign recovery objectives: marine water quality, eelgrass (*Zostera marina*), shellfish, Pacific salmon, and human wellbeing.
+
+Using QPress-style Monte Carlo sampling of locally stable signed community matrices [@Levins1974QualitativeAnalysis; @MagelFrancis2022], @MagelFrancis2022 showed that **coordinated moderate urban and rural management** simultaneously improves far more Puget Sound recovery objectives than narrow single-realm urban or rural actions alone. Yet qualitative signed digraphs introduce two fundamental methodological tensions. First, unmeasured link magnitudes and opposing social-ecological couplings (such as nearshore shoreline-armoring restrictions affecting private property and ecosystem wellbeing in opposite directions) create genuine sign indeterminacy [@OzesmiOzesmi2004EcologicalFCM; @BaezChaudhuri2025; @IPBES2022; @Pascual2023]. Second, linear community-matrix press responses ($-J^{-1}p$) assume smooth local proportionality around an interior equilibrium [@GrossFeudel2006GeneralizedModels; @NeubertCaswell1997; @Arnoldi2016], whereas real estuarine nursery and salmon life-cycle bottlenecks often behave as **nonlinear AND-gated thresholds** [@Wittmann2009TransformingBoolean; @Gaucherel2021ConservationDiscreteEvents]. Keeping linear press-response realizations strictly distinct from thresholded Boolean/ODE realizations reveals pronounced **realization dependence** [@NewmanPeresNeto2026].
+
+Case Study 30 (`:puget_sound_qualitative_watershed`, category `:published`) integrates seven pure-MIT packages—`CausalLoopDiagrams`, `CommunityMatrices`, `DynamicalResilience`, `ResilienceCore`, `LogicalEcologicalNetworks`, `EcologicalSensitivity`, and `DecisionAnalysis`—plus `audit_resilience_side_effects` to couple qualitative loop analysis with thresholded dynamical realizations and watershed portfolio decision-making.
+
+## Evidence Base and Parameter Provenance
+
+We load the shared vignette helpers and audit Case Study 30's literature parameter ledger and structured knowledge gaps.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = puget_sound_qualitative_watershed_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Provenance category", "Count"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Empirical architecture parameters", get(prov.grade_counts, :empirical, 0)],
+        ["Expert-elicitation parameters", get(prov.grade_counts, :expert_elicitation, 0)],
+        ["Proxy-taxon parameters", get(prov.grade_counts, :proxy_taxon, 0)],
+        ["Explicit :knowledge_gap parameters", get(prov.grade_counts, :knowledge_gap, 0)],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We run `run_puget_sound_qualitative_watershed(seed=2026)` across all six analytical stages and summarize the live diagnostic benchmarks.
+
+```{julia}
+res = run_puget_sound_qualitative_watershed(seed=2026)
+cld_st = res.stages.watershed_cld
+qp = res.stages.qpress_community_matrices
+thr = res.stages.threshold_realization_contrast
+vuc_st = res.stages.sensitivity_vuc
+dec = res.stages.decision
+ra = res.stages.resilience_audit
+voi = res.voi_summary
+
+md_table(
+    ["Mechanistic diagnostic", "Live estimate", "Empirical / decision benchmark"],
+    [
+        ["Core aggregated CLD topology", "$(Int(res.metrics[:cld_n_nodes])) nodes, $(Int(res.metrics[:cld_n_links])) links", "Loops: $(Int(res.metrics[:cld_n_loops])) ($(Int(res.metrics[:cld_n_reinforcing_loops])) reinforcing, $(Int(res.metrics[:cld_n_balancing_loops])) balancing); $(Int(res.metrics[:cld_n_indeterminate_links])) INDETERMINATE link"],
+        ["QPress stable acceptance fraction", res.metrics[:qpress_stability_acceptance], "$(qp.n_stable)/$(qp.n_draws) stable draws; mean resilience = $(fmt(res.metrics[:qpress_mean_resilience]; digits=3)), reactivity = $(fmt(res.metrics[:qpress_mean_reactivity]; digits=3))"],
+        ["Mean favorable objectives (coord. vs. urban)", res.metrics[:qpress_favorable_objectives_coordinated], "out of 5 (vs. urban $(fmt(res.metrics[:qpress_favorable_objectives_urban]; digits=2)), rural $(fmt(res.metrics[:qpress_favorable_objectives_rural]; digits=2)), status quo $(fmt(res.metrics[:qpress_favorable_objectives_status_quo]; digits=2)))"],
+        ["All-5 objectives favorable prob. (coord.)", res.metrics[:qpress_all5_favorable_prob_coordinated], "Simultaneous multi-objective win across marine & wellbeing Vital Signs"],
+        ["Realization divergence on urban Salmon", res.metrics[:realization_salmon_divergence], "Linear QPress prob = $(fmt(res.metrics[:qpress_salmon_prob_urban]; digits=3)) vs. HillCube ODE = $(fmt(res.metrics[:threshold_ode_salmon_urban]; digits=3))"],
+        ["HillCube basin stability (coord. vs. urban)", res.metrics[:threshold_basin_stability_coordinated], "Urban-only basin stability = $(fmt(res.metrics[:threshold_basin_stability_urban]; digits=3)); local recovery rate = $(fmt(res.metrics[:threshold_local_recovery_rate_coordinated]; digits=3))"],
+        ["(V, U, C) Shapley shares (%)", "$(fmt(100.0 * res.metrics[:vuc_shapley_v]; digits=1)) / $(fmt(100.0 * res.metrics[:vuc_shapley_u]; digits=1)) / $(fmt(100.0 * res.metrics[:vuc_shapley_c]; digits=1))", "Aleatory marine (V) / Link weights (U) / Realization choice (C)"],
+        ["Recommended strategy (MEU)", res.recommended_action, "EVPI = $(fmt(voi[:evpi]; digits=2)); Integrated EVSI = $(fmt(voi[:evsi_integrated_monitoring]; digits=2)) (ENBS = $(fmt(voi[:enbs_integrated_monitoring]; digits=2)))"],
+        ["Local KPI resilience audit class", ra.divergence_class, "Guardrailed pure: $(ra.guardrailed_pure_action); mixed shadow cost = $(fmt(ra.shadow_cost_mixed; digits=2))"],
+    ];
+    digits=3,
+)
+```
+
+### Signed Feedback Architecture, QPress Community Matrices, and Threshold Realization Dependence
+
+In Stage 1 (`CausalLoopDiagrams`; @BaezChaudhuri2025), the 12-node, 27-link core representation of the 33-node, 143-link @MagelFrancis2022 Puget Sound watershed architecture preserves `{julia} Int(res.metrics[:cld_n_indeterminate_links])` explicit `INDETERMINATE` social-ecological link (`ShorelineArmoring -> HumanWellbeing`) inside the exact `Polarity` sign rig, enumerates `{julia} Int(res.metrics[:cld_n_loops])` feedback loops (`{julia} Int(res.metrics[:cld_n_reinforcing_loops])` reinforcing, `{julia} Int(res.metrics[:cld_n_balancing_loops])` balancing), and evaluates quasi-sign stability (`fraction =` `{julia} fmt(cld_st.quasi_sign_stability.fraction; digits=3)`).
+
+In Stage 2 (`CommunityMatrices` + `ResilienceCore`; @Levins1974QualitativeAnalysis; @NeubertCaswell1997; @Arnoldi2016; @Arnoldi2018Recovery), Monte Carlo QPress sampling draws `{julia} qp.n_draws` interaction matrices conditioned on local Lyapunov stability (`{julia} qp.n_stable` stable matrices retained, acceptance `{julia} fmt(qp.stability_acceptance_fraction; digits=3)`, mean asymptotic resilience `{julia} fmt(qp.mean_asymptotic_resilience; digits=3)`, mean reactivity `{julia} fmt(qp.mean_reactivity; digits=3)`). Evaluating linear press responses $-J^{-1}p$ across all five Puget Sound recovery objectives reproduces the central management result of @MagelFrancis2022: **`:coordinated_urban_rural`** improves **`{julia} fmt(qp.mean_favorable_objectives[:coordinated_urban_rural]; digits=2)` / 5** objectives on average (with `{julia} fmt(100.0 * qp.all_five_favorable_prob[:coordinated_urban_rural]; digits=1)`% probability of lifting all five simultaneously), decisively outperforming `:moderate_urban_only` (`{julia} fmt(qp.mean_favorable_objectives[:moderate_urban_only]; digits=2)` / 5), `:moderate_rural_only` (`{julia} fmt(qp.mean_favorable_objectives[:moderate_rural_only]; digits=2)` / 5), and `:status_quo` (`{julia} fmt(qp.mean_favorable_objectives[:status_quo]; digits=2)` / 5).
+
+In Stage 3 (`LogicalEcologicalNetworks`; @Wittmann2009TransformingBoolean; @Gaucherel2021ConservationDiscreteEvents), a companion thresholded Boolean and `NormalizedHillCube` / `BooleCube` ODE realization of the estuarine recovery subnetwork (`FreshwaterQuality`, `MarineWaterQuality`, `Eelgrass`, `Shellfish`, `Salmon`) tests **realization dependence** when juvenile salmon recovery requires *both* intact rural freshwater quality and urban nearshore eelgrass (`AND`-gated coupling). Starting from a degraded estuary, single-realm `:moderate_urban_only` yields partial favorable salmon response under smooth linear QPress (`{julia} fmt(res.metrics[:qpress_salmon_prob_urban]; digits=3)`), yet **collapses to `{julia} fmt(res.metrics[:threshold_ode_salmon_urban]; digits=3)`** in the thresholded `NormalizedHillCube` ODE (`salmon_reachable =` `{julia} thr.bool_action_summary[:moderate_urban_only].salmon_reachable`, realization gap `{julia} fmt(res.metrics[:realization_salmon_divergence]; digits=3)`). Only **`:coordinated_urban_rural`** unlocks the recovered salmon attractor (`terminal Salmon =` `{julia} fmt(res.metrics[:threshold_ode_salmon_coordinated]; digits=3)`, `full_recovery_reachable =` `{julia} thr.bool_action_summary[:coordinated_urban_rural].full_recovery_reachable`, pulse basin stability `{julia} fmt(thr.basin_stability_coordinated.basin_stability; digits=3)` vs. `{julia} fmt(thr.basin_stability_urban.basin_stability; digits=3)` for urban-only).
+
+```{julia}
+#| label: fig-puget-qpress-realization
+#| fig-cap: "Left: QPress Monte Carlo favorable-response probabilities across all five Puget Sound Vital Sign recovery objectives under moderate urban-only (sky blue), moderate rural-only (amber), and coordinated urban+rural (teal) press perturbations. Right: Realization-dependence contrast between linear QPress Salmon favorable probability (blue), thresholded NormalizedHillCube ODE terminal Salmon level (vermilion), and HillCube pulse basin stability (teal), demonstrating that single-realm urban-only action fails to escape the degraded basin under nonlinear AND-gated thresholds."
+#| fig-alt: "Two-panel bar chart. Left panel compares QPress favorable-response probabilities across Marine Water Quality, Eelgrass, Shellfish, Salmon, and Human Wellbeing for urban-only in sky blue, rural-only in amber, and coordinated urban plus rural management in teal, with coordinated management achieving the highest probabilities on all five objectives. Right panel contrasts urban-only versus coordinated management across linear QPress Salmon probability in blue, thresholded HillCube ODE Salmon recovery in vermilion, and HillCube basin stability in teal, highlighting a sharp collapse for urban-only under nonlinear threshold dynamics."
+
+objs = [:MarineWaterQuality, :Eelgrass, :Shellfish, :Salmon, :HumanWellbeing]
+obj_lbls = ["Marine\nWQ", "Eelgrass", "Shellfish", "Salmon", "Human\nwellbeing"]
+xo = collect(1:5)
+p_urb = [100.0 * qp.favorable_prob_by_action[:moderate_urban_only][o] for o in objs]
+p_rur = [100.0 * qp.favorable_prob_by_action[:moderate_rural_only][o] for o in objs]
+p_crd = [100.0 * qp.favorable_prob_by_action[:coordinated_urban_rural][o] for o in objs]
+
+p1 = bar(
+    xo .- 0.25, p_urb;
+    bar_width=0.23,
+    color="#56B4E9",
+    label="Urban only",
+    xticks=(xo, obj_lbls),
+    xtickfontsize=8,
+    ylabel="Favorable QPress response (%)",
+    title="A. QPress Multi-Objective Press Responses",
+    ylims=(0.0, 118.0),
+    legend=:topleft,
+)
+bar!(p1, xo, p_rur; bar_width=0.23, color="#E69F00", label="Rural only")
+bar!(p1, xo .+ 0.25, p_crd; bar_width=0.23, color="#009E73", label="Coordinated urban+rural")
+
+xr = collect(1:2)
+r_lbls = ["Moderate\nurban only", "Coordinated\nurban + rural"]
+lin_s = [100.0 * res.metrics[:qpress_salmon_prob_urban], 100.0 * res.metrics[:qpress_salmon_prob_coordinated]]
+ode_s = [100.0 * res.metrics[:threshold_ode_salmon_urban], 100.0 * res.metrics[:threshold_ode_salmon_coordinated]]
+bas_s = [100.0 * res.metrics[:threshold_basin_stability_urban], 100.0 * res.metrics[:threshold_basin_stability_coordinated]]
+
+p2 = bar(
+    xr .- 0.24, lin_s;
+    bar_width=0.22,
+    color="#0072B2",
+    label="Linear QPress Salmon prob.",
+    xticks=(xr, r_lbls),
+    xtickfontsize=9,
+    ylabel="Recovery / stability (%)",
+    title="B. Linear QPress vs. Thresholded ODE",
+    ylims=(0.0, 122.0),
+    legend=:topleft,
+)
+bar!(p2, xr, ode_s; bar_width=0.22, color="#D55E00", label="HillCube ODE terminal Salmon")
+bar!(p2, xr .+ 0.24, bas_s; bar_width=0.22, color="#009E73", label="HillCube pulse basin stability")
+
+fig1 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 410),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=7Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig1)
+```
+
+### `(V, U, C)` Realization Attribution, Watershed Portfolio VOI, and Local-KPI Resilience Audit
+
+In Stage 4 (`EcologicalSensitivity`; @Owen2014; @NewmanPeresNeto2026), exact 3-axis functional ANOVA Shapley decomposition (`vuc_decomposition`) over the balanced `4 (V: marine hydroclimate anomaly) × 4 (U: link-weight regime) × 3 (C: linear_qpress, boole_cube_ode, normalized_hill_ode)` tensor quantifies why single-realm predictions diverge:
+
+```{julia}
+vuc = vuc_st.vuc_result
+vuc_rows = [
+    ["Aleatory marine variability (V)", vuc.first_order.V, vuc.total_effect.V, vuc.shapley.V, "Irreducible inter-annual oceanographic anomaly"],
+    ["Epistemic link weights (U)", vuc.first_order.U, vuc.total_effect.U, vuc.shapley.U, "Data-reducible via watershed-to-estuary flux surveys"],
+    ["Realization choice (C)", vuc.first_order.C, vuc.total_effect.C, vuc.shapley.C, "Structural formalism: linear QPress vs. threshold ODE"],
+]
+md_table(
+    ["(V, U, C) uncertainty axis", "First-order S_i", "Total S_Ti", "Shapley share", "Management implication"],
+    vuc_rows;
+    digits=3,
+)
+```
+
+Structural realization choice **`C` accounts for `{julia} fmt(100.0 * vuc.normative_share; digits=1)`%** of exact Shapley variance (`aleatory V =` `{julia} fmt(100.0 * vuc.aleatory_share; digits=1)`%, `epistemic link weights U =` `{julia} fmt(100.0 * vuc.data_reducible_share; digits=1)`%).
+
+In Stage 5 (`DecisionAnalysis`; @Canessa2015; @Runge2011), maximizing expected watershed recovery utility across 8 states (`strongCoup/weakCoup` $\times$ `linearDyn/threshDyn` $\times$ `wbSynergy/wbTradeoff`) selects **`{julia} ":" * String(res.recommended_action)`** (`MEU =` `{julia} fmt(res.metrics[:expected_utility_recommended]; digits=2)`). Across the three-prior `CredalSet`, `GammaMaximin` robust EVPI is `{julia} fmt(voi[:robust_evpi_gamma_maximin]; digits=2)` (range [`{julia} fmt(voi[:robust_evpi_lower]; digits=2)`, `{julia} fmt(voi[:robust_evpi_upper]; digits=2)`]). Resolving uncertainty yields `EVPI =` `{julia} fmt(voi[:evpi]; digits=2)`, led by `:evppi_structural_realization` (`{julia} fmt(voi[:evppi_structural_realization]; digits=2)`), whereas `:evppi_link_weight_coupling` (`{julia} fmt(voi[:evppi_link_weight_coupling]; digits=2)`) and `:evppi_wellbeing_polarity` (`{julia} fmt(voi[:evppi_wellbeing_polarity]; digits=2)`) contribute less individually unless paired with threshold diagnostics. Integrated rural–urban–freshwater–estuarine Vital Signs monitoring delivers `EVSI =` `{julia} fmt(voi[:evsi_integrated_monitoring]; digits=2)` and positive net benefit `ENBS =` `{julia} fmt(voi[:enbs_integrated_monitoring]; digits=2)`. On the representational `ConceptionSet` (`:linear_qpress` vs. `:threshold_ode`), `conception_audit` confirms **`{julia} ":" * String(dec.conception_audit.contestation_regime)`** agreement structure (`post_info_consensus_prob =` `{julia} fmt(Float64(dec.conception_audit.post_info_consensus_prob); digits=2)`).
+
+In Stage 6 (`audit_resilience_side_effects`; @Bishop1978; @RockafellarUryasev2000; @Rist2014), optimizing narrow local jurisdiction cost-efficiency (`:local_jurisdiction_cost_efficiency`) naively selects `{julia} ":" * String(ra.naive_action)`, triggering **`{julia} ":" * String(ra.divergence_class)`** (`coerced_resilience_detected =` `{julia} ra.coerced_resilience_detected`) by breaching both cross-realm objective breadth and nonlinear threshold basin-security guardrails. Enforcing `75%` Safe Minimum Standards restores **`{julia} ":" * String(ra.guardrailed_pure_action)`** at mixed shadow cost `{julia} fmt(ra.shadow_cost_mixed; digits=2)` (`{julia} fmt(ra.shadow_cost_pure; digits=2)` pure). Monitoring freshwater water-quality compliance alone is a strict Blackwell garbling (`is_garbling =` `{julia} ra.proxy_channels[1].is_garbling_of_reference`, deficiency `{julia} fmt(ra.proxy_channels[1].blackwell_deficiency; digits=3)`) of integrated watershed-to-estuary monitoring.
+
+```{julia}
+#| output: asis
+print(resilience_audit_table(ra; digits=3))
+```
+
+```{julia}
+#| label: fig-puget-vuc-voi
+#| fig-cap: "Left: Exact three-axis (V, U, C) functional ANOVA decomposition of single-realm urban-only recovery variance across aleatory marine variability (V), epistemic link weights (U), and structural realization choice (C: linear QPress vs. BooleCube vs. NormalizedHillCube), plotting first-order S_i (sky blue), exact Shapley share (blue), and total effect S_Ti (amber). Right: Puget Sound watershed research VOI decomposition across EVPI, per-gap EVPPI, and EVSI/ENBS of integrated watershed-to-estuary Vital Signs monitoring."
+#| fig-alt: "Two-panel bar chart. Left panel displays grouped bars for first-order S_i in sky blue, exact Shapley share in blue, and total effect S_Ti in amber across aleatory marine variability V, epistemic link weights U, and realization choice C, showing realization choice C accounts for a major share of outcome spread. Right panel shows vertical bars for EVPI, EVPPI for link-weight coupling, structural realization, and wellbeing polarity, plus EVSI and ENBS of integrated watershed-to-estuary monitoring."
+
+xv = collect(1:3)
+v_lbls = ["Aleatory\nmarine (V)", "Link\nweights (U)", "Realization\nchoice (C)"]
+s1_v = 100.0 .* [vuc.first_order.V, vuc.first_order.U, vuc.first_order.C]
+sh_v = 100.0 .* [vuc.shapley.V, vuc.shapley.U, vuc.shapley.C]
+st_v = 100.0 .* [vuc.total_effect.V, vuc.total_effect.U, vuc.total_effect.C]
+
+p1 = bar(
+    xv .- 0.24, s1_v;
+    bar_width=0.22,
+    color="#56B4E9",
+    label="First-order S_i",
+    xticks=(xv, v_lbls),
+    xtickfontsize=8,
+    ylabel="Variance share (%)",
+    title="A. (V, U, C) Realization Decomposition",
+    ylims=(0.0, max(maximum(st_v), maximum(sh_v)) * 1.28),
+    legend=:topleft,
+)
+bar!(p1, xv, sh_v; bar_width=0.22, color="#0072B2", label="Exact Shapley")
+bar!(p1, xv .+ 0.24, st_v; bar_width=0.22, color="#E69F00", label="Total effect S_Ti")
+
+voi_lbls = ["EVPI", "EVPPI\ncoupling", "EVPPI\nrealiz.", "EVPPI\nwellbeing", "EVSI\ninteg.", "ENBS\ninteg."]
+voi_vals = [
+    voi[:evpi],
+    voi[:evppi_link_weight_coupling],
+    voi[:evppi_structural_realization],
+    voi[:evppi_wellbeing_polarity],
+    voi[:evsi_integrated_monitoring],
+    voi[:enbs_integrated_monitoring],
+]
+voi_cols = ["#333333", "#56B4E9", "#0072B2", "#CC79A7", "#009E73", "#E69F00"]
+
+p2 = bar(
+    1:6, voi_vals;
+    xticks=(1:6, voi_lbls),
+    xtickfontsize=8,
+    color=voi_cols,
+    bar_width=0.58,
+    legend=false,
+    ylabel="Value of information (payoff units)",
+    title="B. Watershed Research VOI Decomposition",
+    ylims=(0.0, max(maximum(voi_vals) * 1.28, 1.0)),
+)
+for (i, v) in enumerate(voi_vals)
+    annotate!(p2, i, v + 0.04 * max(maximum(voi_vals), 1.0), text(fmt(v; digits=2), 8, :center))
+end
+
+fig2 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 400),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=8Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps
+
+Six structured knowledge gaps govern uncalibrated interaction magnitudes, estuarine threshold steepness, realization dependence, and plural human-wellbeing trade-offs [@MagelFrancis2022; @IPBES2022; @Pascual2023].
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+## Reproducibility Boundary
+
+To preserve transparent evidence provenance, Case Study 30 explicitly separates published Puget Sound qualitative watershed findings from new dynamical and decision-analytic extensions:
+
+- **Published Empirical & Network Endpoints [@MagelFrancis2022]:** The four-subsystem Puget Sound watershed architecture (33 nodes, 143 signed links across rural, urban, freshwater, and estuarine realms), five focal recovery objectives (marine water quality, eelgrass, shellfish, salmon, human wellbeing), QPress-style stable community-matrix press perturbation methodology, and key finding that coordinated urban and rural interventions outperform single-realm interventions across simultaneous recovery objectives are anchored directly to @MagelFrancis2022 (*Frontiers in Marine Science* `10.3389/fmars.2022.1012019`).
+- **New Mechanistic & Decision-Analytic Extensions:** The aggregated 12-node, 27-link `CausalLoopDiagrams` core network with explicit `INDETERMINATE` social-ecological polarity, `CommunityMatrices` / `ResilienceCore` asymptotic resilience and reactivity profiling, companion `LogicalEcologicalNetworks` AND-gated Boolean and `NormalizedHillCube` / `BooleCube` ODE threshold contrast with pulse basin stability, exact `(V, U, C)` Shapley realization decomposition (`EcologicalSensitivity`), 8-state `CredalSet` / `ConceptionSet` / `EVPI` / `EVPPI` / `EVSI` evaluation (`DecisionAnalysis`), and `audit_resilience_side_effects` Blackwell garbling audit of freshwater-only monitoring are new extensions built atop the published qualitative architecture. Parameters tagged `:knowledge_gap` (`:puget_link_weight_uncertainty_spread`, `:puget_estuarine_eelgrass_salmon_coupling`, `:puget_nonlinear_threshold_steepness`, `:puget_realization_divergence_share`) represent uncalibrated structural quantities explicitly priced via EVPPI and `(V, U, C)` attribution.
+
+## References
+
+::: {#refs}
+:::

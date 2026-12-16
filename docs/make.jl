@@ -8,21 +8,40 @@ DocMeta.setdocmeta!(
     :(using EcologicalCaseStudies); recursive = true
 )
 
-function tutorial_pages()
-    dir = joinpath(@__DIR__, "src", "tutorials")
-    isdir(dir) || return Pair{String, String}[]
-    files = sort(filter(f -> endswith(f, ".md"), readdir(dir)))
-    return map(files) do f
-        title = f
-        for line in eachline(joinpath(dir, f))
-            m = match(r"^#\s+(.*)", line)
-            if m !== nothing
-                title = String(strip(m.captures[1]))
-                break
-            end
+function _tutorial_title(path::AbstractString, fallback::AbstractString)
+    for line in eachline(path)
+        m = match(r"^#\s+(.*)", line)
+        if m !== nothing
+            return String(strip(m.captures[1]))
         end
-        return title => "tutorials/" * f
     end
+    return String(fallback)
+end
+
+function tutorial_pages_by_category()
+    dir = joinpath(@__DIR__, "src", "tutorials")
+    isdir(dir) || return (Pair{String, String}[], Pair{String, String}[])
+
+    slug_category = Dict{String, Symbol}()
+    for id in list_case_studies()
+        spec = case_study_spec(id)
+        slug_category[spec.slug] = spec.category
+    end
+
+    published = Pair{String, String}[]
+    exploratory = Pair{String, String}[]
+    files = sort(filter(f -> endswith(f, ".md"), readdir(dir)))
+    for f in files
+        slug = replace(f, r"\.md$" => "")
+        title = _tutorial_title(joinpath(dir, f), f)
+        entry = title => "tutorials/" * f
+        if get(slug_category, slug, :published) === :exploratory
+            push!(exploratory, entry)
+        else
+            push!(published, entry)
+        end
+    end
+    return published, exploratory
 end
 
 pages = Any[
@@ -30,8 +49,10 @@ pages = Any[
     "ARIA Policy Brief" => "policy_brief.md",
     "Evidence & Knowledge Gaps" => "evidence.md",
 ]
-tutorials = tutorial_pages()
-isempty(tutorials) || push!(pages, "Case Studies" => tutorials)
+published_tutorials, exploratory_tutorials = tutorial_pages_by_category()
+isempty(published_tutorials) || push!(pages, "Published Case Studies" => published_tutorials)
+isempty(exploratory_tutorials) ||
+    push!(pages, "Exploratory Case Studies (ARIA)" => exploratory_tutorials)
 push!(pages, "API Reference" => "api.md")
 
 has_commit = success(
@@ -69,7 +90,7 @@ makedocs(;
         repolink = "https://github.com/ecorecipes/EcologicalCaseStudies.jl",
         edit_link = "main", size_threshold_warn = 350 * 1024,
         size_threshold = 700 * 1024,
-        search_size_threshold_warn = 1536 * 1024
+        search_size_threshold_warn = 2560 * 1024
     ),
     pages = pages
 )

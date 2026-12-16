@@ -1,0 +1,276 @@
+---
+title: "White-Nose Syndrome Probiotic Field Trial: Context Reversal, PIT-Tag Detection Bounds, and Trial VOI"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+White-nose syndrome (WNS), caused by the psychrophilic fungal pathogen *Pseudogymnoascus destructans* (*Pd*), has caused catastrophic overwinter mortality in North American hibernating bats, especially little brown bats (*Myotis lucifugus*) [@Fisher2020]. Inspired by probiotic skin-microbiome bioaugmentation in amphibian chytridiomycosis [@Harris2009; @Bletz2013; @Woodhams2016], @Hoyt2019 conducted a landmark randomized field trial applying *Pseudomonas fluorescens* bacteria to hibernating *M. lucifugus* inside a Wisconsin mine hibernaculum across a ~160-day winter season.
+
+The published survival counts in @Hoyt2019 present one of conservation biology's sharpest real-world inferential puzzles—a stark **treatment-context reversal** embedded inside a small-sample field trial:
+
+- **Free-flying PIT-tagged bats:** **6 of 13 (`46.2%`)** probiotic-treated bats returned at spring emergence versus **1 of 12 (`8.3%`)** sham-treated controls—a dramatic apparent risk difference of **+37.8 percentage points**.
+- **Caged bats in the same mine:** **4 of 15 (`26.7%`)** probiotic-treated bats survived versus **4 of 15 (`26.7%`)** controls—an exact **0.0 percentage-point** survival difference.
+
+Scaling probiotic spraying across North American hibernacula on the strength of the free-flying arm alone confronts four tightly coupled uncertainties [@Hoyt2019; @Canessa2018]:
+
+1. **Unresolved context-reversal mechanism and small-sample winner's curse:** With only $n = 25$ free-flying bats, the +37.8 pp contrast could reflect genuine behavioural thermoregulation synergy blocked by cages—or small-sample volatility and magnitude inflation [@Button2013; @Ioannidis2005].
+2. **Imperfect PIT-tag detection and permanent emigration:** Single-portal spring return rates conflate true overwinter survival ($\phi$) with portal antenna recapture probability ($p$) and emigration to alternate hibernacula [@MacKenzie2002; @DiRenzo2018; @GuilleraArroita2012]. Differential emigration or imperfect colonization leaves the true causal ATE only partially identified [@BalkePearl1997; @Pearl2009].
+3. **Cross-hibernaculum thermal mismatch:** Because *Pd* thrives in cold caves (1–16 °C) while *P. fluorescens* performs better at warmer temperatures, single-mine trials cannot rule out thermal mismatch in colder roosts [@MuletzWolz2017; @Woodhams2016].
+4. **Disturbance and skin-microbiome safety side-effects:** Premature broad mine spraying risks triggering energy-draining winter arousals or disrupting protective native microbiota [@Bates2018; @Rist2014; @Bishop1978].
+
+## Evidence Base and Parameter Provenance
+
+We load the vignette helpers and audit Case Study 27's 13 literature parameters (7 empirically measured @Hoyt2019 trial parameters, 1 small-trial power benchmark, 1 cost ratio proxy, and 4 explicit `:knowledge_gap` parameters) alongside 4 structured `KnowledgeGap` records.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = wns_probiotic_field_trial_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Provenance category", "Count"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Empirical Hoyt (2019) / WNS parameters", prov.grade_counts[:empirical]],
+        ["Meta-analytic power benchmarks", prov.grade_counts[:meta_analysis]],
+        ["Proxy-taxon deployment cost parameters", prov.grade_counts[:proxy_taxon]],
+        ["Explicit :knowledge_gap parameters", prov.grade_counts[:knowledge_gap]],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations = true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We execute `run_wns_probiotic_field_trial(; seed = 2026)`, uniting `EcologicalMonitoring`, `EcologicalCausalInference`, `WildlifeEpidemiology`, `EcologicalSensitivity`, `DecisionAnalysis`, and `audit_resilience_side_effects`.
+
+```{julia}
+res = run_wns_probiotic_field_trial(; seed = 2026)
+mon = res.stages.monitoring
+cau = res.stages.causal_trial
+epi = res.stages.epidemiology
+sens = res.stages.sensitivity
+dec = res.stages.decision
+aud = res.stages.resilience_audit
+voi = res.voi_summary
+tc = res.stages.scenario.trial_counts
+
+md_table(
+    ["Mechanistic / empirical diagnostic", "Live estimate", "Empirical / inferential benchmark"],
+    [
+        ["Free-flying apparent survival (treated vs ctrl)", res.metrics[:hoyt_free_rd], "$(tc.free_treated_surv)/$(tc.free_treated_n) ($(fmt(100*res.metrics[:hoyt_free_treated_surv]; digits=1))%) vs $(tc.free_control_surv)/$(tc.free_control_n) ($(fmt(100*res.metrics[:hoyt_free_control_surv]; digits=1))%) (Hoyt 2019)"],
+        ["Caged apparent survival (treated vs ctrl)", res.metrics[:hoyt_caged_rd], "$(tc.caged_treated_surv)/$(tc.caged_treated_n) ($(fmt(100*res.metrics[:hoyt_caged_treated_surv]; digits=1))%) vs $(tc.caged_control_surv)/$(tc.caged_control_n) ($(fmt(100*res.metrics[:hoyt_caged_control_surv]; digits=1))%) (zero diff.)"],
+        ["Observed free-vs-caged context interaction", res.metrics[:hoyt_context_interaction], "+$(fmt(100*res.metrics[:hoyt_context_interaction]; digits=1)) pp treatment-context reversal"],
+        ["CJS PIT-tag survival phi (treated / control)", res.metrics[:cjs_treated_phi_hat], "Treated $(fmt(res.metrics[:cjs_treated_phi_hat]; digits=3)) vs control $(fmt(res.metrics[:cjs_control_phi_hat]; digits=3)) (p_hat = $(fmt(res.metrics[:cjs_treated_p_hat]; digits=3)))"],
+        ["PIT monitoring mutual info (single -> dual)", res.metrics[:mi_dual_pit_bits], "$(fmt(res.metrics[:mi_single_pit_bits]; digits=3)) -> $(fmt(res.metrics[:mi_dual_pit_bits]; digits=3)) bits"],
+        ["Pooled 55-bat AIPW ATE", res.metrics[:causal_aipw_pooled_ate], "SE = $(fmt(cau.aipw_pooled.se; digits=3)) adjusting for free vs caged"],
+        ["Manski worst-case free-flying ATE bounds", res.metrics[:causal_manski_free_ate_lo], "[$(fmt(res.metrics[:causal_manski_free_ate_lo]; digits=3)), $(fmt(res.metrics[:causal_manski_free_ate_hi]; digits=3))] (crosses zero)"],
+        ["Exact Balke-Pearl colonization ATE bounds", res.metrics[:causal_bp_ate_lo], "[$(fmt(res.metrics[:causal_bp_ate_lo]; digits=3)), $(fmt(res.metrics[:causal_bp_ate_hi]; digits=3))] (tighter partial ID)"],
+        ["WNS NGM R_0 (control -> caged -> free)", res.metrics[:epi_r0_free_probiotic], "$(fmt(res.metrics[:epi_r0_control]; digits=2)) -> $(fmt(res.metrics[:epi_r0_caged_probiotic]; digits=2)) -> $(fmt(res.metrics[:epi_r0_free_probiotic]; digits=2))"],
+        ["160-d cohort survival (ctrl / caged / free)", res.metrics[:epi_surv_free_probiotic], "$(fmt(100*res.metrics[:epi_surv_control]; digits=1))% / $(fmt(100*res.metrics[:epi_surv_caged_probiotic]; digits=1))% / $(fmt(100*res.metrics[:epi_surv_free_probiotic]; digits=1))% (mod. $(fmt(100*res.metrics[:epi_surv_free_mod_roost]; digits=1))% vs cool $(fmt(100*res.metrics[:epi_surv_free_cool_roost]; digits=1))%)"],
+    ];
+    digits = 3,
+)
+```
+
+### Exact Trial Reversal, PIT-Tag Detection Bounds, and Two-Microclimate Epidemiology
+
+In `EcologicalMonitoring`, Cormack–Jolly–Seber (`fit_cjs`) capture–recapture modeling separates true overwinter survival ($\hat{\phi}_{\text{treated}} =$ `{julia} fmt(res.metrics[:cjs_treated_phi_hat]; digits=3)`, $\hat{\phi}_{\text{control}} =$ `{julia} fmt(res.metrics[:cjs_control_phi_hat]; digits=3)`) from portal antenna detection ($\hat{p} =$ `{julia} fmt(res.metrics[:cjs_treated_p_hat]; digits=3)`). Propagating the empirical PIT-tag detection interval $[0.42, 0.94]$ across @Hoyt2019's exact free-flying returns widens detection-adjusted true survival to **[`{julia} fmt(100.0 * res.metrics[:detection_adj_free_tr_lo]; digits=1)`%, `{julia} fmt(100.0 * res.metrics[:detection_adj_free_tr_hi]; digits=1)`%]** for treated bats and **[`{julia} fmt(100.0 * res.metrics[:detection_adj_free_ct_lo]; digits=1)`%, `{julia} fmt(100.0 * res.metrics[:detection_adj_free_ct_hi]; digits=1)`%]** for controls. Upgrading from a single portal antenna (`{julia} fmt(res.metrics[:mi_single_pit_bits]; digits=3)` bits) to dual-antenna plus acoustic emergence monitoring boosts Shannon mutual information to **`{julia} fmt(res.metrics[:mi_dual_pit_bits]; digits=3)` bits** [@MacKenzie2002; @DiRenzo2018].
+
+In `EcologicalCausalInference`, adjusting across all 55 bats (`fit_aipw`) yields a pooled ATE of `{julia} fmt(res.metrics[:causal_aipw_pooled_ate]; digits=3)` (`SE =` `{julia} fmt(cau.aipw_pooled.se; digits=3)`), masking the **`+{julia} fmt(100.0 * res.metrics[:hoyt_context_interaction]; digits=1)` pp** interaction between free-flying and caged bats. Worst-case `manski_bounds` for free-flying attrition/emigration span **[`{julia} fmt(res.metrics[:causal_manski_free_ate_lo]; digits=3)`, `{julia} fmt(res.metrics[:causal_manski_free_ate_hi]; digits=3)`]** (wide across zero), while exact-rational `balke_pearl_bounds` [@BalkePearl1997] accounting for imperfect mid-winter skin colonization tighten the partial-identification interval to **[`{julia} fmt(res.metrics[:causal_bp_ate_lo]; digits=3)`, `{julia} fmt(res.metrics[:causal_bp_ate_hi]; digits=3)`]**.
+
+In `WildlifeEpidemiology`, the two-microclimate (`cool_humid_roost` at 5 °C vs `moderate_roost` at 9 °C) plus persistent cave-substrate *Pd* reservoir `MultiHostEnvModel` reproduces the mechanistic interaction: at the baseline 7 °C roost temperature, `thermal_mismatch` yields probiotic relative performance `{julia} fmt(res.metrics[:probiotic_thermal_perf_roost]; digits=3)` [@MuletzWolz2017]. While free-flying probiotic treatment cuts next-generation $R_0$ from `{julia} fmt(res.metrics[:epi_r0_control]; digits=2)` to `{julia} fmt(res.metrics[:epi_r0_free_probiotic]; digits=2)` and raises 160-day overwinter survival from `{julia} fmt(100.0 * res.metrics[:epi_surv_control]; digits=1)`% to `{julia} fmt(100.0 * res.metrics[:epi_surv_free_probiotic]; digits=1)`% (`{julia} fmt(100.0 * res.metrics[:epi_surv_free_mod_roost]; digits=1)`% in moderate roosts vs `{julia} fmt(100.0 * res.metrics[:epi_surv_free_cool_roost]; digits=1)`% in cool humid roosts), caging stress and handling mortality compress caged survival down to `{julia} fmt(100.0 * res.metrics[:epi_surv_caged_probiotic]; digits=1)`% ($R_0 =$ `{julia} fmt(res.metrics[:epi_r0_caged_probiotic]; digits=2)`).
+
+```{julia}
+#| label: fig-wns-reversal-epi
+#| fig-cap: "Left: Exact Hoyt et al. (2019) apparent overwinter survival in free-flying (6/13 treated vs 1/12 control) and caged (4/15 vs 4/15) Myotis lucifugus strata, overlaid with PIT-tag detection-adjusted true survival intervals (p_det in [0.42, 0.94]) on the free-flying arms. Right: 160-day MultiHostEnvModel winter cohort survival trajectories (WildlifeEpidemiology) contrasting untreated control, caged probiotic, and free-flying probiotic cohorts split between moderate (9 degC) and cool humid (5 degC) roost microclimates."
+#| fig-alt: "Two-panel figure. Left panel shows four bars of empirical survival from Hoyt 2019 where free-flying treated is 46.2 percent, free-flying control is 8.3 percent, and both caged arms are 26.7 percent, with vertical detection-adjusted ranges above the free-flying bars. Right panel shows 160-day winter survival curves declining fastest in untreated control and caged probiotic cohorts and remaining highest in free-flying moderate-roost bats."
+
+bar_labs = ["Free-flying\nTreated\n(6/13)", "Free-flying\nControl\n(1/12)", "Caged\nTreated\n(4/15)", "Caged\nControl\n(4/15)"]
+surv_pct = 100.0 .* [
+    res.metrics[:hoyt_free_treated_surv],
+    res.metrics[:hoyt_free_control_surv],
+    res.metrics[:hoyt_caged_treated_surv],
+    res.metrics[:hoyt_caged_control_surv],
+]
+bar_cols = ["#0072B2", "#D55E00", "#56B4E9", "#E69F00"]
+
+p1 = bar(1:4, surv_pct;
+         xticks = (1:4, bar_labs), color = bar_cols, legend = false,
+         ylabel = "Overwinter survival (%)", title = "Hoyt (2019) context reversal & PIT range",
+         ylims = (0, 112), bar_width = 0.56, xtickfontsize = 8)
+# Overlay PIT-tag detection-adjusted true survival range on free-flying arms
+plot!(p1, [1.0, 1.0], 100.0 .* [res.metrics[:detection_adj_free_tr_lo], res.metrics[:detection_adj_free_tr_hi]];
+      color = "#009E73", lw = 3.2, marker = :hline, ms = 7)
+plot!(p1, [2.0, 2.0], 100.0 .* [res.metrics[:detection_adj_free_ct_lo], res.metrics[:detection_adj_free_ct_hi]];
+      color = "#009E73", lw = 3.2, marker = :hline, ms = 7)
+for (i, v) in enumerate(surv_pct)
+    annotate!(p1, i, v + 4.0, text("$(fmt(v; digits=1))%", 8, :center))
+end
+annotate!(p1, 2.55, 96.0, text("Green bars: PIT-adjusted\ntrue survival (p in [0.42,0.94])", 8, :left))
+
+t_ctrl = epi.sim_ctrl.times
+s_ctrl = 100.0 .* vec(sum(epi.sim_ctrl.total_population; dims = 2)) ./ 240.0
+s_cage = 100.0 .* vec(sum(epi.sim_caged.total_population; dims = 2)) ./ 240.0
+s_mod = 100.0 .* epi.sim_free.total_population[:, 2] ./ 120.0
+s_cool = 100.0 .* epi.sim_free.total_population[:, 1] ./ 120.0
+
+p2 = plot(t_ctrl, s_mod;
+          label = "Free probiotic: moderate roost (9 C)", color = "#009E73", lw = 2.5,
+          xlabel = "Hibernation day", ylabel = "Surviving cohort (%)",
+          title = "Two-microclimate Pd epidemiology (160 d)",
+          ylims = (0, 105), legend = :bottomleft)
+plot!(p2, t_ctrl, s_cool;
+      label = "Free probiotic: cool roost (5 C)", color = "#0072B2", lw = 2.4, ls = :dash)
+plot!(p2, t_ctrl, s_cage;
+      label = "Caged probiotic (stress + handling)", color = "#E69F00", lw = 2.3, ls = :dashdot)
+plot!(p2, t_ctrl, s_ctrl;
+      label = "Untreated control", color = "#D55E00", lw = 2.4)
+
+fig1 = plot(p1, p2; layout = (1, 2), size = (960, 400),
+            left_margin = 6Plots.mm, right_margin = 4Plots.mm, bottom_margin = 8Plots.mm, top_margin = 3Plots.mm)
+png_figure(fig1)
+```
+
+### Causal Trial-Design VOI, Sensitivity–VOI Inversion, and WNS Deployment Decision
+
+Before scaling bioaugmentation, `EcologicalCausalInference.compare_causal_designs_voi` prices four candidate follow-up study designs (`:ci`, `:baci`, `:mbaci`, `:rct`; trial `EVPI =` `{julia} fmt(voi[:causal_trial_design_evpi]; digits=2)`), explicitly accounting for unmeasured site confounding bias and estimator noise [@Christie2019]:
+
+```{julia}
+trial_rows = [
+    [
+        r.design,
+        r.bias,
+        r.estimator_sd,
+        r.cost,
+        r.evsi,
+        r.enbs,
+        r.blackwell_deficiency,
+    ] for r in cau.causal_trial_voi.rows
+]
+md_table(
+    ["Trial design", "Conf. bias", "Est. SD", "Cost", "EVSI", "Net ENBS", "Blackwell def. vs RCT"],
+    trial_rows;
+    digits = 3,
+)
+```
+
+In `EcologicalSensitivity`, winter severity noise (`:winter_severity_noise`) drives large survival variance ($S_1 =$ `{julia} fmt(res.metrics[:sensitivity_sobol_s1_winter]; digits=3)`) yet produces a strict **sensitivity–VOI priority inversion** (`has_priority_inversion =` `{julia} sens.sens_vs_voi.has_priority_inversion`, Kendall $\tau =$ `{julia} fmt(sens.sens_vs_voi.kendall_tau; digits=3)`) because epistemic uncertainty over true free-flying context efficacy ($S_T =$ `{julia} fmt(res.metrics[:sensitivity_sobol_st_context]; digits=3)`), PIT-tag detection bias, and cross-mine microclimate heterogeneity drive the deployment switch [@Saltelli2010; @StrongOakleyBrennan2014].
+
+Across the 4-strategy × 8-state `DecisionAnalysis` table crossing true context benefit, PIT-tag emigration bias, and roost microclimate match:
+
+```{julia}
+pt_via = dec.payoff_viability
+act_labels = [
+    "No probiotic intervention",
+    "Immediate broad mine deployment",
+    "Targeted free-flying roost treatment",
+    "Multi-mine blinded RCT first",
+]
+rows_dec = [
+    [
+        act_labels[i],
+        dec.meu_res.scores[i],
+        dec.gamma_res.scores[i],
+        dec.regret_res.scores[i],
+        aud.expected_observable_by_action[pt_via.actions[i]],
+    ] for i in eachindex(pt_via.actions)
+]
+md_table(
+    ["WNS management option", "MEU (viability)", "Gamma-Maximin", "Minimax Regret", "Apparent PIT KPI E[Q]"],
+    rows_dec;
+    digits = 2,
+)
+```
+
+Under the baseline prior, **`{julia} ":" * String(res.recommended_action)`** maximizes expected colony viability (`MEU =` `{julia} fmt(res.metrics[:expected_utility_recommended]; digits=2)`, gain over no intervention = `+{julia} fmt(res.metrics[:expected_gain_over_baseline]; digits=2)`). Total $\mathrm{EVPI} =$ `{julia} fmt(voi[:evpi]; digits=2)` (credal Gamma-Maximin robust EVPI = `{julia} fmt(voi[:robust_evpi_gamma_maximin]; digits=2)`, envelope [`{julia} fmt(voi[:robust_evpi_lower]; digits=2)`, `{julia} fmt(voi[:robust_evpi_upper]; digits=2)`]), dominated by $\mathrm{EVPPI}_{\text{context effect}} =$ `{julia} fmt(voi[:evppi_context_effect]; digits=2)`, followed by $\mathrm{EVPPI}_{\text{microclimate}} =$ `{julia} fmt(voi[:evppi_microclimate_match]; digits=2)` and $\mathrm{EVPPI}_{\text{PIT bias}} =$ `{julia} fmt(voi[:evppi_pit_detection_bias]; digits=2)`. Running a multi-mine blinded RCT with dual-antenna PIT recapture and microclimate loggers delivers $\mathrm{EVSI} =$ `{julia} fmt(voi[:evsi_multi_mine_rct]; digits=2)` and substantial positive net benefit $\mathrm{ENBS} =$ **`{julia} fmt(voi[:enbs_multi_mine_rct]; digits=2)`** [@Runge2011; @Canessa2015; @Canessa2018].
+
+```{julia}
+#| label: fig-wns-trial-voi
+#| fig-cap: "Left: Causal study-design VOI comparing Control-Impact (CI), BACI, MBACI, and a multi-mine blinded RCT on EVSI, study cost, and net ENBS (EcologicalCausalInference.compare_causal_designs_voi). Right: Value-of-information decomposition over the 8-state WNS deployment problem (DecisionAnalysis), showing EVPI, per-axis EVPPI (context reversal, PIT-tag detection bias, microclimate match), multi-mine RCT EVSI and ENBS, and credal Gamma-Maximin robust EVPI."
+#| fig-alt: "Two-panel figure. Left panel shows grouped bars of EVSI, study cost, and net ENBS across CI, BACI, MBACI, and RCT designs, with blinded RCT delivering the highest net benefit despite higher cost. Right panel shows bars for EVPI, three EVPPI axes dominated by context reversal, multi-mine RCT EVSI and ENBS, and robust EVPI."
+
+trows = cau.causal_trial_voi.rows
+d_labs = [uppercase(String(r.design)) for r in trows]
+x_d = collect(1:length(trows))
+w_d = 0.26
+evsi_d = [r.evsi for r in trows]
+cost_d = [r.cost for r in trows]
+enbs_d = [r.enbs for r in trows]
+
+p1 = bar(x_d .- w_d, evsi_d; bar_width = w_d, label = "EVSI",
+         color = "#0072B2", xticks = (x_d, d_labs), ylabel = "Decision value / cost",
+         title = "Causal trial-design VOI (CI vs RCT)",
+         ylims = (min(0.0, minimum(enbs_d) - 0.5), maximum(evsi_d) * 1.2 + 0.5), legend = :topleft)
+bar!(p1, x_d, cost_d; bar_width = w_d, label = "Study cost", color = "#D55E00")
+bar!(p1, x_d .+ w_d, enbs_d; bar_width = w_d, label = "Net ENBS", color = "#009E73")
+hline!(p1, [0.0]; color = "#333333", lw = 0.9, label = "")
+
+voi_labs = ["EVPI", "EVPPI\ncontext", "EVPPI\nPIT bias", "EVPPI\nclimate", "EVSI\nRCT", "ENBS\nRCT", "Robust\nEVPI"]
+voi_v = [
+    voi[:evpi],
+    voi[:evppi_context_effect],
+    voi[:evppi_pit_detection_bias],
+    voi[:evppi_microclimate_match],
+    voi[:evsi_multi_mine_rct],
+    voi[:enbs_multi_mine_rct],
+    voi[:robust_evpi_gamma_maximin],
+]
+voi_c = ["#0072B2", "#D55E00", "#E69F00", "#CC79A7", "#009E73", "#56B4E9", "#0072B2"]
+y_hi = maximum(voi_v) * 1.18 + 0.6
+y_lo = min(0.0, minimum(voi_v) - 0.5)
+
+p2 = bar(1:length(voi_v), voi_v;
+         xticks = (1:length(voi_v), voi_labs), color = voi_c, legend = false,
+         ylabel = "Decision value (utility units)",
+         title = "WNS deployment VOI & multi-mine RCT ENBS",
+         ylims = (y_lo, y_hi), bar_width = 0.6, xtickfontsize = 8)
+hline!(p2, [0.0]; color = "#333333", lw = 0.9)
+for (i, v) in enumerate(voi_v)
+    annotate!(p2, i, v + (v >= 0 ? 0.04 * y_hi : -0.05 * y_hi), text(fmt(v; digits = 2), 8, :center))
+end
+
+fig2 = plot(p1, p2; layout = (1, 2), size = (960, 400),
+            left_margin = 6Plots.mm, right_margin = 4Plots.mm, bottom_margin = 8Plots.mm, top_margin = 3Plots.mm)
+png_figure(fig2)
+```
+
+## Resilience Side-Effect Audit: Apparent PIT Returns vs Colony Viability and Roost Safety
+
+Maximizing naive apparent single-portal PIT-tag return counts (`:apparent_pit_return_kpi`) selects **`{julia} ":" * String(aud.naive_action)`** (`E[Q_pit] =` `{julia} fmt(aud.naive_expected_observable; digits=2)`), triggering **`{julia} ":" * String(aud.divergence_class)`** (`coerced_resilience_detected =` `{julia} aud.coerced_resilience_detected`) because premature broad spraying violates Safe Minimum Standard guardrails [@Bishop1978; @Rist2014] on latent `:true_colony_overwinter_viability` (threshold `0.72`, confidence `0.75`) and `:roost_microbiome_and_arousal_safety` (threshold `0.80`, confidence `0.75`). Enforcing both guardrails shifts the optimal pure choice to **`{julia} ":" * String(aud.guardrailed_pure_action)`** at an explicit apparent-KPI shadow cost of **`{julia} fmt(aud.shadow_cost_mixed; digits=2)`** (mixed) / **`{julia} fmt(aud.shadow_cost_pure; digits=2)`** (pure). Furthermore, the proxy audit certifies that single-portal PIT-tag return counts (`:single_antenna_pit_proxy`) are a **strict Blackwell garbling** (`is_garbling_of_reference =` `{julia} aud.proxy_channels[1].is_garbling_of_reference`, Blackwell deficiency $\delta =$ `{julia} fmt(aud.proxy_channels[1].blackwell_deficiency; digits=3)`) of a multi-mine blinded RCT with dual-antenna CJS PIT recapture.
+
+```{julia}
+#| output: asis
+println(resilience_audit_table(aud; digits = 3))
+```
+
+## Explicit Knowledge Gaps
+
+Four high- and medium-priority uncertainties govern whether *P. fluorescens* bioaugmentation should move from pilot trials to landscape-scale WNS deployment.
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+## Reproducibility Boundary
+
+To separate directly published empirical endpoints from new inferential and decision-analytic extensions:
+
+- **Directly grounded in @Hoyt2019 (Wisconsin WNS probiotic trial endpoints):** Exact randomized trial survival counts (`6/13` free-flying treated, `1/12` free-flying control, `4/15` caged treated, `4/15` caged control), the resulting `+37.8 pp` free-flying vs `0.0 pp` caged context reversal, ~160-day overwinter hibernation period, temperate hibernaculum temperature range, and qualitative reductions in early-winter *Pd* fungal load.
+- **Mechanistic and decision-analytic extensions introduced here:** The simulated multi-occasion CJS recapture cohorts and dual-antenna channel mutual information, the exact-rational Balke–Pearl compliance table, the 4-design `compare_causal_designs_voi` trial comparison, the two-microclimate *Pd*–probiotic `MultiHostEnvModel` and thermal-mismatch curves, the Sobol-vs-VOI priority inversion analysis, the 4-option × 8-state WNS deployment payoff/guardrail tables, and the Blackwell garbling audit of single-antenna PIT counts are reproducible extensions calibrated to @Hoyt2019 rather than uncollected multi-mine trial datasets.
+
+## References
+
+::: {#refs}
+:::

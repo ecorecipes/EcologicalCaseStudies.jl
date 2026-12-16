@@ -1,0 +1,293 @@
+---
+title: "Global Terrestrial Restoration: Mean Biodiversity Gains, Variability Reduction, and Persistent Reference Gaps"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+Global terrestrial restoration targets—including the Kunming–Montreal Global Biodiversity Framework and national biodiversity-net-gain policies—routinely judge project success by **mean species richness gains relative to degraded land**. Yet ecological recovery is inherently a **two-moment, two-baseline problem** [@Atkinson2022]. In a global meta-analysis of **83 terrestrial ecosystem restoration studies** spanning vascular plants, invertebrates, and vertebrates, @Atkinson2022 evaluated both **mean biodiversity** (log response ratio, $\ln\text{RR}$; @Hedges1999) and **biodiversity variability** (log coefficient-of-variation ratio, $\ln\text{CVR}$; @NakagawaSantos2012) against both degraded and intact reference baselines.
+
+The synthesis revealed a sobering asymmetry. Relative to **degraded ecosystems**, restoration increased mean biodiversity by **+20%** ($\ln\text{RR} \approx +0.182$) and reduced biodiversity variability (CV) by **−14%** ($\ln\text{CVR} \approx -0.151$). Yet relative to **intact reference ecosystems**, restored sites still exhibited **−13% lower mean biodiversity** ($\ln\text{RR} \approx -0.139$) and **+20% higher biodiversity variability** ($\ln\text{CVR} \approx +0.182$)—and neither reference gap closed reliably with restoration age [@Atkinson2022]. Combined with high between-study heterogeneity ($\tau$), site-level 95% prediction intervals span zero even where grand-mean confidence intervals appear decisive [@IntHout2016]. For restoration funders and biodiversity-offsetting regulators, optimizing headline mean richness over degraded controls risks funding fast-canopy plantings that remain volatile and ecologically inequivalent to intact ecosystems [@Christie2019; @NewmanPeresNeto2026; @IPBES2022].
+
+Case Study 29 (`:restoration_mean_variability`, category `:published`) integrates four pure-MIT packages—`EcologicalMetaAnalysis`, `BiodiversityMetrics`, `EcologicalSensitivity`, and `DecisionAnalysis`—plus `audit_resilience_side_effects` to separate published @Atkinson2022 meta-analytic benchmarks from multi-conception portfolio and monitoring extensions.
+
+## Evidence Base and Parameter Provenance
+
+We load the shared vignette helpers and audit Case Study 29's literature parameter ledger and structured knowledge gaps.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = restoration_mean_variability_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Provenance category", "Count"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Meta-analytic parameters", get(prov.grade_counts, :meta_analysis, 0)],
+        ["Proxy-taxon parameters", get(prov.grade_counts, :proxy_taxon, 0)],
+        ["Expert-elicitation parameters", get(prov.grade_counts, :expert_elicitation, 0)],
+        ["Explicit :knowledge_gap parameters", get(prov.grade_counts, :knowledge_gap, 0)],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We run `run_restoration_mean_variability(seed=2026)` across all five analytical stages and summarize the live diagnostic benchmarks.
+
+```{julia}
+res = run_restoration_mean_variability(seed=2026)
+ma = res.stages.meta_analysis
+bd = res.stages.biodiversity_endpoints
+sv = res.stages.sensitivity_voi
+dc = res.stages.decision_and_conceptions
+ra = res.stages.resilience_audit
+voi = res.voi_summary
+
+md_table(
+    ["Mechanistic diagnostic", "Live estimate", "Empirical / decision benchmark"],
+    [
+        ["Mean biodiversity vs. degraded (lnRR)", res.metrics[:meta_mean_vs_degraded_lnrr], "$(fmt(res.metrics[:meta_mean_vs_degraded_pct]; digits=1))% (+20% Atkinson2022); I2 = $(fmt(res.metrics[:meta_mean_vs_degraded_I2]; digits=1))%; PI width = $(fmt(res.metrics[:meta_mean_vs_degraded_pi_width]; digits=2))"],
+        ["Variability vs. degraded (lnCVR)", res.metrics[:meta_var_vs_degraded_lncvr], "$(fmt(res.metrics[:meta_var_vs_degraded_pct]; digits=1))% CV change (-14% Atkinson2022 target)"],
+        ["Mean biodiversity vs. reference (lnRR)", res.metrics[:meta_mean_vs_reference_lnrr], "$(fmt(res.metrics[:meta_mean_vs_reference_pct]; digits=1))% persistent shortfall (-13% Atkinson2022 target)"],
+        ["Variability vs. reference (lnCVR)", res.metrics[:meta_var_vs_reference_lncvr], "+$(fmt(res.metrics[:meta_var_vs_reference_pct]; digits=1))% excess CV (+20% Atkinson2022 target)"],
+        ["Age meta-regression slope (mean / var)", res.metrics[:meta_age_slope_mean_ref], "lnRR yr^-1 (var slope = $(fmt(res.metrics[:meta_age_slope_var_ref]; digits=4)) lnCVR yr^-1; persistent gap)"],
+        ["Community CV(q=0): mean-focused vs. ref", res.metrics[:biodiv_cv_q0_mean_focused], "Stabilizing = $(fmt(res.metrics[:biodiv_cv_q0_stabilizing]; digits=3)); Intact ref = $(fmt(res.metrics[:biodiv_cv_q0_reference]; digits=3))"],
+        ["Sensitivity-vs-VOI priority inversion", sv.comparison.has_priority_inversion, "Kendall tau = $(fmt(res.metrics[:sens_voi_kendall_tau]; digits=3)); site heterogeneity #1 sens. yet 0 EVPPI"],
+        ["Conception flip attribution (norm. / epist.)", 100.0 * res.metrics[:conception_normative_flip_share], "% normative vs. $(fmt(100.0 * res.metrics[:conception_epistemic_flip_share]; digits=1))% epistemic; regime: $(dc.conception_audit.contestation_regime)"],
+        ["Recommended composite strategy (MEU)", res.recommended_action, "EVPI = $(fmt(voi[:evpi]; digits=2)); Dual-moment EVSI = $(fmt(voi[:evsi_dual_moment_monitoring]; digits=2)) (ENBS = $(fmt(voi[:enbs_dual_moment_monitoring]; digits=2)))"],
+        ["Mean-richness KPI resilience audit", ra.divergence_class, "Guardrailed pure: $(ra.guardrailed_pure_action); mixed shadow cost = $(fmt(ra.shadow_cost_mixed; digits=2))"],
+    ];
+    digits=3,
+)
+```
+
+### Dual-Baseline Meta-Analysis (`lnRR` & `lnCVR`) and Multi-Replicate Community Profiles
+
+In Stage 1 (`EcologicalMetaAnalysis`; @Hedges1999; @NakagawaSantos2012; @IntHout2016; @PustejovskyTipton2018; @VeveaHedges1995), a 24-study terrestrial panel stratified across forest plants, grassland plants, invertebrates, and vertebrates reproduces all four empirical @Atkinson2022 benchmarks under REML+HKSJ, multilevel CR2 cluster-robust inference, and publication-bias checks (Egger $p =$ `{julia} fmt(ma.mean_vs_degraded.egger.pval; digits=3)` for mean gain vs. degraded):
+
+- **Restored vs. degraded:** Mean biodiversity rises by `+` `{julia} fmt(ma.mean_vs_degraded.pct_change; digits=1)`% (`lnRR =` `{julia} fmt(ma.mean_vs_degraded.meta.mu; digits=3)`, 95% CI [`{julia} fmt(ma.mean_vs_degraded.meta.ci_lower; digits=3)`, `{julia} fmt(ma.mean_vs_degraded.meta.ci_upper; digits=3)`]) and variability drops by `{julia} fmt(ma.var_vs_degraded.pct_change; digits=1)`% (`lnCVR =` `{julia} fmt(ma.var_vs_degraded.meta.mu; digits=3)`), yet substantial between-study heterogeneity (`I2 =` `{julia} fmt(ma.mean_vs_degraded.meta.I2; digits=1)`%) widens the 95% HTS site-level prediction interval to [`{julia} fmt(ma.mean_vs_degraded.prediction_interval.lower; digits=3)`, `{julia} fmt(ma.mean_vs_degraded.prediction_interval.upper; digits=3)`], spanning zero.
+- **Restored vs. intact reference:** Restored sites retain a `{julia} fmt(ma.mean_vs_reference.pct_change; digits=1)`% mean biodiversity shortfall (`lnRR =` `{julia} fmt(ma.mean_vs_reference.meta.mu; digits=3)`) and a `+` `{julia} fmt(ma.var_vs_reference.pct_change; digits=1)`% variability excess (`lnCVR =` `{julia} fmt(ma.var_vs_reference.meta.mu; digits=3)`). Meta-regression against restoration age (`3–45 yr`) confirms near-zero closure slopes (`{julia} fmt(ma.age_reg_mean_ref.beta[2]; digits=4)` $\ln\text{RR yr}^{-1}$ for mean, `{julia} fmt(ma.age_reg_var_ref.beta[2]; digits=4)` $\ln\text{CVR yr}^{-1}$ for variability).
+
+In Stage 2 (`BiodiversityMetrics`; @Hill1973; @Jost2007; @Baselga2010; @ChaoJost2012), multi-replicate abundance matrices clarify the ecological mechanism: fast-canopy mean-focused restoration lifts mean richness (`q=0`) from `{julia} fmt(bd.degraded.mean_q0; digits=2)` to `{julia} fmt(bd.restored_mean_focused.mean_q0; digits=2)`, yet leaves Pielou evenness depressed (`{julia} fmt(bd.restored_mean_focused.mean_evenness; digits=3)` vs. `{julia} fmt(bd.intact_reference.mean_evenness; digits=3)` in intact reference) and cross-site richness CV elevated (`{julia} fmt(bd.restored_mean_focused.cv_q0; digits=3)` vs. `{julia} fmt(bd.restored_stabilizing.cv_q0; digits=3)` under stabilizing multi-guild restoration and `{julia} fmt(bd.intact_reference.cv_q0; digits=3)` in intact reference).
+
+```{julia}
+#| label: fig-restoration-four-contrasts
+#| fig-cap: "Left: REML+HKSJ grand-mean 95% confidence intervals (blue/vermilion) overlaid on wide 95% HTS site-level prediction intervals (amber) across all four Atkinson et al. (2022) restoration contrasts (mean lnRR and variability lnCVR against degraded and intact reference baselines). Right: Multi-replicate Hill diversity profiles (mean q=0 richness in blue and mean q=1 Shannon Hill in teal, annotated with cross-site richness CV) across degraded, mean-focused restored, stabilizing restored, and intact reference communities."
+#| fig-alt: "Two-panel figure. Left panel is a horizontal interval plot comparing four restoration meta-analysis contrasts against a vertical dashed zero line: mean vs degraded is positive, variability vs degraded is negative, mean vs reference is negative, and variability vs reference is positive, with amber 95 percent prediction intervals spanning zero in every contrast. Right panel is a grouped bar chart comparing mean Hill q=0 richness in blue and q=1 diversity in teal across four ecosystem conditions from degraded to intact reference, annotated with cross-site CV showing mean-focused restoration retains high variability despite higher richness."
+
+blocks = [
+    ("Mean vs. Degraded\n(lnRR)", ma.mean_vs_degraded, "#009E73"),
+    ("Var. vs. Degraded\n(lnCVR)", ma.var_vs_degraded, "#0072B2"),
+    ("Mean vs. Reference\n(lnRR)", ma.mean_vs_reference, "#D55E00"),
+    ("Var. vs. Reference\n(lnCVR)", ma.var_vs_reference, "#CC79A7"),
+]
+y_pos = Float64[4.0, 3.0, 2.0, 1.0]
+y_lbl = [b[1] for b in blocks]
+
+p1 = plot(;
+    yticks=(y_pos, y_lbl),
+    ytickfontsize=8,
+    xlabel="Effect size (lnRR or lnCVR)",
+    title="A. Four Restoration Contrasts (CI vs. 95% PI)",
+    xlims=(-1.05, 1.05),
+    ylims=(0.4, 4.6),
+    legend=:bottomright,
+)
+vline!(p1, [0.0]; color="#4D4D4D", ls=:dash, lw=1.2, label=false)
+for (idx, (_, blk, col)) in enumerate(blocks)
+    yi = y_pos[idx]
+    pi_b = blk.prediction_interval
+    m_b = blk.meta
+    plot!(
+        p1, [pi_b.lower, pi_b.upper], [yi, yi];
+        color="#E69F00", lw=2.4, alpha=0.85,
+        label=(idx == 1 ? "95% HTS site PI" : false),
+    )
+    plot!(
+        p1, [m_b.ci_lower, m_b.ci_upper], [yi, yi];
+        color=col, lw=5.0,
+        label=(idx == 1 ? "REML+HKSJ 95% CI" : false),
+    )
+    scatter!(p1, [m_b.mu], [yi]; color=col, marker=:diamond, ms=5.5, label=false)
+end
+
+cond_lbls = ["Degraded", "Mean-\nfocused", "Stabilizing\nrestored", "Intact\nreference"]
+conds = [bd.degraded, bd.restored_mean_focused, bd.restored_stabilizing, bd.intact_reference]
+q0_vals = [c.mean_q0 for c in conds]
+q1_vals = [c.mean_q1 for c in conds]
+cv_vals = [c.cv_q0 for c in conds]
+xc = collect(1:4)
+
+p2 = bar(
+    xc .- 0.18, q0_vals;
+    bar_width=0.34,
+    color="#0072B2",
+    label="Mean Hill q=0 (richness)",
+    xticks=(xc, cond_lbls),
+    xtickfontsize=8,
+    ylabel="Effective species (Hill number)",
+    title="B. Mean Richness vs. Evenness & Site CV",
+    ylims=(0.0, maximum(q0_vals) * 1.32),
+    legend=:topleft,
+)
+bar!(
+    p2, xc .+ 0.18, q1_vals;
+    bar_width=0.34,
+    color="#009E73",
+    label="Mean Hill q=1 (Shannon)",
+)
+for i in 1:4
+    annotate!(
+        p2, xc[i], max(q0_vals[i], q1_vals[i]) + 0.85,
+        text("CV=$(fmt(100.0 * cv_vals[i]; digits=0))%", 8, :center, "#333333"),
+    )
+end
+
+fig1 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 410),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=7Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig1)
+```
+
+### Multi-Endpoint Conception Pluralism, Sensitivity–VOI Inversion, and Mean-Only KPI Audit
+
+In Stage 3 (`EcologicalSensitivity`; @Saltelli2010; @StrongOakleyBrennan2014), `compare_sensitivity_vs_voi` shows that aleatory site-to-site heterogeneity (`:site_heterogeneity`) dominates focal site-level $\ln\text{RR}$ outcome variance yet carries zero epistemic EVPPI, creating a decisive **sensitivity–VOI priority inversion** (`has_priority_inversion =` `{julia} sv.comparison.has_priority_inversion`, Kendall $\tau =$ `{julia} fmt(sv.comparison.kendall_tau; digits=3)`). By contrast, `:reference_definition_shift` and `:active_cv_suppression` control optimal restoration portfolio selection.
+
+In Stage 4 (`DecisionAnalysis`; @Canessa2015; @Runge2011; @NewmanPeresNeto2026), evaluating a three-conception `ConceptionSet` (`:mean_gain_vs_degraded`, `:variability_suppression`, `:close_reference_gap`) confirms that **endpoint and baseline choice is itself decision-reversing** (`contestation_regime =` `{julia} ":" * String(dc.conception_audit.contestation_regime)`, `post_info_consensus_prob =` `{julia} fmt(Float64(dc.conception_audit.post_info_consensus_prob); digits=2)`): each conception favors a distinct restoration portfolio, and `decision_flip_attribution` assigns **`{julia} fmt(100.0 * dc.decision_flip_attribution.normative_flip_share; digits=1)`%** of optimal-action switches to normative conception pluralism versus **`{julia} fmt(100.0 * dc.decision_flip_attribution.epistemic_flip_share; digits=1)`%** to epistemic state uncertainty.
+
+```{julia}
+ca = dc.conception_audit
+conc_rows = [
+    [
+        ca.conception_names[i],
+        join(String.(ca.optimal_by_conception[i]), ", "),
+    ] for i in eachindex(ca.conception_names)
+]
+md_table(
+    ["Substantive restoration conception", "Prior MEU optimal portfolio"],
+    conc_rows,
+)
+```
+
+On the composite restoration payoff balancing mean recovery, stability, reference closure, and cost across 8 states (`strictRef/remnantRef` $\times$ `persistGap/slowClose` $\times$ `multiTax/plantDom`), `MaxExpectedUtility` selects **`{julia} ":" * String(res.recommended_action)`** (`EVPI =` `{julia} fmt(voi[:evpi]; digits=2)`), with `EVPPI` concentrated on `:evppi_reference_definition` (`{julia} fmt(voi[:evppi_reference_definition]; digits=2)`) and `:evppi_age_persistence` (`{julia} fmt(voi[:evppi_age_persistence]; digits=2)`). Under the three-prior `CredalSet`, `GammaMaximin` robust EVPI is `{julia} fmt(voi[:robust_evpi_gamma_maximin]; digits=2)` (range [`{julia} fmt(voi[:robust_evpi_lower]; digits=2)`, `{julia} fmt(voi[:robust_evpi_upper]; digits=2)`]). Paired dual-moment, dual-baseline monitoring achieves `EVSI =` `{julia} fmt(voi[:evsi_dual_moment_monitoring]; digits=2)` (`ENBS =` `{julia} fmt(voi[:enbs_dual_moment_monitoring]; digits=2)`).
+
+In Stage 5 (`audit_resilience_side_effects`; @Bishop1978; @RockafellarUryasev2000; @Rist2014), optimizing the observable mean-richness KPI (`:mean_biodiversity_gain_vs_degraded`) naively selects `{julia} ":" * String(ra.naive_action)`, triggering **`{julia} ":" * String(ra.divergence_class)`** (`coerced_resilience_detected =` `{julia} ra.coerced_resilience_detected`) by breaching both variability-stability and intact-reference closure guardrails. Imposing `75%` Safe Minimum Standards shifts selection to **`{julia} ":" * String(ra.guardrailed_pure_action)`** at mixed shadow cost `{julia} fmt(ra.shadow_cost_mixed; digits=2)` (`{julia} fmt(ra.shadow_cost_pure; digits=2)` pure). Monitoring mean species richness against degraded controls alone is a strict Blackwell garbling (`is_garbling =` `{julia} ra.proxy_channels[1].is_garbling_of_reference`, deficiency `{julia} fmt(ra.proxy_channels[1].blackwell_deficiency; digits=3)`) of dual-moment, dual-baseline evaluation.
+
+```{julia}
+#| output: asis
+print(resilience_audit_table(ra; digits=3))
+```
+
+```{julia}
+#| label: fig-restoration-sensitivity-voi
+#| fig-cap: "Left: Sensitivity-vs-VOI priority inversion across restoration uncertainties, showing aleatory site heterogeneity dominates Spearman sensitivity (blue) yet carries zero epistemic EVPPI (teal), whereas reference-baseline definition and active CV suppression govern portfolio choice. Right: Restoration research VOI decomposition across EVPI, EVPPI by epistemic gap, and EVSI/ENBS of dual-moment, dual-baseline monitoring."
+#| fig-alt: "Two-panel bar chart. Left panel compares absolute Spearman sensitivity in blue with EVPPI percentage of EVPI in teal across site heterogeneity, reference definition, active CV suppression, restoration age slope, and taxonomic lag, highlighting the inversion where site heterogeneity leads sensitivity with zero EVPPI. Right panel displays bars for EVPI, EVPPI for reference definition, age persistence, and taxonomic scope, plus EVSI and ENBS of dual-moment monitoring."
+
+row_p = Dict(r.parameter => r for r in sv.comparison.rows)
+p_ord = [
+    :site_heterogeneity,
+    :reference_definition_shift,
+    :active_cv_suppression,
+    :restoration_age_slope,
+    :taxonomic_lag,
+]
+p_lbl = ["Site\nheterog.", "Reference\ndefinition", "Active CV\nreduction", "Age\nslope", "Taxonomic\nlag"]
+sp_v = [100.0 * row_p[p].abs_spearman for p in p_ord]
+ev_v = [row_p[p].evppi_pct_of_evpi for p in p_ord]
+xp = collect(1:5)
+
+p1 = bar(
+    xp .- 0.18, sp_v;
+    bar_width=0.34,
+    color="#0072B2",
+    label="Abs. Spearman sensitivity (%)",
+    xticks=(xp, p_lbl),
+    xtickfontsize=8,
+    ylabel="Share / magnitude (%)",
+    title="A. Sensitivity vs. VOI Priority Inversion",
+    ylims=(0.0, max(maximum(sp_v), maximum(ev_v)) * 1.25),
+    legend=:topright,
+)
+bar!(
+    p1, xp .+ 0.18, ev_v;
+    bar_width=0.34,
+    color="#009E73",
+    label="EVPPI share of EVPI (%)",
+)
+
+voi_lbls = ["EVPI", "EVPPI\nref. def.", "EVPPI\nage gap", "EVPPI\ntaxon", "EVSI\ndual mon.", "ENBS\ndual mon."]
+voi_vals = [
+    voi[:evpi],
+    voi[:evppi_reference_definition],
+    voi[:evppi_age_persistence],
+    voi[:evppi_taxonomic_scope],
+    voi[:evsi_dual_moment_monitoring],
+    voi[:enbs_dual_moment_monitoring],
+]
+voi_cols = ["#333333", "#0072B2", "#56B4E9", "#CC79A7", "#009E73", "#E69F00"]
+
+p2 = bar(
+    1:6, voi_vals;
+    xticks=(1:6, voi_lbls),
+    xtickfontsize=8,
+    color=voi_cols,
+    bar_width=0.58,
+    legend=false,
+    ylabel="Value of information (payoff units)",
+    title="B. Restoration Research VOI Decomposition",
+    ylims=(0.0, max(maximum(voi_vals) * 1.28, 1.0)),
+)
+for (i, v) in enumerate(voi_vals)
+    annotate!(p2, i, v + 0.04 * max(maximum(voi_vals), 1.0), text(fmt(v; digits=2), 8, :center))
+end
+
+fig2 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 400),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=8Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps
+
+Five structured knowledge gaps govern reference-baseline definitions, active variability suppression, multi-decadal recovery asymptotes, and endpoint pluralism [@Atkinson2022; @IPBES2022].
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+## Reproducibility Boundary
+
+To preserve transparent evidence provenance, Case Study 29 explicitly separates published global restoration meta-analytic endpoints from new mechanistic and decision-analytic extensions:
+
+- **Published Empirical Endpoints [@Atkinson2022]:** The 83-study terrestrial restoration synthesis, dual-moment (`lnRR`, `lnCVR`) and dual-baseline (degraded vs. intact reference) summary effects (+20% mean biodiversity and −14% CV vs. degraded; −13% mean biodiversity and +20% CV vs. intact reference), high between-study heterogeneity yielding wide site-level prediction intervals, and persistence of reference gaps across restoration age are anchored directly to @Atkinson2022 (*Ecology Letters* `10.1111/ele.14025`).
+- **New Mechanistic & Decision-Analytic Extensions:** The stratified 24-study synthetic reproduction panel calibrated to the @Atkinson2022 moments (`EcologicalMetaAnalysis`), 6-replicate community abundance comparison across restoration designs (`BiodiversityMetrics`), continuous `compare_sensitivity_vs_voi` priority-inversion evaluation (`EcologicalSensitivity`), 3-conception `ConceptionSet` and `decision_flip_attribution`, 8-state `CredalSet` / `EVPI` / `EVPPI` / `EVSI` portfolio analysis (`DecisionAnalysis`), and `audit_resilience_side_effects` Blackwell garbling audit of mean-richness-only surveys are new decision-analytic extensions. Parameters tagged `:knowledge_gap` (`:reference_baseline_definition_shift`, `:active_multiguild_cv_reduction_gap`, `:multidecadal_asymptote_ceiling_gap`) are propagated explicitly through EVPPI and robust EVPI rather than treated as settled empirical constants.
+
+## References
+
+::: {#refs}
+:::

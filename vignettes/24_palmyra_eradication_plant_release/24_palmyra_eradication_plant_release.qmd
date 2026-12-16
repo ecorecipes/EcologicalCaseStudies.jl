@@ -1,0 +1,245 @@
+---
+title: "Palmyra Atoll Invasive Rat Eradication and Non-Native Cocos Release: Empirical Ecological Side-Effects and Resilience Guardrail Auditing"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+In June 2011, conservation managers completed an island-wide aerial eradication of invasive black rats (*Rattus rattus*) across the ~250 ha of emergent islets on Palmyra Atoll National Wildlife Refuge in the Central Pacific [@Wolf2018]. Five years post-eradication, permanent vegetation transect resurveys documented a dramatic native forest recruitment rebound: **5 of 6 focal native tree species (83.3%)**, led by *Pisonia grandis*, exhibited large increases in seedling density (`~5.2x` aggregate gain). Yet release from rat seed and seedling predation simultaneously triggered a **13-fold surge in non-native coconut palm (*Cocos nucifera*) seedling recruitment** [@Wolf2018].
+
+The Palmyra Atoll outcome is a flagship empirical demonstration of an **ecological side-effect inside a single, successful conservation intervention** [@Atkinson2022; @HollingMeffe1996; @Rist2014]. Because dense *Cocos nucifera* monocultures shade out native saplings and exclude colonial seabirds whose guano sustains nutrient-rich *Pisonia grandis* forest soils, evaluating eradication strictly on a 5-year native-seedling recruitment KPI creates an **active resilience erosion** trap: `:rat_eradication_only` maximizes immediate native seedling counts per dollar while actively degrading non-native canopy containment below even the `:no_eradication` baseline (where rats suppressed *Cocos* recruitment alongside native trees). Furthermore, because Palmyra was a whole-atoll eradication lacking an unmanipulated twin atoll, attributing seedling surges cleanly requires auditing robustness to Pacific ENSO rainfall shifts and released land-crab granivory [@Christie2019; @Underwood1994; @CinelliHazlett2020; @VanderWeeleDing2017].
+
+Case Study 24 (`:palmyra_eradication_plant_release`, category `:published`) integrates `EcologicalCausalInference`, `EcologicalSensitivity`, `DecisionAnalysis`, and `audit_resilience_side_effects` to quantify both the empirical *Cocos* release side-effect and the exact decision value of pairing rat eradication with coconut control and canopy-competition trials.
+
+## Evidence Base and Parameter Provenance
+
+We load the vignette helpers and inspect Case Study 24's audited evidence ledger and explicit knowledge gaps.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = palmyra_eradication_plant_release_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Provenance category", "Count"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Empirical Palmyra Atoll parameters", get(prov.grade_counts, :empirical, 0)],
+        ["Meta-analytic governance parameters", get(prov.grade_counts, :meta_analysis, 0)],
+        ["Explicit :knowledge_gap parameters", get(prov.grade_counts, :knowledge_gap, 0)],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We execute `run_palmyra_eradication_plant_release(seed=2026)` across all four analytical stages and summarize the live empirical, sensitivity, decision, and resilience-audit diagnostics.
+
+```{julia}
+res = run_palmyra_eradication_plant_release(seed=2026)
+scen = res.stages.scenario
+caus = res.stages.causal
+sens = res.stages.sensitivity
+dec = res.stages.decision
+ra = res.stages.resilience_audit
+voi = res.voi_summary
+
+md_table(
+    ["Mechanistic diagnostic", "Live estimate", "Empirical / decision benchmark"],
+    [
+        ["Native tree seedling surge (5-yr fold)", res.metrics[:estimated_native_fold], "Log ATT = $(fmt(res.metrics[:baci_native_log_att]; digits=3)) (SE = $(fmt(caus.mbaci_native.se; digits=3)); Wolf2018 5/6 native spp.)"],
+        ["Non-native Cocos seedling surge (5-yr fold)", res.metrics[:estimated_cocos_fold], "Log ATT = $(fmt(res.metrics[:baci_cocos_log_att]; digits=3)) (SE = $(fmt(caus.mbaci_cocos.se; digits=3)); 13x Wolf2018 target)"],
+        ["Confounding robustness (Cocos RV_q / E-value)", res.metrics[:ovb_rv_q_cocos], "Cocos E-value = $(fmt(res.metrics[:e_value_cocos]; digits=2)); Native RV_q = $(fmt(res.metrics[:ovb_rv_q_native]; digits=3)), E-value = $(fmt(res.metrics[:e_value_native]; digits=2))"],
+        ["Sensitivity-vs-VOI priority inversion", sens.sensitivity_vs_voi.has_priority_inversion, "ENSO rainfall variability #1 Sobol yet ~0 EVPPI"],
+        ["Recommended strategy (MEU)", res.recommended_action, "EVPI = $(fmt(voi[:evpi]; digits=2)); paired canopy trial EVSI = $(fmt(voi[:evsi_paired_canopy_trial]; digits=2))"],
+        ["5-yr native-KPI audit divergence class", ra.divergence_class, "Active erosion detected = $(ra.baseline_erosion_detected); naive action: $(ra.naive_action)"],
+        ["Naive Cocos containment side-effect", res.metrics[:audit_naive_cocos_side_effect], "Degrades Cocos containment below :no_eradication baseline"],
+        ["Guardrailed pure strategy & shadow cost", ra.guardrailed_pure_action, "Pure shadow cost = $(fmt(ra.shadow_cost_pure; digits=2)); mixed = $(fmt(ra.shadow_cost_mixed; digits=2))"],
+        ["Native-only transect Blackwell deficiency", res.metrics[:audit_native_proxy_deficiency], "Strict garbling = $(ra.proxy_channels[1].is_garbling_of_reference) vs. paired canopy trial"],
+    ];
+    digits=3,
+)
+```
+
+### Native versus Non-Native Seedling Release and Empirical Active-Erosion Audit
+
+In Stage 1 (`EcologicalCausalInference`; @Underwood1994; @Christie2019; @CinelliHazlett2020; @VanderWeeleDing2017), multi-islet CR2-robust MBACI transect panels referencing shared Pacific ENSO precipitation trends recover both empirical recruitment signatures of @Wolf2018: a `{julia} fmt(caus.estimated_native_fold; digits=2)`$\times$ increase in native tree seedlings (`log ATT = +` `{julia} fmt(caus.mbaci_native.estimate; digits=3)`, `SE =` `{julia} fmt(caus.mbaci_native.se; digits=3)`, OVB $RV_q =$ `{julia} fmt(caus.ovb_native.rv_q; digits=3)`, E-value `{julia} fmt(caus.e_value_native.point; digits=2)`) paired with an even larger `{julia} fmt(caus.estimated_cocos_fold; digits=2)`$\times$ surge in non-native *Cocos nucifera* seedlings (`log ATT = +` `{julia} fmt(caus.mbaci_cocos.estimate; digits=3)`, `SE =` `{julia} fmt(caus.mbaci_cocos.se; digits=3)`, OVB $RV_q =$ `{julia} fmt(caus.ovb_cocos.rv_q; digits=3)`, E-value `{julia} fmt(caus.e_value_cocos.point; digits=2)`). Both signals are far too strong to be explained away by plausible ENSO rainfall or land-crab confounding alone.
+
+In Stages 3–4 (`DecisionAnalysis` and `audit_resilience_side_effects`; @Bishop1978; @HollingMeffe1996; @Rist2014), evaluating all four atoll policies across 8 states crossing *Cocos* canopy takeover, *Pisonia* canopy recruitment, and crab/drought stress selects **`{julia} ":" * String(res.recommended_action)`** under comprehensive expected utility. Crucially, auditing a narrow 5-year native-seedling recruitment KPI (`:native_5yr_seedling_kpi`) against `75%` Safe Minimum Standards for non-native *Cocos* containment (`:coconut_release_containment`) and 25-year *Pisonia* canopy persistence (`:native_pisonia_canopy_persistence`) diagnoses **`{julia} ":" * String(ra.divergence_class)`** (`baseline_erosion_detected =` `{julia} ra.baseline_erosion_detected`). Maximizing native seedling recruitment alone chooses `{julia} ":" * String(ra.naive_action)`, which actively degrades *Cocos* containment by `{julia} fmt(res.metrics[:audit_naive_cocos_side_effect]; digits=3)` relative to `:no_eradication`. Enforcing the resilience guardrails resolves the breach by shifting the pure policy to **`{julia} ":" * String(ra.guardrailed_pure_action)`** at pure shadow cost `{julia} fmt(ra.shadow_cost_pure; digits=2)` (mixed `{julia} fmt(ra.shadow_cost_mixed; digits=2)`).
+
+```{julia}
+#| output: asis
+print(resilience_audit_table(ra; digits=3))
+```
+
+```{julia}
+#| label: fig-palmyra-release-audit
+#| fig-cap: "Left: Five-year post-eradication seedling recruitment fold-change (95% CR2 MBACI CI) contrasting the ~5.2x native tree surge (teal; 5 of 6 native species including Pisonia grandis) against the empirical 13-fold non-native Cocos nucifera release (vermilion; Wolf et al. 2018). Right: Expected comprehensive long-term ecological utility across the four Palmyra Atoll management strategies, highlighting how rat-eradication-only (naive 5-yr KPI winner causing active Cocos erosion) is outperformed by adaptive canopy-monitored and paired coconut-removal strategies."
+#| fig-alt: "Two-panel chart. Left panel displays point estimates with 95 percent error bars on a fold-change axis showing native tree seedlings rising roughly five-fold in teal while non-native Cocos nucifera surges roughly thirteen-fold in vermilion above the dashed baseline at 1x. Right panel displays expected long-term utility bars for four Palmyra strategies: no eradication lowest in dark gray, rat eradication only intermediate in vermilion with an active erosion label, paired coconut removal higher in blue, and adaptive eradication with canopy monitoring highest in teal."
+
+f_nat = caus.estimated_native_fold
+f_nat_lo = exp(caus.mbaci_native.estimate - 1.96 * caus.mbaci_native.se)
+f_nat_hi = exp(caus.mbaci_native.estimate + 1.96 * caus.mbaci_native.se)
+f_coc = caus.estimated_cocos_fold
+f_coc_lo = exp(caus.mbaci_cocos.estimate - 1.96 * caus.mbaci_cocos.se)
+f_coc_hi = exp(caus.mbaci_cocos.estimate + 1.96 * caus.mbaci_cocos.se)
+
+p1 = bar(
+    [1, 2], [f_nat, f_coc];
+    yerror=([f_nat - f_nat_lo, f_coc - f_coc_lo], [f_nat_hi - f_nat, f_coc_hi - f_coc]),
+    xticks=([1, 2], ["Native trees\n(5/6 spp.)", "Non-native\nCocos nucifera"]),
+    xtickfontsize=9,
+    color=["#009E73", "#D55E00"],
+    bar_width=0.52,
+    legend=false,
+    ylabel="5-yr post-eradication seedling surge (fold)",
+    title="A. Native Gain vs. 13x Cocos Release",
+    ylims=(0.0, max(f_coc_hi * 1.18, 18.0)),
+)
+hline!(p1, [1.0]; color="#4D4D4D", ls=:dash, lw=1.2)
+annotate!(p1, 1, f_nat_hi + 0.9, text("$(fmt(f_nat; digits=1))x", 8, :center, "#009E73"))
+annotate!(p1, 2, f_coc_hi + 0.9, text("$(fmt(f_coc; digits=1))x", 8, :center, "#D55E00"))
+
+act_lbls = ["No\neradication", "Rat erad.\nonly (naive)", "Rat erad. +\nCocos removal", "Adaptive +\ncanopy mon."]
+meu_s = collect(Float64, dec.meu.scores)
+act_cols = ["#4D4D4D", "#D55E00", "#0072B2", "#009E73"]
+
+p2 = bar(
+    1:4, meu_s;
+    xticks=(1:4, act_lbls),
+    xtickfontsize=8,
+    color=act_cols,
+    bar_width=0.56,
+    legend=false,
+    ylabel="Expected long-term utility (MEU)",
+    title="B. Strategy Utility & Active-Erosion Trap",
+    ylims=(0.0, maximum(meu_s) * 1.24),
+)
+for (i, v) in enumerate(meu_s)
+    annotate!(p2, i, v + 0.04 * maximum(meu_s), text(fmt(v; digits=1), 8, :center))
+end
+
+fig1 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 405),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=8Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig1)
+```
+
+### Sensitivity-vs-VOI Priority Inversion and Canopy-Competition Research Value
+
+In Stage 2 (`EcologicalSensitivity`; @Saltelli2010; @Campolongo2007; @StrongOakleyBrennan2014), contrasting Sobol total-order variance against EVPPI exposes a strong **sensitivity–VOI priority inversion** (`has_priority_inversion =` `{julia} sens.sensitivity_vs_voi.has_priority_inversion`, Kendall $\tau =$ `{julia} fmt(sens.sensitivity_vs_voi.kendall_tau; digits=3)`). Pacific ENSO rainfall variability (`:enso_rainfall_variability`) dominates total variance (`S_1 =` `{julia} fmt(res.metrics[:sobol_enso_first_order]; digits=3)`) because precipitation drives seedling pulses uniformly across strategies, yet contributes virtually zero EVPPI. Decision-switching value concentrates instead on `:coconut_competition_suppression` and `:coconut_canopy_survival`, which determine whether the 13-fold seedling surge converts native *Pisonia* forest into a persistent coconut monoculture.
+
+Accordingly, in `DecisionAnalysis` (@Runge2011; @Canessa2015), resolving *Cocos* takeover risk accounts for nearly all of the finite-state EVPI (`EVPPI =` `{julia} fmt(voi[:evppi_cocos_takeover]; digits=2)` out of `EVPI =` `{julia} fmt(voi[:evpi]; digits=2)`). Crucially, monitoring 5-year native-only seedling transects is a strict Blackwell garbling (`is_garbling =` `{julia} ra.proxy_channels[1].is_garbling_of_reference`, deficiency `{julia} fmt(ra.proxy_channels[1].blackwell_deficiency; digits=3)`) of a paired *Cocos*-competition and *Pisonia* canopy-recruitment trial, recovering far less decision value (`EVSI =` `{julia} fmt(voi[:evsi_native_transect_only]; digits=2)` vs. `{julia} fmt(voi[:evsi_paired_canopy_trial]; digits=2)`).
+
+```{julia}
+#| label: fig-palmyra-sensitivity-voi
+#| fig-cap: "Left: Sensitivity-vs-VOI priority inversion across Palmyra Atoll uncertainties (EcologicalSensitivity.compare_sensitivity_vs_voi), contrasting Sobol total-order variance share (blue) against EVPPI share of EVPI (teal). Right: Finite-state VOI decomposition comparing EVPI, EVPPI across Cocos takeover, Pisonia canopy recruitment, and crab/rainfall regimes, and EVSI for native-only seedling transects versus paired Cocos-canopy competition trials."
+#| fig-alt: "Two-panel bar chart. Left panel compares Sobol total-order variance share in blue with EVPPI share of EVPI in teal across ENSO rainfall variability, Cocos competition suppression, Cocos canopy survival, and Pisonia canopy survival, showing ENSO rainfall dominates variance with near-zero EVPPI while Cocos competition and canopy survival dominate VOI. Right panel displays EVPI, EVPPI bars dominated by Cocos takeover, and EVSI bars showing paired canopy trials vastly outperform native-only seedling transects."
+
+svv = sens.sensitivity_vs_voi
+idx_p = Dict(n => i for (i, n) in enumerate(sens.parameter_names))
+row_p = Dict(r.parameter => r for r in svv.rows)
+p_ord = [
+    :enso_rainfall_variability,
+    :coconut_competition_suppression,
+    :coconut_canopy_survival,
+    :pisonia_canopy_survival,
+]
+p_lbl = ["ENSO\nrainfall", "Cocos\ncompetition", "Cocos\ncanopy surv.", "Pisonia\ncanopy surv."]
+st_v = [100.0 * sens.sobol.total_order[idx_p[p]] for p in p_ord]
+ev_v = [row_p[p].evppi_pct_of_evpi for p in p_ord]
+xp = collect(1:4)
+
+p1 = bar(
+    xp .- 0.18, st_v;
+    bar_width=0.34,
+    color="#0072B2",
+    label="Sobol S_T variance (%)",
+    xticks=(xp, p_lbl),
+    xtickfontsize=8,
+    ylabel="Share (%)",
+    title="A. Sensitivity vs. VOI Priority Inversion",
+    ylims=(0.0, max(maximum(st_v), maximum(ev_v)) * 1.25),
+    legend=:topright,
+)
+bar!(
+    p1, xp .+ 0.18, ev_v;
+    bar_width=0.34,
+    color="#009E73",
+    label="EVPPI share of EVPI (%)",
+)
+
+voi_lbls = ["EVPI", "EVPPI\nCocos", "EVPPI\nPisonia", "EVPPI\ncrab/rain", "EVSI\nnative-only", "EVSI\ncanopy trial"]
+voi_vals = [
+    voi[:evpi],
+    voi[:evppi_cocos_takeover],
+    voi[:evppi_pisonia_canopy],
+    voi[:evppi_crab_rainfall],
+    voi[:evsi_native_transect_only],
+    voi[:evsi_paired_canopy_trial],
+]
+voi_cols = ["#333333", "#0072B2", "#56B4E9", "#CC79A7", "#D55E00", "#009E73"]
+
+p2 = bar(
+    1:6, voi_vals;
+    xticks=(1:6, voi_lbls),
+    xtickfontsize=7,
+    color=voi_cols,
+    bar_width=0.58,
+    legend=false,
+    ylabel="Value of information (payoff units)",
+    title="B. Canopy-Competition VOI Decomposition",
+    ylims=(0.0, max(maximum(voi_vals) * 1.28, 1.0)),
+)
+for (i, v) in enumerate(voi_vals)
+    annotate!(p2, i, v + 0.04 * max(maximum(voi_vals), 1.0), text(fmt(v; digits=2), 8, :center))
+end
+
+fig2 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 400),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=8Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps
+
+Five structured knowledge gaps govern long-term seedling-to-canopy recruitment, competitive *Cocos* suppression, rainfall and land-crab confounding, and observational proxy sufficiency on Palmyra Atoll.
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+## Reproducibility Boundary
+
+To preserve transparent evidence provenance, Case Study 24 explicitly separates published Palmyra Atoll empirical endpoints from new mechanistic and decision-analytic extensions:
+
+- **Published Empirical Endpoints [@Wolf2018]:** The 2011 island-wide *Rattus rattus* eradication across ~250 ha of emergent islets, 5-year permanent transect resurvey lag, strong seedling recruitment increases across 5 of 6 focal native tree species (including *Pisonia grandis*, ~5.2$\times$ aggregate gain), and the concurrent **13-fold** seedling recruitment surge of non-native *Cocos nucifera* are anchored directly to the published Palmyra Atoll empirical record.
+- **New Mechanistic & Decision-Analytic Extensions:** The simulated multi-islet CR2 MBACI transect contrasts and ENSO/land-crab OVB sensitivity analysis (`EcologicalCausalInference`), Sobol-vs-EVPPI priority-inversion evaluation (`EcologicalSensitivity`), 4-action $\times$ 8-state expected-utility and EVPI/EVPPI/EVSI model (`DecisionAnalysis`), and chance-constrained `:active_erosion` guardrail audit contrasting native-only transects against paired *Cocos*-canopy competition trials (`audit_resilience_side_effects`) are quantitative extensions built atop those empirical 5-year recruitment contrasts to price long-term canopy conversion risk. Parameters tagged `:knowledge_gap` (`:coconut_seedling_to_canopy_survival`, `:pisonia_seedling_to_canopy_survival`, `:coconut_competition_suppression`, `:rainfall_landcrab_confounding_bias`) represent unmeasured 15–30 year transitions priced explicitly via EVPPI and EVSI rather than treated as settled field facts.
+
+## References
+
+::: {#refs}
+:::

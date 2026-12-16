@@ -1,0 +1,279 @@
+---
+title: "Mount Buller Mountain Pygmy Possum (Burramys parvus) Genetic Rescue: Heterosis, F2 Recombination Risk, and Habitat Confounding Attribution"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+The critically endangered mountain pygmy possum (*Burramys parvus*) population on Mount Buller, Victoria, Australia, experienced severe demographic collapse and genetic erosion following ski-resort habitat fragmentation, declining to an isolated bottleneck of roughly 20–38 adults with extreme loss of genetic diversity [@Weeks2017]. In October 2011, conservation managers initiated male-mediated genetic rescue by translocating **6 unrelated males** from Mount Higginbotham (followed by a second cohort of 6 males in 2014). The immediate biological response became a landmark mammalian demonstration of genetic rescue: **F1 hybrid individuals achieved 2.60$\times$ higher relative fitness than inbred Mount Buller residents in 2012**, hybrid females exhibited markedly higher annual survival (`0.76` vs. `0.48`) and larger pouch-young litters (`~3.6` young approaching the 4-teat marsupial maximum), and total census abundance rebounded rapidly within five years [@Weeks2017; @Whiteley2015].
+
+Despite this dramatic short-term rebound, translating the Mount Buller outcome into durable long-term management exposes three intertwined quantitative-genetic and causal-inference challenges:
+
+1. **F1 heterosis versus F2 recombination breakdown:** Strong F1 dominance heterosis can mask additive-by-additive epistatic breakdown (`aa`) once donor and resident genomes recombine in F2 and backcross generations [@Lynch1991; @Frankham2011; @Gharrett1999].
+2. **Ryman–Laikre dilution and local-allele swamping:** Repeated unmonitored pulses from a narrow donor cohort risk swamping locally adapted Mount Buller alpine microhabitat traits and depressing effective population size relative to the revised $N_e \ge 100$ benchmark [@RymanLaikre1991; @Frankham2014; @AitkenWhitlock2013; @Bell2025].
+3. **Confounding with concurrent habitat and predator management:** Because alpine boulder-field corridor restoration and fox/cat baiting coincided with male translocation, trapping-only census counts cannot cleanly separate genetic rescue from ecological threat abatement [@Weeks2017; @Christie2019; @Underwood1994].
+
+Case Study 23 (`:pygmy_possum_genetic_rescue`, category `:published`) integrates seven pure-MIT packages—`AssistedAdaptationDesign`, `EffectivePopulationSize`, `MatrixProjectionModels`, `PopulationViability`, `EcologicalCausalInference`, `EcologicalSensitivity`, and `DecisionAnalysis`—plus `audit_resilience_side_effects` to couple published Mount Buller demography with multi-generation genetic and attribution risk.
+
+## Evidence Base and Parameter Provenance
+
+We load the vignette helpers and audit Case Study 23's empirical literature ledger and explicit knowledge gaps.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = pygmy_possum_genetic_rescue_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Provenance category", "Count"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Empirical Mount Buller parameters", get(prov.grade_counts, :empirical, 0)],
+        ["Meta-analytic conservation-genetics parameters", get(prov.grade_counts, :meta_analysis, 0)],
+        ["Explicit :knowledge_gap parameters", get(prov.grade_counts, :knowledge_gap, 0)],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We execute `run_pygmy_possum_genetic_rescue(seed=2026)` across all analytical stages and summarize the live genetic, demographic, viability, causal, and decision benchmarks.
+
+```{julia}
+res = run_pygmy_possum_genetic_rescue(seed=2026)
+scen = res.stages.scenario
+gen = res.stages.genetics
+dem = res.stages.demography
+pva = res.stages.viability
+caus = res.stages.causal
+sens = res.stages.sensitivity
+dec = res.stages.decision
+ra = res.stages.resilience_audit
+voi = res.voi_summary
+
+md_table(
+    ["Mechanistic diagnostic", "Live estimate", "Empirical / decision benchmark"],
+    [
+        ["Lynch F1 / F2 relative fitness vs. P1", res.metrics[:lynch_f1_relative_fitness], "F1 2.60x target (Weeks2017); F2 = $(fmt(res.metrics[:lynch_f2_relative_fitness]; digits=2))x (drop $(fmt(res.metrics[:lynch_f2_drop_from_f1]; digits=3)))"],
+        ["Bottleneck N_e (pre-rescue -> post-rescue)", res.metrics[:bottleneck_ne_post], "Up from $(fmt(res.metrics[:bottleneck_ne_pre]; digits=2)) pre-rescue (Ryman-Laikre at 25%: $(fmt(res.metrics[:ryman_laikre_ne_25pct]; digits=1)))"],
+        ["Optimal donor split N_e retention ratio", res.metrics[:donor_split_ne_ratio], "Refuge frac = $(fmt(gen.donor_split.optimal_refuge_fraction; digits=2)), stocking = $(fmt(gen.donor_split.optimal_stocking_fraction; digits=2))"],
+        ["Genotype stage MPM lambda (P1 / F1 / F2)", res.metrics[:lambda_f1], "Inbred $(fmt(res.metrics[:lambda_inbred]; digits=3)) -> F1 $(fmt(res.metrics[:lambda_f1]; digits=3)) -> F2 $(fmt(res.metrics[:lambda_f2]; digits=3))"],
+        ["30-yr PVA quasi-extinction (inbred -> rescued)", res.metrics[:pva_rescued_ext_prob], "Down from $(fmt(100 * res.metrics[:pva_inbred_ext_prob]; digits=1))% inbred vortex (Delta F = $(fmt(res.metrics[:pva_inbreeding_reduction]; digits=3)))"],
+        ["Pure genetic BACI log-fitness ATT", res.metrics[:baci_pure_genetic_att], "SE = $(fmt(caus.mbaci_genetic.se; digits=3)); OVB RV_q = $(fmt(res.metrics[:ovb_rv_q_genetic]; digits=3)); E-value = $(fmt(res.metrics[:e_value_genetic]; digits=2))"],
+        ["Sensitivity-vs-VOI priority inversion", sens.sensitivity_vs_voi.has_priority_inversion, "Alpine snowpack noise #1 Sobol yet ~0 EVPPI"],
+        ["Recommended strategy (MEU)", res.recommended_action, "EVPI = $(fmt(voi[:evpi]; digits=2)); pedigree F2 EVSI = $(fmt(voi[:evsi_pedigree_f2]; digits=2))"],
+        ["F1-census KPI audit divergence class", ra.divergence_class, "Naive $(ra.naive_action) breaches F2/persistence floors; guardrailed: $(ra.guardrailed_pure_action)"],
+        ["Guardrail shadow cost (pure / mixed)", ra.shadow_cost_pure, "Mixed shadow cost = $(fmt(ra.shadow_cost_mixed; digits=2)); trapping Blackwell def. = $(fmt(res.metrics[:audit_trapping_deficiency]; digits=3))"],
+    ];
+    digits=3,
+)
+```
+
+### Lynch Epistasis, Genotype-Stratified Demography, and 30-Year Extinction-Vortex PVA
+
+In Stage 1 (`AssistedAdaptationDesign` and `EffectivePopulationSize`; @Lynch1991; @PalstraFraser2012; @RymanLaikre1991), calibrating `LynchEpistasisModel` to Mount Buller's inbred resident fitness (`P1 =` `{julia} fmt(gen.lynch_means[:P1]; digits=2)`), outbred Mount Higginbotham donor fitness (`P2 =` `{julia} fmt(gen.lynch_means[:P2]; digits=2)`), and observed F1 relative fitness (`{julia} fmt(gen.f1_vs_p1_ratio; digits=2)`$\times$) shows how baseline epistatic recombination (`aa =` `{julia} fmt(scen.f2_recombination_breakdown_aa; digits=2)`) lowers F2 relative fitness to `{julia} fmt(gen.f2_vs_p1_ratio; digits=2)`$\times$ (`{julia} fmt(gen.f2_drop_from_f1; digits=3)` fitness-unit drop from F1) while remaining well above inbred residents. Concurrently, harmonic-mean bottleneck effective size rebounds from `{julia} fmt(gen.bottleneck_pre.exact_estimate.value; digits=2)` pre-rescue to `{julia} fmt(gen.bottleneck_post.exact_estimate.value; digits=2)` post-rescue, though finite boulder-field carrying capacity still keeps $N_e$ below the @Frankham2014 short-term $N_e \ge 100$ benchmark. Balancing gene-flow gain against local-allele swamping (`optimal_broodstock_split`) retains `{julia} fmt(100.0 * gen.donor_split.ne_ratio; digits=1)`% of wild $N_e$ (combined $N_e =$ `{julia} fmt(gen.donor_split.combined_ne; digits=1)`).
+
+In Stages 2–3 (`MatrixProjectionModels` and `PopulationViability`; @OGrady2006), the 3-stage female *Burramys parvus* matrix model shifts from deterministic decline in inbred residents ($\lambda =$ `{julia} fmt(dem.lambda_inbred; digits=3)`, $R_0 =$ `{julia} fmt(dem.r0_inbred; digits=2)`) to rapid expansion in F1 hybrids ($\lambda =$ `{julia} fmt(dem.lambda_f1; digits=3)`, $R_0 =$ `{julia} fmt(dem.r0_f1; digits=2)`, generation time $T_g =$ `{julia} fmt(dem.generation_time_f1; digits=2)` yr) and sustained growth in F2 admixed cohorts ($\lambda =$ `{julia} fmt(dem.lambda_f2; digits=3)`). Coupling `2B =` `{julia} fmt(scen.mammal_lethal_equivalents; digits=2)` diploid lethal equivalents into `{julia} scen.horizon_years`-year stochastic Beverton–Holt PVA (`K = 240`, `{julia} scen.pva_reps` replicates) shows an inbred extinction vortex with `{julia} fmt(100.0 * pva.inbred_extinction_prob; digits=1)`% quasi-extinction probability ($N < 6$), whereas staged male-mediated rescue (`6` males at years `1, 4, 10, 18`) cuts 30-year quasi-extinction risk to `{julia} fmt(100.0 * pva.rescued_extinction_prob; digits=1)`% and reduces terminal inbreeding by `{julia} fmt(pva.inbreeding_reduction; digits=3)`.
+
+```{julia}
+#| label: fig-possum-lynch-pva
+#| fig-cap: "Left: Lynch (1991) cross-generation mean fitness profile calibrated to Weeks et al. (2017), showing Mount Buller inbred residents (P1), Mount Higginbotham donors (P2), strong F1 heterosis (2.60x P1), partial F2 recombination dip, and backcrosses (BC1, BC2). Right: 30-year stochastic PopulationViability quasi-extinction risk trajectories contrasting the inbred Mount Buller inbreeding vortex (vermilion) and demography-only baseline (amber dashed) against staged male-mediated genetic rescue (teal)."
+#| fig-alt: "Two-panel chart. Left panel shows a bar plot of mean fitness across six genetic cross generations: inbred Mount Buller residents P1 lowest in vermilion, outbred donors P2 in sky blue, F1 hybrids peaking at 2.60 times P1 in teal, and F2, BC1, and BC2 retaining elevated intermediate fitness in blue and amber. Right panel plots 30-year cumulative quasi-extinction probability curves, with the inbred inbreeding vortex climbing steeply in vermilion above the dashed amber demography-only curve, while staged genetic rescue stays near zero in teal."
+
+g_ord = Symbol[:P1, :P2, :F1, :F2, :BC1, :BC2]
+g_lbl = ["P1\n(inbred)", "P2\n(donor)", "F1\nhybrid", "F2\nadmixed", "BC1\n(Buller)", "BC2\n(Higg.)"]
+g_vals = [gen.lynch_means[g] for g in g_ord]
+g_cols = ["#D55E00", "#56B4E9", "#009E73", "#0072B2", "#E69F00", "#CC79A7"]
+
+p1 = bar(
+    1:6, g_vals;
+    xticks=(1:6, g_lbl),
+    xtickfontsize=8,
+    color=g_cols,
+    bar_width=0.58,
+    legend=false,
+    ylabel="Expected relative fitness (Lynch model)",
+    title="A. F1 Heterosis (2.60x) vs. F2 Recombination",
+    ylims=(0.0, maximum(g_vals) * 1.22),
+)
+for (i, v) in enumerate(g_vals)
+    annotate!(p1, i, v + 0.06, text(fmt(v; digits=2), 8, :center))
+end
+
+vb = pva.vortex_inbred
+rs = pva.rescue_staged
+p2 = plot(
+    vb.times, 100.0 .* vb.extinction_prob;
+    label="Inbred vortex ($(fmt(100 * pva.inbred_extinction_prob; digits=1))%)",
+    color="#D55E00",
+    lw=2.5,
+    xlabel="Years post-translocation",
+    ylabel="Cumulative quasi-extinction risk (%)",
+    title="B. 30-Yr Extinction Vortex vs. Genetic Rescue",
+    ylims=(-2.0, 108.0),
+    legend=:topleft,
+)
+plot!(
+    p2, vb.times, 100.0 .* vb.baseline.extinction_prob;
+    label="Inbred demography only ($(fmt(100 * vb.baseline.final_extinction_prob; digits=1))%)",
+    color="#E69F00",
+    ls=:dash,
+    lw=2.0,
+)
+plot!(
+    p2, rs.times, 100.0 .* rs.rescued.extinction_prob;
+    label="Staged genetic rescue ($(fmt(100 * pva.rescued_extinction_prob; digits=1))%)",
+    color="#009E73",
+    lw=2.5,
+)
+
+fig1 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 405),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=8Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig1)
+```
+
+### Confounding Attribution, Sensitivity-vs-VOI Inversion, and F1-Census KPI Audit
+
+In Stage 4 (`EcologicalCausalInference`; @Christie2019; @CinelliHazlett2020; @VanderWeeleDing2017), partitioning the observed post-2011 rebound across boulder-field plots that received concurrent habitat restoration and fox/cat control isolates a pure genetic-rescue log-fitness lift of `+` `{julia} fmt(caus.mbaci_genetic.estimate; digits=3)` (`SE =` `{julia} fmt(caus.mbaci_genetic.se; digits=3)`, OVB $RV_q =$ `{julia} fmt(caus.ovb_genetic.rv_q; digits=3)`, E-value `{julia} fmt(caus.e_value_genetic.point; digits=2)`). Comparing attribution trial designs (`compare_causal_designs_voi`) quantifies why confounded Control–Impact counts fail to resolve the genetic-versus-habitat split:
+
+```{julia}
+causal_rows = [
+    [
+        row.design,
+        row.bias,
+        row.estimator_sd,
+        row.cost,
+        row.evsi,
+        row.enbs,
+        row.blackwell_deficiency,
+    ] for row in caus.causal_design_voi.rows
+]
+md_table(
+    ["Attribution study design", "Abs. bias", "Estimator SD", "Cost", "EVSI", "Net ENBS", "Blackwell def. vs RCT"],
+    causal_rows;
+    digits=3,
+)
+```
+
+In Stage 5 (`EcologicalSensitivity`; @Saltelli2010; @Campolongo2007; @StrongOakleyBrennan2014), variance sensitivity versus VOI exhibits a clear **priority inversion** (`has_priority_inversion =` `{julia} sens.sensitivity_vs_voi.has_priority_inversion`, Kendall $\tau =$ `{julia} fmt(sens.sensitivity_vs_voi.kendall_tau; digits=3)`): inter-annual alpine snowpack and Bogong moth anomalies (`:alpine_snowpack_anomaly`) rank **#1** in Sobol total variance yet shift every management strategy identically and carry near-zero EVPPI. Decision-relevant uncertainty resides in `:f2_breakdown_cost`, `:habitat_confounding_share`, and `:donor_swamping_penalty`.
+
+In Stages 6–7 (`DecisionAnalysis` + `audit_resilience_side_effects`; @Runge2011; @Canessa2015; @Bishop1978; @Rist2014; @Sgro2011), maximizing expected long-term utility across the 8 F2-breakdown $\times$ attribution $\times$ swamping states selects **`{julia} ":" * String(res.recommended_action)`** (`EVPI =` `{julia} fmt(voi[:evpi]; digits=2)`). Auditing a naive 3-year F1 census-gain-per-dollar KPI (`:short_term_f1_census_kpi`) against `75%` Safe Minimum Standards for F2 genetic integrity (`:f2_genetic_integrity_floor`) and 30-year persistence (`:pva_30yr_persistence_floor`) detects **`{julia} ":" * String(ra.divergence_class)`** (`coerced_resilience_detected =` `{julia} ra.coerced_resilience_detected`): maximizing short-term F1 census return selects `{julia} ":" * String(ra.naive_action)`, breaching both guardrails. Enforcing the guardrails restores **`{julia} ":" * String(ra.guardrailed_pure_action)`** at pure shadow cost `{julia} fmt(ra.shadow_cost_pure; digits=2)` (mixed `{julia} fmt(ra.shadow_cost_mixed; digits=2)`), and trapping-only census counts are a strict Blackwell garbling (`is_garbling =` `{julia} ra.proxy_channels[1].is_garbling_of_reference`, deficiency `{julia} fmt(ra.proxy_channels[1].blackwell_deficiency; digits=3)`) of multi-generation SNP pedigree monitoring (`EVSI =` `{julia} fmt(voi[:evsi_trapping_only]; digits=2)` vs. `{julia} fmt(voi[:evsi_pedigree_f2]; digits=2)`).
+
+```{julia}
+#| output: asis
+print(resilience_audit_table(ra; digits=3))
+```
+
+```{julia}
+#| label: fig-possum-sensitivity-voi
+#| fig-cap: "Left: Sensitivity-vs-VOI priority inversion across Mount Buller genetic-rescue uncertainties (EcologicalSensitivity.compare_sensitivity_vs_voi), contrasting Sobol total-order variance share (blue) against EVPPI share of EVPI (teal). Right: Decision-analytic VOI decomposition comparing EVPI, EVPPI by epistemic axis (F2 breakdown, habitat/predator confounding, donor swamping), and EVSI for trapping-only census counts versus SNP pedigree F2 fitness monitoring."
+#| fig-alt: "Two-panel bar chart. Left panel compares Sobol total-order variance share in blue against EVPPI percentage of EVPI in teal across alpine snowpack anomaly, F2 breakdown cost, habitat confounding share, and donor swamping penalty, showing snowpack anomaly dominates variance with near-zero EVPPI while F2 breakdown and habitat confounding dominate VOI. Right panel shows EVPI, three EVPPI bars, and EVSI bars demonstrating SNP pedigree F2 monitoring yields much higher VOI than trapping-only census counts."
+
+svv = sens.sensitivity_vs_voi
+idx_p = Dict(n => i for (i, n) in enumerate(sens.parameter_names))
+row_p = Dict(r.parameter => r for r in svv.rows)
+p_ord = [
+    :alpine_snowpack_anomaly,
+    :f2_breakdown_cost,
+    :habitat_confounding_share,
+    :donor_swamping_penalty,
+]
+p_lbl = ["Snowpack\nanomaly", "F2\nbreakdown", "Habitat\nconfounding", "Donor\nswamping"]
+st_v = [100.0 * sens.sobol.total_order[idx_p[p]] for p in p_ord]
+ev_v = [row_p[p].evppi_pct_of_evpi for p in p_ord]
+xp = collect(1:4)
+
+p1 = bar(
+    xp .- 0.18, st_v;
+    bar_width=0.34,
+    color="#0072B2",
+    label="Sobol S_T variance (%)",
+    xticks=(xp, p_lbl),
+    xtickfontsize=8,
+    ylabel="Share (%)",
+    title="A. Sensitivity vs. VOI Priority Inversion",
+    ylims=(0.0, max(maximum(st_v), maximum(ev_v)) * 1.25),
+    legend=:topright,
+)
+bar!(
+    p1, xp .+ 0.18, ev_v;
+    bar_width=0.34,
+    color="#009E73",
+    label="EVPPI share of EVPI (%)",
+)
+
+voi_lbls = ["EVPI", "EVPPI\nF2", "EVPPI\nhabitat", "EVPPI\nswamp", "EVSI\ntrapping", "EVSI\npedigree"]
+voi_vals = [
+    voi[:evpi],
+    voi[:evppi_f2_breakdown],
+    voi[:evppi_habitat_confounding],
+    voi[:evppi_donor_swamping],
+    voi[:evsi_trapping_only],
+    voi[:evsi_pedigree_f2],
+]
+voi_cols = ["#333333", "#0072B2", "#56B4E9", "#CC79A7", "#D55E00", "#009E73"]
+
+p2 = bar(
+    1:6, voi_vals;
+    xticks=(1:6, voi_lbls),
+    xtickfontsize=8,
+    color=voi_cols,
+    bar_width=0.58,
+    legend=false,
+    ylabel="Value of information (payoff units)",
+    title="B. Genetic Rescue Monitoring VOI",
+    ylims=(0.0, max(maximum(voi_vals) * 1.28, 1.0)),
+)
+for (i, v) in enumerate(voi_vals)
+    annotate!(p2, i, v + 0.04 * max(maximum(voi_vals), 1.0), text(fmt(v; digits=2), 8, :center))
+end
+
+fig2 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 400),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=8Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps
+
+Five structured knowledge gaps govern F2 recombination stability, causal attribution against habitat and predator management, local-allele swamping thresholds, decadal $N_e$, and alpine snowpack/Bogong moth coupling.
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+## Reproducibility Boundary
+
+To preserve transparent evidence provenance, Case Study 23 explicitly separates published Mount Buller empirical endpoints from new mechanistic and decision-analytic extensions:
+
+- **Published Empirical Endpoints [@Weeks2017]:** The 2011 male translocation pulse (6 Mount Higginbotham males, plus follow-up supplementation), 2.60$\times$ F1 hybrid relative fitness in 2012, elevated hybrid female survival (`0.76` vs. `0.48`) and pouch-young litter size (`~3.6`), severe pre-rescue adult census bottleneck (`~28` adults) followed by rapid 5-year census rebound (`~150`), and concurrent boulder-field habitat restoration and fox/cat predator control are anchored directly to the published Mount Buller record.
+- **New Mechanistic & Decision-Analytic Extensions:** The Lynch epistatic F2 recombination parameterization (`AssistedAdaptationDesign`), Ryman–Laikre refuge split and bottleneck $N_e$ projections (`EffectivePopulationSize`), 3-stage genotype-stratified female MPMs (`MatrixProjectionModels`), 30-year stochastic extinction-vortex and genetic-rescue PVA (`PopulationViability`), simulated boulder-field MBACI attribution panel and causal design VOI (`EcologicalCausalInference`), Sobol-vs-EVPPI snowpack inversion (`EcologicalSensitivity`), and 4-action $\times$ 8-state expected-utility / `audit_resilience_side_effects` model (`DecisionAnalysis`) are quantitative extensions built on top of those empirical endpoints to evaluate follow-up supplementation and pedigree monitoring. Parameters tagged `:knowledge_gap` (`:f2_recombination_breakdown_aa`, `:habitat_predator_confounding_share`, `:donor_swamping_local_cost`, `:post_rescue_ne_10yr`) represent unmeasured quantities priced via EVPPI and EVSI rather than treated as settled field facts.
+
+## References
+
+::: {#refs}
+:::

@@ -1,4 +1,5 @@
-# Case-study metadata types, registry, and ModelProvenance integration.
+# Case-study metadata types, registry, category split (:published vs :exploratory),
+# and ModelProvenance integration.
 # Core provenance types (`VALID_EVIDENCE_GRADES`, `VALID_GAP_CLASSES`,
 # `VALID_UNCERTAINTY_AXES`, `LiteratureParameter`, `KnowledgeGap`, `EvidenceLedger`,
 # `verify_provenance`, `parameter_value`, `parameter_interval`, `knowledge_gaps_for`,
@@ -6,10 +7,40 @@
 # `ModelProvenance.jl`.
 
 """
+    VALID_CASE_CATEGORIES = (:published, :exploratory)
+
+Valid top-level case-study categories in `EcologicalCaseStudies.jl`:
+- `:published` — Case studies anchored directly in published empirical, experimental,
+  observational, meta-analytic, or implemented management studies.
+- `:exploratory` — Prospective / speculative intervention benchmarks (such as ARIA
+  Accelerated Adaptation programme archetypes and cross-programme prospective syntheses)
+  where core field-intervention parameters remain unmeasured knowledge gaps.
+"""
+const VALID_CASE_CATEGORIES = (:published, :exploratory)
+
+const _EXPLORATORY_CASE_IDS = Set{Symbol}([
+    :wildlife_disease_shield,
+    :pollinator_tipping,
+    :ash_dieback,
+    :bumblebee_microbiome,
+    :oak_woodlands,
+    :futuremoss_peatlands,
+    :marram_dunes,
+    :aquaadapt_charr,
+    :portfolio_governance,
+    :resilience_side_effects,
+    :causal_meta_voi_synthesis,
+])
+
+function _default_case_category(id::Symbol)::Symbol
+    return (id in _EXPLORATORY_CASE_IDS) ? :exploratory : :published
+end
+
+"""
     CaseStudySpec
 
-Complete metadata, package chain, literature parameter ledger, and explicit knowledge-gap
-register for one ecological case study.
+Complete metadata, category (`:published` or `:exploratory`), package chain, literature
+parameter ledger, and explicit knowledge-gap register for one ecological case study.
 
 Implements the duck-typed `ModelProvenance` ledger protocol (`.id`, `.title`, `.system`,
 `.parameters`, `.knowledge_gaps`, `.key_citations`, `.summary`) so [`verify_provenance`](@ref),
@@ -29,6 +60,33 @@ struct CaseStudySpec
     knowledge_gaps::Vector{KnowledgeGap}
     key_citations::Vector{String}
     summary::String
+    category::Symbol
+
+    function CaseStudySpec(
+        id::Symbol,
+        slug::String,
+        title::String,
+        system::String,
+        geography::String,
+        aria_links::Vector{String},
+        packages::Vector{Symbol},
+        optional_extensions::Vector{Symbol},
+        parameters::Vector{LiteratureParameter},
+        knowledge_gaps::Vector{KnowledgeGap},
+        key_citations::Vector{String},
+        summary::String,
+        category::Symbol = _default_case_category(id),
+    )
+        category in VALID_CASE_CATEGORIES || throw(
+            ArgumentError(
+                "invalid case-study category :$category; expected one of $VALID_CASE_CATEGORIES",
+            ),
+        )
+        return new(
+            id, slug, title, system, geography, aria_links, packages, optional_extensions,
+            parameters, knowledge_gaps, key_citations, summary, category,
+        )
+    end
 end
 
 function ModelProvenance.EvidenceLedger(spec::CaseStudySpec)
@@ -72,15 +130,51 @@ function _require_choice(res::DecisionAnalysis.DecisionResult)::Symbol
 end
 
 """
-    list_case_studies() -> Vector{Symbol}
+    case_study_category(spec::CaseStudySpec) -> Symbol
+    case_study_category(id::Symbol) -> Symbol
+
+Return the top-level category (`:published` or `:exploratory`) for a [`CaseStudySpec`](@ref)
+or registered case-study identifier.
+"""
+case_study_category(spec::CaseStudySpec)::Symbol = spec.category
+case_study_category(id::Symbol)::Symbol = case_study_spec(id).category
+
+"""
+    list_case_studies(; category::Union{Nothing, Symbol} = nothing) -> Vector{Symbol}
 
 Return the sorted list of registered case-study identifiers in `EcologicalCaseStudies.jl`.
+Optionally filter by `category = :published` or `category = :exploratory`.
 """
-function list_case_studies()
+function list_case_studies(; category::Union{Nothing, Symbol} = nothing)
+    if category !== nothing && !(category in VALID_CASE_CATEGORIES)
+        throw(
+            ArgumentError(
+                "unknown case-study category :$category; expected one of $VALID_CASE_CATEGORIES",
+            ),
+        )
+    end
     ids = collect(keys(_CASE_STUDY_REGISTRY))
     sort!(ids; by = id -> _CASE_STUDY_REGISTRY[id]().slug)
-    return ids
+    if category === nothing
+        return ids
+    end
+    return filter(id -> _CASE_STUDY_REGISTRY[id]().category === category, ids)
 end
+
+"""
+    published_case_studies() -> Vector{Symbol}
+
+Return the sorted list of registered `:published` empirical/published case-study identifiers.
+"""
+published_case_studies() = list_case_studies(; category = :published)
+
+"""
+    exploratory_case_studies() -> Vector{Symbol}
+
+Return the sorted list of registered `:exploratory` (ARIA / prospective intervention)
+case-study identifiers.
+"""
+exploratory_case_studies() = list_case_studies(; category = :exploratory)
 
 """
     case_study_spec(id::Symbol) -> CaseStudySpec

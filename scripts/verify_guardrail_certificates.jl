@@ -1,8 +1,8 @@
 #!/usr/bin/env julia
 # ============================================================================
-# Verify exact rational Lean 4.30 certificates across all 18 case studies in
-# EcologicalCaseStudies.jl:
-#   1. All 18 / 18 "guardrail-certificate/1" witnesses + tamper negative control
+# Verify exact rational Lean 4.30 certificates across all 30 case studies in
+# EcologicalCaseStudies.jl (19 published + 11 exploratory ARIA):
+#   1. All 30 / 30 "guardrail-certificate/1" witnesses + tamper negative control
 #   2. Flagship Case 16 "voi-certificate/1" witness + tamper negative control
 #   3. Flagship Case 16 "robust-voi-certificate/1" witness + tamper negative control
 #   4. Flagship Case 17 "conception-robustness/1" witnesses (:contested_post_info
@@ -39,6 +39,18 @@ const CASE_RUNNERS = Pair{Symbol, Function}[
     :causal_meta_voi_synthesis => run_causal_meta_voi_synthesis,
     :contested_biodiversity_trolley => run_contested_biodiversity_trolley,
     :logical_dryland_and_marsh_resilience => run_logical_dryland_and_marsh_resilience,
+    :srs_corridor_colonization_credits => run_srs_corridor_colonization_credits,
+    :palau_coral_heat_tolerance => run_palau_coral_heat_tolerance,
+    :mexico_pes_targeting => run_mexico_pes_targeting,
+    :elwha_riparian_dam_removal => run_elwha_riparian_dam_removal,
+    :pygmy_possum_genetic_rescue => run_pygmy_possum_genetic_rescue,
+    :palmyra_eradication_plant_release => run_palmyra_eradication_plant_release,
+    :bef_china_host_parasitoid => run_bef_china_host_parasitoid,
+    :virginia_eelgrass_service_recovery => run_virginia_eelgrass_service_recovery,
+    :wns_probiotic_field_trial => run_wns_probiotic_field_trial,
+    :mallard_adaptive_harvest_learning => run_mallard_adaptive_harvest_learning,
+    :restoration_mean_variability => run_restoration_mean_variability,
+    :puget_sound_qualitative_watershed => run_puget_sound_qualitative_watershed,
 ]
 
 function _parse_cli(args::Vector{String})

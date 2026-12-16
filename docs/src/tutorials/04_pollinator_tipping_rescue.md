@@ -138,21 +138,21 @@ md_table(["Provenance metric", "Value"],
 println(evidence_table(spec; pandoc_citations=true))
 ```
 
-| Parameter | Baseline \[Range\] | Units | Evidence grade | Source system / notes | Citations |
-|----|---:|----|----|----|----|
-| **Holling type-II mutualistic saturation handling time (h)** (`mutualism_handling_time`) | 0.25 \[0.1, 0.4\] | time units | `:meta_analysis` | Empirical plant-pollinator mutualistic networks — Lever et al. (2014) benchmark handling time H = 0.25 in the saturating Bastolla et al. (2009) ODE framework; range 0.10-0.40 spans standard BipartiteEcologicalNetworks.jl calibrations. | (Bastolla et al. 2009; Lever et al. 2014) |
-| **Degree-strength mutualistic trade-off exponent (delta)** (`mutualism_degree_tradeoff`) | 0.5 \[0.0, 1.0\] | dimensionless | `:meta_analysis` | Global empirical plant-pollinator networks — Rohr, Saavedra & Bascompte (2014) scale per-link mutualism as gamma_0 W_ij / k_i^delta, with delta = 0.5 separating weak (\<0.5) and strong (\>0.5) generalism-strength trade-off regimes governing feasibility domains. | (Rohr et al. 2014) |
-| **Field prevalence of Deformed Wing Virus (DWV) in managed UK honeybees** (`dwv_prevalence_apis_uk`) | 0.36 \[0.2, 0.65\] | fraction | `:empirical` | Managed Apis mellifera across 26 Great Britain sites — Furst et al. (2014) measured 36% DWV prevalence in UK A. mellifera; prevalence reaches higher levels in Varroa-infested apiaries dominated by virulent DWV-B (Wilfert et al. 2016; Manley et al. 2019). | (Fürst et al. 2014; Wilfert et al. 2016; Manley et al. 2019) |
-| **Field prevalence of DWV in sympatric wild UK bumblebees** (`dwv_prevalence_bombus_uk`) | 0.11 \[0.03, 0.25\] | fraction | `:empirical` | Wild Bombus spp. across 26 Great Britain sites — Furst et al. (2014) recorded 11% DWV prevalence in wild British bumblebees, positively linked to local Apis prevalence (also supported near apiaries by Alger et al. 2019 and Manley et al. 2019). | (Fürst et al. 2014; Alger et al. 2019; Manley et al. 2019, 2015) |
-| **Reduction in mean Bombus terrestris worker survival following DWV infection** (`dwv_bombus_longevity_loss`) | 6.0 \[3.0, 9.0\] | days | `:empirical` | Bombus terrestris experimental DWV inoculation (21-day assay) — Furst et al. (2014) found oral DWV infection reduced mean B. terrestris worker lifespan by 6 days over a 21-day trial; range spans genotype virulence differences between DWV-A and elevated-virulence DWV-B (McMahon et al. 2016). | (Fürst et al. 2014; McMahon et al. 2016) |
-| **Fractional reduction in Bombus queen colony initiation under field-realistic neonicotinoid exposure** (`neonicotinoid_initiation_reduction`) | 0.26 \[0.1, 0.45\] | fraction | `:empirical` | Bombus terrestris queens exposed to field-realistic thiamethoxam — Baron et al. (2017) measured a 26% reduction in queen egg-laying / colony initiation under field-realistic thiamethoxam, interacting synergistically with parasite and floral-dearth stressors (Goulson et al. 2015; Botias et al. 2021). | (Baron et al. 2017; Goulson et al. 2015; Botías et al. 2021) |
-| **Effective population size (N_e) of a threatened bumblebee in fragmented UK landscapes** (`bombus_fragmented_ne`) | 45.0 \[21.0, 72.0\] | individuals | `:empirical` | Shrill carder bee (Bombus sylvarum), UK fragmented populations — Ellis et al. (2006) estimated critically low N_e = 21-72 across fragmented UK B. sylvarum populations, exposing haplodiploid populations with single-locus complementary sex determination to sterile diploid male production and the diploid-male extinction vortex (Zayed & Packer 2005; Zayed 2009). | (Ellis et al. 2006; Zayed 2009; Zayed and Packer 2005) |
-| **Male dispersal distance setting genetic neighbourhood and allele spread scale** (`bombus_male_flight_range`) | 6.2 \[2.6, 9.9\] | km | `:empirical` | Bombus terrestris male flight distances — Kraus et al. (2009) measured male B. terrestris flight distances of 2.6-9.9 km, exceeding worker foraging ranges and setting the spatial scale of gene flow and non-target introgression for engineered alleles. | (Kraus et al. 2009) |
-| **Critical rate of continuous environmental shift for quantitative-genetic evolutionary tracking (k_c)** (`evo_rescue_critical_rate`) | 0.1 \[0.05, 0.2\] | phenotypic SD/gen | `:meta_analysis` | Quantitative-genetic moving-optimum evolutionary rescue theory — Burger & Lynch (1995) showed populations generally fail to track continuous phenotypic-optimum shifts exceeding ~0.10-0.20 phenotypic standard deviations per generation; abrupt shifts also require staying above critical demographic size N_c (Gomulkiewicz & Holt 1995). | (Bürger and Lynch 1995; Gomulkiewicz and Holt 1995) |
-| **Untreated nestmate carriage fraction of transmissible defective interfering particles (DIPs) in wild Bombus** (`dip_wild_transmission_persistence`) | 0.35 \[0.05, 0.9\] | fraction | `:knowledge_gap` | Wild Bombus colonies (unmeasured — no published bee DIP study) — Genuine empirical gap: DIP proof-of-concept comes from non-bee viral systems (e.g., SARS-CoV-2 TIPs, Chaturvedi et al. 2021); ARIA TA1 targets \>=90% untreated nestmate carriage and \>=10x titre drop in contained arenas, but in-wild transmission/persistence is unknown. Scoping interval. | (Vignuzzi and López 2019; Chaturvedi et al. 2021; Rast et al. 2016; Nuismer and Bull 2020) |
-| **Per-passage probability of DWV recombination, escape, or virulence escalation under DIP selection** (`dip_virulence_evolution_risk`) | 0.1 \[0.0, 0.35\] | probability/passage | `:knowledge_gap` | DWV-DIP co-replication in Bombus and sympatric bees (unmeasured) — Genuine biosafety/evolutionary gap: although Rast et al. (2016) argue conflicting selection pressures constrain viral escape in theory, empirical passage-chain recombination and virulence-shift probabilities in bee RNA viruses remain unmeasured. Scoping interval. | (Rast et al. 2016; Vignuzzi and López 2019; Nuismer and Bull 2020) |
-| **Per-generation baseline fitness cost (s) of engineered immune or insecticide-resistance alleles in stressor-free years** (`engineered_allele_fitness_cost`) | 0.12 \[0.02, 0.35\] | selective cost | `:knowledge_gap` | Wild Bombus carrying HIVE AMP or LEAP P450/sodium-channel edits (unmeasured) — Genuine empirical gap: Manjon et al. (2018) showed \>1,000-fold P450 (CYP9Q3/CYP9Q4) sensitivity differences across neonicotinoids, and Kliot & Ghanim (2012) / Hanson & Lemaitre (2020) document widespread resistance and AMP trade-offs in other insects, but per-generation colony fitness cost in wild Bombus is unmeasured. Scoping interval. | (Kliot and Ghanim 2012; Hanson and Lemaitre 2020; Manjon et al. 2018) |
-| **Fraction of lost plant-pollinator links successfully rewired as specialist/generalist partners decline** (`network_rewiring_rate`) | 0.2 \[0.0, 0.6\] | fraction | `:knowledge_gap` | Temperate plant-pollinator communities approaching tipping points (unmeasured) — Genuine community-ecology gap: static topology models predict linear tolerance to random loss (Memmott et al. 2004) but abrupt hysteretic collapse under press mortality (Lever et al. 2014); real-world behavioural rewiring rates near fold bifurcations remain empirically unquantified. Scoping interval. | (Memmott et al. 2004; Lever et al. 2014; Rohr et al. 2014) |
+| Parameter | Baseline \[Range\] | Units | Evidence grade | Axis | Source system / notes | Citations |
+|----|---:|----|----|----|----|----|
+| **Holling type-II mutualistic saturation handling time (h)** (`mutualism_handling_time`) | 0.25 \[0.1, 0.4\] | time units | `:meta_analysis` | `:epistemic` | Empirical plant-pollinator mutualistic networks — Lever et al. (2014) benchmark handling time H = 0.25 in the saturating Bastolla et al. (2009) ODE framework; range 0.10-0.40 spans standard BipartiteEcologicalNetworks.jl calibrations. | (Bastolla et al. 2009; Lever et al. 2014) |
+| **Degree-strength mutualistic trade-off exponent (delta)** (`mutualism_degree_tradeoff`) | 0.5 \[0.0, 1.0\] | dimensionless | `:meta_analysis` | `:epistemic` | Global empirical plant-pollinator networks — Rohr, Saavedra & Bascompte (2014) scale per-link mutualism as gamma_0 W_ij / k_i^delta, with delta = 0.5 separating weak (\<0.5) and strong (\>0.5) generalism-strength trade-off regimes governing feasibility domains. | (Rohr et al. 2014) |
+| **Field prevalence of Deformed Wing Virus (DWV) in managed UK honeybees** (`dwv_prevalence_apis_uk`) | 0.36 \[0.2, 0.65\] | fraction | `:empirical` | `:epistemic` | Managed Apis mellifera across 26 Great Britain sites — Furst et al. (2014) measured 36% DWV prevalence in UK A. mellifera; prevalence reaches higher levels in Varroa-infested apiaries dominated by virulent DWV-B (Wilfert et al. 2016; Manley et al. 2019). | (Fürst et al. 2014; Wilfert et al. 2016; Manley et al. 2019) |
+| **Field prevalence of DWV in sympatric wild UK bumblebees** (`dwv_prevalence_bombus_uk`) | 0.11 \[0.03, 0.25\] | fraction | `:empirical` | `:epistemic` | Wild Bombus spp. across 26 Great Britain sites — Furst et al. (2014) recorded 11% DWV prevalence in wild British bumblebees, positively linked to local Apis prevalence (also supported near apiaries by Alger et al. 2019 and Manley et al. 2019). | (Fürst et al. 2014; Alger et al. 2019; Manley et al. 2019, 2015) |
+| **Reduction in mean Bombus terrestris worker survival following DWV infection** (`dwv_bombus_longevity_loss`) | 6.0 \[3.0, 9.0\] | days | `:empirical` | `:epistemic` | Bombus terrestris experimental DWV inoculation (21-day assay) — Furst et al. (2014) found oral DWV infection reduced mean B. terrestris worker lifespan by 6 days over a 21-day trial; range spans genotype virulence differences between DWV-A and elevated-virulence DWV-B (McMahon et al. 2016). | (Fürst et al. 2014; McMahon et al. 2016) |
+| **Fractional reduction in Bombus queen colony initiation under field-realistic neonicotinoid exposure** (`neonicotinoid_initiation_reduction`) | 0.26 \[0.1, 0.45\] | fraction | `:empirical` | `:epistemic` | Bombus terrestris queens exposed to field-realistic thiamethoxam — Baron et al. (2017) measured a 26% reduction in queen egg-laying / colony initiation under field-realistic thiamethoxam, interacting synergistically with parasite and floral-dearth stressors (Goulson et al. 2015; Botias et al. 2021). | (Baron et al. 2017; Goulson et al. 2015; Botías et al. 2021) |
+| **Effective population size (N_e) of a threatened bumblebee in fragmented UK landscapes** (`bombus_fragmented_ne`) | 45.0 \[21.0, 72.0\] | individuals | `:empirical` | `:epistemic` | Shrill carder bee (Bombus sylvarum), UK fragmented populations — Ellis et al. (2006) estimated critically low N_e = 21-72 across fragmented UK B. sylvarum populations, exposing haplodiploid populations with single-locus complementary sex determination to sterile diploid male production and the diploid-male extinction vortex (Zayed & Packer 2005; Zayed 2009). | (Ellis et al. 2006; Zayed 2009; Zayed and Packer 2005) |
+| **Male dispersal distance setting genetic neighbourhood and allele spread scale** (`bombus_male_flight_range`) | 6.2 \[2.6, 9.9\] | km | `:empirical` | `:epistemic` | Bombus terrestris male flight distances — Kraus et al. (2009) measured male B. terrestris flight distances of 2.6-9.9 km, exceeding worker foraging ranges and setting the spatial scale of gene flow and non-target introgression for engineered alleles. | (Kraus et al. 2009) |
+| **Critical rate of continuous environmental shift for quantitative-genetic evolutionary tracking (k_c)** (`evo_rescue_critical_rate`) | 0.1 \[0.05, 0.2\] | phenotypic SD/gen | `:meta_analysis` | `:epistemic` | Quantitative-genetic moving-optimum evolutionary rescue theory — Burger & Lynch (1995) showed populations generally fail to track continuous phenotypic-optimum shifts exceeding ~0.10-0.20 phenotypic standard deviations per generation; abrupt shifts also require staying above critical demographic size N_c (Gomulkiewicz & Holt 1995). | (Bürger and Lynch 1995; Gomulkiewicz and Holt 1995) |
+| **Untreated nestmate carriage fraction of transmissible defective interfering particles (DIPs) in wild Bombus** (`dip_wild_transmission_persistence`) | 0.35 \[0.05, 0.9\] | fraction | `:knowledge_gap` | `:epistemic` | Wild Bombus colonies (unmeasured — no published bee DIP study) — Genuine empirical gap: DIP proof-of-concept comes from non-bee viral systems (e.g., SARS-CoV-2 TIPs, Chaturvedi et al. 2021); ARIA TA1 targets \>=90% untreated nestmate carriage and \>=10x titre drop in contained arenas, but in-wild transmission/persistence is unknown. Scoping interval. | (Vignuzzi and López 2019; Chaturvedi et al. 2021; Rast et al. 2016; Nuismer and Bull 2020) |
+| **Per-passage probability of DWV recombination, escape, or virulence escalation under DIP selection** (`dip_virulence_evolution_risk`) | 0.1 \[0.0, 0.35\] | probability/passage | `:knowledge_gap` | `:epistemic` | DWV-DIP co-replication in Bombus and sympatric bees (unmeasured) — Genuine biosafety/evolutionary gap: although Rast et al. (2016) argue conflicting selection pressures constrain viral escape in theory, empirical passage-chain recombination and virulence-shift probabilities in bee RNA viruses remain unmeasured. Scoping interval. | (Rast et al. 2016; Vignuzzi and López 2019; Nuismer and Bull 2020) |
+| **Per-generation baseline fitness cost (s) of engineered immune or insecticide-resistance alleles in stressor-free years** (`engineered_allele_fitness_cost`) | 0.12 \[0.02, 0.35\] | selective cost | `:knowledge_gap` | `:epistemic` | Wild Bombus carrying HIVE AMP or LEAP P450/sodium-channel edits (unmeasured) — Genuine empirical gap: Manjon et al. (2018) showed \>1,000-fold P450 (CYP9Q3/CYP9Q4) sensitivity differences across neonicotinoids, and Kliot & Ghanim (2012) / Hanson & Lemaitre (2020) document widespread resistance and AMP trade-offs in other insects, but per-generation colony fitness cost in wild Bombus is unmeasured. Scoping interval. | (Kliot and Ghanim 2012; Hanson and Lemaitre 2020; Manjon et al. 2018) |
+| **Fraction of lost plant-pollinator links successfully rewired as specialist/generalist partners decline** (`network_rewiring_rate`) | 0.2 \[0.0, 0.6\] | fraction | `:knowledge_gap` | `:epistemic` | Temperate plant-pollinator communities approaching tipping points (unmeasured) — Genuine community-ecology gap: static topology models predict linear tolerance to random loss (Memmott et al. 2004) but abrupt hysteretic collapse under press mortality (Lever et al. 2014); real-world behavioural rewiring rates near fold bifurcations remain empirically unquantified. Scoping interval. | (Memmott et al. 2004; Lever et al. 2014; Rohr et al. 2014) |
 
 Two methodological caveats frame interpretation. First, mutualistic ODE
 parameters ($h = 0.25$, $\delta = 0.50$, $\gamma_0 = 0.72$; Bastolla et
@@ -162,7 +162,7 @@ mortality rates (`6-day` DWV longevity loss and `26%` neonicotinoid
 initiation loss) inside the downstream epidemiological and demographic
 modules. Second, standard diploid $N_e$ equations overstate bumblebee
 genetic viability; we therefore compute exact haplodiploid
-$N_e = 9 N_f N_m / (4 N_f + 2 N_m)$ (Zayed and Packer 2005) and
+$N_e = 9 N_f N_m / (4 N_m + 2 N_f)$ (Zayed and Packer 2005) and
 propagate single-locus CSD sterile diploid-male production directly into
 the moving-optimum population viability model.
 
@@ -286,17 +286,20 @@ fig1 = plot(p1a, p1b; layout=(1, 2), size=(890, 390), margin=5Plots.mm,
 png_figure(fig1)
 ```
 
-![](04_pollinator_tipping_rescue_files/figure-commonmark/cell-6-output-1.png)
+<img
+src="04_pollinator_tipping_rescue_files/figure-commonmark/cell-6-output-1.png"
+width="1780" height="780" />
 
 ### Haplodiploid CSD Vortex, ARIA HLA Evolutionary Rescue, and Objective Inversion
 
 With $N_f = 26$ founding queens and $N_m = 52$ males, naive diploid
-Wright $N_e = 69.33$ overstates true haplodiploid $N_e = 58.50$ by
-$18.5\%$. Following a six-generation neonicotinoid and DWV stressor
-pulse, exact bottleneck $N_e$ falls to $35.07$ — squarely within the
+Wright $N_e = 69.33$ overstates true haplodiploid $N_e = 46.80$ by
+$48.1\%$. Following a six-generation neonicotinoid and DWV stressor
+pulse, exact bottleneck $N_e$ falls to $28.05$ — squarely within the
 $21\text{--}72$ range documented in fragmented UK *B. sylvarum* (Ellis
-et al. 2006) — pushing single-locus CSD matched-mating sterile
-diploid-male production to $10.7\%$ (Zayed and Packer 2005).
+et al. 2006) — pushing single-locus CSD matched-mating frequency to
+$13.4\%$ ($6.7\%$ sterile diploid males among all offspring) (Zayed and
+Packer 2005).
 
 Propagating this diploid-male load into a 35-year moving-optimum
 eco-evolutionary PVA (`PopulationViability.jl`, optimum shift
@@ -304,16 +307,16 @@ $0.135 > k_c = 0.10$; Bürger and Lynch (1995)) starkly separates
 ecological relief from genetic engineering:
 
 - **Wild-type *Bombus* (no intervention):** critical tracking speed
-  $0.131$ falls below the moving-optimum shift, driving $0.0\%$ 35-year
+  $0.135$ falls below the moving-optimum shift, driving $0.0\%$ 35-year
   persistence.
 - **Habitat and pesticide reduction:** lowers environmental lag and
   raises carrying capacity, achieving $100.0\%$ persistence.
 - **ARIA HLA immune/resistance allele release:** elevates additive
   genetic variance and more than doubles critical tracking speed to
-  $0.272$ (`EvolutionaryRescueResilience` benefit $= 0.863$ at baseline
+  $0.278$ (`EvolutionaryRescueResilience` benefit $= 0.744$ at baseline
   fitness cost $s = 0.12$). However, persistence exhibits a razor-edge
   cliff across the unmeasured selective cost $s$: $100.0\%$ persistence
-  at low cost ($s = 0.03$), $81.3\%$ at baseline ($s = 0.12$), and total
+  at low cost ($s = 0.03$), $71.3\%$ at baseline ($s = 0.12$), and total
   collapse to $0.0\%$ at high cost ($s = 0.32$), where per-generation
   genetic load compounds the diploid-male vortex!
 
@@ -325,9 +328,9 @@ versus total agricultural pollination service — uncovers an exact
 - Under **wild *Bombus* persistence**,
   `:integrated_habitat_and_biosecurity` (which pairs floral restoration
   with apiary-density caps near sensitive wild-bee sites) wins
-  ($E[U] = 63.00$, gaining $+73.85$ over no intervention), ahead of
-  `:pesticide_reduction` ($59.71$) and `:floral_habitat_restoration`
-  ($59.15$).
+  ($E[U] = 63.00$, gaining $+75.78$ over no intervention), ahead of
+  `:pesticide_reduction` ($58.75$) and `:floral_habitat_restoration`
+  ($58.19$).
 - Under **total agricultural pollination service**,
   `:floral_habitat_restoration` dominates ($E[U] = 96.65$), whereas
   capping managed honeybees under `:integrated_habitat_and_biosecurity`
@@ -337,7 +340,7 @@ versus total agricultural pollination service — uncovers an exact
   (`[:floral_habitat_restoration, :pesticide_reduction, :integrated_habitat_and_biosecurity]`);
   under current prior uncertainty, both `:dip_viral_suppression`
   ($51.66$ wild / $60.15$ service) and `:hla_immune_allele_release`
-  ($29.96$ wild / $66.57$ service) are Pareto-dominated!
+  ($28.81$ wild / $66.57$ service) are Pareto-dominated!
 
 ``` julia
 gp = st.genetics_pva
@@ -349,7 +352,8 @@ p2a = plot(gp.sim_mo_hab.times, gp.sim_mo_hab.pva.mean_abundance;
 plot!(p2a, gp.sim_hla_low.times, gp.sim_hla_low.pva.mean_abundance;
       color=:steelblue, linewidth=2.3, label="HLA low cost s=0.03 (100%)")
 plot!(p2a, gp.sim_mo_hla.times, gp.sim_mo_hla.pva.mean_abundance;
-      color=:darkorange, linestyle=:dash, linewidth=2.2, label="HLA base cost s=0.12 (81%)")
+      color=:darkorange, linestyle=:dash, linewidth=2.2,
+      label="HLA base cost s=0.12 ($(round(Int, 100 * m[:mo_persistence_hla_base]))%)")
 plot!(p2a, gp.sim_hla_high.times, gp.sim_hla_high.pva.mean_abundance;
       color=:purple, linestyle=:dot, linewidth=2.2, label="HLA high cost s=0.32 (0%)")
 plot!(p2a, gp.sim_mo_wild.times, gp.sim_mo_wild.pva.mean_abundance;
@@ -386,7 +390,9 @@ fig2 = plot(p2a, p2b; layout=(1, 2), size=(900, 390), margin=5Plots.mm,
 png_figure(fig2)
 ```
 
-![](04_pollinator_tipping_rescue_files/figure-commonmark/cell-7-output-1.png)
+<img
+src="04_pollinator_tipping_rescue_files/figure-commonmark/cell-7-output-1.png"
+width="1800" height="780" />
 
 ## Explicit Knowledge Gaps, Sensitivity, and Value of Information
 
@@ -400,13 +406,13 @@ et al. 2014; Gusachenko et al. 2020) — are registered in
 println(knowledge_gap_table(spec))
 ```
 
-| Gap ID | Parameter | Priority | What is unknown | Decision impact | Model treatment | Empirical study to close gap |
-|----|----|----|----|----|----|----|
-| `gap_dip_wild_transmission` | `dip_wild_transmission_persistence` | `high` | In-wild horizontal transmission, colony persistence, and cross-species spread of engineered defective interfering particles (DIPs) against DWV in Bombus are unmeasured. | Onward transmission is simultaneously the mechanism (reaching undosed wild colonies) and the biosafety hazard (escape beyond target populations or into managed Apis); low carriage renders seeding ineffective whereas high uncontained spread triggers regulatory failure. | Two-way sensitivity sweep over \[0.05, 0.90\] in coupled WildlifeEpidemiology.jl + DecisionAnalysis.jl seeding-and-stopping model, computing EVPI and optimal containment thresholds. | Contained flight-arena serial-passage transmission trials across B. terrestris microcolonies and shared artificial flowers comparing oral feeding versus haemocoel delivery with quantitative RT-qPCR tracking. |
-| `gap_dip_virulence_evolution` | `dip_virulence_evolution_risk` | `high` | Empirical rates of DWV-DIP recombination, escape-mutant emergence, and virulence evolution across serial bee passages are unknown. | Any shift toward higher DWV virulence during co-replication would reverse intervention utility and trigger mandatory programme pause and stopping rules. | Stochastic passage-chain risk term over \[0.0, 0.35\] per passage in DecisionAnalysis.jl, paired with EVSI of deep-sequencing surveillance between passages to derive optimal stopping rules. | Pre-registered multi-passage experimental evolution in contained Bombus arenas with whole-genome deep sequencing of viral mutant spectra, recombination breakpoints, and blinded worker-longevity virulence bioassays at every passage. |
-| `gap_engineered_allele_fitness_cost` | `engineered_allele_fitness_cost` | `high` | Per-generation colony-level fitness trade-offs of HIVE antimicrobial-peptide variants or LEAP P450/sodium-channel resistance alleles in wild Bombus during stressor-free seasons are unmeasured. | Because genetic fitness costs are paid every generation while protection is realised only when pesticides or pathogens arrive, high s causes engineered alleles to be purged or depress colony founding and N_e, potentially worsening the diploid-male vortex. | Coupled eco-evolutionary moving-optimum and haplodiploid PVA sweep (EffectivePopulationSize.jl + PopulationViability.jl) over s in \[0.02, 0.35\] across stressor-incidence frequencies, comparing inheritable edits versus habitat and pesticide interventions. | Multi-generation semi-field cage trials comparing edited/introgressed versus wild-type Bombus queens under factorial stressor-present and stressor-absent regimes, measuring colony founding, worker output, gyne production, and overwinter survival. |
-| `gap_network_rewiring_under_tipping` | `network_rewiring_rate` | `medium` | Real-world behavioural interaction rewiring rates by wild pollinators and plants as mutualistic networks approach fold-bifurcation tipping points are empirically unmeasured. | Higher rewiring expands the feasibility domain (Rohr et al. 2014) and delays abrupt collapse (Lever et al. 2014), shifting optimal conservation allocation between targeted focal-species rescue and landscape-scale floral-habitat restoration. | Sensitivity sweep over \[0.0, 0.60\] link rewiring in BipartiteEcologicalNetworks.jl forward-backward tipping continuation (pollinator_decline_tipping) and structural stability diagnostics. | Manipulative multi-season field exclusion and floral-addition experiments tracking individual pollinator diet shifts (pollen-load metabarcoding and visitation webs) across agricultural pesticide and habitat gradients. |
-| `gap_floral_spillover_route_structure` | `structural` | `high` | Direct conflict in the primary literature over whether shared flowers constitute an efficient oral transmission route for DWV from managed Apis to healthy wild Bombus (field correlations in Furst et al. 2014, Alger et al. 2019, Manley et al. 2019 vs negative reverse-genetic oral-acquisition experiment in Gusachenko et al. 2020). | If floral oral spillover is minor compared with direct nest robbing, vector-mediated contact, or co-infection-gated entry, apiary-capping or flower-level interventions will deliver far less DWV reduction than predicted by naive spillover models. | Competing structural transmission hypotheses in WildlifeEpidemiology.jl + DecisionAnalysis.jl (floral-spillover-dominant vs direct/co-infection-gated spillover), quantified with EVPPI and Gamma-maximin robustness. | Reverse-genetic barcoded DWV-A and DWV-B transmission experiments in multi-species flight arenas comparing clean vs Crithidia-co-infected Bombus visiting flowers actively foraged by Varroa-infested Apis. |
+| Gap ID | Target | Class | Axis | Priority | Est. cost | What is unknown | Decision impact | Model treatment | Closure study |
+|----|----|----|----|----|---:|----|----|----|----|
+| `gap_dip_wild_transmission` | `dip_wild_transmission_persistence` | `:parametric` | `:epistemic` | `:high` | — | In-wild horizontal transmission, colony persistence, and cross-species spread of engineered defective interfering particles (DIPs) against DWV in Bombus are unmeasured. | Onward transmission is simultaneously the mechanism (reaching undosed wild colonies) and the biosafety hazard (escape beyond target populations or into managed Apis); low carriage renders seeding ineffective whereas high uncontained spread triggers regulatory failure. | Two-way sensitivity sweep over \[0.05, 0.90\] in coupled WildlifeEpidemiology.jl + DecisionAnalysis.jl seeding-and-stopping model, computing EVPI and optimal containment thresholds. | Contained flight-arena serial-passage transmission trials across B. terrestris microcolonies and shared artificial flowers comparing oral feeding versus haemocoel delivery with quantitative RT-qPCR tracking. |
+| `gap_dip_virulence_evolution` | `dip_virulence_evolution_risk` | `:parametric` | `:epistemic` | `:high` | — | Empirical rates of DWV-DIP recombination, escape-mutant emergence, and virulence evolution across serial bee passages are unknown. | Any shift toward higher DWV virulence during co-replication would reverse intervention utility and trigger mandatory programme pause and stopping rules. | Stochastic passage-chain risk term over \[0.0, 0.35\] per passage in DecisionAnalysis.jl, paired with EVSI of deep-sequencing surveillance between passages to derive optimal stopping rules. | Pre-registered multi-passage experimental evolution in contained Bombus arenas with whole-genome deep sequencing of viral mutant spectra, recombination breakpoints, and blinded worker-longevity virulence bioassays at every passage. |
+| `gap_engineered_allele_fitness_cost` | `engineered_allele_fitness_cost` | `:parametric` | `:epistemic` | `:high` | — | Per-generation colony-level fitness trade-offs of HIVE antimicrobial-peptide variants or LEAP P450/sodium-channel resistance alleles in wild Bombus during stressor-free seasons are unmeasured. | Because genetic fitness costs are paid every generation while protection is realised only when pesticides or pathogens arrive, high s causes engineered alleles to be purged or depress colony founding and N_e, potentially worsening the diploid-male vortex. | Coupled eco-evolutionary moving-optimum and haplodiploid PVA sweep (EffectivePopulationSize.jl + PopulationViability.jl) over s in \[0.02, 0.35\] across stressor-incidence frequencies, comparing inheritable edits versus habitat and pesticide interventions. | Multi-generation semi-field cage trials comparing edited/introgressed versus wild-type Bombus queens under factorial stressor-present and stressor-absent regimes, measuring colony founding, worker output, gyne production, and overwinter survival. |
+| `gap_network_rewiring_under_tipping` | `network_rewiring_rate` | `:parametric` | `:epistemic` | `:medium` | — | Real-world behavioural interaction rewiring rates by wild pollinators and plants as mutualistic networks approach fold-bifurcation tipping points are empirically unmeasured. | Higher rewiring expands the feasibility domain (Rohr et al. 2014) and delays abrupt collapse (Lever et al. 2014), shifting optimal conservation allocation between targeted focal-species rescue and landscape-scale floral-habitat restoration. | Sensitivity sweep over \[0.0, 0.60\] link rewiring in BipartiteEcologicalNetworks.jl forward-backward tipping continuation (pollinator_decline_tipping) and structural stability diagnostics. | Manipulative multi-season field exclusion and floral-addition experiments tracking individual pollinator diet shifts (pollen-load metabarcoding and visitation webs) across agricultural pesticide and habitat gradients. |
+| `gap_floral_spillover_route_structure` | `structural` | `:structural` | `:epistemic` | `:high` | — | Direct conflict in the primary literature over whether shared flowers constitute an efficient oral transmission route for DWV from managed Apis to healthy wild Bombus (field correlations in Furst et al. 2014, Alger et al. 2019, Manley et al. 2019 vs negative reverse-genetic oral-acquisition experiment in Gusachenko et al. 2020). | If floral oral spillover is minor compared with direct nest robbing, vector-mediated contact, or co-infection-gated entry, apiary-capping or flower-level interventions will deliver far less DWV reduction than predicted by naive spillover models. | Competing structural transmission hypotheses in WildlifeEpidemiology.jl + DecisionAnalysis.jl (floral-spillover-dominant vs direct/co-infection-gated spillover), quantified with EVPPI and Gamma-maximin robustness. | Reverse-genetic barcoded DWV-A and DWV-B transmission experiments in multi-species flight arenas comparing clean vs Crithidia-co-infected Bombus visiting flowers actively foraged by Varroa-infested Apis. |
 
 Across the $2^4 = 16$-state grid crossing DIP transmission ($0.10$ vs
 $0.85$), DIP escape/virulence risk ($0.01$ vs $0.30$), HLA fitness cost
@@ -429,41 +435,40 @@ md_table(["Strategy", "Bombus MEU", "Service MEU", "Gamma-maximin (Bombus)", "Mi
 
 | Strategy | Bombus MEU | Service MEU | Gamma-maximin (Bombus) | Minimax regret (Bombus) |
 |:---|---:|---:|---:|---:|
-| No intervention | -10.85 | 68 | -10.98 | 106.11 |
-| Floral habitat restoration | 59.15 | 96.65 | 59.06 | 35.99 |
-| Pesticide reduction | 59.71 | 84 | 59.61 | 35.46 |
-| DIP viral suppression | 51.66 | 60.15 | 35.44 | 65.99 |
-| HLA immune/resistance alleles | 29.96 | 66.57 | 5.32 | 119.16 |
+| No intervention | -12.78 | 66.08 | -13.43 | 109.61 |
+| Floral habitat restoration | 58.19 | 96.65 | 57.84 | 37.74 |
+| Pesticide reduction | 58.75 | 84 | 58.39 | 37.21 |
+| DIP viral suppression | 51.66 | 60.15 | 35.44 | 65.47 |
+| HLA immune/resistance alleles | 28.81 | 66.57 | 3.85 | 121.26 |
 | Integrated habitat + biosecurity | 63 | 74.32 | 60.66 | 38.9 |
 
 Case Study 04 generates the **highest Value of Information** across
-Cases 01–04 ($\mathrm{EVPI} = 14.709$ utility units; Gamma-maximin
-robust EVPI $= 9.392$, credal range $[9.392, 18.756]$), driven by
+Cases 01–04 ($\mathrm{EVPI} = 14.058$ utility units; Gamma-maximin
+robust EVPI $= 8.374$, credal range $[8.374, 18.300]$), driven by
 genuine conditional regime switches across four distinct winning
 actions:
 
 - **DIP wild transmission and carriage (`:gap_dip_wild_transmission`):**
-  $\mathrm{EVPPI} = 8.293$ ($56.4\%$ of total EVPI). Whenever wild
+  $\mathrm{EVPPI} = 8.293$ ($59.0\%$ of total EVPI). Whenever wild
   carriage is high ($0.85$) and virulence escape is absent ($0.01$),
   `:dip_viral_suppression` surges to $94.87$ utility — outperforming
   every ecological and genetic alternative by more than $20$ units!
 - **Engineered allele fitness cost
-  (`:gap_engineered_allele_fitness_cost`):** $\mathrm{EVPPI} = 6.196$
-  ($42.1\%$ of EVPI). Across the six states where DIPs fail to spread or
+  (`:gap_engineered_allele_fitness_cost`):** $\mathrm{EVPPI} = 5.560$
+  ($39.6\%$ of EVPI). Across the states where DIPs fail to spread or
   pose escape risks while HLA cost is low ($s = 0.03$),
-  `:hla_immune_allele_release` dominates at $74.15\text{--}74.34$
-  utility; under high cost ($s = 0.32$), HLA drops to worst-case credal
-  utility $5.32$ and worst regret $119.16$.
+  `:hla_immune_allele_release` dominates; under high cost ($s = 0.32$),
+  HLA drops to worst-case credal utility $3.85$ and worst regret
+  $121.26$.
 - **Structural spillover route and behavioural rewiring
   (`:gap_floral_spillover_route_structure`,
-  `:gap_network_rewiring_under_tipping`):** $\mathrm{EVPPI} = 1.378$
-  ($9.4\%$ of EVPI). When neither biotechnology passes R&D gates,
+  `:gap_network_rewiring_under_tipping`):** $\mathrm{EVPPI} = 0.678$
+  ($4.8\%$ of EVPI). When neither biotechnology passes R&D gates,
   resolving the Fürst et al. (2014) vs Gusachenko et al. (2020)
   floral-transmission conflict directly determines whether
-  apiary-capping biosecurity (`:integrated_habitat_and_biosecurity`,
-  $67.68$ under floral spillover) outperforms `:pesticide_reduction`
-  ($59.41$ under direct/nest-robbing spillover; also the overall
-  `MinimaxRegret` winner at $35.46$ vs $38.90$).
+  apiary-capping biosecurity (`:integrated_habitat_and_biosecurity`)
+  outperforms `:pesticide_reduction` (also the overall `MinimaxRegret`
+  winner at $37.21$ vs $38.90$).
 - **DIP virulence evolution alone (`:gap_dip_virulence_evolution`):**
   $\mathrm{EVPPI} = 0.000$ in isolation! Confirming viral safety
   *without* knowing whether DIPs achieve high wild carriage is
@@ -475,9 +480,9 @@ actions:
 Finally, a joint contained pre-release R&D programme pairing
 multi-passage flight-arena DIP transmission/sequencing trials with
 semi-field HLA queen fitness-cost cage assays ($8$ composite signals,
-$79\%$ accuracy, study cost $1.10$) yields $\mathrm{EVSI} = 7.772$ and
+$79\%$ accuracy, study cost $1.10$) yields $\mathrm{EVSI} = 7.551$ and
 an exceptional Expected Net Benefit of Sampling of
-$\mathrm{ENBS} = 6.672$ — rigorously establishing why contained
+$\mathrm{ENBS} = 6.451$ — rigorously establishing why contained
 laboratory gating must precede any ecological deployment decision.
 
 ``` julia
@@ -496,21 +501,21 @@ md_table(["Value-of-information metric", "Utility units", "Share of EVPI (%)"],
            100.0 * voi[:evsi_flight_arena_and_cage_trials] / voi[:evpi]],
           ["ENBS: Contained trials (cost = 1.10)", voi[:enbs_flight_arena_and_cage_trials],
            100.0 * voi[:enbs_flight_arena_and_cage_trials] / voi[:evpi]],
-          ["Robust EVPI (Gamma-maximin; credal [9.39, 18.76])", voi[:robust_evpi_gamma_maximin],
+          ["Robust EVPI (Gamma-maximin; credal [$(round(voi[:robust_evpi_lower]; digits=2)), $(round(voi[:robust_evpi_upper]; digits=2))])", voi[:robust_evpi_gamma_maximin],
            100.0 * voi[:robust_evpi_gamma_maximin] / voi[:evpi]]];
          digits=3)
 ```
 
 | Value-of-information metric | Utility units | Share of EVPI (%) |
 |:---|---:|---:|
-| EVPI (all 4 uncertainty axes) | 14.709 | 100.0 |
-| EVPPI: DIP wild transmission / carriage | 8.293 | 56.379 |
-| EVPPI: HLA allele fitness cost | 6.196 | 42.122 |
-| EVPPI: Floral spillover route & rewiring | 1.378 | 9.365 |
+| EVPI (all 4 uncertainty axes) | 14.058 | 100.0 |
+| EVPPI: DIP wild transmission / carriage | 8.293 | 58.99 |
+| EVPPI: HLA allele fitness cost | 5.56 | 39.553 |
+| EVPPI: Floral spillover route & rewiring | 0.678 | 4.819 |
 | EVPPI: DIP virulence evolution (alone) | 0.0 | 0.0 |
-| EVSI: Contained flight-arena + cage trials | 7.772 | 52.838 |
-| ENBS: Contained trials (cost = 1.10) | 6.672 | 45.36 |
-| Robust EVPI (Gamma-maximin; credal \[9.39, 18.76\]) | 9.392 | 63.85 |
+| EVSI: Contained flight-arena + cage trials | 7.551 | 53.716 |
+| ENBS: Contained trials (cost = 1.10) | 6.451 | 45.892 |
+| Robust EVPI (Gamma-maximin; credal \[8.37, 18.3\]) | 8.374 | 59.571 |
 
 ``` julia
 x_pos = 1:6
@@ -545,7 +550,9 @@ fig3 = plot(p3a, p3b; layout=(1, 2), size=(900, 400), margin=5Plots.mm,
 png_figure(fig3)
 ```
 
-![](04_pollinator_tipping_rescue_files/figure-commonmark/cell-11-output-1.png)
+<img
+src="04_pollinator_tipping_rescue_files/figure-commonmark/cell-11-output-1.png"
+width="1800" height="800" />
 
 ## References
 

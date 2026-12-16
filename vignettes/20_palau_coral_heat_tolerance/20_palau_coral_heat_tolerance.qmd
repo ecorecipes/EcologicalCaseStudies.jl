@@ -1,0 +1,295 @@
+---
+title: "Palau Acropora digitifera Coral Heat Tolerance: Empirical Assay Variation vs. Assisted Selection Uncertainty"
+author: "Simon Frost"
+engine: julia
+bibliography: ../references.bib
+---
+
+## Ecological Context and Management Problem
+
+Escalating marine heatwaves threaten the persistence of tropical reef-building corals, motivating intense interest in assisted evolution and selective breeding of naturally heat-tolerant wild colonies. On outer reef slopes of Palau, @Humanes2022 conducted a standardized **30-day experimental heatwave assay** across wild *Acropora digitifera* colonies, demonstrating substantial within-population phenotypic variation in bleaching resistance: the **most heat-tolerant 10% of colonies required approximately twice the cumulative heat dosage (Degree Heating Weeks, DHW) to bleach** compared with the least-tolerant 10% (`10.8` vs. `5.4` °C-weeks around a median of `8.0` °C-weeks). Under moderate climate warming trajectories, realizing top-decile thermal tolerance across a reef population could delay annual severe bleaching by roughly one to two decades [@Humanes2022; @BurgerLynch1995].
+
+Yet @Humanes2022 explicitly caution against conflating **observed within-population assay variation** with guaranteed multi-generational reef rescue. Four unresolved quantitative-genetic and ecological uncertainties stand between a 30-day tank assay and operational reef restoration:
+
+1. **Realized wild narrow-sense heritability ($h^2$):** Tank assay phenotypes combine host additive genetic effects, Symbiodiniaceae communities, and colony microhabitat acclimation [@Kruuk2004]; low host $h^2$ sharply shrinks multi-generational genetic gain.
+2. **Bulmer variance erosion and assay-to-reef $G \times E$ transfer ($r_G$):** Intense top-10% truncation selection erodes additive genetic variance via gametic-phase disequilibrium [@Bulmer1971], while acute 30-day tank assays exclude interacting wild stressors such as high UV irradiance, storms, and coral disease [@Falconer1952; @AitkenWhitlock2013].
+3. **Antagonistic life-history trade-offs:** Selecting strictly on acute bleaching resistance can drive correlated declines in reproductive fecundity, calcification, or disease resistance unless constrained via a Kempthorne–Nordskog restricted selection index [@KempthorneNordskog1959].
+4. **Ryman–Laikre genetic diversity dilution:** Propagating outplants exclusively from a narrow top-10% broodstock ($N_{e,c} \approx 18$ against wild $N_{e,w} \approx 240$) erodes reef-wide effective population size unless buffered by diverse donor pools and wild refuge splits [@RymanLaikre1991; @Frankham2011; @Christie2012].
+
+Case Study 20 (`:palau_coral_heat_tolerance`, category `:published`) couples `AssistedAdaptationDesign`, `EcologicalCausalInference`, `EcologicalSensitivity`, `DecisionAnalysis`, and `audit_resilience_side_effects` to separate the empirical Palau assay distribution cleanly from conditional breeding projections and research Value of Information.
+
+## Evidence Base and Parameter Provenance
+
+We load the vignette helpers and inspect Case Study 20's audited evidence ledger, distinguishing directly measured Palau assay metrics from proxy parameters and explicit knowledge gaps.
+
+```{julia}
+ENV["GKSwstype"] = "100"
+include("../_common.jl")
+using EcologicalCaseStudies, Plots
+
+spec = palau_coral_heat_tolerance_spec()
+prov = verify_provenance(spec)
+md_table(
+    ["Provenance category", "Count"],
+    [
+        ["Total audited parameters", prov.n_parameters],
+        ["Empirical Palau assay parameters", get(prov.grade_counts, :empirical, 0)],
+        ["Meta-analytic / CMIP trend parameters", get(prov.grade_counts, :meta_analysis, 0)],
+        ["Proxy-taxon parameters", get(prov.grade_counts, :proxy_taxon, 0)],
+        ["Explicit :knowledge_gap parameters", get(prov.grade_counts, :knowledge_gap, 0)],
+        ["Structured KnowledgeGap records", prov.n_gaps],
+    ],
+)
+```
+
+```{julia}
+#| output: asis
+print(evidence_table(spec; pandoc_citations=true))
+```
+
+## Multi-Package Mechanistic Analysis
+
+We execute `run_palau_coral_heat_tolerance(seed=2026)` across five analytical stages—assay distribution vs. conditional climate delay, quantitative-genetic breeding (`AssistedAdaptationDesign`), outplant field validation (`EcologicalCausalInference`), sensitivity-vs-VOI priority inversion (`EcologicalSensitivity`), and multi-criteria decision analysis with resilience guardrails (`DecisionAnalysis`).
+
+```{julia}
+res = run_palau_coral_heat_tolerance(seed=2026)
+scen = res.stages.scenario
+assay = res.stages.assay_distribution
+br = res.stages.assisted_adaptation
+caus = res.stages.causal_inference
+sens = res.stages.sensitivity
+dec = res.stages.decision
+ra = res.stages.resilience_audit
+voi = res.voi_summary
+
+md_table(
+    ["Mechanistic diagnostic", "Live estimate", "Empirical / quantitative-genetic context"],
+    [
+        ["Observed top-10% / bottom-10% DHW ratio", res.metrics[:observed_top10_bottom10_dhw_ratio], "Measured 30-day tank assay ($(fmt(assay.observed_top10_dhw; digits=1)) vs. $(fmt(assay.observed_bottom10_dhw; digits=1)) DHW; Humanes2022)"],
+        ["Conditional 1-gen wild DHW gain (h^2 * r_G * S)", res.metrics[:conditional_1gen_field_dhw_gain], "vs. observed top-10% differential $(fmt(assay.observed_top10_selection_diff_dhw; digits=2)) DHW"],
+        ["Projected bleaching delay (SSP2-4.5 / SSP5-8.5)", res.metrics[:projected_delay_yr_ssp245], "yr under SSP2-4.5 vs. $(fmt(res.metrics[:projected_delay_yr_ssp585]; digits=1)) yr under SSP5-8.5 (naive unattenuated: $(fmt(assay.naive_unattenuated_delay_yr; digits=1)) yr)"],
+        ["5-gen wild thermal gain (Naive / Top-10% / Diverse)", res.metrics[:wild_thermal_gain_top10], "SD vs. naive $(fmt(res.metrics[:wild_thermal_gain_naive]; digits=2)) and diverse restricted $(fmt(res.metrics[:wild_thermal_gain_diverse]; digits=2))"],
+        ["5-gen correlated fecundity change (Top-10% / Diverse)", res.metrics[:fecundity_response_top10], "Unrestricted erosion vs. exact $(fmt(res.metrics[:fecundity_response_diverse]; digits=4)) under K-N restriction"],
+        ["Ryman-Laikre optimal refuge / stocking split", res.metrics[:optimal_refuge_fraction], "Refuge frac., stocking $(fmt(res.metrics[:optimal_stocking_fraction]; digits=2)), retained N_e ratio = $(fmt(res.metrics[:optimal_split_ne_ratio]; digits=3))"],
+        ["Outplant MBACI field survival lift", res.metrics[:causal_outplant_mbaci_est], "SE = $(fmt(res.metrics[:causal_outplant_mbaci_se]; digits=3)); OVB RV_q = $(fmt(res.metrics[:causal_ovb_rv]; digits=3)); E-value = $(fmt(res.metrics[:causal_e_value]; digits=2))"],
+        ["Sensitivity-vs-VOI priority inversion", sens.sensitivity_vs_voi.has_priority_inversion, "Climate trend #1 Sobol variance yet ~0 local EVPPI"],
+        ["Recommended strategy (MEU)", res.recommended_action, "EVPI = $(fmt(voi[:evpi]; digits=2)); pilot EVSI = $(fmt(voi[:evsi_h2_outplant_pilot]; digits=2)) vs. tank $(fmt(voi[:evsi_tank_only]; digits=2))"],
+        ["Tank-KPI audit divergence class", ra.divergence_class, "Naive $(ra.naive_action) erodes N_e; guardrailed pure: $(ra.guardrailed_pure_action)"],
+    ];
+    digits=3,
+)
+```
+
+### Observed Assay Variation vs. Quantitative-Genetic Attenuation and Refuge Design
+
+Stage 1 isolates the empirical Palau assay distribution (`bottom10 =` `{julia} fmt(assay.observed_bottom10_dhw; digits=1)`, `median =` `{julia} fmt(assay.observed_median_dhw; digits=1)`, `top10 =` `{julia} fmt(assay.observed_top10_dhw; digits=1)` °C-weeks; ratio `{julia} fmt(assay.observed_top10_bottom10_ratio; digits=2)`$\times$) from conditional bleaching-delay projections. Ignoring heritability and $G \times E$ attenuation implies a naive single-generation delay of `{julia} fmt(assay.naive_unattenuated_delay_yr; digits=1)` years under moderate warming; accounting for baseline unmeasured $h^2 =$ `{julia} fmt(scen.heat_h2; digits=2)` and assay-to-reef $r_G =$ `{julia} fmt(scen.gxe_field_corr; digits=2)` shrinks conditional first-generation field gain to `{julia} fmt(assay.conditional_1gen_field_dhw_gain; digits=2)` DHW (`{julia} fmt(assay.projected_delay_yr_ssp245; digits=1)` yr delay under SSP2-4.5 and `{julia} fmt(assay.projected_delay_yr_ssp585; digits=1)` yr under SSP5-8.5).
+
+Stage 2 (`AssistedAdaptationDesign`) simulates `{julia} scen.n_generations` generations across three traits (`:heat_tolerance`, `:reproductive_fecundity`, `:disease_growth_vigour`) with antagonistic genetic correlation $r_{G,\text{fec}} =$ `{julia} fmt(scen.fecundity_tradeoff; digits=2)`:
+
+- **Naive assay optimism (`bulmer = false`, $r_G = 1$):** Projects `+` `{julia} fmt(res.metrics[:wild_thermal_gain_naive]; digits=2)` SD cumulative wild thermal gain over `{julia} scen.n_generations` generations.
+- **Extreme top-10% donor truncation (`ne = 18`, Bulmer + $G \times E$):** Realistic linkage-disequilibrium erosion [@Bulmer1971] and assay-to-reef $G \times E$ attenuation [@Falconer1952] cut realized wild thermal gain to `+` `{julia} fmt(res.metrics[:wild_thermal_gain_top10]; digits=2)` SD (`{julia} fmt(100.0 * res.metrics[:wild_thermal_gain_top10] / res.metrics[:wild_thermal_gain_naive]; digits=1)`% of the naive projection) while driving a correlated **decline in reproductive fecundity of `{julia} fmt(res.metrics[:fecundity_response_top10]; digits=3)` SD**.
+- **Diverse guardrailed donor mix (`30%` truncation, `ne = 65`, Kempthorne–Nordskog restricted index):** Constraining fecundity (`restricted_traits = [2]`; @KempthorneNordskog1959) holds correlated wild fecundity change at exact **`{julia} fmt(res.metrics[:fecundity_response_diverse]; digits=4)` SD** while still delivering `+` `{julia} fmt(res.metrics[:wild_thermal_gain_diverse]; digits=2)` SD cumulative wild thermal tolerance gain.
+- **Ryman–Laikre refuge optimization (`optimal_broodstock_split`):** Preserving at least `65%` of wild $N_e$ ($N_{e,w} =$ `{julia} round(Int, scen.wild_ne)`, $N_{e,c} =$ `{julia} round(Int, scen.top10_broodstock_ne)`; @RymanLaikre1991) yields an optimal wild refuge fraction of `{julia} fmt(br.broodstock_split.optimal_refuge_fraction; digits=2)` and stocking fraction `{julia} fmt(br.broodstock_split.optimal_stocking_fraction; digits=2)` (combined $N_e =$ `{julia} fmt(br.broodstock_split.combined_ne; digits=1)`, ratio `{julia} fmt(br.broodstock_split.ne_ratio; digits=3)`).
+
+```{julia}
+#| label: fig-palau-assay-selection
+#| fig-cap: "Left: Five-generation cumulative wild heat-tolerance gain under AssistedAdaptationDesign.SelectionProgramme contrasting naive assay optimism (sky blue dashed) against extreme top-10% truncation with Bulmer erosion and G x E decay (vermilion) and a Kempthorne-Nordskog restricted diverse donor mix (teal). Right: Correlated wild reproductive fecundity response across generations, exposing severe fecundity erosion under unrestricted top-10% selection versus exact zero-loss protection under the restricted index."
+#| fig-alt: "Two-panel line chart across 5 coral generations. Left panel shows cumulative wild thermal tolerance gain highest for the naive dashed sky-blue curve, sharply attenuated for extreme top-10 percent selection in vermilion, and moderate for the diverse restricted mix in teal. Right panel shows cumulative wild fecundity response falling steeply negative under unrestricted top-10 percent selection in vermilion while remaining flat at zero under the diverse Kempthorne-Nordskog restricted mix in teal."
+
+gens = br.trajectory_top10.generations
+p1 = plot(
+    gens, br.trajectory_naive.cumulative_wild_response[:, 1];
+    label="Naive assay optimism (no Bulmer, r_G=1)",
+    color="#56B4E9",
+    ls=:dash,
+    lw=2.3,
+    marker=:circle,
+    ms=4.0,
+    xlabel="Selection generation",
+    ylabel="Cumulative wild heat-tolerance gain (SD)",
+    title="A. Bulmer & G x E Attenuation of Thermal Gain",
+    ylims=(-0.05, maximum(br.trajectory_naive.cumulative_wild_response[:, 1]) * 1.18),
+    legend=:topleft,
+)
+plot!(
+    p1, gens, br.trajectory_top10.cumulative_wild_response[:, 1];
+    label="Extreme top-10% (Bulmer + G x E)",
+    color="#D55E00",
+    lw=2.5,
+    marker=:square,
+    ms=4.0,
+)
+plot!(
+    p1, gens, br.trajectory_diverse.cumulative_wild_response[:, 1];
+    label="Diverse K-N restricted mix (30%, Ne=65)",
+    color="#009E73",
+    lw=2.5,
+    marker=:diamond,
+    ms=4.2,
+)
+
+fec_top10 = br.trajectory_top10.cumulative_wild_response[:, 2]
+fec_div = br.trajectory_diverse.cumulative_wild_response[:, 2]
+p2 = plot(
+    gens, fec_top10;
+    label="Extreme top-10% (unrestricted)",
+    color="#D55E00",
+    lw=2.5,
+    marker=:square,
+    ms=4.0,
+    xlabel="Selection generation",
+    ylabel="Correlated wild fecundity change (SD)",
+    title="B. Antagonistic Fecundity Trade-Off & K-N Floor",
+    ylims=(minimum(fec_top10) * 1.25, 0.12),
+    legend=:bottomleft,
+)
+plot!(
+    p2, gens, fec_div;
+    label="Diverse K-N restricted (exact 0.000 loss)",
+    color="#009E73",
+    lw=2.5,
+    marker=:diamond,
+    ms=4.2,
+)
+hline!(p2, [0.0]; color="#4D4D4D", ls=:dot, lw=1.4, label="")
+
+fig1 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 400),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=7Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig1)
+```
+
+### Outplant Field Validation, Sensitivity-vs-VOI Inversion, and Tank-KPI Coercion
+
+In Stage 3 (`EcologicalCausalInference`), a simulated 16-reef outplant MBACI validation across pre- and post-bleaching seasons estimates a field survival lift of `+` `{julia} fmt(caus.mbaci_outplant.estimate; digits=3)` (`SE =` `{julia} fmt(caus.mbaci_outplant.se; digits=3)`, OVB $RV_q =$ `{julia} fmt(caus.ovb_sensitivity.rv_q; digits=3)`, E-value `{julia} fmt(caus.e_value.point; digits=2)`; @CinelliHazlett2020; @VanderWeeleDing2017). Comparing causal field validation designs (`compare_causal_designs_voi`; @Christie2019) demonstrates why confounded Control–Impact monitoring fails to validate assay-to-reef transport:
+
+```{julia}
+causal_rows = [
+    [
+        row.design,
+        row.bias,
+        row.estimator_sd,
+        row.cost,
+        row.evsi,
+        row.enbs,
+        row.blackwell_deficiency,
+    ] for row in caus.causal_design_voi.rows
+]
+md_table(
+    ["Outplant validation design", "Abs. bias", "Estimator SD", "Cost", "EVSI", "Net ENBS", "Blackwell def. vs RCT"],
+    causal_rows;
+    digits=3,
+)
+```
+
+In Stage 4 (`EcologicalSensitivity`; @Saltelli2010; @StrongOakleyBrennan2014), global variance sensitivity versus decision VOI uncovers a stark **priority inversion** (`has_priority_inversion =` `{julia} sens.sensitivity_vs_voi.has_priority_inversion`, Kendall $\tau =$ `{julia} fmt(sens.sensitivity_vs_voi.kendall_tau; digits=3)`): the global climate emissions trajectory (`:climate_warming_scenario`) dominates total Sobol outcome variance across all reef options, yet carries near-zero local Value of Information because Palau reef managers cannot locally choose global emissions pathways and warming lowers baseline survival across every intervention. By contrast, `:realized_heritability_h2`, `:assay_reef_gxe_corr`, and `:fecundity_tradeoff_mag` drive whether selective propagation outperforms passive reef protection or a staged heritability pilot.
+
+In Stage 5 (`DecisionAnalysis` + `audit_resilience_side_effects`; @Canessa2015; @Runge2011; @Bishop1978), maximizing expected utility over the 8-state `(heritability, G x E, trade-off)` problem recommends **`{julia} ":" * String(res.recommended_action)`** (`EVPI =` `{julia} fmt(voi[:evpi]; digits=2)`). Critically, auditing an observable nursery/tank bleaching KPI (`:tank_bleaching_resistance_kpi`) against latent Ryman–Laikre $N_e$ retention and wild fecundity guardrails detects **active resilience erosion (`{julia} ":" * String(ra.divergence_class)`)**: naive tank-KPI maximization selects `{julia} ":" * String(ra.naive_action)`, actively eroding reef genetic diversity below baseline, whereas enforcing Safe Minimum Standards selects **`{julia} ":" * String(ra.guardrailed_pure_action)`** (mixed shadow cost `{julia} fmt(ra.shadow_cost_mixed; digits=2)`, pure `{julia} fmt(ra.shadow_cost_pure; digits=2)`). Furthermore, repeating acute tank assays alone is a strict Blackwell garbling (`is_garbling =` `{julia} ra.proxy_channels[1].is_garbling_of_reference`, deficiency `{julia} fmt(ra.proxy_channels[1].blackwell_deficiency; digits=3)`) yielding only `EVSI =` `{julia} fmt(voi[:evsi_tank_only]; digits=2)`, compared with `EVSI =` `{julia} fmt(voi[:evsi_h2_outplant_pilot]; digits=2)` for a joint multi-family heritability cross and field outplant pilot.
+
+```{julia}
+#| output: asis
+print(resilience_audit_table(ra; digits=3))
+```
+
+```{julia}
+#| label: fig-palau-sensitivity-voi
+#| fig-cap: "Left: Sensitivity-vs-VOI priority inversion across Palau coral uncertainties (EcologicalSensitivity.compare_sensitivity_vs_voi), showing global climate warming dominating Sobol variance (blue) while local heritability, assay-to-reef G x E, and fecundity trade-offs drive EVPPI (teal). Right: Decision VOI decomposition comparing EVPI, single-axis EVPPIs, repeated tank assays (EVSI tank only), and a multi-family heritability plus field outplant pilot."
+#| fig-alt: "Two-panel bar chart. Left panel contrasts blue Sobol total-order variance shares against teal EVPPI percentages across climate warming scenario, realized heritability, assay-to-reef G by E correlation, and fecundity trade-off magnitude, illustrating a priority inversion where climate dominates variance but not local VOI. Right panel shows EVPI, EVPPI bars for heritability, G by E transfer, and fecundity trade-off, and EVSI bars showing the heritability plus outplant pilot greatly exceeds repeated tank assays."
+
+svv = sens.sensitivity_vs_voi
+idx_p = Dict(n => i for (i, n) in enumerate(sens.parameter_names))
+row_p = Dict(r.parameter => r for r in svv.rows)
+p_ord = [
+    :climate_warming_scenario,
+    :realized_heritability_h2,
+    :assay_reef_gxe_corr,
+    :fecundity_tradeoff_mag,
+]
+p_lbl = ["Climate\nwarming", "Realized\nh^2", "Assay-reef\nG x E", "Fecundity\ntrade-off"]
+st_v = [100.0 * sens.sobol.total_order[idx_p[p]] for p in p_ord]
+ev_v = [row_p[p].evppi_pct_of_evpi for p in p_ord]
+xp = collect(1:4)
+
+p1 = bar(
+    xp .- 0.18, st_v;
+    bar_width=0.34,
+    color="#0072B2",
+    label="Sobol S_T variance (%)",
+    xticks=(xp, p_lbl),
+    xtickfontsize=8,
+    ylabel="Share (%)",
+    title="A. Climate Variance vs. Local Decision VOI",
+    ylims=(0.0, max(maximum(st_v), maximum(ev_v)) * 1.25),
+    legend=:topright,
+)
+bar!(
+    p1, xp .+ 0.18, ev_v;
+    bar_width=0.34,
+    color="#009E73",
+    label="EVPPI share of EVPI (%)",
+)
+
+voi_lbls = ["EVPI", "EVPPI\nh^2", "EVPPI\nG x E", "EVPPI\ntrade-off", "EVSI\ntank only", "EVSI\nh^2+field"]
+voi_vals = [
+    voi[:evpi],
+    voi[:evppi_heritability],
+    voi[:evppi_gxe_transfer],
+    voi[:evppi_fecundity_tradeoff],
+    voi[:evsi_tank_only],
+    voi[:evsi_h2_outplant_pilot],
+]
+voi_cols = ["#333333", "#0072B2", "#56B4E9", "#E69F00", "#D55E00", "#009E73"]
+
+p2 = bar(
+    1:6, voi_vals;
+    xticks=(1:6, voi_lbls),
+    xtickfontsize=8,
+    color=voi_cols,
+    bar_width=0.58,
+    legend=false,
+    ylabel="Value of information (payoff units)",
+    title="B. Research VOI: Tank Assay vs. Field Pilot",
+    ylims=(0.0, max(maximum(voi_vals) * 1.28, 1.0)),
+)
+for (i, v) in enumerate(voi_vals)
+    annotate!(p2, i, v + 0.04 * max(maximum(voi_vals), 1.0), text(fmt(v; digits=2), 8, :center))
+end
+
+fig2 = plot(
+    p1, p2;
+    layout=(1, 2),
+    size=(960, 400),
+    left_margin=6Plots.mm,
+    right_margin=4Plots.mm,
+    bottom_margin=8Plots.mm,
+    top_margin=3Plots.mm,
+)
+png_figure(fig2)
+```
+
+## Explicit Knowledge Gaps
+
+Five structured knowledge gaps define the empirical evidence frontier separating Palau tank assays from safe reef-scale assisted evolution.
+
+```{julia}
+#| output: asis
+print(knowledge_gap_table(spec))
+```
+
+## Reproducibility Boundary
+
+Case Study 20 enforces an explicit boundary between what @Humanes2022 measured directly in Palau and what is modeled here as prospective decision analysis:
+
+- **Published Empirical Endpoints [@Humanes2022]:** The standardized 30-day experimental heatwave assay on wild Palau *Acropora digitifera* colonies, the ~2$\times$ cumulative DHW ratio between the most heat-tolerant 10% and least heat-tolerant 10% of colonies (`10.8` vs. `5.4` °C-weeks around an `8.0` °C-week median, phenotypic SD `1.75` °C-weeks), and the explicit identification of heritability, $G \times E$ field transfer, and life-history trade-offs as unresolved prerequisites are drawn directly from @Humanes2022.
+- **New Mechanistic & Decision-Analytic Extensions:** The 3-trait genetic variance–covariance matrix ($G$, $P$), 5-generation `SelectionProgramme` Bulmer/restricted-index trajectories, Ryman–Laikre `optimal_broodstock_split` refuge curve (`AssistedAdaptationDesign`), simulated 16-site outplant MBACI and causal trial VOI (`EcologicalCausalInference`), Sobol-vs-EVPPI sensitivity analysis (`EcologicalSensitivity`), and 8-state expected-utility / `audit_resilience_side_effects` tank-KPI coercion audit (`DecisionAnalysis`) are new quantitative decision-analytic extensions. All unmeasured biological quantities (`:palau_coral_heat_h2_gap`, `:palau_assay_to_reef_gxe_corr`, `:palau_tolerance_fecundity_tradeoff`) are flagged `:knowledge_gap` and treated explicitly as decision-relevant uncertainty axes rather than assumed constants.
+
+## References
+
+::: {#refs}
+:::
